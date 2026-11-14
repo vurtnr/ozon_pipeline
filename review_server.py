@@ -28,6 +28,7 @@ import pipeline as P
 import listing_edit as LE
 import ozon_client as OC
 import pricing
+import run_view as RV
 
 ROOT = Path(__file__).parent
 GEN = ROOT / "data/gen"
@@ -818,6 +819,14 @@ def api_edit(form: dict) -> dict:
     return {"ok": not err, **({"error": err} if err else {})}
 
 
+def run_detail(run_id: str) -> bytes | None:
+    runs = (ROOT / "data/runs").resolve()
+    run_dir = (runs / run_id).resolve()
+    if run_dir.parent != runs or not (run_dir / "candidates.json").is_file():
+        return None
+    return page(f"Run {run_id}", "board", RV.render_run(run_dir))
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, data: bytes, ctype="text/html; charset=utf-8", code=200):
         self.send_response(code)
@@ -864,6 +873,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(json.dumps(
                 shipping(float(qs["purchase"][0]), float(qs["weight"][0])),
                 ensure_ascii=False).encode(), "application/json; charset=utf-8")
+        if u.path.startswith("/run/"):
+            run_id = urllib.parse.unquote(u.path[len("/run/"):])
+            body = run_detail(run_id)
+            return self._send(body or b"404", code=200 if body else 404)
         if u.path.startswith("/product/"):
             return self._send(trace(int(u.path.split("/")[-1])))
         if u.path.startswith("/media/"):

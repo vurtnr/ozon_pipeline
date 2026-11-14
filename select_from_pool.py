@@ -68,19 +68,28 @@ def to_candidate(rec: dict, fetched_at: str | None = None) -> dict:
     }
 
 
-def filter_records(recs: list[dict], fetched_at: str | None = None) -> list[dict]:
-    """check_record 兜底 + run 内 sku 去重。"""
+def evaluate_records(recs: list[dict], fetched_at: str | None = None) -> tuple[list, list]:
+    """check_record 兜底 + run 内 sku 去重，同时保留硬过滤淘汰证据。"""
     seen: set[str] = set()
-    out: list[dict] = []
+    kept: list[dict] = []
+    rejected: list[dict] = []
     for r in recs:
-        if not check_record(r).ok:
+        decision = check_record(r)
+        if not decision.ok:
+            rejected.append({**to_candidate(r, fetched_at=fetched_at),
+                             "elimination_stage": "hard_filter",
+                             "elimination_reasons": decision.reasons})
             continue
         sku = str(r["sku"])
         if sku in seen:
             continue
         seen.add(sku)
-        out.append(to_candidate(r, fetched_at=fetched_at))
-    return out
+        kept.append(to_candidate(r, fetched_at=fetched_at))
+    return kept, rejected
+
+
+def filter_records(recs: list[dict], fetched_at: str | None = None) -> list[dict]:
+    return evaluate_records(recs, fetched_at=fetched_at)[0]
 
 
 def _existing_ozon_ids() -> set[str]:
@@ -98,13 +107,17 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10) -> 
     fetched_at = datetime.now().isoformat(timespec="seconds")
 
     candidates: list[dict] = []
+    rejected: list[dict] = []
     calls = 0
     for batch in batches(list(leaf_ids), BATCH):
         if calls >= max_calls:
             break
         data = SF.product_report(build_body(batch), run_id=run_id)
         calls += 1
-        candidates.extend(filter_records(data.get("records") or [], fetched_at=fetched_at))
+        kept, rejected_batch = evaluate_records(data.get("records") or [],
+                                                fetched_at=fetched_at)
+        candidates.extend(kept)
+        rejected.extend(rejected_batch)
 
     existing = _existing_ozon_ids()
     fresh = R.rank_candidates([c for c in candidates if c["ozonId"] not in existing])
@@ -112,7 +125,8 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10) -> 
     (run_dir / "candidates.json").write_text(json.dumps(
         {"run_id": run_id, "source": f"seerfar {SOURCE_ENDPOINT}",
          "fetched_at": fetched_at, "rank_version": R.RANK_VERSION,
-         "candidates": fresh}, ensure_ascii=False, indent=1), encoding="utf-8")
+         "candidates": fresh, "rejected_candidates": rejected},
+        ensure_ascii=False, indent=1), encoding="utf-8")
     tasks = [{"query": c["query"], "imageUrl": c["imageUrl"], "ozonId": c["ozonId"]}
              for c in fresh]
     (run_dir / "image-search-tasks.json").write_text(

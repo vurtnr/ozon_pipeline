@@ -153,19 +153,26 @@ def vl_same_product(ozon_image: str, cand_url: str, tmp: Path,
 
 def identity_gate(ozon_image: str, suppliers: list, tmp: Path,
                   max_checks: int = 8, ozon_title: str = "",
-                  ozon_description: str = "") -> list:
+                  ozon_description: str = "", audit: list[dict] | None = None) -> list:
     """按销量序逐一对拍，保留通过同一性闸的供应商（最多查 max_checks 个）。"""
     kept = []
     for s in suppliers[:max_checks]:
+        checked = dict(s)
         if not s.get("imageUrl"):
+            checked["identity_status"] = "missing_image"
+            if audit is not None:
+                audit.append(checked)
             continue
         ok = vl_same_product(ozon_image, s["imageUrl"], tmp,
                              ozon_title=ozon_title, cand_title=s.get("title") or "",
                              ozon_description=ozon_description)
+        checked["identity_status"] = "passed" if ok else "rejected"
+        if audit is not None:
+            audit.append(checked)
         print(f"  同一性闸: {'✓' if ok else '✗'} {str(s.get('title'))[:28]}",
               file=sys.stderr)
         if ok:
-            kept.append({**s, "identity_status": "passed"})
+            kept.append(checked)
     return kept
 
 
@@ -196,11 +203,12 @@ def search_text(query_cn: str, ozon_image: str | None = None,
     } for p in products if float(p.get("sold_count") or 0) >= MIN_SALES]
     kept.sort(key=lambda p: float(p.get("soldCount") or 0), reverse=True)
     kept = kept[:TOP_KEEP * 2]  # 同一性闸会淘汰一部分，多留候选
+    offer_checks: list[dict] = []
     if ozon_image and tmp:
         kept = identity_gate(ozon_image, kept, tmp, ozon_title=ozon_title,
-                             ozon_description=ozon_description)
+                             ozon_description=ozon_description, audit=offer_checks)
     return {"ok": bool(kept), "mode": "text", "suppliers": kept[:TOP_KEEP],
-            "raw_count": len(products)}
+            "offer_checks": offer_checks, "raw_count": len(products)}
 
 
 def vl_describe(image: str, tmp: Path) -> dict:
@@ -290,8 +298,9 @@ def search_vl(image: str, tmp: Path, ozon_title: str = "") -> dict:
         return {"ok": False, "error": f"混合图搜失败: {e}"}
     
     kept = pick_suppliers(products, min_sim=SIM_REVIEW)
+    offer_checks: list[dict] = []
     kept = identity_gate(image, kept, tmp, ozon_title=ozon_title,
-                         ozon_description=vl["description"])
+                         ozon_description=vl["description"], audit=offer_checks)
     top_sim = kept[0]["similarity"] if kept else 0
     
     if top_sim >= SIM_AUTO:
@@ -311,7 +320,7 @@ def search_vl(image: str, tmp: Path, ozon_title: str = "") -> dict:
         status = "no_source"
     
     return {"ok": True, "mode": "vl+image", "status": status,
-            "suppliers": kept, "raw_count": len(products),
+            "suppliers": kept, "offer_checks": offer_checks, "raw_count": len(products),
             "vl_keyword": kw, "vl_description": vl["description"]}
 
 
