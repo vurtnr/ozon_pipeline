@@ -10,7 +10,7 @@
 → data/runs/<run_id>/ 落盘 candidates.json + image-search-tasks.json + shortlist.md。
 
 Run 目录隔离 [plan-review A2]，不再用全局日期文件。下游 sourcing_agent 吃 {query,imageUrl,ozonId}。
-LLM 排序是独立后续切片；本模块输出按 revenue DESC 的确定性候选清单。
+本模块使用已购响应进行确定性评分；LLM 不参与数值计算。
 """
 import json
 import sys
@@ -20,11 +20,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import pipeline as P
 import seerfar_client as SF
+import ranking as R
 from selection_policy import check_record, WEIGHT_MAX_G, PRICE_MIN_RUB, PRICE_MAX_RUB, MIN_REVIEW_COUNT
 
 ROOT = Path(__file__).parent
 BATCH = 50          # categoryIds 每批叶子数（数组上限未实测，保守 50，可下调）
 PAGE_SIZE = 100
+SOURCE_ENDPOINT = "productReport/search/ozon"
 
 
 def build_body(leaf_ids: list[str], page_number: int = 1) -> dict:
@@ -45,10 +47,13 @@ def batches(items: list, n: int):
         yield items[i:i + n]
 
 
-def to_candidate(rec: dict) -> dict:
-    """品级记录 → 候选契约（含下游 sourcing 所需 query/imageUrl/ozonId）。"""
+def to_candidate(rec: dict, fetched_at: str | None = None) -> dict:
+    """品级记录 → 候选契约，保留原始指标供评分与审计使用。"""
     return {
         "ozonId": str(rec["sku"]),
+        "source_metrics": rec,
+        "fetched_at": fetched_at or datetime.now().isoformat(timespec="seconds"),
+        "source_endpoint": SOURCE_ENDPOINT,
         "query": rec.get("title") or "",
         "title": rec.get("title"),
         "imageUrl": rec.get("imageUrl"),
@@ -63,7 +68,7 @@ def to_candidate(rec: dict) -> dict:
     }
 
 
-def filter_records(recs: list[dict]) -> list[dict]:
+def filter_records(recs: list[dict], fetched_at: str | None = None) -> list[dict]:
     """check_record 兜底 + run 内 sku 去重。"""
     seen: set[str] = set()
     out: list[dict] = []
@@ -74,7 +79,7 @@ def filter_records(recs: list[dict]) -> list[dict]:
         if sku in seen:
             continue
         seen.add(sku)
-        out.append(to_candidate(r))
+        out.append(to_candidate(r, fetched_at=fetched_at))
     return out
 
 
@@ -90,6 +95,7 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10) -> 
     run_id = run_id or "run-" + datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = ROOT / "data/runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
+    fetched_at = datetime.now().isoformat(timespec="seconds")
 
     candidates: list[dict] = []
     calls = 0
@@ -98,15 +104,14 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10) -> 
             break
         data = SF.product_report(build_body(batch), run_id=run_id)
         calls += 1
-        candidates.extend(filter_records(data.get("records") or []))
+        candidates.extend(filter_records(data.get("records") or [], fetched_at=fetched_at))
 
     existing = _existing_ozon_ids()
-    fresh = [c for c in candidates if c["ozonId"] not in existing]
-    fresh.sort(key=lambda c: c.get("revenue") or 0, reverse=True)
+    fresh = R.rank_candidates([c for c in candidates if c["ozonId"] not in existing])
 
     (run_dir / "candidates.json").write_text(json.dumps(
-        {"run_id": run_id, "source": "seerfar productReport/search/ozon",
-         "fetched_at": datetime.now().isoformat(timespec="seconds"),
+        {"run_id": run_id, "source": f"seerfar {SOURCE_ENDPOINT}",
+         "fetched_at": fetched_at, "rank_version": R.RANK_VERSION,
          "candidates": fresh}, ensure_ascii=False, indent=1), encoding="utf-8")
     tasks = [{"query": c["query"], "imageUrl": c["imageUrl"], "ozonId": c["ozonId"]}
              for c in fresh]
@@ -146,10 +151,7 @@ def approve(run_id: str) -> dict:
             dead = c.execute("SELECT 1 FROM products WHERE ozon_id=?", (oz,)).fetchone()
             if dead:
                 continue  # ② 毙过不复活
-            metrics = {"selection": {k: cand.get(k) for k in
-                                     ("price", "weight", "sales", "revenue",
-                                      "reviewRating", "categoryPath", "productUrl")},
-                       "run_id": run_id}
+            metrics = {"selection": cand, "run_id": run_id}
             cur = c.execute(
                 "INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at)"
                 " VALUES(?,?,?,?,?,?)",

@@ -56,11 +56,18 @@ def test_filter_records_policy_and_run_dedup():
 
 
 def test_to_candidate_contract():
-    c = SFP.to_candidate(rec(42))
+    raw = rec(42, salesRate=12.5, revenueRate=20.0, returnCancellationRate=3.1,
+              variants=4, discount=15, promoRevenueShare=30.0, drr=8.2,
+              sessionCount=9000, sessionCountSearch=4000, conversionRate=5.5,
+              missedRevenue=12000, volume=2.3, dimension={"width": 20})
+    c = SFP.to_candidate(raw, fetched_at="2026-11-14T19:00:00")
     assert c["ozonId"] == "42"
     assert c["imageUrl"] == "https://img/42.jpg"
     assert c["query"]  # 下游 sourcing 需要
     assert c["categoryPath"] == "服装 > 内衣 > 袜子"
+    assert c["source_metrics"] == raw
+    assert c["fetched_at"] == "2026-11-14T19:00:00"
+    assert c["source_endpoint"] == "productReport/search/ozon"
 
 
 def test_run_dedups_existing_products_and_writes_run_dir(db, tmp_path, monkeypatch):
@@ -80,6 +87,9 @@ def test_run_dedups_existing_products_and_writes_run_dir(db, tmp_path, monkeypat
     run_dir = tmp_path / "data/runs/test-run"
     cand = json.load(open(run_dir / "candidates.json"))
     assert [c["ozonId"] for c in cand["candidates"]] == ["2"]  # 1 被 DB 去重
+    assert cand["rank_version"] == "seerfar-free-v1"
+    assert cand["candidates"][0]["score_total"] == 44.75
+    assert cand["candidates"][0]["source_metrics"].get("salesRate") is None
     tasks = json.load(open(run_dir / "image-search-tasks.json"))
     assert tasks[0]["imageUrl"] == "https://img/2.jpg"
     assert tasks[0]["ozonId"] == "2"
@@ -118,6 +128,9 @@ def test_approve_inserts_and_advances_to_scored(db, tmp_path, monkeypatch):
     assert all(r["state"] == "scored" for r in rows)
     m = json.loads(rows[0]["metrics_json"])
     assert m["selection"]["categoryPath"] == "服装 > 内衣 > 袜子"
+    assert m["selection"]["source_metrics"]["revenue"] == 1000000
+    assert m["selection"]["source_metrics"]["returnCancellationRate"] is None
+    assert m["selection"]["source_endpoint"] == "productReport/search/ozon"
 
 
 def test_approve_skips_existing_active_and_dead(db, tmp_path, monkeypatch):
