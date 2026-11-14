@@ -6,6 +6,7 @@ workers 本体暂不写 DB（留待 image_worker 升级切片），本脚本是�
 worker 未实现，跳过并在 events 里明示。
 
 用法: python3 sync_to_db.py
+     python3 sync_to_db.py --run <run_id>  # 品级 Run：sourcing.json → scored→sourced
 """
 import json
 import sys
@@ -36,6 +37,41 @@ def _offer_id(url: str) -> str:
 def latest(pattern: str) -> Path | None:
     files = sorted(DATA.glob(pattern))
     return files[-1] if files else None
+
+
+def sync_run(run_id: str) -> int:
+    """品级 Run 的找货结果入库；只推进 scored，不越过后续闸门。"""
+    src_file = DATA / "runs" / run_id / "sourcing.json"
+    if not src_file.is_file():
+        raise SystemExit(f"找货结果不存在: {src_file}")
+    report = json.load(open(src_file, encoding="utf-8"))
+    advanced = 0
+    with P.conn() as c:
+        P._migrate(c)
+        for result in report:
+            if not result.get("ok") or not result.get("suppliers"):
+                continue
+            sup = result["suppliers"][0]
+            if sup.get("identity_status") != "passed":
+                continue
+            rows = c.execute(
+                "SELECT id,metrics_json FROM products WHERE ozon_id=? AND state='scored'",
+                (str(result.get("ozonId")),)).fetchall()
+            for row in rows:
+                metrics = json.loads(row["metrics_json"] or "{}")
+                if metrics.get("run_id") != run_id:
+                    continue
+                metrics["sourcing"] = {
+                    "price_cny": sup["price"], "sold_count": sup["soldCount"],
+                    "offer_id": _offer_id(sup["url"]),
+                    "image_url": sup["imageUrl"], "url": sup["url"],
+                }
+                c.execute("UPDATE products SET metrics_json=?, updated_at=? WHERE id=?",
+                          (json.dumps(metrics, ensure_ascii=False), P.now(), row["id"]))
+                _advance(c, row["id"], "scored", "sourced",
+                         f"1688 图搜命中 run={run_id}")
+                advanced += 1
+    return advanced
 
 
 def _advance(c, pid, frm, to, note):
@@ -187,5 +223,8 @@ def sync() -> None:
 
 if __name__ == "__main__":
     P.cmd_init()
-    sync()
-    P.cmd_list()
+    if len(sys.argv) == 3 and sys.argv[1] == "--run":
+        print(f"scored→sourced 推进 {sync_run(sys.argv[2])} 条")
+    else:
+        sync()
+        P.cmd_list()
