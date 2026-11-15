@@ -88,6 +88,58 @@ def test_render_run_maps_top_five_offers_with_identity_status(tmp_path):
     assert "价格/规格依据" in html
 
 
+def test_render_run_shows_source_selection_and_issues_without_raw_markdown(tmp_path):
+    _write_json(tmp_path / "candidates.json", {
+        "run_id": "r1",
+        "candidates": [{"ozonId": "1", "title": "已选商品"},
+                       {"ozonId": "2", "title": "待确认商品"}],
+    })
+    _write_json(tmp_path / "sourcing.json", [
+        {"ozonId": "1", "ok": True, "suppliers": [{
+            "title": "货源1", "url": "https://detail.1688.com/offer/abc.html",
+        }]},
+        {"ozonId": "2", "ok": True, "suppliers": [{"title": "货源2"}]},
+    ])
+    _write_json(tmp_path / "source-selection.json", [
+        {
+            "ozonId": "1", "status": "selected", "issues": [],
+            "offer_id": "abc", "sku_id": "sku-1",
+            "offer_url": "https://detail.1688.com/offer/abc.html",
+            "detail_snapshot": {
+                "fetched_at": "2026-11-15T10:00:00+00:00",
+                "parser_version": "fixture-v1", "raw_content": "RAW_MARKDOWN_SECRET",
+                "skus": [{
+                    "sku_id": "sku-1", "package_weight_g": 250,
+                    "package_dimensions_mm": {"length": 300, "width": 200, "height": 100},
+                }],
+            },
+            "selection_evidence": {
+                "offer_unit_price_cny": 12.5, "quantity_begin": 2,
+                "matched_specs": {"颜色": "红色"}, "sku_purchase_price_cny": 10,
+            },
+        },
+        {
+            "ozonId": "2", "status": "need_confirm",
+            "issues": [{"code": "missing_ozon_specs", "message": "缺少明确的 Ozon 规格"}],
+        },
+    ])
+
+    html = run_view.render_run(tmp_path)
+
+    selected = _card(html, 1)
+    assert "当前阶段：1688 已选源" in selected
+    assert "abc" in selected and "sku-1" in selected
+    assert "红色" in selected and "12.5" in selected and "10" in selected
+    assert "250" in selected and "300" in selected
+    assert "fixture-v1" in selected and "2026-11-15T10:00:00+00:00" in selected
+    assert "未执行自动选源" not in selected
+    assert "<th>自动选源</th><td>已选中</td>" in selected
+    pending = _card(html, 2)
+    assert "need_confirm" in pending
+    assert "missing_ozon_specs" in pending and "缺少明确的 Ozon 规格" in pending
+    assert "RAW_MARKDOWN_SECRET" not in html
+
+
 def _card(html, ozon_id):
     return html.split(f'data-ozon-id="{ozon_id}"', 1)[1].split("</article>", 1)[0]
 

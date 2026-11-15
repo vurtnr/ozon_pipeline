@@ -1,7 +1,7 @@
 # 用户驱动的选品、过程可视化与可售控制功能规划
 
-> 日期：2026-11-13；更新：2026-11-14
-> 状态：Slice C1–C5 已实现，C6–C7 及其他切片未实施
+> 日期：2026-11-13；更新：2026-11-15
+> 状态：Slice C1–C7 已实现（C6–C7 fixture/Mock；C7 Run 接线仅本地 Mock 验收），其他切片未实施
 > 范围：选品计划 → 用户启动 → 潜力评分与过程可视化 → 1688 详情选源与经济检查 → 原有生图/图审 → 上架时可选库存与 on_sale
 > 研究依据：`docs/research/ozon-seerfar-hot-product-analysis.md`（字段与代码差距）；`docs/research/ozon-seerfar-response-distribution.md`（C2 真实响应分布）
 > 本文中的 `[user-decided]` 已由用户确认；`[planned]` 为规划建议，实施时不得当作既有事实。

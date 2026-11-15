@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run candidates.json / sourcing.json 的只读展示，不触发外部调用。"""
+"""Run candidates/sourcing/source-selection JSON 的只读展示，不触发外部调用。"""
 import html
 import json
 from pathlib import Path
@@ -74,7 +74,7 @@ def _source(c: dict) -> str:
             f'采集时间：{ESC(_show(c.get("fetched_at")))}</div>')
 
 
-def _offer(o: dict) -> str:
+def _offer(o: dict, selection: dict | None = None) -> str:
     title = ESC(_show(o.get("title")))
     url = _url(o.get("url"))
     linked_title = (f'<a href="{url}" target="_blank" rel="noopener noreferrer">{title} ↗</a>'
@@ -87,26 +87,67 @@ def _offer(o: dict) -> str:
     price = f"¥{_show(o.get('price'))}" if o.get("price") is not None else "未获取"
     stock = o.get("stockAmount", o.get("stock_amount"))
     shipping = o.get("shippingTime", o.get("shipping_time"))
+    rows = {'价格': price, '销量': o.get('soldCount'), '起订量': o.get('quantityBegin'),
+            '相似度': o.get('similarity'), '发货时效': shipping, '现货信息': stock}
+    if selection is None:
+        rows.update({'自动选源': '未执行自动选源',
+                     '价格/规格依据': o.get('selection_evidence')})
+    elif selection.get("status") == "selected":
+        rows['自动选源'] = ('已选中' if o.get('url') == selection.get('offer_url')
+                          else '未选中')
+    else:
+        rows['自动选源'] = selection.get('status') or '未记录'
     return f"""<div class="run-offer"><div class="run-offer-head">{image}<div>
 <h4>{linked_title}</h4><span class="tag t-info">{ESC(status)}</span></div></div>
-{_rows({'价格': price, '销量': o.get('soldCount'), '起订量': o.get('quantityBegin'),
-        '相似度': o.get('similarity'), '发货时效': shipping, '现货信息': stock,
-        '自动选源': '未执行自动选源', '价格/规格依据': o.get('selection_evidence')})}</div>"""
+{_rows(rows)}</div>"""
 
 
-def _sourcing(s: dict | None) -> str:
+def _selection(s: dict | None) -> str:
+    if s is None:
+        return ""
+    status = str(s.get("status") or "未记录")
+    if status != "selected":
+        issues = "".join(
+            f'<div class="warnbox">{ESC(_show(i.get("code")))}：'
+            f'{ESC(_show(i.get("message")))}</div>' for i in s.get("issues") or [])
+        return f'<h3>自动选源：{ESC(status)}</h3>{issues}'
+    snapshot = s.get("detail_snapshot") or {}
+    evidence = s.get("selection_evidence") or {}
+    sku = next((item for item in snapshot.get("skus") or []
+                if str(item.get("sku_id")) == str(s.get("sku_id"))), {})
+    return f"<h3>自动选源：selected</h3>{_rows({
+        'offer_id': s.get('offer_id'), 'sku_id': s.get('sku_id'),
+        '匹配规格': evidence.get('matched_specs'),
+        'offer 单件价（CNY）': evidence.get('offer_unit_price_cny'),
+        '起订量': evidence.get('quantity_begin'),
+        'SKU 采购价（CNY）': evidence.get('sku_purchase_price_cny'),
+        '包装重量（g）': sku.get('package_weight_g'),
+        '包装尺寸（mm）': sku.get('package_dimensions_mm'),
+        'parser_version': snapshot.get('parser_version'),
+        '详情采集时间': snapshot.get('fetched_at'),
+    })}"
+
+
+def _sourcing(s: dict | None, selection: dict | None = None) -> str:
     if s is None:
         return '<h3>1688 货源</h3><div class="dim">尚未执行 1688 找货</div>'
     if not s.get("ok") and s.get("error"):
         return (f'<h3>1688 货源</h3><div class="warnbox">查询失败：'
                 f'{ESC(_show(s.get("error")))}</div>')
     offers = (s.get("offer_checks") or s.get("suppliers") or [])[:5]
-    cards = "".join(_offer(o) for o in offers)
+    cards = "".join(_offer(o, selection) for o in offers)
     empty = '<div class="dim">无货源</div>'
     return f'<h3>1688 货源（top {len(offers)}）</h3>{cards or empty}'
 
 
-def _stage(s: dict | None) -> str:
+def _stage(s: dict | None, selection: dict | None = None) -> str:
+    if selection is not None:
+        return {
+            "selected": "1688 已选源",
+            "need_confirm": "need_confirm · 自动选源",
+            "no_source": "无货源",
+            "query_failed": "1688 查询失败",
+        }.get(selection.get("status"), "need_confirm · 自动选源")
     if s is None:
         return "确定性评分"
     if not s.get("ok") and s.get("error"):
@@ -118,7 +159,8 @@ def _stage(s: dict | None) -> str:
     return "1688 已找货 · 待详情选源"
 
 
-def _candidate_card(c: dict, sourcing: dict | None = None) -> str:
+def _candidate_card(c: dict, sourcing: dict | None = None,
+                    selection: dict | None = None) -> str:
     title = ESC(_show(c.get("title") or c.get("query")))
     url = _url(c.get("productUrl"))
     linked_title = f'<a href="{url}" target="_blank" rel="noopener noreferrer">{title} ↗</a>' if url else title
@@ -129,7 +171,7 @@ def _candidate_card(c: dict, sourcing: dict | None = None) -> str:
         f'<span class="tag t-warn">{ESC(FLAG_LABELS.get(flag, flag))}</span><code>{ESC(flag)}</code>'
         for flag in c.get("flags") or [])
     raw = ESC(json.dumps(c.get("source_metrics") or {}, ensure_ascii=False, indent=2))
-    stage = _stage(sourcing)
+    stage = _stage(sourcing, selection)
     return f"""<article class="card run-card" data-ozon-id="{ESC(str(c.get('ozonId') or ''))}">
 <div class="run-head">{image}<div><h3>{linked_title}</h3>
 <div class="dim">Ozon ID：{ESC(_show(c.get('ozonId')))} · 当前阶段：{stage}</div>
@@ -143,7 +185,8 @@ def _candidate_card(c: dict, sourcing: dict | None = None) -> str:
 <h3>评分证据与原始指标</h3>{_rows(c.get('evidence_fields') or {})}
 <details><summary>查看完整 source_metrics</summary><pre class="run-raw">{raw}</pre></details>
 {_source(c)}
-{_sourcing(sourcing)}
+{_sourcing(sourcing, selection)}
+{_selection(selection)}
 <div class="dim">趋势复查：未执行 · 经济检查：未执行；评分仅用于排序，不代表硬闸通过。</div>
 </article>"""
 
@@ -171,8 +214,14 @@ def render_run(run_dir: Path) -> str:
     sourcing_file = run_dir / "sourcing.json"
     sourcing = json.loads(sourcing_file.read_text(encoding="utf-8")) if sourcing_file.exists() else []
     by_ozon_id = {str(s.get("ozonId")): s for s in sourcing if s.get("ozonId") is not None}
-    cards = "".join(_candidate_card(c, by_ozon_id.get(str(c.get("ozonId"))))
-                    for c in candidates)
+    selection_file = run_dir / "source-selection.json"
+    selections = (json.loads(selection_file.read_text(encoding="utf-8"))
+                  if selection_file.exists() else [])
+    selection_by_ozon_id = {
+        str(s.get("ozonId")): s for s in selections if s.get("ozonId") is not None}
+    cards = "".join(_candidate_card(
+        c, by_ozon_id.get(str(c.get("ozonId"))),
+        selection_by_ozon_id.get(str(c.get("ozonId")))) for c in candidates)
     rejected_cards = "".join(_rejected_card(c) for c in rejected)
     return f"""{STYLE}<header class="run-summary"><h2>Run {ESC(_show(payload.get('run_id') or run_dir.name))} · 候选分析</h2>
 <div class="dim">候选 {len(candidates)} · 硬过滤淘汰 {rejected_count} · 只读页面，不触发外部 API</div></header>

@@ -4,9 +4,11 @@
 workers 本体暂不写 DB（留待 image_worker 升级切片），本脚本是唯一事实源的桥。
 重复运行安全：已存在的产品只补 metrics_json，状态不回头；trend/econ 两道闸
 worker 未实现，跳过并在 events 里明示。
+品级 Run 首次执行读取可选 ozon-specs.json，未登录只读抓取 1688 详情并写入
+不可变 source-selection.json；重复执行复用快照，不重新抓取。
 
 用法: python3 sync_to_db.py
-     python3 sync_to_db.py --run <run_id>  # 品级 Run：sourcing.json → scored→sourced
+     python3 sync_to_db.py --run <run_id>  # 仅 selected：scored→sourced
 """
 import json
 import sys
@@ -14,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import pipeline as P
+import source_selection as SS
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data"
@@ -40,20 +43,52 @@ def latest(pattern: str) -> Path | None:
 
 
 def sync_run(run_id: str) -> int:
-    """品级 Run 的找货结果入库；只推进 scored，不越过后续闸门。"""
-    src_file = DATA / "runs" / run_id / "sourcing.json"
+    """品级 Run 的自动选源与入库；只推进 selected，不越过后续闸门。"""
+    run_dir = DATA / "runs" / run_id
+    src_file = run_dir / "sourcing.json"
     if not src_file.is_file():
         raise SystemExit(f"找货结果不存在: {src_file}")
     report = json.load(open(src_file, encoding="utf-8"))
+    selection_file = run_dir / "source-selection.json"
+    if selection_file.exists():
+        selections = json.load(open(selection_file, encoding="utf-8"))
+    else:
+        specs_file = run_dir / "ozon-specs.json"
+        specs_by_ozon = (json.load(open(specs_file, encoding="utf-8"))
+                         if specs_file.exists() else {})
+        if not isinstance(specs_by_ozon, dict):
+            raise SystemExit(f"Ozon 规格必须是 ozonId 到规格字典的映射: {specs_file}")
+        selections = []
+        for result in report:
+            ozon_id = str(result.get("ozonId"))
+            if not result.get("ok"):
+                selection = {"status": "query_failed", "issues": [{
+                    "code": "sourcing_query_failed",
+                    "message": str(result.get("error") or "找货查询失败"),
+                }]}
+            else:
+                selection = SS.select_source(
+                    specs_by_ozon.get(ozon_id), result.get("suppliers") or [])
+            selections.append({"ozonId": result.get("ozonId"), **selection})
+        selection_file.write_text(
+            json.dumps(selections, ensure_ascii=False, indent=2), encoding="utf-8")
+
     advanced = 0
     with P.conn() as c:
         P._migrate(c)
+        selections_by_ozon = {str(s.get("ozonId")): s for s in selections}
         for result in report:
-            if not result.get("ok") or not result.get("suppliers"):
+            ozon_id = str(result.get("ozonId"))
+            selection = selections_by_ozon.get(ozon_id)
+            if selection is None:
+                raise SystemExit(f"选源快照与找货结果不一致: ozonId={ozon_id}")
+            if selection["status"] != "selected":
                 continue
-            sup = result["suppliers"][0]
-            if sup.get("identity_status") != "passed":
-                continue
+            sup = next((s for s in result["suppliers"]
+                        if s.get("url") == selection["offer_url"]), None)
+            if sup is None:
+                raise SystemExit(f"选源快照与找货结果不一致: ozonId={ozon_id}")
+            evidence = selection["selection_evidence"]
             rows = c.execute(
                 "SELECT id,metrics_json FROM products WHERE ozon_id=? AND state='scored'",
                 (str(result.get("ozonId")),)).fetchall()
@@ -62,14 +97,18 @@ def sync_run(run_id: str) -> int:
                 if metrics.get("run_id") != run_id:
                     continue
                 metrics["sourcing"] = {
-                    "price_cny": sup["price"], "sold_count": sup["soldCount"],
-                    "offer_id": _offer_id(sup["url"]),
-                    "image_url": sup["imageUrl"], "url": sup["url"],
+                    "price_cny": evidence["offer_unit_price_cny"],
+                    "sold_count": sup.get("soldCount"),
+                    "offer_id": selection["offer_id"], "sku_id": selection["sku_id"],
+                    "image_url": sup.get("imageUrl"), "url": selection["offer_url"],
+                    "quantity_begin": evidence["quantity_begin"],
+                    "matched_specs": evidence["matched_specs"],
+                    "sku_purchase_price_cny": evidence["sku_purchase_price_cny"],
                 }
                 c.execute("UPDATE products SET metrics_json=?, updated_at=? WHERE id=?",
                           (json.dumps(metrics, ensure_ascii=False), P.now(), row["id"]))
                 _advance(c, row["id"], "scored", "sourced",
-                         f"1688 图搜命中 run={run_id}")
+                         f"1688 自动选源 run={run_id}")
                 advanced += 1
     return advanced
 
