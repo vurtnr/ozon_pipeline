@@ -324,32 +324,18 @@ def search_vl(image: str, tmp: Path, ozon_title: str = "") -> dict:
             "vl_keyword": kw, "vl_description": vl["description"]}
 
 
-def main() -> None:
-    args = sys.argv[1:]
+def _run_tasks(tasks_file: Path, run_id: str | None, limit: int | None,
+               text_qs: list[str] | None, auto_fallback: bool, use_raw: bool) -> None:
+    if not tasks_file.is_file():
+        raise SystemExit(f"任务文件不存在: {tasks_file}")
+    tasks = json.load(open(tasks_file, encoding="utf-8"))
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
-        if "--image" in args:  # 单图测试模式
-            img = args[args.index("--image") + 1]
-            print(json.dumps(search_one(img, tmp), ensure_ascii=False, indent=2))
-            return
-
-        limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
-        run_id = args[args.index("--run") + 1] if "--run" in args else None
-        tasks_file = (DATA / "runs" / run_id / "sourcing-approved.json" if run_id
-                      else sorted(DATA.glob("image-search-tasks-*.json"))[-1])
-        if not tasks_file.is_file():
-            raise SystemExit(f"任务文件不存在: {tasks_file}")
-        tasks = json.load(open(tasks_file, encoding="utf-8"))
         # 词级按 query 去重；品级标题可重复，必须按 ozonId 去重
         by_key: dict[str, dict] = {}
         for t in tasks:
             by_key.setdefault(t["ozonId"] if run_id else t["query"], t)
         items = list(by_key.values())[:limit]
-        text_qs = args[args.index("--text") + 1].split(",") if "--text" in args else None
-        auto_fallback = "--auto" in args  # 图搜不过闸自动降级文字搜
-        use_vl = "--vl" in args  # qwen-vl 识别→图搜混合（默认推荐）
-        use_raw = "--raw" in args  # 纯图搜（旧模式，测试用）
-
         report = []
         for i, t in enumerate(items, 1):
             print(f"[{i}/{len(items)}] {t['query']} ...", file=sys.stderr)
@@ -373,6 +359,29 @@ def main() -> None:
                   ensure_ascii=False, indent=2)
         ok = sum(1 for r in report if r.get("ok") and r["suppliers"])
         print(f"完成：{ok}/{len(report)} 个候选词找到合格货源 -> {out}")
+
+
+def run(run_id: str, limit: int | None = None) -> None:
+    """品级 Run 的公共找货入口，供 Web 编排调用，不改全局 argv。"""
+    _run_tasks(DATA / "runs" / run_id / "sourcing-approved.json",
+               run_id, limit, None, False, False)
+
+
+def main() -> None:
+    args = sys.argv[1:]
+    if "--image" in args:  # 单图测试模式
+        img = args[args.index("--image") + 1]
+        with tempfile.TemporaryDirectory() as tmpdir:
+            print(json.dumps(search_one(img, Path(tmpdir)), ensure_ascii=False, indent=2))
+        return
+
+    limit = int(args[args.index("--limit") + 1]) if "--limit" in args else None
+    run_id = args[args.index("--run") + 1] if "--run" in args else None
+    tasks_file = (DATA / "runs" / run_id / "sourcing-approved.json" if run_id
+                  else sorted(DATA.glob("image-search-tasks-*.json"))[-1])
+    text_qs = args[args.index("--text") + 1].split(",") if "--text" in args else None
+    _run_tasks(tasks_file, run_id, limit, text_qs,
+               "--auto" in args, "--raw" in args)
 
 
 if __name__ == "__main__":

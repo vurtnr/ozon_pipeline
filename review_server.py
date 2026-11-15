@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""图审台 v1：本地 Web（stdlib http.server，零依赖），pipeline.db 唯一事实源。
+"""Ozon 运营助手：本地 Web（stdlib http.server，零依赖），pipeline.db 唯一事实源。
 
 页面:
+    /select       默认中文选品表单；POST /api/selection-runs 启动，GET 查询进度
     /board        流水线看板（选品→审图全过程，只读）
     /review       图审队列 + 详情 + 三动作（过/打回/毙品，落 reviews eval 标签）
     /product/<id> 单品 trace（events 时间线 + reviews 历史）
@@ -29,6 +30,9 @@ import listing_edit as LE
 import ozon_client as OC
 import pricing
 import run_view as RV
+import selection_input as SI
+import selection_runner as SR
+import selection_view as SV
 
 ROOT = Path(__file__).parent
 GEN = ROOT / "data/gen"
@@ -355,21 +359,29 @@ def topbar(c) -> str:
 
 def page(title: str, tab: str, body: str) -> bytes:
     with P.conn() as c:
-        bar = topbar(c)
+        bar = ('<div class="topbar"><span class="logo">Ozon 运营助手</span>'
+               '<span class="metric">简单选品 · 自动匹配货源</span></div>'
+               if tab == "select" else topbar(c))
         n_review = c.execute(
             "SELECT COUNT(*) n FROM products WHERE state='review_pending'"
         ).fetchone()["n"]
-    tabs = [("/board", "📊 流水线", "board", ""),
-            ("/review", "🖼 图审（上架前）", "review",
-             f'<span class="n">{n_review}</span>' if n_review else "")]
+    tabs = ([("/select", "选品", "select", ""),
+             ("/review", "图审", "review",
+              f'<span class="n">{n_review}</span>' if n_review else "")]
+            if tab == "select" else
+            [("/select", "选品", "select", ""),
+             ("/board", "📊 流水线", "board", ""),
+             ("/review", "🖼 图审（上架前）", "review",
+              f'<span class="n">{n_review}</span>' if n_review else "")])
     nav = "".join(
         f'<a href="{u}" class="{"on" if k == tab else ""}">{n}{badge}</a>'
         for u, n, k, badge in tabs)
-    nav += ('<a style="pointer-events:none">🗂 类目首验</a>'
-            '<a style="pointer-events:none">🎬 视频审（winning 后）</a>')
+    if tab != "select":
+        nav += ('<a style="pointer-events:none">🗂 类目首验</a>'
+                '<a style="pointer-events:none">🎬 视频审（winning 后）</a>')
     return f"""<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{ESC(title)} · 审核台</title><style>{CSS}</style></head><body><div class="wrap">
+<title>{ESC(title)} · {'Ozon 运营助手' if tab == 'select' else '审核台'}</title><style>{CSS}</style></head><body><div class="wrap">
 <div class="app">{bar}<div class="tabs">{nav}</div>{body}</div>
 </div><div class="zoom" id="zoom" onclick="this.classList.remove('on')"><img id="zoomimg"></div>
 <div class="modal" id="slot7modal" onclick="closeSlot7(event)"><div class="box">
@@ -824,7 +836,7 @@ def run_detail(run_id: str) -> bytes | None:
     run_dir = (runs / run_id).resolve()
     if run_dir.parent != runs or not (run_dir / "candidates.json").is_file():
         return None
-    return page(f"Run {run_id}", "board", RV.render_run(run_dir))
+    return page("选品任务结果", "select", RV.render_run(run_dir))
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -844,7 +856,10 @@ class Handler(BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(u.query)
         if u.path == "/":
-            return self._redirect("/board")
+            return self._redirect("/select")
+        if u.path == "/select":
+            return self._send(page("Ozon 选品助手", "select",
+                                   SV.render(SR.active_selection(), SI.category_options())))
         if u.path == "/board":
             return self._send(board())
         if u.path == "/review":
@@ -873,6 +888,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(json.dumps(
                 shipping(float(qs["purchase"][0]), float(qs["weight"][0])),
                 ensure_ascii=False).encode(), "application/json; charset=utf-8")
+        if u.path.startswith("/api/selection-runs/"):
+            run_id = urllib.parse.unquote(u.path[len("/api/selection-runs/"):])
+            try:
+                status = SR.get_selection_status(run_id)
+            except SI.InputError as exc:
+                return self._send(json.dumps(
+                    {"ok": False, "message": str(exc)}, ensure_ascii=False).encode(),
+                    "application/json; charset=utf-8", 404)
+            return self._send(json.dumps({"ok": True, **status}, ensure_ascii=False).encode(),
+                              "application/json; charset=utf-8")
         if u.path.startswith("/run/"):
             run_id = urllib.parse.unquote(u.path[len("/run/"):])
             body = run_detail(run_id)
@@ -890,6 +915,24 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         form = urllib.parse.parse_qs(
             self.rfile.read(int(self.headers["Content-Length"])).decode())
+        if (self.path == "/api/selection-runs" or
+                self.path.startswith("/api/selection-runs/") and self.path.endswith("/retry")):
+            try:
+                if self.path == "/api/selection-runs":
+                    result = SR.start_selection(
+                        {key: values[0] for key, values in form.items()})
+                else:
+                    run_id = urllib.parse.unquote(self.path[len("/api/selection-runs/"):-len("/retry")])
+                    result = SR.retry_selection(run_id)
+                code = 200
+            except SI.InputError as exc:
+                result, code = {"ok": False, "message": str(exc)}, 400
+            except SI.ExchangeRateUnavailable as exc:
+                result, code = {"ok": False, "message": str(exc)}, 503
+            except SR.SelectionBusy as exc:
+                result, code = {"ok": False, "message": str(exc)}, 409
+            return self._send(json.dumps(result, ensure_ascii=False).encode(),
+                              "application/json; charset=utf-8", code)
         if self.path == "/slot7":
             pid = int(form["pid"][0])
             measurements = (form.get("measurements", [""])[0].strip()

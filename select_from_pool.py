@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """品级选品模块：Seerfar 商品池 → 硬过滤 → 去重 → Run 目录落盘。
 
-输入是「目标叶子类目 id 切片」（由上层计划/agent 给定），不是全量白名单——
+输入是「目标叶子类目 id 切片」（由上层 agent 或中文选品表单给定），不是全量白名单——
 全量 6354 叶子分批需上百次调用，违背每 Run 预算 [user-decided Q3]。
 
 链路：build_body 下推（weight/price/reviewCount + categoryIds，PoC 已实测 100% 命中）
@@ -29,11 +29,13 @@ PAGE_SIZE = 100
 SOURCE_ENDPOINT = "productReport/search/ozon"
 
 
-def build_body(leaf_ids: list[str], page_number: int = 1) -> dict:
+def build_body(leaf_ids: list[str], page_number: int = 1, *, filters: dict | None = None) -> dict:
     """组装请求体：全部硬约束尽量下推服务端（过滤不额外计费）。"""
+    filters = filters or {}
     return {
-        "weight": {"max": WEIGHT_MAX_G},
-        "price": {"min": PRICE_MIN_RUB, "max": PRICE_MAX_RUB},
+        "weight": {"max": filters.get("weight_max_g", WEIGHT_MAX_G)},
+        "price": {"min": filters.get("price_min_rub", PRICE_MIN_RUB),
+                  "max": filters.get("price_max_rub", PRICE_MAX_RUB)},
         "reviewCount": {"min": MIN_REVIEW_COUNT},
         "categoryIds": list(leaf_ids),
         "variationsMerge": 1,
@@ -68,13 +70,32 @@ def to_candidate(rec: dict, fetched_at: str | None = None) -> dict:
     }
 
 
-def evaluate_records(recs: list[dict], fetched_at: str | None = None) -> tuple[list, list]:
+def _check_with_filters(rec: dict, filters: dict | None):
+    if filters is None:
+        return check_record(rec)
+    # 在旧默认有效值上复用其他禁售规则，再按本 Run 条件复核价格和重量。
+    probe = dict(rec, weight=WEIGHT_MAX_G, price=PRICE_MIN_RUB)
+    decision = check_record(probe)
+    custom_reasons = []
+    weight = rec.get("weight")
+    if weight is None or weight > filters["weight_max_g"]:
+        custom_reasons.append(f"重量超限或缺失: {weight}")
+    price = rec.get("price")
+    if price is None or not filters["price_min_rub"] <= price <= filters["price_max_rub"]:
+        custom_reasons.append(f"价格出界或缺失: {price}")
+    decision.reasons[:0] = custom_reasons
+    decision.ok = not decision.reasons
+    return decision
+
+
+def evaluate_records(recs: list[dict], fetched_at: str | None = None, *,
+                     filters: dict | None = None) -> tuple[list, list]:
     """check_record 兜底 + run 内 sku 去重，同时保留硬过滤淘汰证据。"""
     seen: set[str] = set()
     kept: list[dict] = []
     rejected: list[dict] = []
     for r in recs:
-        decision = check_record(r)
+        decision = _check_with_filters(r, filters)
         if not decision.ok:
             rejected.append({**to_candidate(r, fetched_at=fetched_at),
                              "elimination_stage": "hard_filter",
@@ -99,7 +120,8 @@ def _existing_ozon_ids() -> set[str]:
                 c.execute("SELECT ozon_id FROM products WHERE ozon_id IS NOT NULL")}
 
 
-def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10) -> dict:
+def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10, *,
+        filters: dict | None = None, candidate_limit: int | None = None) -> dict:
     """对叶子切片分批拉池，过滤去重后落 Run 目录。max_calls=Run 调用硬上限。"""
     run_id = run_id or "run-" + datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = ROOT / "data/runs" / run_id
@@ -112,15 +134,18 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10) -> 
     for batch in batches(list(leaf_ids), BATCH):
         if calls >= max_calls:
             break
-        data = SF.product_report(build_body(batch), run_id=run_id)
+        data = SF.product_report(build_body(batch, filters=filters), run_id=run_id)
         calls += 1
         kept, rejected_batch = evaluate_records(data.get("records") or [],
-                                                fetched_at=fetched_at)
+                                                fetched_at=fetched_at, filters=filters)
         candidates.extend(kept)
         rejected.extend(rejected_batch)
 
     existing = _existing_ozon_ids()
-    fresh = R.rank_candidates([c for c in candidates if c["ozonId"] not in existing])
+    unique_candidates = list({c["ozonId"]: c for c in candidates}.values())
+    fresh = R.rank_candidates([c for c in unique_candidates if c["ozonId"] not in existing])
+    if candidate_limit is not None:
+        fresh = fresh[:candidate_limit]
 
     (run_dir / "candidates.json").write_text(json.dumps(
         {"run_id": run_id, "source": f"seerfar {SOURCE_ENDPOINT}",

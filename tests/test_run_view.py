@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""C4–C5 Run 只读详情页的用户可见契约。"""
+"""选品任务结果页：只展示普通运营可理解的中文业务信息。"""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -14,56 +15,55 @@ def _write_json(path: Path, payload):
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
 
-def test_render_run_shows_scoring_evidence_flags_and_elimination(tmp_path):
+def test_render_run_shows_business_evidence_without_internal_fields(tmp_path):
     _write_json(tmp_path / "candidates.json", {
         "run_id": "r1", "rank_version": "seerfar-free-v1",
         "candidates": [{
             "ozonId": "1", "title": "候选商品", "query": "收纳",
             "categoryPath": "家居 > 收纳", "productUrl": "https://ozon.example/p/1",
-            "score_total": 72.5, "score_components": {"growth": 0.8},
-            "evidence_fields": {"sales": 100, "returnCancellationRate": None},
-            "source_metrics": {"sales": 100, "conversionRate": None},
+            "price": 1200, "weight": 300, "sales": 100, "reviewRating": 4.7,
+            "score_total": 72.5, "score_components": {
+                "growth": 0.8, "demand": 0.486338, "unknown_a": 0.1, "unknown_b": 0.2},
+            "evidence_fields": {"returnCancellationRate": None},
+            "source_metrics": {"conversionRate": None},
             "flags": ["price_headroom_proxy", "return_missing"],
-            "rank_version": "seerfar-free-v1",
             "source_endpoint": "productReport/search/ozon",
             "fetched_at": "2026-11-14T20:00:00",
         }],
         "rejected_candidates": [{
-            "ozonId": "2", "title": "淘汰商品", "categoryPath": "家居 > 超重",
+            "ozonId": "2", "title": "未入选商品", "categoryPath": "家居 > 超重",
             "elimination_stage": "hard_filter",
             "elimination_reasons": ["重量超限或缺失: 900"],
             "source_metrics": {"weight": 900},
-            "source_endpoint": "productReport/search/ozon",
-            "fetched_at": "2026-11-14T20:00:00",
         }],
     })
 
     html = run_view.render_run(tmp_path)
 
-    assert "候选商品" in html
-    assert "72.5" in html
+    assert "候选商品" in html and "72.5" in html
     assert "增长" in html and "0.8" in html
-    assert "price_headroom_proxy" in html and "估算" in html
-    assert "returnCancellationRate" in html
-    assert "return_missing" in html
-    assert "productReport/search/ozon" in html
-    assert "2026-11-14T20:00:00" in html
-    assert "conversionRate" in html
-    assert "未获取" in html
-    assert "淘汰商品" in html
-    assert "重量超限或缺失: 900" in html
-    assert "确定性评分" in html
+    assert "0.49" in html and "0.486338" not in html
+    assert "其他评分项 1" in html and "其他评分项 2" in html
+    assert "0.1" in html and "0.2" in html
+    assert "数据提醒（2）" in html
+    assert "1200" in html and "300" in html and "100" in html and "4.7" in html
+    assert "价格空间为估算" in html and "退货未获取" in html
+    assert "市场数据采集时间" in html and "2026-11-14T20:00:00" in html
+    assert "未入选商品" in html and "重量超限或缺失: 900" in html
+    assert "未进入候选的商品" in html
+    for technical in ("need_confirm", "rank_version", "returnCancellationRate",
+                      "source_metrics", "conversionRate", "productReport/search/ozon",
+                      "hard_filter", "Run r1"):
+        assert technical not in html
 
 
-def test_render_run_maps_top_five_offers_with_identity_status(tmp_path):
+def test_render_run_maps_top_five_offers_with_chinese_status(tmp_path):
     _write_json(tmp_path / "candidates.json", {
-        "run_id": "r1", "candidates": [{
-            "ozonId": "1", "title": "候选商品", "score_total": 60,
-        }],
+        "run_id": "r1", "candidates": [{"ozonId": "1", "title": "候选商品"}],
     })
     offers = [{
         "title": f"货源{i}", "price": 10 + i, "soldCount": 100 - i,
-        "quantityBegin": 2, "similarity": 0.9,
+        "quantityBegin": 2, "similarity": 0.9, "shippingTime": 0, "stockAmount": 0,
         "url": f"https://detail.1688.com/offer/{i}.html",
         "imageUrl": f"https://img.example/{i}.jpg",
         "identity_status": "passed" if i == 1 else "rejected",
@@ -74,30 +74,26 @@ def test_render_run_maps_top_five_offers_with_identity_status(tmp_path):
 
     html = run_view.render_run(tmp_path)
 
-    assert "货源1" in html and "货源5" in html
-    assert "货源6" not in html
+    assert "货源1" in html and "货源5" in html and "货源6" not in html
     assert "¥11" in html
     assert "<th>销量</th><td>99</td>" in html
     assert "<th>起订量</th><td>2</td>" in html
     assert "<th>相似度</th><td>0.9</td>" in html
-    assert "同一性通过" in html
-    assert "同一性未通过" in html
-    assert "同一性未通过 / 低置信" not in html
-    assert "发货时效" in html and "现货信息" in html
-    assert "未执行自动选源" in html
-    assert "价格/规格依据" in html
+    assert "一致性检查通过" in html and "一致性检查未通过" in html
+    assert "<th>发货时效</th><td>0</td>" in html
+    assert "<th>现货信息</th><td>0</td>" in html
+    assert "尚未匹配货源" in html
+    assert "价格/规格依据" not in html
 
 
-def test_render_run_shows_source_selection_and_issues_without_raw_markdown(tmp_path):
+def test_render_run_shows_chinese_selection_evidence_without_raw_data(tmp_path):
     _write_json(tmp_path / "candidates.json", {
-        "run_id": "r1",
-        "candidates": [{"ozonId": "1", "title": "已选商品"},
-                       {"ozonId": "2", "title": "待确认商品"}],
+        "run_id": "r1", "candidates": [{"ozonId": "1", "title": "已选商品"},
+                                       {"ozonId": "2", "title": "待确认商品"}],
     })
     _write_json(tmp_path / "sourcing.json", [
         {"ozonId": "1", "ok": True, "suppliers": [{
-            "title": "货源1", "url": "https://detail.1688.com/offer/abc.html",
-        }]},
+            "title": "货源1", "url": "https://detail.1688.com/offer/abc.html"}]},
         {"ozonId": "2", "ok": True, "suppliers": [{"title": "货源2"}]},
     ])
     _write_json(tmp_path / "source-selection.json", [
@@ -108,36 +104,33 @@ def test_render_run_shows_source_selection_and_issues_without_raw_markdown(tmp_p
             "detail_snapshot": {
                 "fetched_at": "2026-11-15T10:00:00+00:00",
                 "parser_version": "fixture-v1", "raw_content": "RAW_MARKDOWN_SECRET",
-                "skus": [{
-                    "sku_id": "sku-1", "package_weight_g": 250,
-                    "package_dimensions_mm": {"length": 300, "width": 200, "height": 100},
-                }],
+                "skus": [{"sku_id": "sku-1", "package_weight_g": 250,
+                          "package_dimensions_mm": {"length": 300, "width": 200, "height": 100}}],
             },
             "selection_evidence": {
                 "offer_unit_price_cny": 12.5, "quantity_begin": 2,
                 "matched_specs": {"颜色": "红色"}, "sku_purchase_price_cny": 10,
             },
         },
-        {
-            "ozonId": "2", "status": "need_confirm",
-            "issues": [{"code": "missing_ozon_specs", "message": "缺少明确的 Ozon 规格"}],
-        },
+        {"ozonId": "2", "status": "need_confirm",
+         "issues": [{"code": "missing_ozon_specs", "message": "缺少明确的 Ozon 规格"}]},
     ])
 
     html = run_view.render_run(tmp_path)
-
     selected = _card(html, 1)
-    assert "当前阶段：1688 已选源" in selected
-    assert "abc" in selected and "sku-1" in selected
-    assert "红色" in selected and "12.5" in selected and "10" in selected
-    assert "250" in selected and "300" in selected
-    assert "fixture-v1" in selected and "2026-11-15T10:00:00+00:00" in selected
-    assert "未执行自动选源" not in selected
-    assert "<th>自动选源</th><td>已选中</td>" in selected
     pending = _card(html, 2)
-    assert "need_confirm" in pending
-    assert "missing_ozon_specs" in pending and "缺少明确的 Ozon 规格" in pending
-    assert "RAW_MARKDOWN_SECRET" not in html
+
+    assert "当前阶段：已匹配货源" in selected
+    assert "颜色：红色" in selected and "12.5" in selected and "10" in selected
+    assert "250" in selected and "300 × 200 × 100" in selected
+    assert "2026-11-15T10:00:00+00:00" in selected
+    assert "<th>货源选择</th><td>已选中</td>" in selected
+    assert "当前阶段：需要补充规格" in pending
+    assert "需要补充商品规格后才能自动匹配货源" in pending
+    visible = re.sub(r"<[^>]+>", "", html)
+    for technical in ("abc", "sku-1", "fixture-v1", "parser_version", "need_confirm",
+                      "missing_ozon_specs", "selected", "RAW_MARKDOWN_SECRET"):
+        assert technical not in visible
 
 
 def _card(html, ozon_id):
@@ -158,33 +151,34 @@ def test_render_run_distinguishes_failure_no_source_review_and_legacy_data(tmp_p
         {"ozonId": "4", "ok": True, "suppliers": [{"title": "旧货源"}]},
         {"ozonId": "5", "ok": False, "suppliers": []},
     ])
+    _write_json(tmp_path / "source-selection.json", [{
+        "ozonId": "1", "status": "query_failed",
+        "issues": [{"code": "sourcing_query_failed", "message": "gateway timeout"}],
+    }])
 
     html = run_view.render_run(tmp_path)
 
     failed = _card(html, 1)
-    assert "当前阶段：1688 查询失败" in failed
-    assert "gateway timeout" in failed
-    assert "当前阶段：无货源" in _card(html, 2)
+    assert "当前阶段：找货失败" in failed
+    assert failed.count("找货查询失败，请稍后重试") == 1
+    assert "gateway timeout" not in failed
+    assert "当前阶段：暂未找到货源" in _card(html, 2)
     review = _card(html, 3)
-    assert "need_confirm" in review and "相似度低置信" in review
+    assert "需要人工确认" in review and "相似度较低" in review
+    assert "need_confirm" not in review
     legacy = _card(html, 4)
-    assert "旧货源" in legacy and "未记录" in legacy
-    no_text_match = _card(html, 5)
-    assert "当前阶段：无货源" in no_text_match
-    assert "查询失败" not in no_text_match
+    assert "旧货源" in legacy and "尚未检查" in legacy
+    assert "当前阶段：暂未找到货源" in _card(html, 5)
 
 
 def test_render_run_marks_legacy_rejection_facts_unrecorded(tmp_path):
-    _write_json(tmp_path / "candidates.json", {
-        "run_id": "legacy", "candidates": [],
-    })
+    _write_json(tmp_path / "candidates.json", {"run_id": "legacy", "candidates": []})
 
     html = run_view.render_run(tmp_path)
 
-    assert "硬过滤淘汰 未记录" in html
-    assert "硬过滤淘汰（未记录）" in html
-    assert "旧 Run 未记录硬过滤淘汰数据" in html
-    assert "硬过滤淘汰 0" not in html
+    assert "未进入候选的商品：数量未记录" in html
+    assert "早期任务未记录筛选明细" in html
+    assert "Run legacy" not in html
 
 
 def test_run_route_returns_artifact_page(tmp_path, monkeypatch):

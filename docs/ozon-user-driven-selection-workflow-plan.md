@@ -1,12 +1,22 @@
 # 用户驱动的选品、过程可视化与可售控制功能规划
 
 > 日期：2026-11-13；更新：2026-11-15
-> 状态：Slice C1–C7 已实现（C6–C7 fixture/Mock；C7 Run 接线仅本地 Mock 验收），其他切片未实施
-> 范围：选品计划 → 用户启动 → 潜力评分与过程可视化 → 1688 详情选源与经济检查 → 原有生图/图审 → 上架时可选库存与 on_sale
+> 状态：Slice C1–C7 已实现（C6–C7 fixture/Mock）；简单中文选品入口与任务生命周期已本地 Mock 验收；Slice D/E 未实施
+> 范围：中文选品条件 → 用户启动 → 潜力评分与过程可视化 → 1688 详情选源与经济检查 → 原有生图/图审 → 上架时可选库存与 on_sale
 > 研究依据：`docs/research/ozon-seerfar-hot-product-analysis.md`（字段与代码差距）；`docs/research/ozon-seerfar-response-distribution.md`（C2 真实响应分布）
 > 本文中的 `[user-decided]` 已由用户确认；`[planned]` 为规划建议，实施时不得当作既有事实。
 
 ---
+
+## 0. 默认入口简化（2026-11-15，本轮确认）
+
+- `[user-decided]` 默认不再推荐选品计划。普通运营只需单选一个中文大类，系统提供可修改的售价、重量和候选数量默认值，点击“开始选品”。原 Slice A/B 的复杂计划页不再是默认入口。
+- `[user-decided]` 首版默认售价 25–400 元、重量不超过 500g、候选数量 20（可改 1–50）。只开放有中文证据且未禁售的一级类目，由系统展开可售叶子，不展示内部 ID。
+- `[user-decided]` 人民币售价按 FreeExchangeRateApi 的 `base=CNY` 汇率换算；每个任务获取一次并保存时间戳，失败、无效或超过两小时未更新时不启动，不使用写死或陈旧汇率。
+- `[user-decided]` 后台自动完成选品、候选入库、1688 找货和选源；防止重复启动，刷新恢复，失败从原任务 artifact 续跑，不重复已完成阶段。
+- `[user-decided]` 付费趋势、生图、上架与 on_sale 仍需后续明确确认。缺可靠规格时显示“需要补充规格”，不从标题猜测，其他候选继续。
+- `[user-decided]` 默认页与结果页只显示中文业务含义和下一步；内部状态码、字段名、版本号、原始英文 JSON 不展示，底层 artifact 契约保持不变。
+- 产品事实见 `PRODUCT.md`，领域语言见 `GLOSSARY.md`，实现前研究见 `docs/research/ozon-simple-selection-input.md`。
 
 ## 1. 背景与问题
 
