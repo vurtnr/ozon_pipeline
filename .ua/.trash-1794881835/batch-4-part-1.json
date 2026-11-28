@@ -1,0 +1,1116 @@
+{
+ "nodes": [
+  {
+   "id": "file:offer_detail.py",
+   "type": "file",
+   "name": "offer_detail.py",
+   "filePath": "offer_detail.py",
+   "summary": "1688 offer 详情抓取与解析：经 Moli 未登录只读抓取 Markdown 快照，从“包装信息”区段和 SKU 表格提取件重、尺寸与各 SKU 采购价，产出带证据留痕的 OfferDetailSnapshot；登录墙、占位符等预期内失败写入快照状态而不抛错。",
+   "tags": [
+    "1688",
+    "详情解析",
+    "markdown",
+    "快照",
+    "选品"
+   ],
+   "complexity": "complex",
+   "languageNotes": "用正则+行扫描解析 Markdown 而非 DOM 解析，依赖 1688 页面文案结构（如“包装信息 → 商品件重尺”），页面改版需同步 PARSER_VERSION。"
+  },
+  {
+   "id": "file:source_selection.py",
+   "type": "file",
+   "name": "source_selection.py",
+   "filePath": "source_selection.py",
+   "summary": "确定性选源规则（user-decided 2026-11-16）：在图搜相似度 ≥0.70 且单件起订（MOQ=1）的 offer 中取最低价，再用 offer 详情选最低价 SKU；无 VL 同一性闸、无文字搜降级，规格仅留痕不校验，失败用结构化 code 区分 sim 不足与无单件货源。",
+   "tags": [
+    "选源",
+    "定价规则",
+    "确定性",
+    "选品",
+    "验证"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "价格用 Decimal 而非 float 比较，避免浮点误差影响最低价决胜。"
+  },
+  {
+   "id": "file:sourcing_agent.py",
+   "type": "file",
+   "name": "sourcing_agent.py",
+   "filePath": "sourcing_agent.py",
+   "summary": "找货编排 agent：把 Ozon 爆款图喂给 1688 图搜/文字搜 skill（vendor/1688-product-find CLI），带全进程 1 QPS 节流、qwen-vl 同一性闸与文字搜降级链路，按 Run 目录以线程池并发产出 sourcing.json 货源报告；供 CLI 与 Web 编排调用。",
+   "tags": [
+    "找货",
+    "1688",
+    "图搜",
+    "agent",
+    "并发"
+   ],
+   "complexity": "complex",
+   "languageNotes": "threading.Lock+时间戳实现全进程 1 QPS 节流；ThreadPoolExecutor 商品间并发（SOURCING_WORKERS=4）、单商品内部串行。"
+  },
+  {
+   "id": "file:sync_to_db.py",
+   "type": "file",
+   "name": "sync_to_db.py",
+   "filePath": "sync_to_db.py",
+   "summary": "把找货 artifacts 幂等回填 pipeline.db：品级 Run 的 sync_run 用 source_selection 选源后仅推进 scored→sourced（no_source 记 dead），旧版 sync 将 candidates/specs/生图目录批量入库；选源快照不可变，且只处理同 run_id 商品。",
+   "tags": [
+    "入库",
+    "sqlite",
+    "选源",
+    "流水线",
+    "数据同步"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:tests/test_candidate_trace.py",
+   "type": "file",
+   "name": "test_candidate_trace.py",
+   "filePath": "tests/test_candidate_trace.py",
+   "summary": "候选链路端到端测试：验证硬过滤拒绝会落库留痕而不评分、文字搜保留同一性审计且供应商保持合格、缺图记录以及 VL 搜索返回 offer_checks 核查结构。",
+   "tags": [
+    "test",
+    "端到端",
+    "选品",
+    "留痕"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:offer_detail.py:OfferDetailSnapshot",
+   "type": "class",
+   "name": "OfferDetailSnapshot",
+   "filePath": "offer_detail.py",
+   "summary": "TypedDict 快照结构：offer_id、offer_url、抓取状态 status、issues 与 skus 列表，是详情解析对外的唯一数据契约。",
+   "tags": [
+    "data-model",
+    "typeddict",
+    "快照"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    13,
+    21
+   ]
+  },
+  {
+   "id": "function:offer_detail.py:_tables",
+   "type": "function",
+   "name": "_tables",
+   "filePath": "offer_detail.py",
+   "summary": "从 Markdown 逐行切出所有表格，返回 (标题, 表头, 行单元格) 三元组列表，供 SKU 与包装解析复用。",
+   "tags": [
+    "markdown",
+    "解析",
+    "表格"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    32,
+    53
+   ]
+  },
+  {
+   "id": "function:offer_detail.py:_package_section",
+   "type": "function",
+   "name": "_package_section",
+   "filePath": "offer_detail.py",
+   "summary": "定位“包装信息 → 商品件重尺”区段：容忍标题变形与层级差异，截取到下一个同级/二级标题为止。",
+   "tags": [
+    "markdown",
+    "区段定位",
+    "解析"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    56,
+    84
+   ]
+  },
+  {
+   "id": "function:offer_detail.py:_weight",
+   "type": "function",
+   "name": "_weight",
+   "filePath": "offer_detail.py",
+   "summary": "用正则从包装区段提取件重并归一化为克（kg/g 换算），同时保留原始文本作为证据。",
+   "tags": [
+    "正则",
+    "归一化",
+    "证据"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    87,
+    99
+   ]
+  },
+  {
+   "id": "function:offer_detail.py:_dimensions",
+   "type": "function",
+   "name": "_dimensions",
+   "filePath": "offer_detail.py",
+   "summary": "提取商品尺寸并解析长宽高数值，附带原始文本证据。",
+   "tags": [
+    "正则",
+    "尺寸",
+    "归一化"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    102,
+    120
+   ]
+  },
+  {
+   "id": "function:offer_detail.py:_skus",
+   "type": "function",
+   "name": "_skus",
+   "filePath": "offer_detail.py",
+   "summary": "合并所有 SKU 表与包装件重/尺，为每个 SKU 生成含采购价、规格与证据的字典，缺失与冲突写入 issues 而非丢弃。",
+   "tags": [
+    "sku",
+    "解析",
+    "证据"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    123,
+    156
+   ]
+  },
+  {
+   "id": "function:offer_detail.py:load_offer_detail",
+   "type": "function",
+   "name": "load_offer_detail",
+   "filePath": "offer_detail.py",
+   "summary": "抓取并解析一个 1688 offer：校验 URL、调用 Moli 只读抓取、组装 OfferDetailSnapshot；登录墙、超时、抓取失败等诊断全部写入 status/issues，不向调用方抛错。",
+   "tags": [
+    "抓取",
+    "快照",
+    "容错",
+    "入口"
+   ],
+   "complexity": "complex",
+   "lineRange": [
+    159,
+    252
+   ]
+  },
+  {
+   "id": "class:source_selection.py:SourceSelectionResult",
+   "type": "class",
+   "name": "SourceSelectionResult",
+   "filePath": "source_selection.py",
+   "summary": "TypedDict（total=False）选源结果：status/issues/offer_id/sku_id/offer_url/detail_snapshot 与 selection_evidence 留痕。",
+   "tags": [
+    "data-model",
+    "typeddict",
+    "选源"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    15,
+    22
+   ]
+  },
+  {
+   "id": "function:source_selection.py:select_source",
+   "type": "function",
+   "name": "select_source",
+   "filePath": "source_selection.py",
+   "summary": "确定性选源：过滤 sim<0.70 与非单件 MOQ 后取最低价 offer（平局按 offer_id），再经 offer 详情取最低价 SKU；详情失败降级图搜列表级锚点，全部证据写入 selection_evidence。",
+   "tags": [
+    "选源",
+    "定价规则",
+    "确定性"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    61,
+    107
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:run_skill",
+   "type": "function",
+   "name": "run_skill",
+   "filePath": "sourcing_agent.py",
+   "summary": "调用 vendor/1688-product-find CLI skill 并解析 JSON 输出：搜索类命令先过全进程节流，超时/解析失败返回带 markdown 的错误字典。",
+   "tags": [
+    "cli",
+    "skill",
+    "1688"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    54,
+    70
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:localize",
+   "type": "function",
+   "name": "localize",
+   "filePath": "sourcing_agent.py",
+   "summary": "把境外 URL 图片下载到本地临时目录（1688 网关抓境外 URL 不稳），文件已存在则直接复用。",
+   "tags": [
+    "下载",
+    "图片",
+    "缓存"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    73,
+    94
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:_supplier",
+   "type": "function",
+   "name": "_supplier",
+   "filePath": "sourcing_agent.py",
+   "summary": "把 skill 返回的供应商字段归一化为内部 dict：url、价格、similarity、sold_count、sku_id 等。",
+   "tags": [
+    "归一化",
+    "供应商",
+    "数据映射"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    104,
+    116
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:pick_suppliers",
+   "type": "function",
+   "name": "pick_suppliers",
+   "filePath": "sourcing_agent.py",
+   "summary": "按 sim≥min_sim 过滤供应商并取前 TOP_KEEP=5 个。",
+   "tags": [
+    "过滤",
+    "供应商",
+    "阈值"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    119,
+    124
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:search_trace",
+   "type": "function",
+   "name": "search_trace",
+   "filePath": "sourcing_agent.py",
+   "summary": "纯图搜模式（user-decided 2026-11-16）：无 VL、无同一性闸、无文字搜降级，保留全量 trace 供人工审阅。",
+   "tags": [
+    "图搜",
+    "1688",
+    "溯源"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    127,
+    145
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:search_one",
+   "type": "function",
+   "name": "search_one",
+   "filePath": "sourcing_agent.py",
+   "summary": "单张图的纯图搜封装：本地化后调 skill，返回归一化供应商列表与 raw_count。",
+   "tags": [
+    "图搜",
+    "封装",
+    "1688"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    148,
+    159
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:vl_same_product",
+   "type": "function",
+   "name": "vl_same_product",
+   "filePath": "sourcing_agent.py",
+   "summary": "同一性闸核心：qwen-vl 对拍 Ozon 主图/标题/描述与 1688 候选，清洗外部文本防提示注入，判定是否同一商品。",
+   "tags": [
+    "vl",
+    "同一性闸",
+    "对拍",
+    "安全"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    166,
+    202
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:identity_gate",
+   "type": "function",
+   "name": "identity_gate",
+   "filePath": "sourcing_agent.py",
+   "summary": "按相似度降序对候选逐一过 vl_same_product，最多查 max_checks=5 个，只保留第一个通过者并写审计记录。",
+   "tags": [
+    "同一性闸",
+    "vl",
+    "审计"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    205,
+    230
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:search_text",
+   "type": "function",
+   "name": "search_text",
+   "filePath": "sourcing_agent.py",
+   "summary": "中文关键词文字搜（图搜降级路径），可选对结果跑同一性闸，返回 offer_checks 审计。",
+   "tags": [
+    "文字搜",
+    "降级",
+    "1688"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    233,
+    266
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:vl_describe",
+   "type": "function",
+   "name": "vl_describe",
+   "filePath": "sourcing_agent.py",
+   "summary": "qwen3-vl-plus 识别 Ozon 主图，生成中文商品描述与采购关键词，供混合搜索使用。",
+   "tags": [
+    "vl",
+    "图片理解",
+    "关键词"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    269,
+    306
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:search_with_fallback",
+   "type": "function",
+   "name": "search_with_fallback",
+   "filePath": "sourcing_agent.py",
+   "summary": "图搜优先、sim 不过闸自动降级文字搜的组合策略；文字搜也失败则返回图搜原始结果。",
+   "tags": [
+    "降级",
+    "搜索策略"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    309,
+    323
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:search_vl",
+   "type": "function",
+   "name": "search_vl",
+   "filePath": "sourcing_agent.py",
+   "summary": "默认混合模式：VL 识别主图 → 图搜+文字描述双路检索，含同一性闸与 1688 节流，输出 vl_keyword/vl_description 留痕。",
+   "tags": [
+    "vl",
+    "混合搜索",
+    "同一性闸"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    326,
+    380
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:_run_tasks",
+   "type": "function",
+   "name": "_run_tasks",
+   "filePath": "sourcing_agent.py",
+   "summary": "批处理引擎：读任务文件、以 SOURCING_WORKERS=4 线程池并发处理商品（每商品独立临时目录），支持 --text/--vl/--auto/--raw 模式并把货源报告写入 Run 目录。",
+   "tags": [
+    "并发",
+    "批处理",
+    "线程池",
+    "run"
+   ],
+   "complexity": "complex",
+   "lineRange": [
+    383,
+    433
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:run",
+   "type": "function",
+   "name": "run",
+   "filePath": "sourcing_agent.py",
+   "summary": "品级 Run 的公共找货入口，供 Web 编排调用，不改全局 argv。",
+   "tags": [
+    "入口",
+    "编排",
+    "run"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    436,
+    439
+   ]
+  },
+  {
+   "id": "function:sourcing_agent.py:main",
+   "type": "function",
+   "name": "main",
+   "filePath": "sourcing_agent.py",
+   "summary": "CLI 入口：解析 --run/--limit/--text/--vl/--auto/--raw 参数并调度 _run_tasks。",
+   "tags": [
+    "cli",
+    "入口点",
+    "参数解析"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    442,
+    456
+   ]
+  },
+  {
+   "id": "function:sync_to_db.py:sync_run",
+   "type": "function",
+   "name": "sync_run",
+   "filePath": "sync_to_db.py",
+   "summary": "品级 Run 自动选源入库：读 sourcing.json，首次生成不可变 source-selection.json；selected 把货源证据写进 metrics 并推进 scored→sourced，no_source 记 dead；只处理同 run_id 商品，快照与结果不一致即报错。",
+   "tags": [
+    "入库",
+    "选源",
+    "状态推进",
+    "幂等"
+   ],
+   "complexity": "complex",
+   "lineRange": [
+    45,
+    126
+   ]
+  },
+  {
+   "id": "function:sync_to_db.py:sync",
+   "type": "function",
+   "name": "sync",
+   "filePath": "sync_to_db.py",
+   "summary": "旧版全量回填：把 candidates/specs/生图 artifacts 幂等写入 pipeline.db，处理 QUERY_ALIASES 同义合并与遗留图目录别名。",
+   "tags": [
+    "入库",
+    "回填",
+    "迁移"
+   ],
+   "complexity": "complex",
+   "lineRange": [
+    135,
+    273
+   ]
+  },
+  {
+   "id": "function:tests/test_candidate_trace.py:_record",
+   "type": "function",
+   "name": "_record",
+   "filePath": "tests/test_candidate_trace.py",
+   "summary": "测试辅助：构造并落库一条指定 ozon_id/sku 的 scored 商品记录。",
+   "tags": [
+    "测试辅助",
+    "工厂"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    14,
+    23
+   ]
+  },
+  {
+   "id": "function:tests/test_candidate_trace.py:test_run_persists_hard_filter_rejection_without_scoring",
+   "type": "function",
+   "name": "test_run_persists_hard_filter_rejection_without_scoring",
+   "filePath": "tests/test_candidate_trace.py",
+   "summary": "验证硬过滤拒绝的商品带原因落库为 dead 且不进入评分。",
+   "tags": [
+    "test",
+    "硬过滤",
+    "留痕"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    26,
+    47
+   ]
+  },
+  {
+   "id": "function:tests/test_candidate_trace.py:test_text_search_preserves_identity_audit_and_keeps_suppliers_qualified",
+   "type": "function",
+   "name": "test_text_search_preserves_identity_audit_and_keeps_suppliers_qualified",
+   "filePath": "tests/test_candidate_trace.py",
+   "summary": "验证文字搜路径保留同一性审计记录且供应商保持合格状态。",
+   "tags": [
+    "test",
+    "文字搜",
+    "审计"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    50,
+    70
+   ]
+  },
+  {
+   "id": "function:tests/test_candidate_trace.py:test_identity_gate_records_missing_image",
+   "type": "function",
+   "name": "test_identity_gate_records_missing_image",
+   "filePath": "tests/test_candidate_trace.py",
+   "summary": "验证无 Ozon 主图时同一性闸记录缺图事件。",
+   "tags": [
+    "test",
+    "同一性闸",
+    "缺图"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    73,
+    79
+   ]
+  },
+  {
+   "id": "function:tests/test_candidate_trace.py:test_vl_search_returns_identity_offer_checks",
+   "type": "function",
+   "name": "test_vl_search_returns_identity_offer_checks",
+   "filePath": "tests/test_candidate_trace.py",
+   "summary": "验证 VL 搜索结果携带 offer_checks 同一性核查结构。",
+   "tags": [
+    "test",
+    "vl",
+    "审计"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    82,
+    99
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:offer_detail.py",
+   "target": "class:offer_detail.py:OfferDetailSnapshot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_tables",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_package_section",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_weight",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_dimensions",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_skus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:load_offer_detail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "class:source_selection.py:SourceSelectionResult",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "function:source_selection.py:select_source",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run_skill",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:localize",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:_supplier",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:pick_suppliers",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_trace",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_one",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_same_product",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:identity_gate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_text",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_describe",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_with_fallback",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_vl",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:_run_tasks",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:main",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "function:sync_to_db.py:sync_run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "function:sync_to_db.py:sync",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "function:tests/test_candidate_trace.py:_record",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "function:tests/test_candidate_trace.py:test_run_persists_hard_filter_rejection_without_scoring",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "function:tests/test_candidate_trace.py:test_text_search_preserves_identity_audit_and_keeps_suppliers_qualified",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "function:tests/test_candidate_trace.py:test_identity_gate_records_missing_image",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "function:tests/test_candidate_trace.py:test_vl_search_returns_identity_offer_checks",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "file:offer_detail.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:config.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "file:source_selection.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "file:select_from_pool.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_candidate_trace.py",
+   "target": "file:sourcing_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "class:offer_detail.py:OfferDetailSnapshot",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:load_offer_detail",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "class:source_selection.py:SourceSelectionResult",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "function:source_selection.py:select_source",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run_skill",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:localize",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:pick_suppliers",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_trace",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_one",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_same_product",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:identity_gate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_text",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_describe",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_with_fallback",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_vl",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:main",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "function:sync_to_db.py:sync_run",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "function:sync_to_db.py:sync",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "file:tests/test_offer_detail.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "file:tests/test_source_selection.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "file:tests/test_sourcing_run.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_identity_gate.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_candidate_trace.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_sourcing_run.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sync_to_db.py",
+   "target": "file:tests/test_sourcing_run.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:source_selection.py:select_source",
+   "target": "function:offer_detail.py:load_offer_detail",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:sync_to_db.py:sync_run",
+   "target": "function:source_selection.py:select_source",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:sync_to_db.py:sync_run",
+   "target": "function:pipeline.py:conn",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:sync_to_db.py:sync_run",
+   "target": "function:pipeline.py:_migrate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+ {
+  "source": "file:pipeline.py",
+  "target": "file:tests/test_candidate_trace.py",
+  "type": "tested_by",
+  "direction": "forward",
+  "weight": 0.5
+ },
+ {
+  "source": "file:pipeline.py",
+  "target": "file:tests/test_sourcing_run.py",
+  "type": "tested_by",
+  "direction": "forward",
+  "weight": 0.5
+ },
+ {
+  "source": "file:select_from_pool.py",
+  "target": "file:tests/test_candidate_trace.py",
+  "type": "tested_by",
+  "direction": "forward",
+  "weight": 0.5
+},
+  {
+   "source": "function:sync_to_db.py:sync_run",
+   "target": "function:pipeline.py:_event",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

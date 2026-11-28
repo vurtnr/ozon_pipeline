@@ -1,0 +1,193 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "type": "document",
+      "name": "ozon-user-driven-selection-plan-review.md",
+      "filePath": "docs/research/ozon-user-driven-selection-plan-review.md",
+      "summary": "对 docs/ozon-user-driven-selection-workflow-plan.md 的架构、实现与成本审核笔记（2026-11-13）：结论为方向合理但需修正后实施，列出 8 项架构问题（Run 级状态、artifacts 隔离、后台执行进程、Worker 返回值、单活动 Run、真实闸门等）、修订后的最小模块接口、现有代码改造面，以及 Nexscope 数据、生图与其他模型服务的成本核算。",
+      "tags": ["研究笔记", "documentation", "架构审核", "选品", "成本评估"],
+      "complexity": "moderate",
+      "languageNotes": "内部审核文档，采用编号问题条目（A1-A8）加 Critical/High/Medium 分级的评审结构，并附源码依据章节。"
+    },
+    {
+      "id": "document:docs/research/sourcing-match-and-post-selection-flow.md",
+      "type": "document",
+      "name": "sourcing-match-and-post-selection-flow.md",
+      "filePath": "docs/research/sourcing-match-and-post-selection-flow.md",
+      "summary": "1688 货源匹配链路与选品后流程的只读调查笔记：梳理 similarity_score 来源与阈值（SIM_AUTO=0.90/SIM_REVIEW=0.80）、候选排序截断与同一性闸、匹配结果落盘文件、run_view.py 与 review_server.py 的人工入口，并记录 2026-11-15 top-1 契约落地与 2026-11-20 错误货源重新图搜的现行操作契约（POST /api/products/{pid}/source-search）。",
+      "tags": ["研究笔记", "documentation", "货源匹配", "1688", "选品流程"],
+      "complexity": "moderate",
+      "languageNotes": "使用 🟢 已实现 / 🔵 仅文档规划 / 🟡 部分实现 的标注体系，并以多次日期更新（2026-11-15/11-20）叠加调查快照与最新现状。"
+    },
+    {
+      "id": "document:docs/research/specs-nonblocking-fallback-feasibility.md",
+      "type": "document",
+      "name": "specs-nonblocking-fallback-feasibility.md",
+      "filePath": "docs/research/specs-nonblocking-fallback-feasibility.md",
+      "summary": "「规格失败不阻塞 + 兜底流程」的只读可行性研究笔记（2026-11-16），总结论为有条件可行：逐环节核实 source_selection.py 规格闸的最小改法、Seerfar characteristics 转中文与现行不猜测决策的冲突、1688 详情页抓取（offer_detail_not_ready 卡顿）及人工入口现状，并列出与现行决策的冲突清单与最小实现切片建议。",
+      "tags": ["研究笔记", "documentation", "可行性研究", "规格兜底", "1688"],
+      "complexity": "simple",
+      "languageNotes": "结论分级（可行/冲突/不确定）配合一手证据与「缺口/二手」标注，明确区分已核实事实与未验证推断。"
+    },
+    {
+      "id": "document:docs/research/v1-selection-to-listing-facts.md",
+      "type": "document",
+      "name": "v1-selection-to-listing-facts.md",
+      "filePath": "docs/research/v1-selection-to-listing-facts.md",
+      "summary": "v1 选品→图搜放行→审图补规格→API 上架全链路的只读事实清单（2026-11-16，零付费调用）：逐条带 file:line 记录同一性闸与 1688 图搜调用链、去除规格闸后 source_selection 的剩余逻辑、listing_worker 的真实 Ozon API 上架流程（/v3/product/import）、ozon_client 凭证与缓存、中间态步骤链与最小步骤序列，以及缺口清单。",
+      "tags": ["研究笔记", "documentation", "事实清单", "上架流程", "选品"],
+      "complexity": "simple",
+      "languageNotes": "每条事实均标注 file:line 出处并区分「事实/缺口」，是链路现状审计型的调研文档。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "target": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "target": "file:selection_runner.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "target": "file:image_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/sourcing-match-and-post-selection-flow.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/sourcing-match-and-post-selection-flow.md",
+      "target": "file:run_view.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/sourcing-match-and-post-selection-flow.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/specs-nonblocking-fallback-feasibility.md",
+      "target": "file:source_selection.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/specs-nonblocking-fallback-feasibility.md",
+      "target": "file:offer_detail.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/specs-nonblocking-fallback-feasibility.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "document:docs/research/specs-nonblocking-fallback-feasibility.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:source_selection.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:ozon_client.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:listing_edit.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:sync_to_db.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/v1-selection-to-listing-facts.md",
+      "target": "file:select_from_pool.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

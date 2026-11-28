@@ -1,0 +1,2330 @@
+{
+  "scriptCompleted": true,
+  "contentDigest": "a285f8f33041e318307f185899d11bf8a38db2bb244840f152a9c1a0f10e1d9a",
+  "files": [
+    {
+      "path": ".DS_Store",
+      "language": "unknown",
+      "sizeLines": 11,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/assemble-review.json",
+      "language": "json",
+      "sizeLines": 15,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/assembled-graph.json",
+      "language": "json",
+      "sizeLines": 12429,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-1-part-1.json",
+      "language": "json",
+      "sizeLines": 636,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-1-part-2.json",
+      "language": "json",
+      "sizeLines": 515,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-1-part-3.json",
+      "language": "json",
+      "sizeLines": 565,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-10.json",
+      "language": "json",
+      "sizeLines": 1159,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-2.json",
+      "language": "json",
+      "sizeLines": 664,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-3.json",
+      "language": "json",
+      "sizeLines": 1254,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-4-part-1.json",
+      "language": "json",
+      "sizeLines": 1115,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-4-part-2.json",
+      "language": "json",
+      "sizeLines": 1513,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-5.json",
+      "language": "json",
+      "sizeLines": 353,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-6.json",
+      "language": "json",
+      "sizeLines": 205,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-7.json",
+      "language": "json",
+      "sizeLines": 152,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-8.json",
+      "language": "json",
+      "sizeLines": 426,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batch-9.json",
+      "language": "json",
+      "sizeLines": 125,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/batches.json",
+      "language": "json",
+      "sizeLines": 2335,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/fingerprint-input.json",
+      "language": "json",
+      "sizeLines": 104,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/layers.json",
+      "language": "json",
+      "sizeLines": 150,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/review.json",
+      "language": "json",
+      "sizeLines": 27,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/assemble-graph.cjs",
+      "language": "javascript",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/build-layer-inputs.cjs",
+      "language": "javascript",
+      "sizeLines": 17,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/check-batches.cjs",
+      "language": "javascript",
+      "sizeLines": 26,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/layers-input.json",
+      "language": "json",
+      "sizeLines": 3123,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/merge-out.txt",
+      "language": "txt",
+      "sizeLines": 0,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/merge-report.txt",
+      "language": "txt",
+      "sizeLines": 34,
+      "fileCategory": "docs"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/run-extract.cjs",
+      "language": "javascript",
+      "sizeLines": 20,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/tour-input.json",
+      "language": "json",
+      "sizeLines": 1995,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-arch-analyze.js",
+      "language": "javascript",
+      "sizeLines": 219,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-arch-results.json",
+      "language": "json",
+      "sizeLines": 403,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-1.json",
+      "language": "json",
+      "sizeLines": 146,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-10.json",
+      "language": "json",
+      "sizeLines": 94,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-2.json",
+      "language": "json",
+      "sizeLines": 121,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-3.json",
+      "language": "json",
+      "sizeLines": 86,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-4.json",
+      "language": "json",
+      "sizeLines": 91,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-5.json",
+      "language": "json",
+      "sizeLines": 40,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-6.json",
+      "language": "json",
+      "sizeLines": 62,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-7.json",
+      "language": "json",
+      "sizeLines": 41,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-8.json",
+      "language": "json",
+      "sizeLines": 146,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-analyzer-input-9.json",
+      "language": "json",
+      "sizeLines": 48,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-1.json",
+      "language": "json",
+      "sizeLines": 11646,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-10.json",
+      "language": "json",
+      "sizeLines": 2400,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-2.json",
+      "language": "json",
+      "sizeLines": 5031,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-3.json",
+      "language": "json",
+      "sizeLines": 4518,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-4.json",
+      "language": "json",
+      "sizeLines": 6812,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-5.json",
+      "language": "json",
+      "sizeLines": 1038,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-6.json",
+      "language": "json",
+      "sizeLines": 220,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-7.json",
+      "language": "json",
+      "sizeLines": 146,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-8.json",
+      "language": "json",
+      "sizeLines": 38,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-file-extract-results-9.json",
+      "language": "json",
+      "sizeLines": 219,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-import-map-input.json",
+      "language": "json",
+      "sizeLines": 499,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-import-map-output.json",
+      "language": "json",
+      "sizeLines": 231,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-inline-validate.cjs",
+      "language": "javascript",
+      "sizeLines": 58,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-scan-files.json",
+      "language": "json",
+      "sizeLines": 665,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-tour-analyze.js",
+      "language": "javascript",
+      "sizeLines": 116,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/ua-tour-results.json",
+      "language": "json",
+      "sizeLines": 1205,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tmp/write-batches-6-9.cjs",
+      "language": "javascript",
+      "sizeLines": 103,
+      "fileCategory": "code"
+    },
+    {
+      "path": ".ua/.trash-1794881835/tour.json",
+      "language": "json",
+      "sizeLines": 81,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/config.json",
+      "language": "json",
+      "sizeLines": 2,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/fingerprints.json",
+      "language": "json",
+      "sizeLines": 8193,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/intermediate/scan-result.json",
+      "language": "json",
+      "sizeLines": 852,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/knowledge-graph.json",
+      "language": "json",
+      "sizeLines": 12429,
+      "fileCategory": "config"
+    },
+    {
+      "path": ".ua/meta.json",
+      "language": "json",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    },
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 1,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "language": "markdown",
+      "sizeLines": 133,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "PRODUCT.md",
+      "language": "markdown",
+      "sizeLines": 54,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "sizeLines": 1,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "ROADMAP.md",
+      "language": "markdown",
+      "sizeLines": 103,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "build_whitelist.py",
+      "language": "python",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
+      "path": "category_tree.py",
+      "language": "python",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "config.py",
+      "language": "python",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "content_agent.py",
+      "language": "python",
+      "sizeLines": 494,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/.DS_Store",
+      "language": "unknown",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/attr-cache/17028912_91418.json",
+      "language": "json",
+      "sizeLines": 455,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039623_91617.json",
+      "language": "json",
+      "sizeLines": 576,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039624_91683.json",
+      "language": "json",
+      "sizeLines": 510,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039624_91687.json",
+      "language": "json",
+      "sizeLines": 422,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039627_94981.json",
+      "language": "json",
+      "sizeLines": 444,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039629_94740.json",
+      "language": "json",
+      "sizeLines": 444,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039635_91456.json",
+      "language": "json",
+      "sizeLines": 554,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039638_970692078.json",
+      "language": "json",
+      "sizeLines": 400,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/17039641_91490.json",
+      "language": "json",
+      "sizeLines": 367,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_17039623_91617_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_17039624_91683_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_17039624_91687_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_17039627_94981_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_17039635_91456_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_17039641_91490_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_1_2_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/attr-cache/values_200_300_10096.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/categories-leaf.json",
+      "language": "json",
+      "sizeLines": 51542,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/category-tree-ru.json",
+      "language": "json",
+      "sizeLines": 0,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/ozon-commission.json",
+      "language": "json",
+      "sizeLines": 5433,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/ozon-logistics.json",
+      "language": "json",
+      "sizeLines": 865,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-071919-695322/selection-input.json",
+      "language": "json",
+      "sizeLines": 7383,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-071919-695322/selection-log.jsonl",
+      "language": "jsonl",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261117-071919-695322/selection-status.json",
+      "language": "json",
+      "sizeLines": 6,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-071959-159546/selection-input.json",
+      "language": "json",
+      "sizeLines": 7383,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-071959-159546/selection-log.jsonl",
+      "language": "jsonl",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261117-071959-159546/selection-status.json",
+      "language": "json",
+      "sizeLines": 6,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/.DS_Store",
+      "language": "unknown",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-image-search-20261118-104348/5969028582.json",
+      "language": "json",
+      "sizeLines": 415,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-image-search-20261118-104348/5998204109.json",
+      "language": "json",
+      "sizeLines": 496,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-image-search-20261118-104348/6021811600.json",
+      "language": "json",
+      "sizeLines": 499,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-image-search-20261118-104348/selection-to-sourcing.html",
+      "language": "html",
+      "sizeLines": 3262,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-image-search-20261118-104348/sku-verification.json",
+      "language": "json",
+      "sizeLines": 421,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-image-search-20261118-104348/supplier-inquiries.md",
+      "language": "markdown",
+      "sizeLines": 32,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/byte-search-attempt-20261118.json",
+      "language": "json",
+      "sizeLines": 14,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/candidates.json",
+      "language": "json",
+      "sizeLines": 54342,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/image-search-tasks.json",
+      "language": "json",
+      "sizeLines": 101,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/image-search-trace/5969028582.json",
+      "language": "json",
+      "sizeLines": 500,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/image-search-trace/5998204109.json",
+      "language": "json",
+      "sizeLines": 496,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/image-search-trace/6021811600.json",
+      "language": "json",
+      "sizeLines": 509,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/selection-input.json",
+      "language": "json",
+      "sizeLines": 7381,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/selection-log.jsonl",
+      "language": "jsonl",
+      "sizeLines": 7,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/selection-status.json",
+      "language": "json",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/shortlist.md",
+      "language": "markdown",
+      "sizeLines": 25,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/source-selection.json",
+      "language": "json",
+      "sizeLines": 91,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/sourcing-approved.json",
+      "language": "json",
+      "sizeLines": 16,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261117-171350-557712/sourcing.json",
+      "language": "json",
+      "sizeLines": 391,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-093758-210356/selection-input.json",
+      "language": "json",
+      "sizeLines": 7383,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-093758-210356/selection-log.jsonl",
+      "language": "jsonl",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261120-093758-210356/selection-status.json",
+      "language": "json",
+      "sizeLines": 6,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/candidates.json",
+      "language": "json",
+      "sizeLines": 55299,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-tasks.json",
+      "language": "json",
+      "sizeLines": 151,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/2372089507.json",
+      "language": "json",
+      "sizeLines": 459,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/3788267755.json",
+      "language": "json",
+      "sizeLines": 461,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/4816666408.json",
+      "language": "json",
+      "sizeLines": 488,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/5846305397.json",
+      "language": "json",
+      "sizeLines": 513,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/5846925539.json",
+      "language": "json",
+      "sizeLines": 504,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/5850684373.json",
+      "language": "json",
+      "sizeLines": 333,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/5910518687.json",
+      "language": "json",
+      "sizeLines": 375,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/5998676943.json",
+      "language": "json",
+      "sizeLines": 503,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/6017164062.json",
+      "language": "json",
+      "sizeLines": 495,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/image-search-trace/6080721584.json",
+      "language": "json",
+      "sizeLines": 519,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/selection-input.json",
+      "language": "json",
+      "sizeLines": 7383,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/selection-log.jsonl",
+      "language": "jsonl",
+      "sizeLines": 10,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/selection-status.json",
+      "language": "json",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/shortlist.md",
+      "language": "markdown",
+      "sizeLines": 35,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/source-selection.json",
+      "language": "json",
+      "sizeLines": 301,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/sourcing-approved.json",
+      "language": "json",
+      "sizeLines": 51,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-100635-364012/sourcing.json",
+      "language": "json",
+      "sizeLines": 1301,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/candidates.json",
+      "language": "json",
+      "sizeLines": 54135,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/image-search-tasks.json",
+      "language": "json",
+      "sizeLines": 101,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/image-search-trace/5735952974.json",
+      "language": "json",
+      "sizeLines": 501,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/image-search-trace/5925438263.json",
+      "language": "json",
+      "sizeLines": 464,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/selection-input.json",
+      "language": "json",
+      "sizeLines": 7381,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/selection-log.jsonl",
+      "language": "jsonl",
+      "sizeLines": 6,
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/selection-status.json",
+      "language": "json",
+      "sizeLines": 5,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/shortlist.md",
+      "language": "markdown",
+      "sizeLines": 25,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/source-selection.json",
+      "language": "json",
+      "sizeLines": 36,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/sourcing-approved.json",
+      "language": "json",
+      "sizeLines": 11,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/runs/run-20261120-182223-443116/sourcing.json",
+      "language": "json",
+      "sizeLines": 263,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/selection-whitelist.json",
+      "language": "json",
+      "sizeLines": 6161,
+      "fileCategory": "config"
+    },
+    {
+      "path": "dimensions.py",
+      "language": "python",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "docs/.DS_Store",
+      "language": "unknown",
+      "sizeLines": 3,
+      "fileCategory": "code"
+    },
+    {
+      "path": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "language": "markdown",
+      "sizeLines": 19,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "language": "markdown",
+      "sizeLines": 30,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-11-ozon-listing-editor.md",
+      "language": "markdown",
+      "sizeLines": 74,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-14-ozon-slice-c4-c5-run-view.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-c6-offer-detail.md",
+      "language": "markdown",
+      "sizeLines": 53,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-c7-run-wiring.md",
+      "language": "markdown",
+      "sizeLines": 44,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-c7-source-selection.md",
+      "language": "markdown",
+      "sizeLines": 58,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-selection-observability.md",
+      "language": "markdown",
+      "sizeLines": 40,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-simple-selection-entry.md",
+      "language": "markdown",
+      "sizeLines": 46,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-simple-selection-manual-test.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md",
+      "language": "markdown",
+      "sizeLines": 87,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-status-and-c6-next.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-429-rate-limit-backoff.md",
+      "language": "markdown",
+      "sizeLines": 23,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-9card-vivid-replacement.md",
+      "language": "markdown",
+      "sizeLines": 61,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-credit-fuse-and-actionable-errors.md",
+      "language": "markdown",
+      "sizeLines": 35,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-hot-selection-flow.md",
+      "language": "markdown",
+      "sizeLines": 63,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md",
+      "language": "markdown",
+      "sizeLines": 55,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-test-calm-pivot-umbrella.md",
+      "language": "markdown",
+      "sizeLines": 47,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-test-reset-cap500.md",
+      "language": "markdown",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-packy-image-pivot-grilling.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md",
+      "language": "markdown",
+      "sizeLines": 62,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-qwen-v2-prompts-implementation.md",
+      "language": "markdown",
+      "sizeLines": 51,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "language": "markdown",
+      "sizeLines": 72,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "language": "markdown",
+      "sizeLines": 70,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "language": "markdown",
+      "sizeLines": 56,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "language": "markdown",
+      "sizeLines": 54,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/m.docx",
+      "language": "docx",
+      "sizeLines": 157,
+      "fileCategory": "code"
+    },
+    {
+      "path": "docs/ozon-harness-execution-plan.md",
+      "language": "markdown",
+      "sizeLines": 582,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/ozon-user-driven-selection-workflow-plan.md",
+      "language": "markdown",
+      "sizeLines": 509,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/1688-moli-6021811600-detail-review.md",
+      "language": "markdown",
+      "sizeLines": 80,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/1688-real-dimensions.md",
+      "language": "markdown",
+      "sizeLines": 76,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/1688-vl-qps-limits.md",
+      "language": "markdown",
+      "sizeLines": 185,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/2026-11-17-ozon-ux-unification-audit.md",
+      "language": "markdown",
+      "sizeLines": 232,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/nexscope-free-alternatives.md",
+      "language": "markdown",
+      "sizeLines": 55,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/no-source-specs-and-next-step-wiring.md",
+      "language": "markdown",
+      "sizeLines": 135,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-1688-browser-sourcing-feasibility.md",
+      "language": "markdown",
+      "sizeLines": 115,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-architecture-assessment.md",
+      "language": "markdown",
+      "sizeLines": 311,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-github-frameworks.md",
+      "language": "markdown",
+      "sizeLines": 123,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-harness-deep-research.md",
+      "language": "markdown",
+      "sizeLines": 394,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-memory-architecture.md",
+      "language": "markdown",
+      "sizeLines": 197,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-api-key-switch-403-analysis.md",
+      "language": "markdown",
+      "sizeLines": 167,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-category-product-discovery.md",
+      "language": "markdown",
+      "sizeLines": 172,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-category-top-level-mapping.md",
+      "language": "markdown",
+      "sizeLines": 64,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-comfyui-image-integration.md",
+      "language": "markdown",
+      "sizeLines": 265,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-commission-rules.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-cover-emotion-v4.md",
+      "language": "markdown",
+      "sizeLines": 99,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-deepseek-harness-migration-feasibility-plan.md",
+      "language": "markdown",
+      "sizeLines": 472,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-first-principles-review.md",
+      "language": "markdown",
+      "sizeLines": 244,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-image-9card-style-replacement.md",
+      "language": "markdown",
+      "sizeLines": 194,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-image-set-hot-logic.md",
+      "language": "markdown",
+      "sizeLines": 69,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-linkpix-skills-techniques.md",
+      "language": "markdown",
+      "sizeLines": 158,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-listing-api.md",
+      "language": "markdown",
+      "sizeLines": 67,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-next-step-priority.md",
+      "language": "markdown",
+      "sizeLines": 78,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-official-image-rules.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-packy-vs-seedream-pilot.md",
+      "language": "markdown",
+      "sizeLines": 44,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-postgres-langmem-harness.md",
+      "language": "markdown",
+      "sizeLines": 187,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-pricing-formula.md",
+      "language": "markdown",
+      "sizeLines": 64,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-product-import-field-spec.md",
+      "language": "markdown",
+      "sizeLines": 136,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "language": "markdown",
+      "sizeLines": 132,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "language": "markdown",
+      "sizeLines": 209,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+      "language": "markdown",
+      "sizeLines": 147,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-agent-architecture-research.md",
+      "language": "markdown",
+      "sizeLines": 227,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-browser-agent.md",
+      "language": "markdown",
+      "sizeLines": 202,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-hot-product-analysis.md",
+      "language": "markdown",
+      "sizeLines": 152,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-market-20261113-analysis.md",
+      "language": "markdown",
+      "sizeLines": 179,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-response-distribution.md",
+      "language": "markdown",
+      "sizeLines": 48,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seller-form-alignment.md",
+      "language": "markdown",
+      "sizeLines": 52,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-simple-selection-input.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-sourcing-alternatives.md",
+      "language": "markdown",
+      "sizeLines": 176,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-user-driven-selection-plan-review.md",
+      "language": "markdown",
+      "sizeLines": 269,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/sourcing-match-and-post-selection-flow.md",
+      "language": "markdown",
+      "sizeLines": 121,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/specs-nonblocking-fallback-feasibility.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/v1-selection-to-listing-facts.md",
+      "language": "markdown",
+      "sizeLines": 67,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "image_worker.py",
+      "language": "python",
+      "sizeLines": 382,
+      "fileCategory": "code"
+    },
+    {
+      "path": "imaging_queue.py",
+      "language": "python",
+      "sizeLines": 317,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_edit.py",
+      "language": "python",
+      "sizeLines": 191,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_form.py",
+      "language": "python",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_view.py",
+      "language": "python",
+      "sizeLines": 490,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_worker.py",
+      "language": "python",
+      "sizeLines": 541,
+      "fileCategory": "code"
+    },
+    {
+      "path": "offer_detail.py",
+      "language": "python",
+      "sizeLines": 252,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ozon_client.py",
+      "language": "python",
+      "sizeLines": 198,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pipeline.db",
+      "language": "db",
+      "sizeLines": 0,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pipeline.html",
+      "language": "html",
+      "sizeLines": 395,
+      "fileCategory": "markup"
+    },
+    {
+      "path": "pipeline.py",
+      "language": "python",
+      "sizeLines": 237,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pricing.py",
+      "language": "python",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/card1_cover_vivid.txt",
+      "language": "txt",
+      "sizeLines": 11,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card2_scene.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card3_structure.txt",
+      "language": "txt",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card4_specs.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card5_detail_triplet.txt",
+      "language": "txt",
+      "sizeLines": 5,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card6_closing_collage.txt",
+      "language": "txt",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card7_multi_angle.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card8_colors.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card9_kit.txt",
+      "language": "txt",
+      "sizeLines": 9,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/main_cover_packy_v1.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot1_cover_hook_v3.txt",
+      "language": "txt",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot1_payoff_v4.txt",
+      "language": "txt",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot2_white_bg_v1.txt",
+      "language": "txt",
+      "sizeLines": 2,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot3_arguments_v3.txt",
+      "language": "txt",
+      "sizeLines": 12,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot4_usage_v3.txt",
+      "language": "txt",
+      "sizeLines": 9,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot5_scene_v3.txt",
+      "language": "txt",
+      "sizeLines": 9,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot6_detail_v3.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot7_size_v3.txt",
+      "language": "txt",
+      "sizeLines": 9,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot8_scenarios_v3.txt",
+      "language": "txt",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_other_qwen_v1.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_scene_qwen_v1.txt",
+      "language": "txt",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_size_qwen_v1.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/style_ref/detail_strips_v1.webp",
+      "language": "webp",
+      "sizeLines": 345,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/style_ref/main_headline_v1.webp",
+      "language": "webp",
+      "sizeLines": 321,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/style_ref/scenarios_circle_v1.webp",
+      "language": "webp",
+      "sizeLines": 301,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/style_ref/selling_point_v1.webp",
+      "language": "webp",
+      "sizeLines": 269,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/style_ref/size_arrows_v1.webp",
+      "language": "webp",
+      "sizeLines": 261,
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/style_ref/usage_grid_v1.webp",
+      "language": "webp",
+      "sizeLines": 369,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ranking.py",
+      "language": "python",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
+      "path": "review_server.py",
+      "language": "python",
+      "sizeLines": 1636,
+      "fileCategory": "code"
+    },
+    {
+      "path": "rich_content.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_view.py",
+      "language": "python",
+      "sizeLines": 656,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seeds.txt",
+      "language": "txt",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "seerfar_client.py",
+      "language": "python",
+      "sizeLines": 175,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "select_from_pool.py",
+      "language": "python",
+      "sizeLines": 231,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_input.py",
+      "language": "python",
+      "sizeLines": 129,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_policy.py",
+      "language": "python",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_runner.py",
+      "language": "python",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_view.py",
+      "language": "python",
+      "sizeLines": 348,
+      "fileCategory": "code"
+    },
+    {
+      "path": "source_research.py",
+      "language": "python",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "source_selection.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sourcing_agent.py",
+      "language": "python",
+      "sizeLines": 472,
+      "fileCategory": "code"
+    },
+    {
+      "path": "spec_normalization.py",
+      "language": "python",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "style_optimizer.py",
+      "language": "python",
+      "sizeLines": 67,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sync_to_db.py",
+      "language": "python",
+      "sizeLines": 282,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_login.md",
+      "language": "markdown",
+      "sizeLines": 3,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_missing.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_mixed.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "language": "markdown",
+      "sizeLines": 20,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "language": "markdown",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/test_candidate_trace.py",
+      "language": "python",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_config_startup.py",
+      "language": "python",
+      "sizeLines": 51,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_identity_gate.py",
+      "language": "python",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_image_progress_http.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_image_search_query.py",
+      "language": "python",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_imaging_progress.py",
+      "language": "python",
+      "sizeLines": 154,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_imaging_queue.py",
+      "language": "python",
+      "sizeLines": 366,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_batch.py",
+      "language": "python",
+      "sizeLines": 389,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_batch_http.py",
+      "language": "python",
+      "sizeLines": 85,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_edit.py",
+      "language": "python",
+      "sizeLines": 343,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_publish.py",
+      "language": "python",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_receipt_errors.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_status.py",
+      "language": "python",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_worker.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_offer_detail.py",
+      "language": "python",
+      "sizeLines": 225,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ozon_client.py",
+      "language": "python",
+      "sizeLines": 194,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_content.py",
+      "language": "python",
+      "sizeLines": 155,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_image.py",
+      "language": "python",
+      "sizeLines": 246,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_qwen_v2.py",
+      "language": "python",
+      "sizeLines": 247,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ranking.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_attribute_failure.py",
+      "language": "python",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_copy_http.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_copy_model.py",
+      "language": "python",
+      "sizeLines": 236,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_pricing.py",
+      "language": "python",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_rich_content.py",
+      "language": "python",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_run_view.py",
+      "language": "python",
+      "sizeLines": 774,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_client.py",
+      "language": "python",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_select_from_pool.py",
+      "language": "python",
+      "sizeLines": 186,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_flow.py",
+      "language": "python",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_input.py",
+      "language": "python",
+      "sizeLines": 112,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_observability.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_policy.py",
+      "language": "python",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_runner.py",
+      "language": "python",
+      "sizeLines": 331,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_web.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_source_research.py",
+      "language": "python",
+      "sizeLines": 189,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_source_selection.py",
+      "language": "python",
+      "sizeLines": 294,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_sourcing_run.py",
+      "language": "python",
+      "sizeLines": 517,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_spec_normalization.py",
+      "language": "python",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_whitelist.py",
+      "language": "python",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "text_overlay.py",
+      "language": "python",
+      "sizeLines": 314,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ui-sketch.html",
+      "language": "html",
+      "sizeLines": 316,
+      "fileCategory": "markup"
+    }
+  ],
+  "totalFiles": 337,
+  "filteredByIgnore": 7,
+  "estimatedComplexity": "large",
+  "failures": [
+    {
+      "path": ".ua/.trash-1794487684/assemble-review.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/assemble-review.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/assembled-graph.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/assembled-graph.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-1.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-1.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-2-part-1.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-2-part-1.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-2-part-2.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-2-part-2.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-3.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-3.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-4.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-4.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-5.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-5.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-6.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-6.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-7.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-7.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-8.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-8.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batch-9.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batch-9.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/batches.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/batches.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/fingerprint-input.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/fingerprint-input.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/layers.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/layers.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/review.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/review.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-1.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-1.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-2.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-2.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-3.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-3.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-4.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-4.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-5.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-5.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-6.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-6.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-7.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-7.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-8.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-8.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-analyzer-input-9.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-analyzer-input-9.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-1.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-1.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-2.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-2.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-3.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-3.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-4.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-4.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-5.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-5.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-6.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-6.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-7.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-7.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-8.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-8.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-file-extract-results-9.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-file-extract-results-9.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-import-map-input.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-import-map-input.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-import-map-output.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-import-map-output.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-inline-validate.cjs",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-inline-validate.cjs'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-scan-files.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-scan-files.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-tour-analyze.js",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-tour-analyze.js'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-tour-input.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-tour-input.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tmp/ua-tour-results.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tmp/ua-tour-results.json'"
+    },
+    {
+      "path": ".ua/.trash-1794487684/tour.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/.trash-1794487684/tour.json'"
+    },
+    {
+      "path": "data/attr-cache/17028714_594158428.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/attr-cache/17028714_594158428.json'"
+    },
+    {
+      "path": "data/candidates-2026-11-10.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/candidates-2026-11-10.json'"
+    },
+    {
+      "path": "data/image-search-tasks-2026-11-10.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/image-search-tasks-2026-11-10.json'"
+    },
+    {
+      "path": "data/poc/productReport-20261113-234929.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/poc/productReport-20261113-234929.json'"
+    },
+    {
+      "path": "data/poc/quota-after-20261113-234929.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/poc/quota-after-20261113-234929.json'"
+    },
+    {
+      "path": "data/poc/quota-before-20261113-234929.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/poc/quota-before-20261113-234929.json'"
+    },
+    {
+      "path": "data/runs/run-20261114-101626/candidates.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/runs/run-20261114-101626/candidates.json'"
+    },
+    {
+      "path": "data/runs/run-20261114-101626/image-search-tasks.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/runs/run-20261114-101626/image-search-tasks.json'"
+    },
+    {
+      "path": "data/runs/run-20261114-101626/shortlist.md",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/runs/run-20261114-101626/shortlist.md'"
+    },
+    {
+      "path": "data/runs/run-20261114-101626/sourcing-approved.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/runs/run-20261114-101626/sourcing-approved.json'"
+    },
+    {
+      "path": "data/sourcing-2026-11-10.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/sourcing-2026-11-10.json'"
+    },
+    {
+      "path": "data/specs/дозатор_для_жидкого_мыла.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/specs/дозатор_для_жидкого_мыла.json'"
+    },
+    {
+      "path": "data/specs/органайзер_для_столовых_приборов_в_ящик.json",
+      "stage": "file-lstat",
+      "message": "ENOENT: no such file or directory, lstat '/Users/jiaoyumin/ozon-workflow/ozon-pipeline/data/specs/органайзер_для_столовых_приборов_в_ящик.json'"
+    }
+  ],
+  "stats": {
+    "filesScanned": 337,
+    "byCategory": {
+      "code": 100,
+      "config": 121,
+      "docs": 113,
+      "markup": 3
+    },
+    "byLanguage": {
+      "unknown": 4,
+      "json": 121,
+      "javascript": 8,
+      "txt": 25,
+      "markdown": 88,
+      "python": 74,
+      "jsonl": 6,
+      "html": 3,
+      "docx": 1,
+      "db": 1,
+      "webp": 6
+    }
+  }
+}

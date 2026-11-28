@@ -1,0 +1,6 @@
+{"state": "running", "message": "正在准备选品", "updated_at": "2026-11-28T08:45:13"}
+{"state": "running", "message": "正在分析商品", "updated_at": "2026-11-28T08:45:13"}
+{"state": "awaiting_selection", "message": "热销榜单已生成，请挑选需要找货的商品", "updated_at": "2026-11-28T08:45:16"}
+{"state": "running", "message": "正在匹配货源", "updated_at": "2026-11-28T08:46:34"}
+{"state": "running", "message": "正在匹配货源", "updated_at": "2026-11-28T08:46:34"}
+{"state": "succeeded", "message": "找货已结束，请查看货源结果", "updated_at": "2026-11-28T08:46:59"}

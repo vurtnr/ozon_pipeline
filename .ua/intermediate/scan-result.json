@@ -1,36 +1,33 @@
 {
   "name": "ozon_pipeline",
-  "description": "面向 Ozon 跨境电商的自动化流水线：选品（sourcing）→ 定价 → 图文 listing 生成（8-slot 图片 + 文案）→ 本地图审台审核 → 同步发布，SQLite 作为唯一事实源。",
+  "description": "ozon_pipeline 是一个基于 Python 的 Ozon 电商平台商品运营管线项目，涵盖选品（sourcing）、listing 生成与编辑、图片处理、人工审核服务器等环节。 注意：本项目源文件超过 100 个；建议将分析范围限定到某个子目录以获得更快的结果。",
   "languages": [
+    "docx",
     "html",
     "json",
     "markdown",
     "python",
     "txt",
-    "unknown",
     "webp"
   ],
-  "frameworks": [
-    "Pillow",
-    "pytest"
-  ],
+  "frameworks": [],
   "files": [
     {
-      "path": ".DS_Store",
-      "language": "unknown",
-      "sizeLines": 31,
-      "fileCategory": "code"
-    },
-    {
-      "path": ".ua/config.json",
-      "language": "json",
-      "sizeLines": 2,
-      "fileCategory": "config"
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "sizeLines": 1,
+      "fileCategory": "docs"
     },
     {
       "path": "GLOSSARY.md",
       "language": "markdown",
-      "sizeLines": 57,
+      "sizeLines": 133,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "PRODUCT.md",
+      "language": "markdown",
+      "sizeLines": 54,
       "fileCategory": "docs"
     },
     {
@@ -46,6 +43,12 @@
       "fileCategory": "docs"
     },
     {
+      "path": "build_whitelist.py",
+      "language": "python",
+      "sizeLines": 65,
+      "fileCategory": "code"
+    },
+    {
       "path": "category_tree.py",
       "language": "python",
       "sizeLines": 67,
@@ -54,50 +57,14 @@
     {
       "path": "config.py",
       "language": "python",
-      "sizeLines": 22,
+      "sizeLines": 27,
       "fileCategory": "code"
     },
     {
       "path": "content_agent.py",
       "language": "python",
-      "sizeLines": 194,
+      "sizeLines": 494,
       "fileCategory": "code"
-    },
-    {
-      "path": "data/.DS_Store",
-      "language": "unknown",
-      "sizeLines": 0,
-      "fileCategory": "code"
-    },
-    {
-      "path": "data/attr-cache/17028714_594158428.json",
-      "language": "json",
-      "sizeLines": 344,
-      "fileCategory": "config"
-    },
-    {
-      "path": "data/candidates-2026-11-10.json",
-      "language": "json",
-      "sizeLines": 160,
-      "fileCategory": "config"
-    },
-    {
-      "path": "data/categories-leaf.json",
-      "language": "json",
-      "sizeLines": 51542,
-      "fileCategory": "config"
-    },
-    {
-      "path": "data/category-tree-ru.json",
-      "language": "json",
-      "sizeLines": 0,
-      "fileCategory": "config"
-    },
-    {
-      "path": "data/image-search-tasks-2026-11-10.json",
-      "language": "json",
-      "sizeLines": 76,
-      "fileCategory": "config"
     },
     {
       "path": "data/ozon-commission.json",
@@ -112,21 +79,9 @@
       "fileCategory": "config"
     },
     {
-      "path": "data/sourcing-2026-11-10.json",
+      "path": "data/selection-whitelist.json",
       "language": "json",
-      "sizeLines": 285,
-      "fileCategory": "config"
-    },
-    {
-      "path": "data/specs/дозатор_для_жидкого_мыла.json",
-      "language": "json",
-      "sizeLines": 79,
-      "fileCategory": "config"
-    },
-    {
-      "path": "data/specs/органайзер_для_столовых_приборов_в_ящик.json",
-      "language": "json",
-      "sizeLines": 169,
+      "sizeLines": 6161,
       "fileCategory": "config"
     },
     {
@@ -136,9 +91,189 @@
       "fileCategory": "code"
     },
     {
+      "path": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "language": "markdown",
+      "sizeLines": 19,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "language": "markdown",
+      "sizeLines": 30,
+      "fileCategory": "docs"
+    },
+    {
       "path": "docs/handoffs/2026-11-11-ozon-listing-editor.md",
       "language": "markdown",
       "sizeLines": 74,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-14-ozon-slice-c4-c5-run-view.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-c6-offer-detail.md",
+      "language": "markdown",
+      "sizeLines": 53,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-c7-run-wiring.md",
+      "language": "markdown",
+      "sizeLines": 44,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-c7-source-selection.md",
+      "language": "markdown",
+      "sizeLines": 58,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-selection-observability.md",
+      "language": "markdown",
+      "sizeLines": 40,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-simple-selection-entry.md",
+      "language": "markdown",
+      "sizeLines": 46,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-simple-selection-manual-test.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md",
+      "language": "markdown",
+      "sizeLines": 87,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-15-ozon-status-and-c6-next.md",
+      "language": "markdown",
+      "sizeLines": 45,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-429-rate-limit-backoff.md",
+      "language": "markdown",
+      "sizeLines": 23,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-9card-vivid-replacement.md",
+      "language": "markdown",
+      "sizeLines": 61,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-credit-fuse-and-actionable-errors.md",
+      "language": "markdown",
+      "sizeLines": 35,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-hot-selection-flow.md",
+      "language": "markdown",
+      "sizeLines": 63,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md",
+      "language": "markdown",
+      "sizeLines": 55,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-test-calm-pivot-umbrella.md",
+      "language": "markdown",
+      "sizeLines": 47,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-manual-test-reset-cap500.md",
+      "language": "markdown",
+      "sizeLines": 18,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-packy-image-pivot-grilling.md",
+      "language": "markdown",
+      "sizeLines": 37,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md",
+      "language": "markdown",
+      "sizeLines": 62,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-qwen-v2-prompts-implementation.md",
+      "language": "markdown",
+      "sizeLines": 51,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "language": "markdown",
+      "sizeLines": 72,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "language": "markdown",
+      "sizeLines": 70,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "language": "markdown",
+      "sizeLines": 56,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "language": "markdown",
+      "sizeLines": 54,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/m.docx",
+      "language": "docx",
+      "sizeLines": 157,
+      "fileCategory": "code"
+    },
+    {
+      "path": "docs/ozon-harness-execution-plan.md",
+      "language": "markdown",
+      "sizeLines": 582,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/ozon-user-driven-selection-workflow-plan.md",
+      "language": "markdown",
+      "sizeLines": 509,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/1688-moli-6021811600-detail-review.md",
+      "language": "markdown",
+      "sizeLines": 80,
       "fileCategory": "docs"
     },
     {
@@ -148,9 +283,81 @@
       "fileCategory": "docs"
     },
     {
+      "path": "docs/research/1688-vl-qps-limits.md",
+      "language": "markdown",
+      "sizeLines": 185,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/2026-11-17-ozon-ux-unification-audit.md",
+      "language": "markdown",
+      "sizeLines": 232,
+      "fileCategory": "docs"
+    },
+    {
       "path": "docs/research/nexscope-free-alternatives.md",
       "language": "markdown",
       "sizeLines": 55,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/no-source-specs-and-next-step-wiring.md",
+      "language": "markdown",
+      "sizeLines": 135,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-1688-browser-sourcing-feasibility.md",
+      "language": "markdown",
+      "sizeLines": 115,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-architecture-assessment.md",
+      "language": "markdown",
+      "sizeLines": 311,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-github-frameworks.md",
+      "language": "markdown",
+      "sizeLines": 123,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-harness-deep-research.md",
+      "language": "markdown",
+      "sizeLines": 394,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-agent-memory-architecture.md",
+      "language": "markdown",
+      "sizeLines": 197,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-api-key-switch-403-analysis.md",
+      "language": "markdown",
+      "sizeLines": 167,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-category-product-discovery.md",
+      "language": "markdown",
+      "sizeLines": 172,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-category-top-level-mapping.md",
+      "language": "markdown",
+      "sizeLines": 64,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-comfyui-image-integration.md",
+      "language": "markdown",
+      "sizeLines": 265,
       "fileCategory": "docs"
     },
     {
@@ -166,9 +373,33 @@
       "fileCategory": "docs"
     },
     {
+      "path": "docs/research/ozon-deepseek-harness-migration-feasibility-plan.md",
+      "language": "markdown",
+      "sizeLines": 472,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-first-principles-review.md",
+      "language": "markdown",
+      "sizeLines": 244,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-image-9card-style-replacement.md",
+      "language": "markdown",
+      "sizeLines": 194,
+      "fileCategory": "docs"
+    },
+    {
       "path": "docs/research/ozon-image-set-hot-logic.md",
       "language": "markdown",
       "sizeLines": 69,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-linkpix-skills-techniques.md",
+      "language": "markdown",
+      "sizeLines": 158,
       "fileCategory": "docs"
     },
     {
@@ -178,9 +409,87 @@
       "fileCategory": "docs"
     },
     {
+      "path": "docs/research/ozon-next-step-priority.md",
+      "language": "markdown",
+      "sizeLines": 78,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-official-image-rules.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-packy-vs-seedream-pilot.md",
+      "language": "markdown",
+      "sizeLines": 44,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-postgres-langmem-harness.md",
+      "language": "markdown",
+      "sizeLines": 187,
+      "fileCategory": "docs"
+    },
+    {
       "path": "docs/research/ozon-pricing-formula.md",
       "language": "markdown",
-      "sizeLines": 62,
+      "sizeLines": 64,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-product-import-field-spec.md",
+      "language": "markdown",
+      "sizeLines": 136,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "language": "markdown",
+      "sizeLines": 132,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "language": "markdown",
+      "sizeLines": 209,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+      "language": "markdown",
+      "sizeLines": 147,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-agent-architecture-research.md",
+      "language": "markdown",
+      "sizeLines": 227,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-browser-agent.md",
+      "language": "markdown",
+      "sizeLines": 202,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-hot-product-analysis.md",
+      "language": "markdown",
+      "sizeLines": 152,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-market-20261113-analysis.md",
+      "language": "markdown",
+      "sizeLines": 179,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-seerfar-response-distribution.md",
+      "language": "markdown",
+      "sizeLines": 48,
       "fileCategory": "docs"
     },
     {
@@ -190,39 +499,87 @@
       "fileCategory": "docs"
     },
     {
+      "path": "docs/research/ozon-simple-selection-input.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-sourcing-alternatives.md",
+      "language": "markdown",
+      "sizeLines": 176,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/ozon-user-driven-selection-plan-review.md",
+      "language": "markdown",
+      "sizeLines": 269,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/sourcing-match-and-post-selection-flow.md",
+      "language": "markdown",
+      "sizeLines": 121,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/specs-nonblocking-fallback-feasibility.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/v1-selection-to-listing-facts.md",
+      "language": "markdown",
+      "sizeLines": 67,
+      "fileCategory": "docs"
+    },
+    {
       "path": "image_worker.py",
       "language": "python",
-      "sizeLines": 363,
+      "sizeLines": 382,
       "fileCategory": "code"
     },
     {
-      "path": "keyword_library.py",
+      "path": "imaging_queue.py",
       "language": "python",
-      "sizeLines": 181,
+      "sizeLines": 317,
       "fileCategory": "code"
     },
     {
       "path": "listing_edit.py",
       "language": "python",
-      "sizeLines": 87,
+      "sizeLines": 191,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_form.py",
+      "language": "python",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_view.py",
+      "language": "python",
+      "sizeLines": 490,
       "fileCategory": "code"
     },
     {
       "path": "listing_worker.py",
       "language": "python",
-      "sizeLines": 142,
+      "sizeLines": 541,
       "fileCategory": "code"
     },
     {
-      "path": "nexscope_client.py",
+      "path": "offer_detail.py",
       "language": "python",
-      "sizeLines": 63,
+      "sizeLines": 252,
       "fileCategory": "code"
     },
     {
       "path": "ozon_client.py",
       "language": "python",
-      "sizeLines": 88,
+      "sizeLines": 198,
       "fileCategory": "code"
     },
     {
@@ -234,7 +591,7 @@
     {
       "path": "pipeline.py",
       "language": "python",
-      "sizeLines": 230,
+      "sizeLines": 237,
       "fileCategory": "code"
     },
     {
@@ -242,6 +599,66 @@
       "language": "python",
       "sizeLines": 114,
       "fileCategory": "code"
+    },
+    {
+      "path": "prompts/card1_cover_vivid.txt",
+      "language": "txt",
+      "sizeLines": 11,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card2_scene.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card3_structure.txt",
+      "language": "txt",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card4_specs.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card5_detail_triplet.txt",
+      "language": "txt",
+      "sizeLines": 5,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card6_closing_collage.txt",
+      "language": "txt",
+      "sizeLines": 7,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card7_multi_angle.txt",
+      "language": "txt",
+      "sizeLines": 4,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card8_colors.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card9_kit.txt",
+      "language": "txt",
+      "sizeLines": 9,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/main_cover_packy_v1.txt",
+      "language": "txt",
+      "sizeLines": 10,
+      "fileCategory": "docs"
     },
     {
       "path": "prompts/slot1_cover_hook_v3.txt",
@@ -298,6 +715,24 @@
       "fileCategory": "docs"
     },
     {
+      "path": "prompts/slot_other_qwen_v1.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_scene_qwen_v1.txt",
+      "language": "txt",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_size_qwen_v1.txt",
+      "language": "txt",
+      "sizeLines": 8,
+      "fileCategory": "docs"
+    },
+    {
       "path": "prompts/style_ref/detail_strips_v1.webp",
       "language": "webp",
       "sizeLines": 345,
@@ -334,9 +769,27 @@
       "fileCategory": "code"
     },
     {
+      "path": "ranking.py",
+      "language": "python",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
       "path": "review_server.py",
       "language": "python",
-      "sizeLines": 931,
+      "sizeLines": 1636,
+      "fileCategory": "code"
+    },
+    {
+      "path": "rich_content.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_view.py",
+      "language": "python",
+      "sizeLines": 656,
       "fileCategory": "code"
     },
     {
@@ -346,51 +799,225 @@
       "fileCategory": "docs"
     },
     {
-      "path": "select_products.py",
+      "path": "seerfar_client.py",
       "language": "python",
-      "sizeLines": 69,
+      "sizeLines": 175,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "select_from_pool.py",
+      "language": "python",
+      "sizeLines": 231,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_input.py",
+      "language": "python",
+      "sizeLines": 129,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_policy.py",
+      "language": "python",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_runner.py",
+      "language": "python",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_view.py",
+      "language": "python",
+      "sizeLines": 348,
+      "fileCategory": "code"
+    },
+    {
+      "path": "source_research.py",
+      "language": "python",
+      "sizeLines": 167,
+      "fileCategory": "code"
+    },
+    {
+      "path": "source_selection.py",
+      "language": "python",
+      "sizeLines": 107,
       "fileCategory": "code"
     },
     {
       "path": "sourcing_agent.py",
       "language": "python",
-      "sizeLines": 340,
+      "sizeLines": 472,
+      "fileCategory": "code"
+    },
+    {
+      "path": "spec_normalization.py",
+      "language": "python",
+      "sizeLines": 73,
+      "fileCategory": "code"
+    },
+    {
+      "path": "style_optimizer.py",
+      "language": "python",
+      "sizeLines": 67,
       "fileCategory": "code"
     },
     {
       "path": "sync_to_db.py",
       "language": "python",
-      "sizeLines": 191,
+      "sizeLines": 282,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_login.md",
+      "language": "markdown",
+      "sizeLines": 3,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_missing.md",
+      "language": "markdown",
+      "sizeLines": 14,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_mixed.md",
+      "language": "markdown",
+      "sizeLines": 15,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "language": "markdown",
+      "sizeLines": 20,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "language": "markdown",
+      "sizeLines": 10,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/test_candidate_trace.py",
+      "language": "python",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_config_startup.py",
+      "language": "python",
+      "sizeLines": 51,
       "fileCategory": "code"
     },
     {
       "path": "tests/test_identity_gate.py",
       "language": "python",
-      "sizeLines": 120,
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_image_progress_http.py",
+      "language": "python",
+      "sizeLines": 38,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_image_search_query.py",
+      "language": "python",
+      "sizeLines": 39,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_imaging_progress.py",
+      "language": "python",
+      "sizeLines": 154,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_imaging_queue.py",
+      "language": "python",
+      "sizeLines": 366,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_batch.py",
+      "language": "python",
+      "sizeLines": 389,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_batch_http.py",
+      "language": "python",
+      "sizeLines": 85,
       "fileCategory": "code"
     },
     {
       "path": "tests/test_listing_edit.py",
       "language": "python",
-      "sizeLines": 88,
+      "sizeLines": 343,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_publish.py",
+      "language": "python",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_receipt_errors.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_status.py",
+      "language": "python",
+      "sizeLines": 98,
       "fileCategory": "code"
     },
     {
       "path": "tests/test_listing_worker.py",
       "language": "python",
-      "sizeLines": 72,
+      "sizeLines": 105,
       "fileCategory": "code"
     },
     {
-      "path": "tests/test_nexscope_flow.py",
+      "path": "tests/test_offer_detail.py",
       "language": "python",
-      "sizeLines": 122,
+      "sizeLines": 225,
       "fileCategory": "code"
     },
     {
       "path": "tests/test_ozon_client.py",
       "language": "python",
-      "sizeLines": 34,
+      "sizeLines": 194,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_content.py",
+      "language": "python",
+      "sizeLines": 155,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_image.py",
+      "language": "python",
+      "sizeLines": 246,
       "fileCategory": "code"
     },
     {
@@ -400,15 +1027,141 @@
       "fileCategory": "code"
     },
     {
-      "path": "text_overlay.py",
+      "path": "tests/test_qwen_v2.py",
       "language": "python",
-      "sizeLines": 269,
+      "sizeLines": 247,
       "fileCategory": "code"
     },
     {
-      "path": "trend_check.py",
+      "path": "tests/test_ranking.py",
       "language": "python",
-      "sizeLines": 76,
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_attribute_failure.py",
+      "language": "python",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_copy_http.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_copy_model.py",
+      "language": "python",
+      "sizeLines": 236,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_pricing.py",
+      "language": "python",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_rich_content.py",
+      "language": "python",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_run_view.py",
+      "language": "python",
+      "sizeLines": 774,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_client.py",
+      "language": "python",
+      "sizeLines": 162,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_select_from_pool.py",
+      "language": "python",
+      "sizeLines": 186,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_flow.py",
+      "language": "python",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_input.py",
+      "language": "python",
+      "sizeLines": 112,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_observability.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_policy.py",
+      "language": "python",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_runner.py",
+      "language": "python",
+      "sizeLines": 331,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_web.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_source_research.py",
+      "language": "python",
+      "sizeLines": 189,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_source_selection.py",
+      "language": "python",
+      "sizeLines": 294,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_sourcing_run.py",
+      "language": "python",
+      "sizeLines": 517,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_spec_normalization.py",
+      "language": "python",
+      "sizeLines": 36,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_whitelist.py",
+      "language": "python",
+      "sizeLines": 47,
+      "fileCategory": "code"
+    },
+    {
+      "path": "text_overlay.py",
+      "language": "python",
+      "sizeLines": 314,
       "fileCategory": "code"
     },
     {
@@ -418,70 +1171,139 @@
       "fileCategory": "markup"
     }
   ],
-  "totalFiles": 67,
-  "filteredByIgnore": 4,
-  "estimatedComplexity": "moderate",
+  "totalFiles": 193,
+  "filteredByIgnore": 94,
+  "estimatedComplexity": "large",
   "importMap": {
-    ".DS_Store": [],
-    ".ua/config.json": [],
+    "AGENTS.md": [],
     "GLOSSARY.md": [],
+    "PRODUCT.md": [],
     "README.md": [],
     "ROADMAP.md": [],
+    "build_whitelist.py": [],
     "category_tree.py": [],
     "config.py": [],
     "content_agent.py": [
       "config.py"
     ],
-    "data/.DS_Store": [],
-    "data/attr-cache/17028714_594158428.json": [],
-    "data/candidates-2026-11-10.json": [],
-    "data/categories-leaf.json": [],
-    "data/category-tree-ru.json": [],
-    "data/image-search-tasks-2026-11-10.json": [],
     "data/ozon-commission.json": [],
     "data/ozon-logistics.json": [],
-    "data/sourcing-2026-11-10.json": [],
-    "data/specs/дозатор_для_жидкого_мыла.json": [],
-    "data/specs/органайзер_для_столовых_приборов_в_ящик.json": [],
+    "data/selection-whitelist.json": [],
     "dimensions.py": [
       "config.py"
     ],
+    "docs/adr/0001-packy-gpt-image-2-direct-text.md": [],
+    "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md": [],
     "docs/handoffs/2026-11-11-ozon-listing-editor.md": [],
+    "docs/handoffs/2026-11-14-ozon-slice-c4-c5-run-view.md": [],
+    "docs/handoffs/2026-11-15-ozon-c6-offer-detail.md": [],
+    "docs/handoffs/2026-11-15-ozon-c7-run-wiring.md": [],
+    "docs/handoffs/2026-11-15-ozon-c7-source-selection.md": [],
+    "docs/handoffs/2026-11-15-ozon-selection-observability.md": [],
+    "docs/handoffs/2026-11-15-ozon-simple-selection-entry.md": [],
+    "docs/handoffs/2026-11-15-ozon-simple-selection-manual-test.md": [],
+    "docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md": [],
+    "docs/handoffs/2026-11-15-ozon-status-and-c6-next.md": [],
+    "docs/handoffs/2026-11-16-ozon-429-rate-limit-backoff.md": [],
+    "docs/handoffs/2026-11-16-ozon-9card-vivid-replacement.md": [],
+    "docs/handoffs/2026-11-16-ozon-credit-fuse-and-actionable-errors.md": [],
+    "docs/handoffs/2026-11-16-ozon-manual-hot-selection-flow.md": [],
+    "docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md": [],
+    "docs/handoffs/2026-11-16-ozon-manual-test-calm-pivot-umbrella.md": [],
+    "docs/handoffs/2026-11-16-ozon-manual-test-reset-cap500.md": [],
+    "docs/handoffs/2026-11-16-ozon-packy-image-pivot-grilling.md": [],
+    "docs/handoffs/2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md": [],
+    "docs/handoffs/2026-11-16-ozon-qwen-v2-prompts-implementation.md": [],
+    "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md": [],
+    "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md": [],
+    "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md": [],
+    "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md": [],
+    "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md": [],
+    "docs/m.docx": [],
+    "docs/ozon-harness-execution-plan.md": [],
+    "docs/ozon-user-driven-selection-workflow-plan.md": [],
+    "docs/research/1688-moli-6021811600-detail-review.md": [],
     "docs/research/1688-real-dimensions.md": [],
+    "docs/research/1688-vl-qps-limits.md": [],
+    "docs/research/2026-11-17-ozon-ux-unification-audit.md": [],
     "docs/research/nexscope-free-alternatives.md": [],
+    "docs/research/no-source-specs-and-next-step-wiring.md": [],
+    "docs/research/ozon-1688-browser-sourcing-feasibility.md": [],
+    "docs/research/ozon-agent-architecture-assessment.md": [],
+    "docs/research/ozon-agent-github-frameworks.md": [],
+    "docs/research/ozon-agent-harness-deep-research.md": [],
+    "docs/research/ozon-agent-memory-architecture.md": [],
+    "docs/research/ozon-api-key-switch-403-analysis.md": [],
+    "docs/research/ozon-category-product-discovery.md": [],
+    "docs/research/ozon-category-top-level-mapping.md": [],
+    "docs/research/ozon-comfyui-image-integration.md": [],
     "docs/research/ozon-commission-rules.md": [],
     "docs/research/ozon-cover-emotion-v4.md": [],
+    "docs/research/ozon-deepseek-harness-migration-feasibility-plan.md": [],
+    "docs/research/ozon-first-principles-review.md": [],
+    "docs/research/ozon-image-9card-style-replacement.md": [],
     "docs/research/ozon-image-set-hot-logic.md": [],
+    "docs/research/ozon-linkpix-skills-techniques.md": [],
     "docs/research/ozon-listing-api.md": [],
+    "docs/research/ozon-next-step-priority.md": [],
+    "docs/research/ozon-official-image-rules.md": [],
+    "docs/research/ozon-packy-vs-seedream-pilot.md": [],
+    "docs/research/ozon-postgres-langmem-harness.md": [],
     "docs/research/ozon-pricing-formula.md": [],
+    "docs/research/ozon-product-import-field-spec.md": [],
+    "docs/research/ozon-qwen-constraint-loss-diagnosis.md": [],
+    "docs/research/ozon-qwen-size-scene-prompt-redesign.md": [],
+    "docs/research/ozon-qwen-vl-style-prompt-optimization.md": [],
+    "docs/research/ozon-seerfar-agent-architecture-research.md": [],
+    "docs/research/ozon-seerfar-browser-agent.md": [],
+    "docs/research/ozon-seerfar-hot-product-analysis.md": [],
+    "docs/research/ozon-seerfar-market-20261113-analysis.md": [],
+    "docs/research/ozon-seerfar-response-distribution.md": [],
     "docs/research/ozon-seller-form-alignment.md": [],
+    "docs/research/ozon-simple-selection-input.md": [],
+    "docs/research/ozon-sourcing-alternatives.md": [],
+    "docs/research/ozon-user-driven-selection-plan-review.md": [],
+    "docs/research/sourcing-match-and-post-selection-flow.md": [],
+    "docs/research/specs-nonblocking-fallback-feasibility.md": [],
+    "docs/research/v1-selection-to-listing-facts.md": [],
     "image_worker.py": [
-      "config.py",
-      "text_overlay.py"
+      "config.py"
     ],
-    "keyword_library.py": [
-      "nexscope_client.py",
+    "imaging_queue.py": [
+      "image_worker.py",
       "pipeline.py"
     ],
     "listing_edit.py": [
-      "pipeline.py"
+      "config.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "rich_content.py"
     ],
+    "listing_form.py": [],
+    "listing_view.py": [],
     "listing_worker.py": [
       "config.py",
       "listing_edit.py",
       "ozon_client.py",
       "pipeline.py"
     ],
-    "nexscope_client.py": [
-      "config.py",
-      "pipeline.py"
-    ],
+    "offer_detail.py": [],
     "ozon_client.py": [
       "config.py"
     ],
     "pipeline.html": [],
     "pipeline.py": [],
     "pricing.py": [],
+    "prompts/card1_cover_vivid.txt": [],
+    "prompts/card2_scene.txt": [],
+    "prompts/card3_structure.txt": [],
+    "prompts/card4_specs.txt": [],
+    "prompts/card5_detail_triplet.txt": [],
+    "prompts/card6_closing_collage.txt": [],
+    "prompts/card7_multi_angle.txt": [],
+    "prompts/card8_colors.txt": [],
+    "prompts/card9_kit.txt": [],
+    "prompts/main_cover_packy_v1.txt": [],
     "prompts/slot1_cover_hook_v3.txt": [],
     "prompts/slot1_payoff_v4.txt": [],
     "prompts/slot2_white_bg_v1.txt": [],
@@ -491,57 +1313,267 @@
     "prompts/slot6_detail_v3.txt": [],
     "prompts/slot7_size_v3.txt": [],
     "prompts/slot8_scenarios_v3.txt": [],
+    "prompts/slot_other_qwen_v1.txt": [],
+    "prompts/slot_scene_qwen_v1.txt": [],
+    "prompts/slot_size_qwen_v1.txt": [],
     "prompts/style_ref/detail_strips_v1.webp": [],
     "prompts/style_ref/main_headline_v1.webp": [],
     "prompts/style_ref/scenarios_circle_v1.webp": [],
     "prompts/style_ref/selling_point_v1.webp": [],
     "prompts/style_ref/size_arrows_v1.webp": [],
     "prompts/style_ref/usage_grid_v1.webp": [],
+    "ranking.py": [],
     "review_server.py": [
+      "content_agent.py",
+      "image_worker.py",
+      "imaging_queue.py",
       "listing_edit.py",
+      "listing_form.py",
+      "listing_view.py",
+      "listing_worker.py",
       "ozon_client.py",
       "pipeline.py",
-      "pricing.py"
+      "pricing.py",
+      "rich_content.py",
+      "run_view.py",
+      "selection_input.py",
+      "selection_runner.py",
+      "selection_view.py",
+      "source_research.py",
+      "source_selection.py"
+    ],
+    "rich_content.py": [],
+    "run_view.py": [
+      "imaging_queue.py",
+      "pipeline.py",
+      "source_selection.py"
     ],
     "seeds.txt": [],
-    "select_products.py": [
-      "keyword_library.py"
+    "seerfar_client.py": [
+      "config.py",
+      "pipeline.py"
+    ],
+    "seerfar_response_stats.py": [
+      "ranking.py"
+    ],
+    "select_from_pool.py": [
+      "pipeline.py",
+      "ranking.py",
+      "seerfar_client.py",
+      "selection_policy.py"
+    ],
+    "selection_input.py": [],
+    "selection_policy.py": [],
+    "selection_runner.py": [
+      "seerfar_client.py",
+      "select_from_pool.py",
+      "selection_input.py",
+      "sourcing_agent.py",
+      "sync_to_db.py"
+    ],
+    "selection_view.py": [],
+    "source_research.py": [
+      "imaging_queue.py",
+      "pipeline.py",
+      "selection_runner.py",
+      "sourcing_agent.py"
+    ],
+    "source_selection.py": [
+      "offer_detail.py"
     ],
     "sourcing_agent.py": [
       "config.py"
     ],
+    "spec_normalization.py": [],
+    "style_optimizer.py": [],
     "sync_to_db.py": [
+      "pipeline.py",
+      "source_selection.py"
+    ],
+    "tests/fixtures/1688_offer_detail.md": [],
+    "tests/fixtures/1688_offer_detail_login.md": [],
+    "tests/fixtures/1688_offer_detail_missing.md": [],
+    "tests/fixtures/1688_offer_detail_mixed.md": [],
+    "tests/fixtures/1688_offer_detail_multi_table.md": [],
+    "tests/fixtures/1688_offer_detail_no_skus.md": [],
+    "tests/test_candidate_trace.py": [
+      "pipeline.py",
+      "select_from_pool.py",
+      "sourcing_agent.py"
+    ],
+    "tests/test_config_startup.py": [],
+    "tests/test_identity_gate.py": [
+      "sourcing_agent.py"
+    ],
+    "tests/test_image_progress_http.py": [
+      "imaging_queue.py",
+      "pipeline.py",
+      "review_server.py"
+    ],
+    "tests/test_image_search_query.py": [
+      "sourcing_agent.py"
+    ],
+    "tests/test_imaging_progress.py": [
+      "image_worker.py",
+      "imaging_queue.py"
+    ],
+    "tests/test_imaging_queue.py": [
+      "imaging_queue.py",
       "pipeline.py"
     ],
-    "tests/test_identity_gate.py": [
-      "image_worker.py",
-      "sourcing_agent.py"
+    "tests/test_listing_batch.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_batch_http.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
     ],
     "tests/test_listing_edit.py": [
       "listing_edit.py",
-      "pipeline.py"
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py"
+    ],
+    "tests/test_listing_publish.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_receipt_errors.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "tests/test_listing_batch.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_status.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
     ],
     "tests/test_listing_worker.py": [
       "listing_worker.py"
     ],
-    "tests/test_nexscope_flow.py": [
-      "keyword_library.py",
-      "nexscope_client.py",
-      "pipeline.py",
-      "select_products.py",
-      "trend_check.py"
+    "tests/test_offer_detail.py": [
+      "offer_detail.py"
     ],
     "tests/test_ozon_client.py": [
       "ozon_client.py"
     ],
+    "tests/test_packy_content.py": [
+      "content_agent.py"
+    ],
+    "tests/test_packy_image.py": [
+      "image_worker.py"
+    ],
     "tests/test_pricing.py": [
       "pricing.py"
     ],
-    "text_overlay.py": [],
-    "trend_check.py": [
-      "nexscope_client.py",
-      "pipeline.py"
+    "tests/test_qwen_v2.py": [
+      "content_agent.py",
+      "image_worker.py"
     ],
+    "tests/test_ranking.py": [
+      "ranking.py"
+    ],
+    "tests/test_review_attribute_failure.py": [
+      "listing_edit.py",
+      "listing_form.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_review_copy_http.py": [
+      "content_agent.py",
+      "listing_edit.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_review_copy_model.py": [
+      "content_agent.py"
+    ],
+    "tests/test_review_pricing.py": [
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_review_rich_content.py": [
+      "content_agent.py",
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py",
+      "rich_content.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_run_view.py": [
+      "review_server.py",
+      "run_view.py"
+    ],
+    "tests/test_seerfar_client.py": [
+      "pipeline.py",
+      "seerfar_client.py"
+    ],
+    "tests/test_seerfar_response_stats.py": [
+      "seerfar_response_stats.py"
+    ],
+    "tests/test_select_from_pool.py": [
+      "pipeline.py",
+      "select_from_pool.py"
+    ],
+    "tests/test_selection_flow.py": [
+      "pipeline.py",
+      "select_from_pool.py"
+    ],
+    "tests/test_selection_input.py": [
+      "selection_input.py"
+    ],
+    "tests/test_selection_observability.py": [
+      "review_server.py",
+      "selection_runner.py",
+      "selection_view.py"
+    ],
+    "tests/test_selection_policy.py": [
+      "selection_policy.py"
+    ],
+    "tests/test_selection_runner.py": [
+      "selection_runner.py"
+    ],
+    "tests/test_selection_web.py": [
+      "review_server.py"
+    ],
+    "tests/test_source_research.py": [
+      "imaging_queue.py",
+      "pipeline.py",
+      "review_server.py",
+      "source_research.py"
+    ],
+    "tests/test_source_selection.py": [
+      "source_selection.py"
+    ],
+    "tests/test_sourcing_run.py": [
+      "pipeline.py",
+      "source_selection.py",
+      "sourcing_agent.py",
+      "sync_to_db.py"
+    ],
+    "tests/test_spec_normalization.py": [
+      "spec_normalization.py"
+    ],
+    "tests/test_whitelist.py": [
+      "build_whitelist.py"
+    ],
+    "text_overlay.py": [],
     "ui-sketch.html": []
   }
 }

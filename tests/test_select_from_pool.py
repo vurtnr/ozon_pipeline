@@ -20,7 +20,7 @@ def rec(sku, weight=300.0, price=1000.0, path="Одежда/Носки/Мужс�
             "sales": 1000, "revenue": 1000000, "reviewRating": 4.8, "reviewCount": 50,
             "upDays": 100, "sellerType": 0, "returnCancellationRate": None,
             "categoryInfo": {"category": {"crossBorderSellable": True},
-                             "cnTitlePath": "服装 > 内衣 > 袜子"}}
+                             "cnTitlePath": "美容和卫生 > 面膜 > 面膜"}}
     base.update(kw)
     return base
 
@@ -43,6 +43,27 @@ def test_build_body_pushes_filters_down():
     assert body["page"]["pageSize"] == 100
     assert body["variationsMerge"] == 1
 
+def test_build_body_pushes_new_search_filters():
+    body = SFP.build_body(["1_2_3"], filters={
+        "weight_max_g": 500.0, "price_min_rub": 300.0, "price_max_rub": 5000.0,
+        "listing_months": 3, "sales_growth_min": 20.0, "sales_growth_max": 80.0,
+        "fulfillment": "RFBS"})
+    assert body["creationDate"] == 3
+    assert body["monthlySalesRate"] == {"min": 20.0, "max": 80.0}
+    assert body["fulfillment"] == ["RFBS"]
+
+
+def test_filtered_records_require_seller_type_and_fulfillment():
+    filters = {"weight_max_g": 500.0, "price_min_rub": 300.0, "price_max_rub": 5000.0,
+               "seller_type": 1, "fulfillment": "RFBS"}
+    kept, rejected = SFP.evaluate_records(
+        [rec(1, sellerType=1, fulfillment=["RFBS"]),
+         rec(2, sellerType=0, fulfillment=["RFBS"]),
+         rec(3, sellerType=1, fulfillment=["FBO"])], filters=filters)
+    assert [item["ozonId"] for item in kept] == ["1"]
+    assert len(rejected) == 2
+
+
 
 def test_batches_split():
     assert list(SFP.batches(list(range(120)), 50)) == [list(range(50)), list(range(50, 100)), list(range(100, 120))]
@@ -64,7 +85,7 @@ def test_to_candidate_contract():
     assert c["ozonId"] == "42"
     assert c["imageUrl"] == "https://img/42.jpg"
     assert c["query"]  # 下游 sourcing 需要
-    assert c["categoryPath"] == "服装 > 内衣 > 袜子"
+    assert c["categoryPath"] == "美容和卫生 > 面膜 > 面膜"
     assert c["source_metrics"] == raw
     assert c["fetched_at"] == "2026-11-14T19:00:00"
     assert c["source_endpoint"] == "productReport/search/ozon"
@@ -109,6 +130,25 @@ def test_run_respects_max_calls(db, tmp_path, monkeypatch):
     SFP.run(leaf_ids, run_id="r", max_calls=2)
     assert len(calls) == 2
 
+def test_run_pages_when_seller_filter_needs_more_candidates(db, tmp_path, monkeypatch):
+    monkeypatch.setattr(SFP, "ROOT", tmp_path)
+    calls = []
+
+    def fake_report(body, run_id=None):
+        calls.append(body)
+        page = body["page"]["pageNumber"]
+        seller_type = 0 if page == 1 else 1
+        return {"total": 200, "records": [rec(page, sellerType=seller_type,
+                                                 fulfillment=["RFBS"])]}
+
+    monkeypatch.setattr(SFP.SF, "product_report", fake_report)
+    filters = {"weight_max_g": 500.0, "price_min_rub": 300.0, "price_max_rub": 5000.0,
+               "seller_type": 1, "fulfillment": "RFBS"}
+    out = SFP.run(["leaf"], run_id="filtered", max_calls=2,
+                  filters=filters, candidate_limit=1)
+    assert [body["page"]["pageNumber"] for body in calls] == [1, 2]
+    assert out["kept"] == 1
+
 
 def _write_run(tmp_path, run_id, candidates):
     d = tmp_path / "data/runs" / run_id
@@ -127,7 +167,7 @@ def test_approve_inserts_and_advances_to_scored(db, tmp_path, monkeypatch):
     assert [r["ozon_id"] for r in rows] == ["1", "2"]
     assert all(r["state"] == "scored" for r in rows)
     m = json.loads(rows[0]["metrics_json"])
-    assert m["selection"]["categoryPath"] == "服装 > 内衣 > 袜子"
+    assert m["selection"]["categoryPath"] == "美容和卫生 > 面膜 > 面膜"
     assert m["selection"]["source_metrics"]["revenue"] == 1000000
     assert m["selection"]["source_metrics"]["returnCancellationRate"] is None
     assert m["selection"]["source_endpoint"] == "productReport/search/ozon"
@@ -155,3 +195,32 @@ def test_approve_generates_sourcing_tasks_for_inserted(db, tmp_path, monkeypatch
     SFP.approve("r3")
     tasks = json.load(open(tmp_path / "data/runs/r3/sourcing-approved.json"))
     assert tasks[0]["ozonId"] == "7" and tasks[0]["imageUrl"] == "https://img/7.jpg"
+
+
+def test_approve_only_inserts_checked_subset(db, tmp_path, monkeypatch):
+    """user-decided 2026-11-16：人工勾选子集进找货，未勾选不入库。"""
+    monkeypatch.setattr(SFP, "ROOT", tmp_path)
+    _write_run(tmp_path, "r4", [SFP.to_candidate(rec(1)), SFP.to_candidate(rec(2)),
+                                SFP.to_candidate(rec(3))])
+    out = SFP.approve("r4", ["2", "3", "999"])
+    assert out["inserted"] == 2  # 999 不在榜单，忽略
+    with P.conn() as c:
+        rows = c.execute("SELECT ozon_id FROM products ORDER BY ozon_id").fetchall()
+    assert [r["ozon_id"] for r in rows] == ["2", "3"]
+    tasks = json.load(open(tmp_path / "data/runs/r4/sourcing-approved.json"))
+    assert [t["ozonId"] for t in tasks] == ["2", "3"]
+
+
+def test_build_body_pushes_margin_and_return_filters():
+    body = SFP.build_body(["1_2_3"], filters={
+        "weight_max_g": 500, "price_min_rub": 300, "price_max_rub": 5000,
+        "gross_margin_min": 30.0, "return_rate_max": 8.5})
+    assert body["grossMargin"] == {"min": 30.0}
+    assert body["returnCancellationRate"] == {"max": 8.5}
+
+
+def test_build_body_omits_margin_and_return_when_unset():
+    body = SFP.build_body(["1_2_3"], filters={
+        "weight_max_g": 500, "price_min_rub": 300, "price_max_rub": 5000})
+    assert "grossMargin" not in body
+    assert "returnCancellationRate" not in body

@@ -1,0 +1,468 @@
+{
+  "nodes": [
+    {
+      "id": "file:tests/test_review_attribute_failure.py",
+      "type": "file",
+      "name": "test_review_attribute_failure.py",
+      "filePath": "tests/test_review_attribute_failure.py",
+      "summary": "审核台属性定义缺失场景测试：编辑器给出可操作的拒绝提示且无法审批，未知类目下功能区块保持可见但禁用。",
+      "tags": [
+        "test",
+        "error-handling",
+        "review-ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_review_attribute_failure.py:test_editor_denial_is_actionable_and_cannot_approve_without_definitions",
+      "type": "function",
+      "name": "test_editor_denial_is_actionable_and_cannot_approve_without_definitions",
+      "filePath": "tests/test_review_attribute_failure.py",
+      "lineRange": [
+        18,
+        28
+      ],
+      "summary": "验证类目属性定义缺失时编辑器返回可操作的拒绝提示，且无法执行审批。",
+      "tags": [
+        "test",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_review_attribute_failure.py:test_unknown_category_support_keeps_feature_sections_visible_but_disabled",
+      "type": "function",
+      "name": "test_unknown_category_support_keeps_feature_sections_visible_but_disabled",
+      "filePath": "tests/test_review_attribute_failure.py",
+      "lineRange": [
+        31,
+        45
+      ],
+      "summary": "验证未知类目场景下各功能区块保持可见但处于禁用状态。",
+      "tags": [
+        "test",
+        "review-ui"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_review_copy_http.py",
+      "type": "file",
+      "name": "test_review_copy_http.py",
+      "filePath": "tests/test_review_copy_http.py",
+      "summary": "文案生成 HTTP 错误处理测试：供应商错误时返回可操作的提示且不泄露内部细节。",
+      "tags": [
+        "test",
+        "http",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_review_copy_http.py:test_copy_provider_error_is_actionable_without_leaking",
+      "type": "function",
+      "name": "test_copy_provider_error_is_actionable_without_leaking",
+      "filePath": "tests/test_review_copy_http.py",
+      "lineRange": [
+        16,
+        43
+      ],
+      "summary": "验证文案生成供应商报错时，HTTP 响应给出可操作的提示且不泄露内部实现细节。",
+      "tags": [
+        "test",
+        "http",
+        "error-handling"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_review_pricing.py",
+      "type": "file",
+      "name": "test_review_pricing.py",
+      "filePath": "tests/test_review_pricing.py",
+      "summary": "价格计算 HTTP 测试：验证含可选折扣的价格接口返回。",
+      "tags": [
+        "test",
+        "pricing",
+        "http"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_review_pricing.py:test_price_with_optional_discount_over_http",
+      "type": "function",
+      "name": "test_price_with_optional_discount_over_http",
+      "filePath": "tests/test_review_pricing.py",
+      "lineRange": [
+        16,
+        41
+      ],
+      "summary": "通过 HTTP 接口验证含可选折扣的价格计算返回正确结果。",
+      "tags": [
+        "test",
+        "pricing",
+        "http"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_review_rich_content.py",
+      "type": "file",
+      "name": "test_review_rich_content.py",
+      "filePath": "tests/test_review_rich_content.py",
+      "summary": "审核台富内容端到端测试：非法富内容绝不持久化，生成—编辑—保存—清除—入队全流程，前置条件失败时不调用模型。",
+      "tags": [
+        "test",
+        "rich-content",
+        "end-to-end"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_review_rich_content.py:test_invalid_rich_content_never_persists",
+      "type": "function",
+      "name": "test_invalid_rich_content_never_persists",
+      "filePath": "tests/test_review_rich_content.py",
+      "lineRange": [
+        35,
+        40
+      ],
+      "summary": "验证非法的富内容数据永远不会被持久化保存。",
+      "tags": [
+        "test",
+        "rich-content",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_review_rich_content.py:test_rich_generation_edit_save_clear_and_queue",
+      "type": "function",
+      "name": "test_rich_generation_edit_save_clear_and_queue",
+      "filePath": "tests/test_review_rich_content.py",
+      "lineRange": [
+        43,
+        145
+      ],
+      "summary": "端到端验证富内容的生成、编辑、保存、清除与入队完整流程。",
+      "tags": [
+        "test",
+        "rich-content",
+        "end-to-end"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_review_rich_content.py:test_rich_prerequisite_failure_makes_no_model_call",
+      "type": "function",
+      "name": "test_rich_prerequisite_failure_makes_no_model_call",
+      "filePath": "tests/test_review_rich_content.py",
+      "lineRange": [
+        149,
+        158
+      ],
+      "summary": "验证前置条件（如图片）不满足时不调用生成模型。",
+      "tags": [
+        "test",
+        "rich-content"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "function:tests/test_review_attribute_failure.py:test_editor_denial_is_actionable_and_cannot_approve_without_definitions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "function:tests/test_review_attribute_failure.py:test_editor_denial_is_actionable_and_cannot_approve_without_definitions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "function:tests/test_review_attribute_failure.py:test_unknown_category_support_keeps_feature_sections_visible_but_disabled",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "function:tests/test_review_attribute_failure.py:test_unknown_category_support_keeps_feature_sections_visible_but_disabled",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_copy_http.py",
+      "target": "function:tests/test_review_copy_http.py:test_copy_provider_error_is_actionable_without_leaking",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_copy_http.py",
+      "target": "function:tests/test_review_copy_http.py:test_copy_provider_error_is_actionable_without_leaking",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_pricing.py",
+      "target": "function:tests/test_review_pricing.py:test_price_with_optional_discount_over_http",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_pricing.py",
+      "target": "function:tests/test_review_pricing.py:test_price_with_optional_discount_over_http",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "function:tests/test_review_rich_content.py:test_invalid_rich_content_never_persists",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "function:tests/test_review_rich_content.py:test_invalid_rich_content_never_persists",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "function:tests/test_review_rich_content.py:test_rich_generation_edit_save_clear_and_queue",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "function:tests/test_review_rich_content.py:test_rich_generation_edit_save_clear_and_queue",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "function:tests/test_review_rich_content.py:test_rich_prerequisite_failure_makes_no_model_call",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "function:tests/test_review_rich_content.py:test_rich_prerequisite_failure_makes_no_model_call",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "file:listing_form.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_attribute_failure.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_copy_http.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_copy_http.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_copy_http.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_copy_http.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_pricing.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_pricing.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:listing_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:rich_content.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_review_rich_content.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_form.py",
+      "target": "file:tests/test_review_attribute_failure.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_review_attribute_failure.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_review_attribute_failure.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:tests/test_review_copy_http.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_review_copy_http.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_review_pricing.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:tests/test_review_rich_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_review_rich_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_review_rich_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

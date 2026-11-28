@@ -1,0 +1,147 @@
+{
+ "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+ "batchFiles": [
+  {
+   "path": "docs/research/1688-moli-6021811600-detail-review.md",
+   "language": "markdown",
+   "sizeLines": 80,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/1688-real-dimensions.md",
+   "language": "markdown",
+   "sizeLines": 76,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/1688-vl-qps-limits.md",
+   "language": "markdown",
+   "sizeLines": 185,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/2026-11-17-ozon-ux-unification-audit.md",
+   "language": "markdown",
+   "sizeLines": 232,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/nexscope-free-alternatives.md",
+   "language": "markdown",
+   "sizeLines": 55,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/no-source-specs-and-next-step-wiring.md",
+   "language": "markdown",
+   "sizeLines": 135,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-1688-browser-sourcing-feasibility.md",
+   "language": "markdown",
+   "sizeLines": 115,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-agent-architecture-assessment.md",
+   "language": "markdown",
+   "sizeLines": 311,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-agent-github-frameworks.md",
+   "language": "markdown",
+   "sizeLines": 123,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-agent-harness-deep-research.md",
+   "language": "markdown",
+   "sizeLines": 394,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-agent-memory-architecture.md",
+   "language": "markdown",
+   "sizeLines": 197,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-api-key-switch-403-analysis.md",
+   "language": "markdown",
+   "sizeLines": 167,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-category-product-discovery.md",
+   "language": "markdown",
+   "sizeLines": 172,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-category-top-level-mapping.md",
+   "language": "markdown",
+   "sizeLines": 64,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-comfyui-image-integration.md",
+   "language": "markdown",
+   "sizeLines": 265,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-commission-rules.md",
+   "language": "markdown",
+   "sizeLines": 37,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-cover-emotion-v4.md",
+   "language": "markdown",
+   "sizeLines": 99,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-deepseek-harness-migration-feasibility-plan.md",
+   "language": "markdown",
+   "sizeLines": 472,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-first-principles-review.md",
+   "language": "markdown",
+   "sizeLines": 244,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-image-9card-style-replacement.md",
+   "language": "markdown",
+   "sizeLines": 194,
+   "fileCategory": "docs"
+  }
+ ],
+ "batchImportData": {
+  "docs/research/1688-moli-6021811600-detail-review.md": [],
+  "docs/research/1688-real-dimensions.md": [],
+  "docs/research/1688-vl-qps-limits.md": [],
+  "docs/research/2026-11-17-ozon-ux-unification-audit.md": [],
+  "docs/research/nexscope-free-alternatives.md": [],
+  "docs/research/no-source-specs-and-next-step-wiring.md": [],
+  "docs/research/ozon-1688-browser-sourcing-feasibility.md": [],
+  "docs/research/ozon-agent-architecture-assessment.md": [],
+  "docs/research/ozon-agent-github-frameworks.md": [],
+  "docs/research/ozon-agent-harness-deep-research.md": [],
+  "docs/research/ozon-agent-memory-architecture.md": [],
+  "docs/research/ozon-api-key-switch-403-analysis.md": [],
+  "docs/research/ozon-category-product-discovery.md": [],
+  "docs/research/ozon-category-top-level-mapping.md": [],
+  "docs/research/ozon-comfyui-image-integration.md": [],
+  "docs/research/ozon-commission-rules.md": [],
+  "docs/research/ozon-cover-emotion-v4.md": [],
+  "docs/research/ozon-deepseek-harness-migration-feasibility-plan.md": [],
+  "docs/research/ozon-first-principles-review.md": [],
+  "docs/research/ozon-image-9card-style-replacement.md": []
+ }
+}

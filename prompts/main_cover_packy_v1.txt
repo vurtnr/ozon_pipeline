@@ -1,0 +1,10 @@
+竖版3:4电商主图，信息图风格。
+背景：{{SCENE}}（产品使用场景实拍感照片，浅景深虚化，色调={{MAIN_COLOR}}）。
+顶部：超大粗体全大写俄文品类词「{{CATEGORY_WORD}}」（占宽80%+，颜色与背景高对比），
+其下一条{{ACCENT_COLOR}}圆角色条，写用途短句「{{USAGE_PHRASE}}」。
+中部：产品主体，斜置/使用中状态，光影氛围元素。
+左侧：
+{{CARDS_BLOCK}}
+{{BADGE_BLOCK}}
+{{ICON_STRIP_BLOCK}}
+整体配色严格限制在{{MAIN_COLOR}}+{{ACCENT_COLOR}}两色系，字体统一为粗窄无衬线。

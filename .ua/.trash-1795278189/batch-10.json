@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+      "type": "document",
+      "name": "2026-11-16-ozon-style-optimizer-v1.md",
+      "filePath": "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+      "summary": "2026-11-16 生图风格交接文档：记录从 style-v1 电影感转向 linkpix calm 规则的决策与落地——移除 style_optimizer 的 VL optimize/inject 全链路、9 卡模板改 calm 风格句、seerfar 规格（weight→г、dimension→мм）经 content_agent.apply_seerfar_specs 机械落卡至卡4 并由 imaging_queue --seerfar 自动带入真实队列；另含姿态不变量修复（DESIGNER_PREAMBLE 朝向/姿态锁）、pilot-5980454127 7/9 结果、pytest 277 全绿验证与烟草禁售等待拍板事项。",
+      "tags": ["documentation", "handoff", "image-generation", "prompt-template", "ozon"],
+      "complexity": "simple",
+      "languageNotes": "中文 handoff 文档，采用 Current State（易过期）/稳定事实/Next Steps 三段式结构，决策项以 [user-decided] 标注。"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "type": "document",
+      "name": "2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "filePath": "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "summary": "2026-11-16 选源与规格链交接文档（handoff 06）：确认 top-1 货源契约（同一性闸中相似度最高且首个过闸即停）、run_view 隐藏被拒/淘汰候选区块、source_selection 选源判定顺序修复（无货源先报 no_source）与 ozon-specs-report.json 规格失败留痕；诊断结论锁定规格 null 为 Seerfar 上游缺值、1688 网关 HTTP 400 不在可重试集（vendor _http.py）等机制坑，并列出详情接口核查、offer_detail_not_ready 诊断等下一步优先级。",
+      "tags": ["documentation", "handoff", "sourcing", "spec-matching", "diagnosis"],
+      "complexity": "moderate",
+      "languageNotes": "使用 [user-decided]/[agent-suggested] 决策标注，并强调工作区未 commit 时按文件/hunk 区分归属的提交纪律。"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "type": "document",
+      "name": "2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "filePath": "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "summary": "2026-11-16 v1 契约交接文档：废除全部商品的规格自动校验闸（source_selection 删除 missing_ozon_specs/ozon_spec_conflict/no_matching_sku 等六闸），offer_detail 降为可选增强并按列表级值降级放行，过同一性闸即进入审图；人工补规格复用 review_server 的 #editmodal（Seerfar characteristics 只读参考、缺值红色标注），记录 196→197 测试全绿、UI 颜色断言须用 computed style 裁决等坑，以及切片 3 端到端（真实 Run → dry-run → 人工确认 → 上架）待办与提交策略未决项。",
+      "tags": ["documentation", "handoff", "sourcing", "review-ui", "nonblocking-flow"],
+      "complexity": "moderate",
+      "languageNotes": "以 grilling 两轮 + 用户「按推荐」确认的 v1 契约为主线，显式列出被本轮事实推翻、勿复活的早期推荐（Q1/Q2/Q5）。"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "type": "document",
+      "name": "2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "filePath": "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "summary": "2026-11-17 生图参考与选源交接文档：qwen-v2 九卡试点验收全废（约束全丢）后裁决「参考物体正确性 = 第一可修杠杆」，实证图搜病根为 SKU 粒度 + 价格升序 + 纯图搜无主体闸，1688 offer 主图可能是配件/包装而非产品本体；记录零成本模板修复（配色条款限版面、数字闸边界匹配、ensure_intro 补 VL 描述，pytest 300 绿）、Lightpanda 无图形渲染不作主路、未登录 1688 详情页实测可访问等结论，并列出浏览器选源立项、主体闸恢复（覆盖旧决定）、尺寸口径仲裁等挂起决策清单。",
+      "tags": ["documentation", "handoff", "image-generation", "sourcing", "browser-automation"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "type": "document",
+      "name": "2026-11-20-ozon-missing-seerfar-config.md",
+      "filePath": "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "summary": "2026-11-20 两起线上报障交接文档：其一为 .env 中 SEERFAR_API_KEY 被注释导致缺配置 RuntimeError 被 selection_runner._failure_message 吞进通用「稍后重试」文案，修复为恢复密钥并新增可行动错误分支；其二为 Ozon 图片 CDN（ir.ozone.ru）本机 DNS 解析失败致找货秒失败，根因是企业网 DNS + Clash 未对 getaddrinfo 生效，经 .env 增加 HTTP_PROXY/HTTPS_PROXY=http://127.0.0.1:7897 零代码修复；两起均附回归测试与零积分验证步骤。",
+      "tags": ["documentation", "handoff", "troubleshooting", "configuration", "proxy"],
+      "complexity": "moderate",
+      "languageNotes": "双报障合一文档，每起均按报障/根因/修复/验证/稳定事实五段记录；强调凭据行用 sed 原地编辑以免密钥进入可见输出。"
+    }
+  ],
+  "edges": [
+    { "source": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md", "target": "file:content_agent.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md", "target": "file:imaging_queue.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md", "target": "file:prompts/card1_cover_vivid.txt", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md", "target": "file:prompts/card4_specs.txt", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md", "target": "document:docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md", "type": "related", "direction": "forward", "weight": 0.5 },
+
+    { "source": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md", "target": "file:sourcing_agent.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md", "target": "file:run_view.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md", "target": "file:source_selection.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md", "target": "file:vendor/1688-product-find/scripts/_http.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md", "target": "document:docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md", "type": "related", "direction": "forward", "weight": 0.5 },
+
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:source_selection.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:sourcing_agent.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:review_server.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:sync_to_db.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:tests/test_source_selection.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:tests/test_sourcing_run.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "file:tests/test_selection_web.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md", "type": "related", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md", "target": "document:GLOSSARY.md", "type": "related", "direction": "forward", "weight": 0.5 },
+
+    { "source": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md", "target": "file:sourcing_agent.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md", "target": "file:content_agent.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md", "target": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md", "type": "related", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md", "target": "document:docs/handoffs/2026-11-16-ozon-qwen-v2-prompts-implementation.md", "type": "related", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md", "target": "document:GLOSSARY.md", "type": "related", "direction": "forward", "weight": 0.5 },
+
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:config.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:seerfar_client.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:selection_runner.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:review_server.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:sourcing_agent.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "config:.env", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:tests/test_selection_runner.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "file:tests/test_config_startup.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md", "target": "document:docs/handoffs/2026-11-16-ozon-credit-fuse-and-actionable-errors.md", "type": "related", "direction": "forward", "weight": 0.5 }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+      "language": "markdown",
+      "sizeLines": 29,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "language": "markdown",
+      "sizeLines": 72,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "language": "markdown",
+      "sizeLines": 70,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "language": "markdown",
+      "sizeLines": 56,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "language": "markdown",
+      "sizeLines": 54,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md": [],
+    "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md": [],
+    "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md": [],
+    "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md": [],
+    "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md": []
+  }
+}

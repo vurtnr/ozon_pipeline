@@ -1,0 +1,8 @@
+# 卡4 规格图（9card-v1）｜真实规格表外部输入后 PIL 排版（overlay_spec_rows）｜AI 零数字
+# 条件生成：spec_rows 非空且数字可溯源，否则跳过留痕；无占位符（固定构图）
+The product in reference image 1 must stay pixel-identical: same shape, color, proportions, materials, buttons and finish. Do not redraw, restyle or reinterpret it; remove any text, labels, stickers or logos from its surface.
+Clean studio product photo on a smooth light grey-white background: the product appears at the right side of the frame in exactly the orientation and pose of reference image 1, occupying about 55% of the frame height, fully visible and uncropped, soft even lighting, gentle natural shadow.
+Composition rules (they will be checked):
+- The left 45% of the frame is a completely empty, evenly-lit smooth light background: no objects, no shadows, no patterns, no gradient bands.
+- The bottom 12% of the frame stays empty and evenly toned.
+Absolutely no text, letters, numbers, dimension lines, icons or logos anywhere in the image.

@@ -18,9 +18,9 @@ import json
 import sqlite3
 import sys
 from datetime import datetime
-from pathlib import Path
+from runtime import ROOT
 
-DB = Path(__file__).parent / "data/pipeline.db"
+DB = ROOT / "data/pipeline.db"
 
 # 合法状态流转（防手写状态出错）
 TRANSITIONS = {
@@ -52,6 +52,8 @@ CREATE TABLE IF NOT EXISTS products (
     metrics_json TEXT DEFAULT '{}',   -- 各阶段指标快照（选品分/趋势/利润）
     prompt_version TEXT,              -- 生图/文案所用 prompt 版本（eval 追溯）
     created_at TEXT NOT NULL,
+    offer_id TEXT UNIQUE,              -- 成功导入后的本店商家货号
+    offer_shop TEXT,                   -- 成功导入的 Ozon Client ID
     updated_at TEXT NOT NULL,
     UNIQUE(query, ozon_id)
 );
@@ -99,7 +101,7 @@ CREATE TABLE IF NOT EXISTS harvested_seeds (
 """
 
 # 审核死因枚举（打回/毙品必填，可统计，反哺阈值）
-KILL_REASONS = ["图片质量", "商品形变", "文案错误", "侵权风险", "利润不足", "其他"]
+KILL_REASONS = ["图片质量", "商品形变", "功能虚构", "文案错误", "侵权风险", "利润不足", "其他"]
 
 
 def conn() -> sqlite3.Connection:
@@ -108,8 +110,53 @@ def conn() -> sqlite3.Connection:
     c.row_factory = sqlite3.Row
     return c
 
+def legacy_offer_id(pid: int, state: str, metrics: dict) -> str | None:
+    record = metrics.get('listing') or {}
+    if (metrics.get('ozon_product_id') or record.get('product_id') or record.get('task_id')
+            or record.get('offer_conflict') or record.get('ever_submitted')
+            or record.get('stage') in ('submitting', 'submitted', 'uncertain', 'imported')
+            or state in ('listed', 'syncing', 'winning', 'videoing', 'video_pending', 'done')):
+        return f'ozp-{pid}'
+    return None
+
+
 def _migrate(c: sqlite3.Connection) -> None:
     """已有库的增量迁移（新库走 SCHEMA 全量）"""
+    pcols = {r['name'] for r in c.execute('PRAGMA table_info(products)')}
+    offer_version = c.execute('PRAGMA user_version').fetchone()[0]
+    if pcols and (not {'offer_id', 'offer_shop'} <= pcols or offer_version == 0) and not c.in_transaction:
+        c.execute('BEGIN IMMEDIATE')
+        pcols = {r['name'] for r in c.execute('PRAGMA table_info(products)')}
+        offer_version = c.execute('PRAGMA user_version').fetchone()[0]
+    legacy_offers = 'offer_id' not in pcols
+    if pcols and legacy_offers:
+        c.execute('ALTER TABLE products ADD COLUMN offer_id TEXT')
+        c.execute('CREATE UNIQUE INDEX products_offer_id ON products(offer_id)')
+    if pcols and 'offer_shop' not in pcols:
+        c.execute('ALTER TABLE products ADD COLUMN offer_shop TEXT')
+    if pcols and offer_version == 0:
+        rows = c.execute('SELECT id,state,metrics_json,offer_id,offer_shop FROM products '
+                         'WHERE offer_id IS NOT NULL OR offer_shop IS NOT NULL OR ?', (legacy_offers,)).fetchall()
+        for row in rows:
+            try:
+                metrics = json.loads(row['metrics_json'] or '{}')
+            except (ValueError, TypeError):
+                continue
+            if not isinstance(metrics, dict) or not isinstance(metrics.get('listing') or {}, dict):
+                continue
+            record = metrics.get('listing') or {}
+            product_id = metrics.get('ozon_product_id')
+            if type(product_id) is int and product_id > 0:
+                if legacy_offers:
+                    offer = record.get('offer_id') or legacy_offer_id(row['id'], row['state'], metrics)
+                    c.execute('UPDATE products SET offer_id=?,offer_shop=? WHERE id=?',
+                              (offer, record.get('offer_shop'), row['id']))
+            elif row['offer_id'] or row['offer_shop']:
+                metrics['listing'] = {**record, 'offer_id': row['offer_id'] or record.get('offer_id'),
+                                      'offer_shop': row['offer_shop'] or record.get('offer_shop')}
+                c.execute('UPDATE products SET offer_id=NULL,offer_shop=NULL,metrics_json=? WHERE id=?',
+                          (json.dumps(metrics, ensure_ascii=False), row['id']))
+        c.execute('PRAGMA user_version = 1')
     cols = {r["name"] for r in c.execute("PRAGMA table_info(reviews)")}
     if cols and "reason" not in cols:
         c.execute("ALTER TABLE reviews ADD COLUMN reason TEXT")
@@ -199,22 +246,23 @@ def cmd_list(state: str | None = None) -> None:
         print(f"{r['id']:>4} [{r['state']:<14}] {r['query']:<40} {r['ozon_id'] or '-':<12}{dead}")
 
 
-def record_review(pid: int, kind: str, asset: str, decision: str,
-                  reason: str = "") -> None:
-    """审核台调用：存 eval 标签。decision: approve|regenerate|kill"""
-    if decision in ("regenerate", "kill") and not (
-            reason in KILL_REASONS or reason.startswith("其他")):
-        raise ValueError(f"{decision} 必须给死因: {KILL_REASONS}")
-    with conn() as c:
-        _migrate(c)
-        c.execute("INSERT INTO reviews(product_id,kind,asset_path,decision,"
-                  "reason,decided_at,created_at) VALUES(?,?,?,?,?,?,?)",
-                  (pid, kind, asset, decision, reason, now(), now()))
-    nxt = {"approve": "approved", "regenerate": "imaging", "kill": "dead"}[decision]
-    if decision == "kill":
-        cmd_kill(pid, reason or "审核毙品")
-    else:
-        cmd_advance(pid, nxt, f"审核{decision}" + (f"（{reason}）" if reason else ""))
+def record_review(c: sqlite3.Connection, pid: int, kind: str, asset: str,
+                  decision: str, reason: str = "") -> None:
+    """审核记录与状态变更在调用方的同一事务内；重复提交不能产生第二条审核。"""
+    nxt = {"approve": "approved", "regenerate": "imaging", "kill": "dead"}.get(decision)
+    if not nxt:
+        raise ValueError("请选择审核操作")
+    if decision != "approve" and not (reason in KILL_REASONS[:-1] or
+                                      reason.startswith("其他: ") and reason[4:].strip()):
+        raise ValueError("请选择原因；选择「其他」时请填写备注")
+    changed = c.execute("UPDATE products SET state=?, updated_at=?, death_reason=?"
+                        " WHERE id=? AND state='review_pending'",
+                        (nxt, now(), reason if decision == "kill" else None, pid))
+    if not changed.rowcount:
+        raise ValueError("商品已不在待审队列，请刷新后查看")
+    c.execute("INSERT INTO reviews(product_id,kind,asset_path,decision,reason,decided_at,created_at)"
+              " VALUES(?,?,?,?,?,?,?)", (pid, kind, asset, decision, reason, now(), now()))
+    _event(c, pid, "review_pending", nxt, f"审核{decision}" + (f"（{reason}）" if reason else ""))
 
 
 if __name__ == "__main__":

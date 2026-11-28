@@ -1,0 +1,28 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "data/ozon-commission.json",
+      "language": "json",
+      "sizeLines": 5433,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/ozon-logistics.json",
+      "language": "json",
+      "sizeLines": 865,
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/selection-whitelist.json",
+      "language": "json",
+      "sizeLines": 6161,
+      "fileCategory": "config"
+    }
+  ],
+  "batchImportData": {
+    "data/ozon-commission.json": [],
+    "data/ozon-logistics.json": [],
+    "data/selection-whitelist.json": []
+  }
+}

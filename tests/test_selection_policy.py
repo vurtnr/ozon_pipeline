@@ -16,7 +16,7 @@ def rec(**kw) -> dict:
         "sku": 1, "weight": 300.0, "price": 1000.0, "upDays": 100,
         "reviewCount": 50, "returnCancellationRate": None,  # 缺失按通过 [user-decided Q11]
         "categoryInfo": {"category": {"crossBorderSellable": True},
-                         "cnTitlePath": "服装 > 内衣 > 保暖内衣套装"},
+                         "cnTitlePath": "美容和卫生 > 面膜 > 面膜"},
     }
     base.update(kw)
     return base
@@ -104,15 +104,21 @@ def test_banned_live_and_digital():
 
 # ---- 存活品类（PoC 实测存活明细，必须放行）----
 
-def test_allowed_apparel_beauty():
-    for path in ("服装 > 内衣 > 保暖内衣套装", "服装 > 内衣 > 袜子",
-                 "服装 > 服装 > 打底裤", "美容和卫生 > 面膜 > 面膜"):
+def test_banned_apparel_with_subcategories():  # [user-decided 2026-11-14]
+    for path in ("服装", "服装 > 内衣 > 保暖内衣套装", "服装 > 内衣 > 袜子",
+                 "服装 > 服装 > 打底裤"):
         d = check_record(rec(**cat(path)))
-        assert d.ok, f"{path} 被误杀: {d.reasons}"
+        assert not d.ok and any("禁售一级类目: 服装" in r for r in d.reasons)
 
 
-def test_banned_top_level_with_subcategories():  # [user-decided] 9 个一级类目，自动含子类目
+def test_allowed_beauty():
+    d = check_record(rec(**cat("美容和卫生 > 面膜 > 面膜")))
+    assert d.ok, d.reasons
+
+
+def test_banned_top_level_with_subcategories():  # [user-decided] 一级类目禁令自动含子类目
     for path in (
+        "服装 > 内衣 > 袜子",
         "电子产品 > 智能手机 > 手机",
         "电子产品 > 配件 > 数据线",
         "鞋类 > 女鞋 > 靴子",

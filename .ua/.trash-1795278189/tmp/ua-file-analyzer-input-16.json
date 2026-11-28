@@ -1,0 +1,158 @@
+{
+ "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+ "batchFiles": [
+  {
+   "path": "build_whitelist.py",
+   "language": "python",
+   "sizeLines": 65,
+   "fileCategory": "code"
+  },
+  {
+   "path": "category_tree.py",
+   "language": "python",
+   "sizeLines": 67,
+   "fileCategory": "code"
+  },
+  {
+   "path": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+   "language": "markdown",
+   "sizeLines": 19,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "language": "markdown",
+   "sizeLines": 30,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/m.docx",
+   "language": "docx",
+   "sizeLines": 157,
+   "fileCategory": "code"
+  },
+  {
+   "path": "docs/ozon-harness-execution-plan.md",
+   "language": "markdown",
+   "sizeLines": 582,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/ozon-user-driven-selection-workflow-plan.md",
+   "language": "markdown",
+   "sizeLines": 509,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "prompts/slot_scene_qwen_v1.txt",
+   "language": "txt",
+   "sizeLines": 14,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "prompts/slot_size_qwen_v1.txt",
+   "language": "txt",
+   "sizeLines": 8,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "prompts/style_ref/detail_strips_v1.webp",
+   "language": "webp",
+   "sizeLines": 345,
+   "fileCategory": "code"
+  },
+  {
+   "path": "prompts/style_ref/main_headline_v1.webp",
+   "language": "webp",
+   "sizeLines": 321,
+   "fileCategory": "code"
+  },
+  {
+   "path": "prompts/style_ref/scenarios_circle_v1.webp",
+   "language": "webp",
+   "sizeLines": 301,
+   "fileCategory": "code"
+  },
+  {
+   "path": "prompts/style_ref/selling_point_v1.webp",
+   "language": "webp",
+   "sizeLines": 269,
+   "fileCategory": "code"
+  },
+  {
+   "path": "prompts/style_ref/size_arrows_v1.webp",
+   "language": "webp",
+   "sizeLines": 261,
+   "fileCategory": "code"
+  },
+  {
+   "path": "prompts/style_ref/usage_grid_v1.webp",
+   "language": "webp",
+   "sizeLines": 369,
+   "fileCategory": "code"
+  },
+  {
+   "path": "spec_normalization.py",
+   "language": "python",
+   "sizeLines": 73,
+   "fileCategory": "code"
+  },
+  {
+   "path": "style_optimizer.py",
+   "language": "python",
+   "sizeLines": 67,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_config_startup.py",
+   "language": "python",
+   "sizeLines": 51,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_spec_normalization.py",
+   "language": "python",
+   "sizeLines": 36,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_whitelist.py",
+   "language": "python",
+   "sizeLines": 47,
+   "fileCategory": "code"
+  },
+  {
+   "path": "text_overlay.py",
+   "language": "python",
+   "sizeLines": 314,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "build_whitelist.py": [],
+  "category_tree.py": [],
+  "docs/adr/0001-packy-gpt-image-2-direct-text.md": [],
+  "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md": [],
+  "docs/m.docx": [],
+  "docs/ozon-harness-execution-plan.md": [],
+  "docs/ozon-user-driven-selection-workflow-plan.md": [],
+  "prompts/slot_scene_qwen_v1.txt": [],
+  "prompts/slot_size_qwen_v1.txt": [],
+  "prompts/style_ref/detail_strips_v1.webp": [],
+  "prompts/style_ref/main_headline_v1.webp": [],
+  "prompts/style_ref/scenarios_circle_v1.webp": [],
+  "prompts/style_ref/selling_point_v1.webp": [],
+  "prompts/style_ref/size_arrows_v1.webp": [],
+  "prompts/style_ref/usage_grid_v1.webp": [],
+  "spec_normalization.py": [],
+  "style_optimizer.py": [],
+  "tests/test_config_startup.py": [],
+  "tests/test_spec_normalization.py": [
+   "spec_normalization.py"
+  ],
+  "tests/test_whitelist.py": [
+   "build_whitelist.py"
+  ],
+  "text_overlay.py": []
+ }
+}

@@ -1,0 +1,11 @@
+# 卡1 封面钩子图（9card-v1 calm）｜官方推荐：产品主体+1-2关键特性｜size 928x1232｜I2I
+# 基于 slot1_cover_hook_v3 优化：官方安全区（文字在左、左下平台角标区留空）+高对比强冲击。
+# 文字全走 PIL（overlay_title + overlay_chips ≤2 枚）；AI 只画产品+场景。
+# 占位符：{{SCENE}}=场景(英文,从类目场景库选)
+The product in reference image 1 must stay pixel-identical: same shape, color, proportions, materials, buttons and finish. Do not redraw, restyle or reinterpret it; remove any text, labels, stickers or logos from its surface.
+Place the product in a photorealistic {{SCENE}} at the right side of the frame, in exactly the orientation and pose of reference image 1, resting naturally within the scene, occupying about 65% of the frame height, fully visible and uncropped. Lighting: soft even directional light with gentle natural shadows — calm, practical, trustworthy Russian-marketplace look; clean light neutral background suited to the product's real use context, high color fidelity to the reference photo, sharp edges. The product is the hero; no forced drama or unrelated scenery.
+Composition rules (they will be checked):
+- The top 25% of the frame is a calm, evenly-lit, completely empty area of smooth background: no objects, no shadows, no patterns.
+- The left-middle band (about x 8% to 42%, y 35% to 75%) is uncluttered, evenly-toned empty background: no props, no patterns.
+- The bottom 15% of the frame — especially the bottom-left corner — stays completely empty and evenly toned: no objects, no strong shadows.
+Absolutely no text, letters, numbers, icons or logos anywhere in the image.

@@ -1,0 +1,55 @@
+Found 24 batch files (16 logical batches, 4 multi-part):
+  batch-1-part-1.json: 55 nodes, 142 edges
+  batch-1-part-2.json: 47 nodes, 110 edges
+  batch-1-part-3.json: 11 nodes, 42 edges
+  batch-2-part-1.json: 50 nodes, 114 edges
+  batch-2-part-2.json: 30 nodes, 40 edges
+  batch-2-part-3.json: 53 nodes, 57 edges
+  batch-3-part-1.json: 38 nodes, 83 edges
+  batch-3-part-2.json: 55 nodes, 68 edges
+  batch-3-part-3.json: 33 nodes, 37 edges
+  batch-4-part-1.json: 37 nodes, 88 edges
+  batch-4-part-2.json: 48 nodes, 55 edges
+  batch-4-part-3.json: 29 nodes, 31 edges
+  batch-5.json: 59 nodes, 92 edges
+  batch-6.json: 16 nodes, 26 edges
+  batch-7.json: 8 nodes, 17 edges
+  batch-8.json: 3 nodes, 4 edges
+  batch-9.json: 20 nodes, 98 edges
+  batch-10.json: 5 nodes, 35 edges
+  batch-11.json: 20 nodes, 76 edges
+  batch-12.json: 20 nodes, 28 edges
+  batch-13.json: 4 nodes, 21 edges
+  batch-14.json: 20 nodes, 34 edges
+  batch-15.json: 6 nodes, 12 edges
+  batch-16.json: 56 nodes, 108 edges
+
+Input: 723 nodes, 1418 edges
+
+Fixed (9 corrections):
+     9 × tested_by edges dropped (orphan endpoint or test↔test / prod↔prod pair)
+
+Tested-by linker:
+     0 × tested_by edges produced (path-convention supplement, production → test)
+    28 × production nodes tagged "tested"
+
+Could not fix (12 issues — needs agent review):
+  - Edge function:listing_edit.py:save → function:pipeline.py:now (calls): dropped, missing target 'function:pipeline.py:now'
+  - Edge function:listing_edit.py:save → function:pipeline.py:_event (calls): dropped, missing target 'function:pipeline.py:_event'
+  - Edge function:review_server.py:_package_defaults → function:selection_runner.py:_run_dir (calls): dropped, missing target 'function:selection_runner.py:_run_dir'
+  - Edge function:run_view.py:_sourcing → function:source_selection.py:_similarity (calls): dropped, missing target 'function:source_selection.py:_similarity'
+  - Edge file:pipeline.html → file:data/categories-leaf.json (documents): dropped, missing target 'file:data/categories-leaf.json'
+  - Edge document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md → file:prompts/card1_cover_vivid.txt (documents): dropped, missing target 'file:prompts/card1_cover_vivid.txt'
+  - Edge document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md → file:prompts/card4_specs.txt (documents): dropped, missing target 'file:prompts/card4_specs.txt'
+  - Edge document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md → file:vendor/1688-product-find/scripts/_http.py (documents): dropped, missing target 'file:vendor/1688-product-find/scripts/_http.py'
+  - Edge document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md → config:.env (documents): dropped, missing target 'config:.env'
+  - Edge document:docs/research/ozon-comfyui-image-integration.md → file:prompts/slot4_usage_v3.txt (documents): dropped, missing target 'file:prompts/slot4_usage_v3.txt'
+  - Edge document:docs/research/ozon-commission-rules.md → file:data/ozon-commission.json (documents): dropped, missing target 'file:data/ozon-commission.json'
+  - Edge document:docs/research/ozon-cover-emotion-v4.md → file:prompts/slot1_cover_hook_v3.txt (documents): dropped, missing target 'file:prompts/slot1_cover_hook_v3.txt'
+
+Output: 723 nodes, 1397 edges
+
+Imports edge recovery:
+  Recovered 0 `imports` edges from importMap (193 entries scanned)
+
+Written to /Users/jiaoyumin/ozon-workflow/ozon-pipeline/.ua/intermediate/assembled-graph.json (664 KB)

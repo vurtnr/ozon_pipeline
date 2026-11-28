@@ -1,0 +1,385 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/research/ozon-image-set-hot-logic.md",
+      "type": "document",
+      "name": "ozon-image-set-hot-logic.md",
+      "filePath": "docs/research/ozon-image-set-hot-logic.md",
+      "summary": "研究 Ozon 热卖商品卡套图的 8 张漏斗结构（每张各担一职）与 qwen-image I2I 提示词实践，给出官方平台硬约束、PIL 文字渲染决策及生图提示词重构结论。",
+      "tags": ["documentation", "研究笔记", "image-generation", "prompt-engineering", "ozon"],
+      "complexity": "moderate",
+      "languageNotes": "采用「结论先行 + 证据分级标注（[direct]/[推断]）」的研究文档格式。"
+    },
+    {
+      "id": "document:docs/research/ozon-linkpix-skills-techniques.md",
+      "type": "document",
+      "name": "ozon-linkpix-skills-techniques.md",
+      "filePath": "docs/research/ozon-linkpix-skills-techniques.md",
+      "summary": "对公开仓库 autoagc/linkpix-skills 中 Ozon 相关及可迁移电商技法的一手提取（29 个 ozon 技能、逐项 T1–T5 价值排序），为 ozon-pipeline 提供反馈提案，含 9 图套图职责表与积分预算纪律等外部印证。",
+      "tags": ["documentation", "研究笔记", "competitive-analysis", "ozon", "skills-extraction"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-listing-api.md",
+      "type": "document",
+      "name": "ozon-listing-api.md",
+      "filePath": "docs/research/ozon-listing-api.md",
+      "summary": "Ozon Seller API 上架链路的一手来源调研：POST /v3/product/import 商品创建、类目属性发现、价格库存、配额限流与上架后状态查询，作为 listing_worker 设计输入并按踩坑概率列出坑点。",
+      "tags": ["documentation", "研究笔记", "api-reference", "listing", "ozon-seller-api"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-next-step-priority.md",
+      "type": "document",
+      "name": "ozon-next-step-priority.md",
+      "filePath": "docs/research/ozon-next-step-priority.md",
+      "summary": "对 ozon-pipeline 下一步优先级的只读事实核查：定位价值链路断点（品级候选卡在 state=scored、sourcing_agent.py 硬编码全局任务文件、scored→sourced 无代码推进），并确认下游三个 worker 已就绪。",
+      "tags": ["documentation", "研究笔记", "fact-check", "pipeline-status", "prioritization"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-official-image-rules.md",
+      "type": "document",
+      "name": "ozon-official-image-rules.md",
+      "filePath": "docs/research/ozon-official-image-rules.md",
+      "summary": "经真实浏览器抓取的 Ozon Global 官方图片规则核实：文件参数、主图背景要求与禁止内容清单（可直接作为生图 prompt 禁词契约），并给出对本项目的结论。",
+      "tags": ["documentation", "研究笔记", "image-rules", "compliance", "ozon-global"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/research/ozon-packy-vs-seedream-pilot.md",
+      "type": "document",
+      "name": "ozon-packy-vs-seedream-pilot.md",
+      "filePath": "docs/research/ozon-packy-vs-seedream-pilot.md",
+      "summary": "同 spec 同品（pilot SKU 5980454127）下 packy、seedream、qwen 三个生图后端的对比实验记录：packy 西里尔文字准确度胜出、seedream 复现字母级错误，含 seedream API 契约验证与决策状态。",
+      "tags": ["documentation", "研究笔记", "image-generation", "benchmark", "pilot"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/research/ozon-postgres-langmem-harness.md",
+      "type": "document",
+      "name": "ozon-postgres-langmem-harness.md",
+      "filePath": "docs/research/ozon-postgres-langmem-harness.md",
+      "summary": "Agent Harness「SQLite→PostgreSQL + LangMem 记忆管理」架构影响评估：核验 PydanticAI 官方 Harness 架构、PG 队列/事件语义、pgvector 边界与 LangMem 职责划分，给出七张表在 PG 上的逐项落地影响、迁移回滚与分阶段验收方案。",
+      "tags": ["documentation", "研究笔记", "architecture", "postgresql", "agent-memory"],
+      "complexity": "moderate",
+      "languageNotes": "先读既有研究再回源码核验（pipeline.py 全文、review_server.py 头部），并区分一手官方文档与前次已核实来源。"
+    },
+    {
+      "id": "document:docs/research/ozon-pricing-formula.md",
+      "type": "document",
+      "name": "ozon-pricing-formula.md",
+      "filePath": "docs/research/ozon-pricing-formula.md",
+      "summary": "逆向自毛子ERP 定价工具的 Ozon 跨境定价公式（已验证到分）：本店币种定 CNY、佣金按售价分档迭代、物流尺寸档匹配，及其与 ROADMAP 任务 4（unit_econ）的关系，配套本地佣金与物流费率数据。",
+      "tags": ["documentation", "研究笔记", "pricing", "unit-economics", "reverse-engineering"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/research/ozon-product-import-field-spec.md",
+      "type": "document",
+      "name": "ozon-product-import-field-spec.md",
+      "filePath": "docs/research/ozon-product-import-field-spec.md",
+      "summary": "Ozon 新商品导入（POST /v3/product/import）图审时必须核对的字段清单与类目核对说明，强调「本地入队、Ozon 导入成功、商品在售」是三个不同结果，并记录 2026-11 真实故障事件（成功误报、批量发布报错、富内容消失）。",
+      "tags": ["documentation", "研究笔记", "field-spec", "product-import", "troubleshooting"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "type": "document",
+      "name": "ozon-qwen-constraint-loss-diagnosis.md",
+      "filePath": "docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "summary": "qwen-image-3.0 生图「约束全丢」根因诊断（pilot 5980454127）：逐 slot 目验 9 张图分类失败，裁决主因为模型 I2I 保真/指令遵循固有局限（~50%）叠加 prompt 约束自相矛盾（~40%），并给出 seedream 对照评估与最小修复建议排序。",
+      "tags": ["documentation", "研究笔记", "root-cause-analysis", "image-generation", "qwen"],
+      "complexity": "moderate",
+      "languageNotes": "全程只读研究，证据按 [direct]/[interpretation]/[agent-suggested]/[secondary] 四级标注。"
+    },
+    {
+      "id": "document:docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "type": "document",
+      "name": "ozon-qwen-size-scene-prompt-redesign.md",
+      "filePath": "docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "summary": "qwen 生图后端「尺寸图 + 场景图」提示词与流程重设计研究：从代码缺陷与 pilot 图片证据出发，借鉴 linkpix-skills 技法，提出尺寸图/场景图专用模板（direction_type=size/scene）、最小流程改动与俄语字母错误风险缓解方案，并附阿里云百炼官方文档核实。",
+      "tags": ["documentation", "研究笔记", "prompt-engineering", "image-generation", "redesign"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+      "type": "document",
+      "name": "ozon-qwen-vl-style-prompt-optimization.md",
+      "filePath": "docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+      "summary": "调研 qwen3-vl-plus 多图输入契约（Aliyun Model Studio / DashScope 一手文档），为「每商品图像 prompt 优化器」提供约 3 张参考图 + 文本输入、输出约 2K token JSON 生成提示词的接口事实，含官方价格、结构化 JSON 输出与本地调用形态对照。",
+      "tags": ["documentation", "研究笔记", "vlm", "api-contract", "qwen"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-seerfar-agent-architecture-research.md",
+      "type": "document",
+      "name": "ozon-seerfar-agent-architecture-research.md",
+      "filePath": "docs/research/ozon-seerfar-agent-architecture-research.md",
+      "summary": "选品逻辑切换 Seerfar Open API 与架构向 AI Agent 形态调整的研究：一手抓取 api.seerfar.cn 鉴权/计费/限速与 productReport/search/ozon 端点规格，结合本地代码架构扫描，给出切换决策关键事实。",
+      "tags": ["documentation", "研究笔记", "seerfar", "open-api", "agent-architecture"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-seerfar-browser-agent.md",
+      "type": "document",
+      "name": "ozon-seerfar-browser-agent.md",
+      "filePath": "docs/research/ozon-seerfar-browser-agent.md",
+      "summary": "评估用浏览器 Agent 采集 Seerfar 市场页热销 Top200 并接入 ozon-pipeline 的可行性与架构：对比浏览器 Agent 与普通爬虫边界、按 Open API 路径回答 200 条拉取细节、分析与 Seerfar CSV/Nexscope 角色分工、合法性风险及最小 PoC 验收。",
+      "tags": ["documentation", "研究笔记", "browser-agent", "scraping", "seerfar"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-seerfar-hot-product-analysis.md",
+      "type": "document",
+      "name": "ozon-seerfar-hot-product-analysis.md",
+      "filePath": "docs/research/ozon-seerfar-hot-product-analysis.md",
+      "summary": "盘点 Seerfar 热销商品接口（productReport/search/ozon）在当前代码中的实际过滤逻辑（服务端下推 + selection_policy.py 客户端兜底硬过滤），对照官方 API 能力做 Gap 分析并提出潜力爆款分析方案。",
+      "tags": ["documentation", "研究笔记", "seerfar", "product-filtering", "gap-analysis"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-seerfar-market-20261113-analysis.md",
+      "type": "document",
+      "name": "ozon-seerfar-market-20261113-analysis.md",
+      "filePath": "docs/research/ozon-seerfar-market-20261113-analysis.md",
+      "summary": "对 Seerfar Market 2026-11-13 近 30 天热销 CSV（50 行 24 列）的数据质量与结构分析，给出专业卖家四层初筛顺序（经营可行性硬过滤→需求质量→商品级补全→1688 与经济硬闸）及当前候选分层。",
+      "tags": ["documentation", "研究笔记", "market-analysis", "product-selection", "csv-analysis"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-seerfar-response-distribution.md",
+      "type": "document",
+      "name": "ozon-seerfar-response-distribution.md",
+      "filePath": "docs/research/ozon-seerfar-response-distribution.md",
+      "summary": "对 3 份已缓存 Seerfar 热销响应（200 行记录、189 个唯一 SKU）的字段分布统计（Slice C2），基于 SQLite 只读备份用 seerfar_response_stats.py 复现，并给出对后续 Slice C3 的约束。",
+      "tags": ["documentation", "研究笔记", "data-analysis", "seerfar", "statistics"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/research/ozon-seller-form-alignment.md",
+      "type": "document",
+      "name": "ozon-seller-form-alignment.md",
+      "filePath": "docs/research/ozon-seller-form-alignment.md",
+      "summary": "经 ego-browser 登录 CH 店铺实测的 Ozon 后台上架表单字段对齐记录（seller.ozon.ru 四步流程：商品信息→特征→媒体→预览），含 listing_worker 必填字段映射、该类目 21 个实测属性、审核台编辑器对齐实现与内容评级。",
+      "tags": ["documentation", "研究笔记", "seller-form", "listing", "field-mapping"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/research/ozon-simple-selection-input.md",
+      "type": "document",
+      "name": "ozon-simple-selection-input.md",
+      "filePath": "docs/research/ozon-simple-selection-input.md",
+      "summary": "「取消推荐选品计划→用户填条件直接选品 + 界面中文化」redesign 的事实核查：梳理当前推荐选品入口与启动流程、pipeline 实际支持的类目/价格/重量过滤、Ozon 官方 API 能力边界、智能默认与 UI 术语映射建议及人民币汇率来源。",
+      "tags": ["documentation", "研究笔记", "product-selection", "redesign", "fact-check"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/research/ozon-sourcing-alternatives.md",
+      "type": "document",
+      "name": "ozon-sourcing-alternatives.md",
+      "filePath": "docs/research/ozon-sourcing-alternatives.md",
+      "summary": "评估 Ozon 货源是否只能依赖 1688 的多渠道货源研究：分析 1688 当前在代码中解决的问题与换平台解决不了的供应链固有风险，按「有网页≠有 API」逐一核对渠道并给出 A/B/C/D 分类、多货源策略与 V1 最小渠道组合优先级。",
+      "tags": ["documentation", "研究笔记", "sourcing", "1688", "supply-chain"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:docs/research/ozon-listing-api.md",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-pricing-formula.md",
+      "target": "file:pricing.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-next-step-priority.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-next-step-priority.md",
+      "target": "file:sync_to_db.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-hot-product-analysis.md",
+      "target": "file:selection_policy.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-hot-product-analysis.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-response-distribution.md",
+      "target": "file:seerfar_response_stats.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seller-form-alignment.md",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seller-form-alignment.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-product-import-field-spec.md",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-product-import-field-spec.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-postgres-langmem-harness.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-postgres-langmem-harness.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-browser-agent.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-browser-agent.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-agent-architecture-research.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-agent-architecture-research.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-simple-selection-input.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-sourcing-alternatives.md",
+      "target": "file:sourcing_agent.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-sourcing-alternatives.md",
+      "target": "file:sync_to_db.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-image-set-hot-logic.md",
+      "target": "document:docs/research/ozon-official-image-rules.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-image-set-hot-logic.md",
+      "target": "document:docs/research/ozon-packy-vs-seedream-pilot.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-linkpix-skills-techniques.md",
+      "target": "document:docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "target": "document:docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+      "target": "document:docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-market-20261113-analysis.md",
+      "target": "document:docs/research/ozon-seerfar-browser-agent.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-seerfar-hot-product-analysis.md",
+      "target": "document:docs/research/ozon-seerfar-response-distribution.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/research/ozon-packy-vs-seedream-pilot.md",
+      "target": "document:docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

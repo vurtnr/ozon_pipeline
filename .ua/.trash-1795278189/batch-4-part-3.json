@@ -1,0 +1,710 @@
+{
+ "nodes": [
+  {
+   "id": "file:tests/test_selection_observability.py",
+   "type": "file",
+   "name": "test_selection_observability.py",
+   "filePath": "tests/test_selection_observability.py",
+   "summary": "选品阶段可观测性的契约测试：状态时间线与找货错误信息对用户安全（不泄漏内部细节）、无日志遗留任务回退公开状态、history/log 路由与结果页互链。",
+   "tags": [
+    "test",
+    "pytest",
+    "observability",
+    "http-contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_selection_web.py",
+   "type": "file",
+   "name": "test_selection_web.py",
+   "filePath": "tests/test_selection_web.py",
+   "summary": "中文选品页与 HTTP 接口的契约测试（26 用例）：/select 表单与中文进度、用户错误映射不泄漏内部细节、热榜页筛选/灯箱/转义、批准与批量生图端点守卫、单图重生的状态校验与路径穿越拒绝。",
+   "tags": [
+    "test",
+    "pytest",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:_handler",
+   "type": "function",
+   "name": "_handler",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    15,
+    24
+   ],
+   "summary": "测试辅助：用 object.__new__ 构造 review_server.Handler 并捕获 _send/_redirect 响应。",
+   "tags": [
+    "test-helper",
+    "http-contract",
+    "testing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:_regen_env",
+   "type": "function",
+   "name": "_regen_env",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    333,
+    355
+   ],
+   "summary": "测试辅助：搭建临时数据库与 data/gen 生成图目录环境（spec.json 与 slot 图片）。",
+   "tags": [
+    "test-helper",
+    "fixture",
+    "testing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_default_selection_page_has_simple_chinese_form",
+   "type": "function",
+   "name": "test_default_selection_page_has_simple_chinese_form",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    27,
+    52
+   ],
+   "summary": "验证 /select 默认页是简洁的中文表单。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_start_and_status_routes_return_chinese_progress",
+   "type": "function",
+   "name": "test_start_and_status_routes_return_chinese_progress",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    55,
+    73
+   ],
+   "summary": "验证启动与状态路由返回中文进度信息。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_start_route_maps_user_errors_without_internal_detail",
+   "type": "function",
+   "name": "test_start_route_maps_user_errors_without_internal_detail",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    76,
+    87
+   ],
+   "summary": "验证启动路由把用户错误映射为友好提示且不泄漏内部细节。",
+   "tags": [
+    "test",
+    "validation",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_retry_route_resumes_same_selection",
+   "type": "function",
+   "name": "test_retry_route_resumes_same_selection",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    90,
+    100
+   ],
+   "summary": "验证重试路由续跑同一选品任务而非新建。",
+   "tags": [
+    "test",
+    "selection",
+    "http-contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_selection_chrome_contains_no_review_or_internal_terms",
+   "type": "function",
+   "name": "test_selection_chrome_contains_no_review_or_internal_terms",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    103,
+    115
+   ],
+   "summary": "验证选品页界面不出现审图等内部术语。",
+   "tags": [
+    "test",
+    "contract",
+    "review-workflow"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_editor_data_has_no_seerfar_specs_reference",
+   "type": "function",
+   "name": "test_editor_data_has_no_seerfar_specs_reference",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    118,
+    130
+   ],
+   "summary": "验证编辑器数据不引用 seerfar 内部规格字段。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_candidates_route_returns_hot_list",
+   "type": "function",
+   "name": "test_candidates_route_returns_hot_list",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    133,
+    142
+   ],
+   "summary": "验证热榜路由返回候选列表数据。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_candidates_route_missing_list_is_404",
+   "type": "function",
+   "name": "test_candidates_route_missing_list_is_404",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    145,
+    154
+   ],
+   "summary": "验证榜单文件缺失时热榜路由返回 404。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_approve_route_passes_all_checked_ids",
+   "type": "function",
+   "name": "test_approve_route_passes_all_checked_ids",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    157,
+    168
+   ],
+   "summary": "验证批准路由把全部勾选的商品 ID 传递给确认逻辑。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_approve_route_maps_user_error_to_400",
+   "type": "function",
+   "name": "test_approve_route_maps_user_error_to_400",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    171,
+    180
+   ],
+   "summary": "验证批准路由把用户输入错误映射为 400 响应。",
+   "tags": [
+    "test",
+    "validation",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_hot_list_escapes_single_quotes_and_has_exit",
+   "type": "function",
+   "name": "test_hot_list_escapes_single_quotes_and_has_exit",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    183,
+    195
+   ],
+   "summary": "验证热榜页转义单引号防注入并提供返回出口。",
+   "tags": [
+    "test",
+    "security",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_hot_page_has_filters_category_column_and_lightbox",
+   "type": "function",
+   "name": "test_hot_page_has_filters_category_column_and_lightbox",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    198,
+    214
+   ],
+   "summary": "验证热榜页包含筛选栏、类目列与图片灯箱。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_select_redirects_running_run_to_hot_page",
+   "type": "function",
+   "name": "test_select_redirects_running_run_to_hot_page",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    228,
+    237
+   ],
+   "summary": "验证任务运行中访问 /select 被重定向到热榜页。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_select_shows_form_when_run_awaiting",
+   "type": "function",
+   "name": "test_select_shows_form_when_run_awaiting",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    240,
+    251
+   ],
+   "summary": "验证任务待人工确认时 /select 显示选择表单。",
+   "tags": [
+    "test",
+    "selection",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_runs_list_links_awaiting_run_to_hot_page",
+   "type": "function",
+   "name": "test_runs_list_links_awaiting_run_to_hot_page",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    254,
+    263
+   ],
+   "summary": "验证选品记录列表把待确认任务链接到热榜页。",
+   "tags": [
+    "test",
+    "selection",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_stage_endpoint_returns_state_and_error",
+   "type": "function",
+   "name": "test_stage_endpoint_returns_state_and_error",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    266,
+    281
+   ],
+   "summary": "验证阶段端点返回商品状态与可读错误信息。",
+   "tags": [
+    "test",
+    "http-contract",
+    "imaging"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_imagine_endpoint_launches_queue_for_sourced",
+   "type": "function",
+   "name": "test_imagine_endpoint_launches_queue_for_sourced",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    295,
+    316
+   ],
+   "summary": "验证 imagine 端点为已选货源的商品启动生图队列。",
+   "tags": [
+    "test",
+    "imaging",
+    "http-contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_imagine_endpoint_rejects_review_pending",
+   "type": "function",
+   "name": "test_imagine_endpoint_rejects_review_pending",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    319,
+    330
+   ],
+   "summary": "验证 imagine 端点拒绝待审图状态的商品。",
+   "tags": [
+    "test",
+    "validation",
+    "imaging"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_slot_regen_persists_prompt_keeps_state",
+   "type": "function",
+   "name": "test_slot_regen_persists_prompt_keeps_state",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    358,
+    373
+   ],
+   "summary": "验证单图重生把附加提示词持久化进 spec 且不改变商品状态。",
+   "tags": [
+    "test",
+    "imaging",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_slot_regen_validates_state_and_slot",
+   "type": "function",
+   "name": "test_slot_regen_validates_state_and_slot",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    376,
+    390
+   ],
+   "summary": "验证单图重生对商品状态与 slot 编号的校验。",
+   "tags": [
+    "test",
+    "validation",
+    "imaging"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_slot_regen_preserves_concurrent_metrics_write",
+   "type": "function",
+   "name": "test_slot_regen_preserves_concurrent_metrics_write",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    393,
+    416
+   ],
+   "summary": "验证单图重生不会覆盖并发的 metrics 写入。",
+   "tags": [
+    "test",
+    "robustness",
+    "imaging"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_web.py:test_slot_regen_rejects_path_traversal",
+   "type": "function",
+   "name": "test_slot_regen_rejects_path_traversal",
+   "filePath": "tests/test_selection_web.py",
+   "lineRange": [
+    419,
+    432
+   ],
+   "summary": "验证单图重生拒绝路径穿越参数。",
+   "tags": [
+    "test",
+    "security",
+    "imaging"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_observability.py:test_status_timeline_history_and_sourcing_errors_are_safe",
+   "type": "function",
+   "name": "test_status_timeline_history_and_sourcing_errors_are_safe",
+   "filePath": "tests/test_selection_observability.py",
+   "lineRange": [
+    23,
+    54
+   ],
+   "summary": "验证状态时间线、历史与找货错误信息对用户安全，不泄漏内部细节。",
+   "tags": [
+    "test",
+    "observability",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_observability.py:test_legacy_run_without_log_falls_back_to_public_status",
+   "type": "function",
+   "name": "test_legacy_run_without_log_falls_back_to_public_status",
+   "filePath": "tests/test_selection_observability.py",
+   "lineRange": [
+    57,
+    72
+   ],
+   "summary": "验证无日志的遗留选品任务回退到公开状态展示。",
+   "tags": [
+    "test",
+    "robustness",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_observability.py:test_history_and_log_routes_link_existing_results",
+   "type": "function",
+   "name": "test_history_and_log_routes_link_existing_results",
+   "filePath": "tests/test_selection_observability.py",
+   "lineRange": [
+    75,
+    97
+   ],
+   "summary": "验证 history 与 log 路由能正确链接到已存在的结果页。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:_handler",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:_regen_env",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_default_selection_page_has_simple_chinese_form",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_start_and_status_routes_return_chinese_progress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_start_route_maps_user_errors_without_internal_detail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_retry_route_resumes_same_selection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_selection_chrome_contains_no_review_or_internal_terms",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_editor_data_has_no_seerfar_specs_reference",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_candidates_route_returns_hot_list",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_candidates_route_missing_list_is_404",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_approve_route_passes_all_checked_ids",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_approve_route_maps_user_error_to_400",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_hot_list_escapes_single_quotes_and_has_exit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_hot_page_has_filters_category_column_and_lightbox",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_select_redirects_running_run_to_hot_page",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_select_shows_form_when_run_awaiting",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_runs_list_links_awaiting_run_to_hot_page",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_stage_endpoint_returns_state_and_error",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_imagine_endpoint_launches_queue_for_sourced",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_imagine_endpoint_rejects_review_pending",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_slot_regen_persists_prompt_keeps_state",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_slot_regen_validates_state_and_slot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_slot_regen_preserves_concurrent_metrics_write",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "function:tests/test_selection_web.py:test_slot_regen_rejects_path_traversal",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_observability.py",
+   "target": "function:tests/test_selection_observability.py:test_status_timeline_history_and_sourcing_errors_are_safe",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_observability.py",
+   "target": "function:tests/test_selection_observability.py:test_legacy_run_without_log_falls_back_to_public_status",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_observability.py",
+   "target": "function:tests/test_selection_observability.py:test_history_and_log_routes_link_existing_results",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_observability.py",
+   "target": "file:review_server.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_selection_observability.py",
+   "target": "file:selection_runner.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_selection_observability.py",
+   "target": "file:selection_view.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_selection_web.py",
+   "target": "file:review_server.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  }
+ ]
+}

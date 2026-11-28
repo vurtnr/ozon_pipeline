@@ -1,0 +1,102 @@
+[
+  {
+    "order": 1,
+    "title": "项目概览与产品定位",
+    "description": "README.md 只有单行占位标题，真正的产品语境在 PRODUCT.md：它按 Platform、Users、Product Purpose 等十个小节，界定这套管线服务的是 Ozon Global realFBS 跨境中国卖家。GLOSSARY.md 则统一定义候选（Candidate）、选源（source selection）、同款可采购最低价等核心业务概念，并为每个术语列出应避免的误用表述。先建立业务词汇表，后面所有代码与文档里的状态名和产物名都能对上号。",
+    "nodeIds": ["document:README.md", "document:PRODUCT.md", "document:GLOSSARY.md"]
+  },
+  {
+    "order": 2,
+    "title": "路线图与流程蓝图",
+    "description": "ROADMAP.md 盘点 V0 现状，规划 V1（流程跑通，含三个必须关闭的红色缺口）、V2（无人值守）与 V3（自优化与规模化）的演进节奏。pipeline.html 以静态页可视化从选品到上架的十层自动化流程，逐环节标注接口、阈值、成本与实测状态；ui-sketch.html 则是审核台的线框草图，用紫色高亮所有人工确认点。这两份资产是理解系统设计意图与人工介入点的最短路径。",
+    "nodeIds": ["document:ROADMAP.md", "file:pipeline.html", "file:ui-sketch.html"]
+  },
+  {
+    "order": 3,
+    "title": "核心状态机与统一配置",
+    "description": "pipeline.py 是全项目的地基：SQLite 数据库是唯一事实源，products 表 SCHEMA 与 discovered→scored→sourced→…→done 的 TRANSITIONS 合法流转表定义了商品生命周期——任何阶段都可 dead，但状态只前进不回拽。config.py 在启动时从项目根目录 .env 读取阿里百炼、Ozon、SeerFar、阿里云 OSS 等全部外部凭证，以模块级常量暴露给全项目，后续几乎所有模块都会 import 它。理解这两份文件，就掌握了整个系统的状态词汇与外部依赖边界。",
+    "nodeIds": ["file:pipeline.py", "file:config.py"],
+    "languageLesson": "SQLite 在这里被当作带状态机的单文件事实源：TRANSITIONS 用白名单结构约束合法流转，advance() 先查表再写库，非法回拽在数据层就被拒绝——这种「状态只能沿合法边前进」的设计，比在业务代码里散布 if 判断可靠得多。"
+  },
+  {
+    "order": 4,
+    "title": "选品入口与硬约束策略",
+    "description": "selection_input.py 解析运营提交的中文表单条件（类目叶子、价格下限、利润率、退货率），把人民币过滤条件按 CNY→RUB 实时汇率换算成卢布区间，汇率抓取失败就直接阻止选品启动。selection_policy.py 定义硬约束边界：重量≤500g、价格 300–5000₽、上架天数≥30、评论数≥10、必须可跨境销售，外加八大禁售组转成的中文类目关键词黑名单，check_record 逐条校验并输出 Decision(ok, reasons)。记住这些闸门——后面所有选品候选都是被它们筛出来的。",
+    "nodeIds": ["file:selection_input.py", "file:selection_policy.py"]
+  },
+  {
+    "order": 5,
+    "title": "热销榜单选品与积分熔断",
+    "description": "seerfar_client.py 是 Seerfar Open API 的薄封装，内置积分台账、独立日熔断（500 积分上限）、单 Run 硬上限（10 次）、24h 参数缓存与付费调用 2 秒串行限速，保护昂贵的付费数据源。select_from_pool.py 对白名单叶子类目切片调用商品池，把硬过滤条件下推服务端，再做 Run 内与 products 表双重去重和确定性评分，候选落盘到 data/runs/<run_id>/；approve 则将人工确认的候选入库推进为 scored。ranking.py 提供免费的六维加权评分（growth、demand、price_headroom 等），基于分位数做稳健归一化，只排序不淘汰。",
+    "nodeIds": ["file:seerfar_client.py", "file:select_from_pool.py", "file:ranking.py"],
+    "languageLesson": "付费 API 客户端的防御性设计值得借鉴：调用前查积分台账、业务失败也扣 1 积分且不重试、429 有界退避、缓存命中不计费——把成本与限流控制做进封装层，而不是散落在每个调用方。"
+  },
+  {
+    "order": 6,
+    "title": "1688 找货与确定性选源",
+    "description": "候选确认后要找到 1688 货源。sourcing_agent.py 把 Ozon 爆款主图批量喂给图搜/文字搜 skill，经 1 QPS 限速、供应商筛选与 Bailian VL 同一性闸（防「同图不同款」），输出货源报告 JSON。offer_detail.py 通过 Moli 只读接口抓取 1688 商品页 Markdown 快照，解析出 SKU 表、重量与包装尺寸并留痕 issues。source_selection.py 执行确定性算法：筛相似度≥0.70 且单件起订的 offer，取最低价 offer 再取其最低价 SKU，输出带完整证据链与失败码的结果——同样的输入永远得到同样的选源。",
+    "nodeIds": ["file:sourcing_agent.py", "file:offer_detail.py", "file:source_selection.py"]
+  },
+  {
+    "order": 7,
+    "title": "选品任务编排与状态回填",
+    "description": "selection_runner.py 是中文选品任务的后台编排器，把前面几步串成流水线：表单解析→热销榜单选品→1688 找货→DB 回填，并提供 start/confirm/retry/status 入口；热销榜单阶段会主动暂停等待人工挑选。sync_to_db.py 把现有 artifacts 幂等回填进 pipeline.db，执行确定性选源并写入不可变的 source-selection.json 快照，重复运行复用快照、状态只前进。source_research.py 允许用户对已确认单品重新找货，用 owner_pid 存活检测跨进程判定 running 残留，防止并发外呼。",
+    "nodeIds": ["file:selection_runner.py", "file:sync_to_db.py", "file:source_research.py"],
+    "languageLesson": "用 run 目录下的 status.json 落盘每个阶段的状态，是后台长任务的轻量容错方案：进程重启后从断点续跑；配合 owner_pid 存活检测判定「running 残留」，避免僵尸任务重复启动。"
+  },
+  {
+    "order": 8,
+    "title": "内容生成与文案机械闸",
+    "description": "content_agent.py 单次调用阿里百炼 qwen-plus，把商品信息分析为 Ozon 商品卡内容规格 JSON：四段分析链产出俄语标题、描述、hashtag 与 8 个出图方向。关键在机械校验闸 validate：禁忌词与数字溯源检查不过就整体拒绝，品类词与徽章数字由 apply_mechanical 机械填充，不经 LLM 想象——模型负责语言表达，事实交给代码。dimensions.py 用 qwen3-vl-plus 视觉模型从 1688 供应商营销图 OCR 真实尺寸标注，作为尺寸图数字的采信来源，失败或无标注则返回空串供调用方降级。",
+    "nodeIds": ["file:content_agent.py", "file:dimensions.py"],
+    "languageLesson": "这是 LLM 输出可信化的经典模式：让模型只产结构化 JSON，再过确定性校验闸（validate）——禁忌词表、数字必须能在输入中溯源、缺失事实由 apply_mechanical 用规则填充。幻觉在这里靠代码而非更多提示词解决。"
+  },
+  {
+    "order": 9,
+    "title": "AI 生图 Worker 与生图队列",
+    "description": "image_worker.py 以 1688 货源主图为参考，按 content spec 生成 9 张 Ozon 套图（slot1 信息图主图 + slot2–9 方向图），支持 packy/seedream/qwen 三后端与 qwen-v2 中文硬约束模板，含 600s 超时、瞬时错误重试与 slots-report 成本报告。imaging_queue.py 把 sourced 状态商品串行自动推进「文案→套图→审图」：整品失败留 imaging_error 可重试，部分 slot 失败照常进审图，并提供进程重启后的 progress/batch_progress 进度恢复查询。style_optimizer.py 是单品重测 pilot 工具，串起选品闸门、文案分析与全槽生图，用于快速验证新的生图规则。",
+    "nodeIds": ["file:image_worker.py", "file:imaging_queue.py", "file:style_optimizer.py"]
+  },
+  {
+    "order": 10,
+    "title": "上架发布链路",
+    "description": "listing_edit.py 是审核台编辑器写入商品数据的唯一通道：校验编辑草稿、映射类目属性与富内容，并在单个事务中保存 spec 与审核记录。listing_worker.py 执行 approved→listed 的最小上架链路：批量认领商品、构建 Ozon import item、上传图片到 OSS、提交发布并核对回执，带并发锁与批次状态管理。ozon_client.py 封装类目属性定义与字典属性值查询（带磁盘缓存与分页拉取），rich_content.py 负责生成与校验 Ozon Rich Content v0.3 图文布局 JSON——保存与导入共用同一套一致性校验。",
+    "nodeIds": ["file:listing_edit.py", "file:listing_worker.py", "file:ozon_client.py", "file:rich_content.py"],
+    "languageLesson": "与电商平台集成时，「回执含错误不算成功」是重要契约：listing_worker 对 import 回执逐条核对，仅显式 warning 可伴随成功；不确定任务只能查询不能重复提交——幂等性靠状态查询而非重试提交来保证。"
+  },
+  {
+    "order": 11,
+    "title": "跨境定价计算",
+    "description": "pricing.py 实现毛子ERP 的跨境定价公式：物流费按重量与尺寸档计费，售价按 (成本+国内运费+物流费)/(1−各费率) 反推，佣金按售价₽三档迭代收敛，输出划线价与逐项费用明细。费率不写死在代码里：config:data/ozon-commission.json 存 542 个类目的三档佣金率，config:data/ozon-logistics.json 存各物流商三个尺寸档的运费参数（基础运费+每克单价、空运/陆运模式），均由 pricing 按类目查询。",
+    "nodeIds": ["file:pricing.py", "config:data/ozon-commission.json", "config:data/ozon-logistics.json"],
+    "languageLesson": "佣金三档（≤1500₽ / 1500–5000₽ / >5000₽）依赖售价本身，形成循环依赖——这里用迭代收敛求解：先按某档估售价，再按落点档位重算佣金，直到档位稳定，比解不等式组更直观稳健。"
+  },
+  {
+    "order": 12,
+    "title": "审核工作台：HTTP 总入口",
+    "description": "review_server.py 是本地人工审核服务器与运营助手总入口：用 Python stdlib http.server 零依赖实现 Web UI，以 pipeline.db 为唯一事实源，import 了选品与上架两侧几乎所有模块，提供选品表单、流水线看板、图审工作台与上架队列页面及配套 JSON API。视图层把内部数据翻译成运营可懂的中文：selection_view.py 渲染简单选品表单与热销榜单页（前端筛选、图片灯箱），run_view.py 把选品评分与找货进度转为业务信息（失败原因中文化、内部字段不泄漏），listing_view.py 与 listing_form.py 分别渲染商品列表页与图审工作台内的上架表单。",
+    "nodeIds": ["file:review_server.py", "file:selection_view.py", "file:run_view.py", "file:listing_view.py", "file:listing_form.py"],
+    "languageLesson": "用 stdlib http.server 手写路由而非引入 Flask，换来零安装依赖与最小攻击面；每个路由先做状态守卫（如未 approved 拒绝发布）再触碰业务模块，「拒绝原因可操作、内部细节不泄漏」是全站统一契约。"
+  },
+  {
+    "order": 13,
+    "title": "测试体系与质量闸门",
+    "description": "这个项目的测试是契约式而非快照式：tests/test_imaging_queue.py 覆盖生图队列串行推进、CAS 并发保护与状态回拽防护；tests/test_selection_runner.py 验证启动暂停、confirm/retry 状态机流转与中断恢复；tests/test_review_rich_content.py 保证「非法富内容绝不持久化」的端到端承诺；tests/test_config_startup.py 断言缺配置的集成不阻止启动、调用时才以含「未配置」的 RuntimeError 拒绝。tests/test_listing_edit.py 还作为共享基础被多个测试文件 import，复用编辑器数据库环境。",
+    "nodeIds": ["file:tests/test_imaging_queue.py", "file:tests/test_selection_runner.py", "file:tests/test_review_rich_content.py", "file:tests/test_config_startup.py", "file:tests/test_listing_edit.py"],
+    "languageLesson": "契约测试直接请求 HTTP 路由、从外部行为断言，而非 mock 内部函数——重构内部实现不会破坏测试，破坏用户可见行为才会。mock 网络层（urlopen）还能让付费 API 的测试零积分消耗。"
+  },
+  {
+    "order": 14,
+    "title": "生图提示词资产与设计决策",
+    "description": "生图质量由提示词资产与两条 ADR 沉淀的设计决策共同决定。text_overlay.py 是 PIL 本地贴字模块：因 qwen 渲染西里尔字母有字母级错误，俄语大标题、数字徽章与规格表全部由本地字体（Manrope/Inter）叠加，AI 只画产品与场景。prompts/slot1_cover_hook_v3.txt 与 card4_specs.txt 体现同一纪律：文字全走 PIL、AI 零数字生成、规格数字可溯源才生成否则跳过留痕。ADR-0001 记录切换 packy gpt-image-2 的成本与根因，ADR-0002 又因成本切回 qwen-image-3.0 并确立动态套图与中文硬约束模板——两次方向反转都被完整留痕。",
+    "nodeIds": ["file:text_overlay.py", "file:prompts/slot1_cover_hook_v3.txt", "file:prompts/card4_specs.txt", "document:docs/adr/0001-packy-gpt-image-2-direct-text.md", "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md"],
+    "languageLesson": "提示词模板用 {{SCENE}}/{{ACTION}} 等占位符实现「模板+变量」组装，把已知失败模式（如手部畸形）的改写重试策略直接写进模板；ADR 用「根因+备选+后果」格式记录技术决策，即便决策被推翻也保留轨迹。"
+  },
+  {
+    "order": 15,
+    "title": "数据资产与类目治理",
+    "description": "最后一站是数据资产的生成与治理。category_tree.py 调用 Ozon 官方 API 拉取俄语类目树并递归展开为末级类目表；build_whitelist.py 离线剔除禁售一级类目与 disabled 项，零积分生成 config:data/selection-whitelist.json（6144 个允许选品的叶子类目 ID），供 Seerfar 查询的 categoryIds 下推使用。spec_normalization.py 做 Ozon 与 1688 规格的确定性归一化：颜色词俄/英/中映射、尺寸单位统一（см→cm）、包装数量文本抽取，未知值只做大小写与空白清洗——不翻译、不猜测，宁可留空也不编造。",
+    "nodeIds": ["file:category_tree.py", "file:build_whitelist.py", "config:data/selection-whitelist.json", "file:spec_normalization.py"],
+    "languageLesson": "数据文件带 _meta 块记录来源、抓取日期与档位含义，相当于数据资产的「溯源头」；白名单这类派生数据永远由脚本从原始数据重新生成（可重现），而不是手工编辑。"
+  }
+]

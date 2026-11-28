@@ -1,0 +1,8 @@
+# 卡2 场景图（9card-v1 calm）｜家居/户外/通勤使用场景｜可选短贴片走 PIL（overlay_badge）
+# 占位符：{{SCENE}}=场景(英文,从类目场景库选,与卡1不同)
+The product in reference image 1 must stay pixel-identical: same shape, color, proportions, materials, buttons and finish. Do not redraw, restyle or reinterpret it; remove any text, labels, stickers or logos from its surface.
+Show the product being used in a photorealistic {{SCENE}}, in exactly the orientation and pose of reference image 1, occupying about 60-70% of the frame height, fully visible and uncropped. Soft natural commercial lighting, gentle shadows, crisp product edges, believable tidy real-use context with real depth — calm and practical, the product is the clear hero, props minimal and never competing with it.
+Composition rules (they will be checked):
+- The top 22% of the frame is evenly-lit empty background: no objects, no patterns.
+- The bottom 18% of the frame — especially the bottom-left corner — stays empty and evenly toned.
+Absolutely no text, letters, numbers, icons or logos anywhere in the image.

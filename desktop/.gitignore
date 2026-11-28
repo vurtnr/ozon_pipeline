@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.backend-venv/
+.pyinstaller/
+src-tauri/target/
+src-tauri/resources/backend/
+src-tauri/gen/schemas/

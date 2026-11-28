@@ -1,0 +1,147 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "imaging_queue.py",
+      "language": "python",
+      "sizeLines": 161,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pricing.py",
+      "language": "python",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "review_server.py",
+      "language": "python",
+      "sizeLines": 1313,
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_view.py",
+      "language": "python",
+      "sizeLines": 358,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_input.py",
+      "language": "python",
+      "sizeLines": 129,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_runner.py",
+      "language": "python",
+      "sizeLines": 251,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_view.py",
+      "language": "python",
+      "sizeLines": 372,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_imaging_queue.py",
+      "language": "python",
+      "sizeLines": 240,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_run_view.py",
+      "language": "python",
+      "sizeLines": 333,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_input.py",
+      "language": "python",
+      "sizeLines": 112,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_observability.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_runner.py",
+      "language": "python",
+      "sizeLines": 311,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_web.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "imaging_queue.py": [
+      "image_worker.py",
+      "pipeline.py"
+    ],
+    "pricing.py": [],
+    "review_server.py": [
+      "content_agent.py",
+      "image_worker.py",
+      "imaging_queue.py",
+      "listing_edit.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "pricing.py",
+      "run_view.py",
+      "selection_input.py",
+      "selection_runner.py",
+      "selection_view.py"
+    ],
+    "run_view.py": [
+      "pipeline.py"
+    ],
+    "selection_input.py": [],
+    "selection_runner.py": [
+      "imaging_queue.py",
+      "seerfar_client.py",
+      "select_from_pool.py",
+      "selection_input.py",
+      "sourcing_agent.py",
+      "sync_to_db.py"
+    ],
+    "selection_view.py": [],
+    "tests/test_imaging_queue.py": [
+      "imaging_queue.py",
+      "pipeline.py"
+    ],
+    "tests/test_pricing.py": [
+      "pricing.py"
+    ],
+    "tests/test_run_view.py": [
+      "review_server.py",
+      "run_view.py"
+    ],
+    "tests/test_selection_input.py": [
+      "selection_input.py"
+    ],
+    "tests/test_selection_observability.py": [
+      "review_server.py",
+      "selection_runner.py",
+      "selection_view.py"
+    ],
+    "tests/test_selection_runner.py": [
+      "selection_runner.py"
+    ],
+    "tests/test_selection_web.py": [
+      "review_server.py"
+    ]
+  }
+}

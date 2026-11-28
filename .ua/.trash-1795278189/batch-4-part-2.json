@@ -1,0 +1,1195 @@
+{
+ "nodes": [
+  {
+   "id": "file:run_view.py",
+   "type": "file",
+   "name": "run_view.py",
+   "filePath": "run_view.py",
+   "summary": "选品任务结果页的中文只读渲染：把选品评分、图搜找货、货源 offer、一致性与生图进度等内部数据转成普通运营可理解的业务信息（失败原因中文化、真实进度计数），内部字段与原始响应不进页面。",
+   "tags": [
+    "view",
+    "html-rendering",
+    "selection",
+    "i18n-zh"
+   ],
+   "complexity": "complex",
+   "languageNotes": "通过 FLAG_LABELS/ISSUE_MESSAGES 等常量表把内部错误码映射为中文文案，实现信息不泄漏的展示契约。"
+  },
+  {
+   "id": "file:selection_view.py",
+   "type": "file",
+   "name": "selection_view.py",
+   "filePath": "selection_view.py",
+   "summary": "面向普通运营用户的简化中文选品页视图：/select 简单表单、热销榜单页（前端筛选、类目列、图片灯箱与人工确认入口）、选品记录列表与执行日志的渲染。",
+   "tags": [
+    "view",
+    "form",
+    "selection",
+    "html-rendering"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:tests/test_pricing.py",
+   "type": "file",
+   "name": "test_pricing.py",
+   "filePath": "tests/test_pricing.py",
+   "summary": "pricing 定价计算器的单元测试：毛子ERP 实测案例对拍到分、佣金档自动迭代与人工指定、物流尺寸档阈值以及无效类目/负分母等异常路径，另覆盖编辑器属性白名单与佣金下拉真实费率。",
+   "tags": [
+    "test",
+    "pytest",
+    "pricing"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_run_view.py",
+   "type": "file",
+   "name": "test_run_view.py",
+   "filePath": "tests/test_run_view.py",
+   "summary": "run_view 选品结果页的渲染与 HTTP 契约测试（30+ 用例）：中文业务信息展示、内部字段不泄漏、货源选择守卫与价格复核、批量生图队列串行隔离、进度可见性、metrics 损坏容错等。",
+   "tags": [
+    "test",
+    "pytest",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:_offer",
+   "type": "function",
+   "name": "_offer",
+   "filePath": "run_view.py",
+   "lineRange": [
+    115,
+    166
+   ],
+   "summary": "渲染单个货源 offer 卡：缩略图、价格、标题与选择单选框；被排除或信息不全的 offer 有明确展示。",
+   "tags": [
+    "html-rendering",
+    "sourcing",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:_selection",
+   "type": "function",
+   "name": "_selection",
+   "filePath": "run_view.py",
+   "lineRange": [
+    180,
+    212
+   ],
+   "summary": "渲染选品结论卡：六维评分构成、业务证据标签与失败原因的中文说明。",
+   "tags": [
+    "html-rendering",
+    "selection",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:_research",
+   "type": "function",
+   "name": "_research",
+   "filePath": "run_view.py",
+   "lineRange": [
+    215,
+    244
+   ],
+   "summary": "渲染图搜找货区块：搜索状态、结果摘要与重新图搜控件。",
+   "tags": [
+    "html-rendering",
+    "sourcing",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:_sourcing",
+   "type": "function",
+   "name": "_sourcing",
+   "filePath": "run_view.py",
+   "lineRange": [
+    247,
+    297
+   ],
+   "summary": "渲染找货匹配结果：对相似度不足、非单件起订、价格缺失等逐项给出中文失败原因，并展示供应商信息。",
+   "tags": [
+    "html-rendering",
+    "sourcing",
+    "i18n-zh"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:_stage",
+   "type": "function",
+   "name": "_stage",
+   "filePath": "run_view.py",
+   "lineRange": [
+    300,
+    323
+   ],
+   "summary": "渲染商品阶段徽标与说明：把 pipeline 状态映射为中文阶段名与提示。",
+   "tags": [
+    "status-mapping",
+    "i18n-zh",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:run_view.py:_candidate_card",
+   "type": "function",
+   "name": "_candidate_card",
+   "filePath": "run_view.py",
+   "lineRange": [
+    332,
+    368
+   ],
+   "summary": "渲染候选商品卡：缩略图、标题、评分与阶段信息。",
+   "tags": [
+    "html-rendering",
+    "selection",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:_run_stage",
+   "type": "function",
+   "name": "_run_stage",
+   "filePath": "run_view.py",
+   "lineRange": [
+    377,
+    408
+   ],
+   "summary": "单品阶段条：区分生图停等/失败/进行中，展示真实进度计数（不用假百分比）、重试生图与去审图入口。",
+   "tags": [
+    "imaging",
+    "html-rendering",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:run_view.py:render_run",
+   "type": "function",
+   "name": "render_run",
+   "filePath": "run_view.py",
+   "lineRange": [
+    610,
+    656
+   ],
+   "summary": "主入口：从 pipeline.db 读取商品与 metrics，结合选品任务工件拼装整个选品任务结果页（含批量操作栏与原生进度条）。",
+   "tags": [
+    "entry-point",
+    "html-rendering",
+    "selection"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:selection_view.py:render",
+   "type": "function",
+   "name": "render",
+   "filePath": "selection_view.py",
+   "lineRange": [
+    245,
+    269
+   ],
+   "summary": "渲染 /select 简单中文选品表单页（面向普通运营用户的引导文案与字段）。",
+   "tags": [
+    "form",
+    "html-rendering",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_view.py:render_hot_page",
+   "type": "function",
+   "name": "render_hot_page",
+   "filePath": "selection_view.py",
+   "lineRange": [
+    272,
+    308
+   ],
+   "summary": "渲染热销榜单页：前端筛选、类目列、图片灯箱与人工挑选确认入口。",
+   "tags": [
+    "selection",
+    "html-rendering",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:selection_view.py:render_runs",
+   "type": "function",
+   "name": "render_runs",
+   "filePath": "selection_view.py",
+   "lineRange": [
+    311,
+    328
+   ],
+   "summary": "渲染选品记录列表：展示各次任务的状态并链接到对应页面。",
+   "tags": [
+    "html-rendering",
+    "selection",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_view.py:render_log",
+   "type": "function",
+   "name": "render_log",
+   "filePath": "selection_view.py",
+   "lineRange": [
+    331,
+    348
+   ],
+   "summary": "渲染选品执行日志页，以用户可读的中文展示执行过程。",
+   "tags": [
+    "observability",
+    "html-rendering",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_pricing.py:test_maozi_reference_case",
+   "type": "function",
+   "name": "test_maozi_reference_case",
+   "filePath": "tests/test_pricing.py",
+   "lineRange": [
+    12,
+    27
+   ],
+   "summary": "毛子ERP 实测案例对拍：收纳类 12% 佣金档、GUOO express 物流下售价/划线价精确到分。",
+   "tags": [
+    "test",
+    "pricing",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_pricing.py:test_editor_attrs_whitelist",
+   "type": "function",
+   "name": "test_editor_attrs_whitelist",
+   "filePath": "tests/test_pricing.py",
+   "lineRange": [
+    64,
+    79
+   ],
+   "summary": "验证编辑器属性区按固定白名单（必填+筛选+运营必填）过滤属性并保持后台顺序。",
+   "tags": [
+    "test",
+    "validation",
+    "pricing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:_post",
+   "type": "function",
+   "name": "_post",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    389,
+    398
+   ],
+   "summary": "测试辅助：构造 Handler 实例并触发 do_POST，捕获响应。",
+   "tags": [
+    "test-helper",
+    "http-contract",
+    "testing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:_research_page",
+   "type": "function",
+   "name": "_research_page",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    673,
+    686
+   ],
+   "summary": "测试辅助：在临时库搭建图搜/找货场景数据并调用 render_run 返回页面与控件封装。",
+   "tags": [
+    "test-helper",
+    "fixture",
+    "testing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:tests/test_run_view.py:_SourceControls",
+   "type": "class",
+   "name": "_SourceControls",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    652,
+    670
+   ],
+   "summary": "测试辅助类：封装货源选择控件的查询与交互断言（单选框状态、禁用态等）。",
+   "tags": [
+    "test-helper",
+    "fixture",
+    "testing"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_shows_business_evidence_without_internal_fields",
+   "type": "function",
+   "name": "test_render_run_shows_business_evidence_without_internal_fields",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    23,
+    62
+   ],
+   "summary": "验证结果页展示中文业务证据且不出现内部字段名。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_shows_only_identity_passed_offers",
+   "type": "function",
+   "name": "test_render_run_shows_only_identity_passed_offers",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    65,
+    94
+   ],
+   "summary": "验证货源列表只展示通过一致性检查的 offer。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_shows_chinese_selection_evidence_without_raw_data",
+   "type": "function",
+   "name": "test_render_run_shows_chinese_selection_evidence_without_raw_data",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    97,
+    141
+   ],
+   "summary": "验证选品证据以中文展示且原始评分数据不进页面。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_distinguishes_failure_no_source_review_and_legacy_data",
+   "type": "function",
+   "name": "test_render_run_distinguishes_failure_no_source_review_and_legacy_data",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    148,
+    179
+   ],
+   "summary": "验证失败、无货源审查与遗留数据三种情形的展示区分。",
+   "tags": [
+    "test",
+    "contract",
+    "review-workflow"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_run_route_returns_artifact_page",
+   "type": "function",
+   "name": "test_run_route_returns_artifact_page",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    192,
+    209
+   ],
+   "summary": "验证 /runs/<id> 路由返回任务结果页而非错误。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_shows_new_failure_reasons_in_chinese",
+   "type": "function",
+   "name": "test_render_run_shows_new_failure_reasons_in_chinese",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    212,
+    235
+   ],
+   "summary": "验证新增失败原因全部映射为中文文案。",
+   "tags": [
+    "test",
+    "i18n-zh",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_keeps_selected_offer_visible_beyond_top5",
+   "type": "function",
+   "name": "test_render_run_keeps_selected_offer_visible_beyond_top5",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    238,
+    263
+   ],
+   "summary": "验证已选中的 offer 跌出前五名后仍保持可见。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_shows_only_approved_products_after_sourcing",
+   "type": "function",
+   "name": "test_render_run_shows_only_approved_products_after_sourcing",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    266,
+    288
+   ],
+   "summary": "验证找货确认后结果页仅展示已批准商品。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_before_sourcing_shows_all_candidates",
+   "type": "function",
+   "name": "test_render_run_before_sourcing_shows_all_candidates",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    291,
+    301
+   ],
+   "summary": "验证找货前结果页展示全部候选商品。",
+   "tags": [
+    "test",
+    "selection",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_shows_product_stage_retry_and_review_link",
+   "type": "function",
+   "name": "test_render_run_shows_product_stage_retry_and_review_link",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    304,
+    340
+   ],
+   "summary": "验证商品阶段徽标、重试生图按钮与审图链接的渲染规则。",
+   "tags": [
+    "test",
+    "contract",
+    "imaging"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_failed_idle_stage_label_shows_running_when_in_flight",
+   "type": "function",
+   "name": "test_failed_idle_stage_label_shows_running_when_in_flight",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    343,
+    356
+   ],
+   "summary": "验证 imaging 停等商品在队列执行中时标签显示为进行中而非失败。",
+   "tags": [
+    "test",
+    "imaging",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_stage_api_exposes_imaging_active",
+   "type": "function",
+   "name": "test_stage_api_exposes_imaging_active",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    359,
+    374
+   ],
+   "summary": "验证阶段 API 正确暴露 imaging_active 执行状态。",
+   "tags": [
+    "test",
+    "http-contract",
+    "imaging"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_review_tab_shows_imaging_failure_reason",
+   "type": "function",
+   "name": "test_review_tab_shows_imaging_failure_reason",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    377,
+    386
+   ],
+   "summary": "验证审图页展示生图失败原因供人工判断。",
+   "tags": [
+    "test",
+    "imaging",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_source_choice_writes_selected_offer",
+   "type": "function",
+   "name": "test_source_choice_writes_selected_offer",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    417,
+    433
+   ],
+   "summary": "验证货源选择接口把所选 offer 写入 selected_offer。",
+   "tags": [
+    "test",
+    "http-contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_source_choice_guards_state_and_unknown_offer",
+   "type": "function",
+   "name": "test_source_choice_guards_state_and_unknown_offer",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    436,
+    445
+   ],
+   "summary": "验证货源选择对非法状态与未知 offer 的守卫。",
+   "tags": [
+    "test",
+    "validation",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_batch_queue_serial_isolated_and_status",
+   "type": "function",
+   "name": "test_batch_queue_serial_isolated_and_status",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    448,
+    478
+   ],
+   "summary": "验证批量生图队列串行执行、任务隔离与进度状态接口。",
+   "tags": [
+    "test",
+    "imaging",
+    "http-contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_source_picker_and_batch_bar",
+   "type": "function",
+   "name": "test_render_run_source_picker_and_batch_bar",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    485,
+    509
+   ],
+   "summary": "验证货源选择器与批量操作栏的渲染规则。",
+   "tags": [
+    "test",
+    "contract",
+    "imaging"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_shell_unified_nav_lightbox_and_buttons",
+   "type": "function",
+   "name": "test_shell_unified_nav_lightbox_and_buttons",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    512,
+    525
+   ],
+   "summary": "验证页面骨架的统一导航、灯箱与操作按钮。",
+   "tags": [
+    "test",
+    "selection",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_imaging_idle_without_error_shows_idle_and_retry",
+   "type": "function",
+   "name": "test_imaging_idle_without_error_shows_idle_and_retry",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    528,
+    541
+   ],
+   "summary": "验证 imaging 空闲且无错误时显示空闲状态与重试入口。",
+   "tags": [
+    "test",
+    "imaging",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_manual_source_override_marks_system_evidence",
+   "type": "function",
+   "name": "test_manual_source_override_marks_system_evidence",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    544,
+    558
+   ],
+   "summary": "验证人工改换货源时把系统证据来源标记清楚。",
+   "tags": [
+    "test",
+    "selection",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_source_choice_rechecks_eligibility_and_price",
+   "type": "function",
+   "name": "test_source_choice_rechecks_eligibility_and_price",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    568,
+    579
+   ],
+   "summary": "验证货源选择前重新校验商品资格与价格有效性。",
+   "tags": [
+    "test",
+    "validation",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_source_choice_prefers_verified_evidence_price",
+   "type": "function",
+   "name": "test_source_choice_prefers_verified_evidence_price",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    582,
+    592
+   ],
+   "summary": "验证选择时优先采用已核实的证据价格而非展示价。",
+   "tags": [
+    "test",
+    "pricing",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_grays_unparseable_price",
+   "type": "function",
+   "name": "test_render_grays_unparseable_price",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    595,
+    608
+   ],
+   "summary": "验证无法解析的价格以置灰样式展示不误导。",
+   "tags": [
+    "test",
+    "selection",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_batch_survives_corrupt_metrics",
+   "type": "function",
+   "name": "test_batch_survives_corrupt_metrics",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    611,
+    635
+   ],
+   "summary": "验证商品 metrics 损坏时批量接口不崩溃并安全降级。",
+   "tags": [
+    "test",
+    "robustness",
+    "imaging"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_batch_button_hidden_when_no_sourced",
+   "type": "function",
+   "name": "test_batch_button_hidden_when_no_sourced",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    638,
+    649
+   ],
+   "summary": "验证没有可生图商品时隐藏批量操作按钮。",
+   "tags": [
+    "test",
+    "imaging",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_item_progress_visibility_and_counts",
+   "type": "function",
+   "name": "test_render_run_item_progress_visibility_and_counts",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    722,
+    758
+   ],
+   "summary": "验证单品生图进度的可见性规则与真实计数展示。",
+   "tags": [
+    "test",
+    "contract",
+    "selection"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_run_view.py:test_render_run_queue_bar_has_native_batch_progress",
+   "type": "function",
+   "name": "test_render_run_queue_bar_has_native_batch_progress",
+   "filePath": "tests/test_run_view.py",
+   "lineRange": [
+    761,
+    774
+   ],
+   "summary": "验证批量进度条使用原生 progress 元素展示。",
+   "tags": [
+    "test",
+    "imaging",
+    "contract"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_offer",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_selection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_research",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_sourcing",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_stage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_candidate_card",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:_run_stage",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "function:run_view.py:render_run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_view.py",
+   "target": "function:selection_view.py:render",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_view.py",
+   "target": "function:selection_view.py:render_hot_page",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_view.py",
+   "target": "function:selection_view.py:render_runs",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_view.py",
+   "target": "function:selection_view.py:render_log",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_pricing.py",
+   "target": "function:tests/test_pricing.py:test_maozi_reference_case",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_pricing.py",
+   "target": "function:tests/test_pricing.py:test_editor_attrs_whitelist",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:_post",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:_research_page",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "class:tests/test_run_view.py:_SourceControls",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_shows_business_evidence_without_internal_fields",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_shows_only_identity_passed_offers",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_shows_chinese_selection_evidence_without_raw_data",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_distinguishes_failure_no_source_review_and_legacy_data",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_run_route_returns_artifact_page",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_shows_new_failure_reasons_in_chinese",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_keeps_selected_offer_visible_beyond_top5",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_shows_only_approved_products_after_sourcing",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_before_sourcing_shows_all_candidates",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_shows_product_stage_retry_and_review_link",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_failed_idle_stage_label_shows_running_when_in_flight",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_stage_api_exposes_imaging_active",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_review_tab_shows_imaging_failure_reason",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_source_choice_writes_selected_offer",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_source_choice_guards_state_and_unknown_offer",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_batch_queue_serial_isolated_and_status",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_source_picker_and_batch_bar",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_shell_unified_nav_lightbox_and_buttons",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_imaging_idle_without_error_shows_idle_and_retry",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_manual_source_override_marks_system_evidence",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_source_choice_rechecks_eligibility_and_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_source_choice_prefers_verified_evidence_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_grays_unparseable_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_batch_survives_corrupt_metrics",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_batch_button_hidden_when_no_sourced",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_item_progress_visibility_and_counts",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "function:tests/test_run_view.py:test_render_run_queue_bar_has_native_batch_progress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "file:source_selection.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_pricing.py",
+   "target": "file:pricing.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "file:review_server.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_run_view.py",
+   "target": "file:run_view.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:run_view.py",
+   "target": "file:tests/test_run_view.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:selection_view.py",
+   "target": "file:tests/test_selection_observability.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:run_view.py:render_run",
+   "target": "function:imaging_queue.py:progress",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:run_view.py:render_run",
+   "target": "function:pipeline.py:conn",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:run_view.py:_sourcing",
+   "target": "function:source_selection.py:_similarity",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

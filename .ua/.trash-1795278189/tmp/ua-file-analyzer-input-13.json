@@ -1,0 +1,35 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "docs/research/ozon-user-driven-selection-plan-review.md",
+      "language": "markdown",
+      "sizeLines": 269,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/sourcing-match-and-post-selection-flow.md",
+      "language": "markdown",
+      "sizeLines": 121,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/specs-nonblocking-fallback-feasibility.md",
+      "language": "markdown",
+      "sizeLines": 79,
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/research/v1-selection-to-listing-facts.md",
+      "language": "markdown",
+      "sizeLines": 67,
+      "fileCategory": "docs"
+    }
+  ],
+  "batchImportData": {
+    "docs/research/ozon-user-driven-selection-plan-review.md": [],
+    "docs/research/sourcing-match-and-post-selection-flow.md": [],
+    "docs/research/specs-nonblocking-fallback-feasibility.md": [],
+    "docs/research/v1-selection-to-listing-facts.md": []
+  }
+}

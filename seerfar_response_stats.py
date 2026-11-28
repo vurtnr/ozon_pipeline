@@ -8,7 +8,7 @@ from pathlib import Path
 
 from ranking import _quantile
 
-ROOT = Path(__file__).parent
+from runtime import ROOT
 DEFAULT_DB = ROOT / "data/pipeline-backup-20261114-114608.db"
 DEFAULT_FIELDS = [
     "sales", "revenue", "salesRate", "revenueRate", "reviewRating", "reviewCount",

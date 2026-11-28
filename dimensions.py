@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import config
 from config import BAILIAN_API_KEY, BAILIAN_BASE_URL
 
 PROMPT = ("提取图片中所有尺寸/规格/容量标注（数字+单位），原样逐行输出，"
@@ -44,9 +45,10 @@ def extract_dimensions(image: str) -> str:
                 ],
             }],
         }).encode()
+        api_key, base_url = config.bailian()
         req = urllib.request.Request(
-            BAILIAN_BASE_URL + "/chat/completions", data=body, method="POST",
-            headers={"Authorization": f"Bearer {BAILIAN_API_KEY}",
+            base_url + "/chat/completions", data=body, method="POST",
+            headers={"Authorization": f"Bearer {api_key}",
                      "Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=60) as resp:
             r = json.load(resp)

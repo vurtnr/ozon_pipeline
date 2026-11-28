@@ -1,0 +1,1403 @@
+{
+ "nodes": [
+  {
+   "id": "file:source_research.py",
+   "type": "file",
+   "name": "source_research.py",
+   "filePath": "source_research.py",
+   "summary": "用户确认后的单品图文重搜模块：仅允许 scored/sourced 商品重新找货，跨进程判定 running 残留（owner_pid 存活检测），搜索期间 _ACTIVE 占用防并发；失败保留原选源写错误留痕，成功原子落盘结果等待用户重新选源。",
+   "tags": [
+    "service",
+    "search",
+    "concurrency",
+    "state-machine"
+   ],
+   "complexity": "complex",
+   "languageNotes": "结果用 .tmp + replace 原子写盘；owner_pid + 进程内 _ACTIVE 集合双重判定运行态，处理 PID 复用边界。"
+  },
+  {
+   "id": "function:source_research.py:_running",
+   "type": "function",
+   "name": "_running",
+   "filePath": "source_research.py",
+   "lineRange": [
+    39,
+    53
+   ],
+   "summary": "运行态判定：本进程查 _ACTIVE 集合，跨进程按 owner_pid 是否存活判断，容忍非法/陈旧 owner 值。",
+   "tags": [
+    "concurrency",
+    "process",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:source_research.py:status",
+   "type": "function",
+   "name": "status",
+   "filePath": "source_research.py",
+   "lineRange": [
+    56,
+    69
+   ],
+   "summary": "查询单品重搜状态：无记录/运行中/已完成/失败四态归一，供结果页展示与刷新。",
+   "tags": [
+    "query",
+    "state-machine",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:source_research.py:start",
+   "type": "function",
+   "name": "start",
+   "filePath": "source_research.py",
+   "lineRange": [
+    72,
+    107
+   ],
+   "summary": "发起重搜入口：校验商品状态与在途/下游冲突（抛 SourceSearchConflict），原子写 running 记录后由后台线程执行搜索，防止生图占用品被回拽。",
+   "tags": [
+    "concurrency",
+    "validation",
+    "state-machine"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:source_research.py:_search",
+   "type": "function",
+   "name": "_search",
+   "filePath": "source_research.py",
+   "lineRange": [
+    120,
+    167
+   ],
+   "summary": "后台搜索执行体：调用 sourcing_agent.search_trace 图搜，成功原子写结果、失败 _fail 留痕且不替换原货源，结束后释放 _ACTIVE。",
+   "tags": [
+    "search",
+    "error-handling",
+    "concurrency"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "class:source_research.py:SourceSearchConflict",
+   "type": "class",
+   "name": "SourceSearchConflict",
+   "filePath": "source_research.py",
+   "lineRange": [
+    19,
+    20
+   ],
+   "summary": "商品正在处理或已进入下游时抛出的重搜冲突异常，阻止并发/回拽操作。",
+   "tags": [
+    "exception",
+    "error-handling",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:tests/test_image_progress_http.py",
+   "type": "file",
+   "name": "test_image_progress_http.py",
+   "filePath": "tests/test_image_progress_http.py",
+   "summary": "契约测试：验证进程重启与页面刷新（内存批次丢失）后，队列与单品生图进度仍能从 HTTP 接口正确恢复，完成/失败计数不丢失。",
+   "tags": [
+    "test",
+    "progress-tracking",
+    "http",
+    "recovery"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_image_progress_http.py:test_queue_and_product_progress_survive_missing_in_memory_batch",
+   "type": "function",
+   "name": "test_queue_and_product_progress_survive_missing_in_memory_batch",
+   "filePath": "tests/test_image_progress_http.py",
+   "lineRange": [
+    9,
+    38
+   ],
+   "summary": "构造 review_pending/imaging 两种商品并清空内存批次（RS._BATCH={}），断言 batch/progress 接口从持久化指标恢复 3/9 完成、1 失败及在途 imaging 态。",
+   "tags": [
+    "test",
+    "recovery",
+    "progress-tracking"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_imaging_queue.py",
+   "type": "file",
+   "name": "test_imaging_queue.py",
+   "filePath": "tests/test_imaging_queue.py",
+   "summary": "生图队列契约测试：覆盖 sourced→文案→套图→review_pending 串行推进、0 图可重试、未知类目永久死亡、CAS 并发保护与状态回拽防护、在途双提交拒绝、内容/套图阶段进度持久化、部分 slot 失败继续与重试不复用上次失败。",
+   "tags": [
+    "test",
+    "imaging",
+    "state-machine",
+    "concurrency"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:env",
+   "type": "function",
+   "name": "env",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    18,
+    70
+   ],
+   "summary": "环境夹具：隔离 DB、伪造 leaf 类目/文案 worker/生图 worker 与 1688 详情抓取，构造标准 sourced 商品并记录 worker 调用。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_imagine_product_advances_to_review_pending",
+   "type": "function",
+   "name": "test_imagine_product_advances_to_review_pending",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    73,
+    89
+   ],
+   "summary": "断言 imagine_product 成功后商品推进 review_pending、生成 9 图并留下事件轨迹。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_imagine_product_zero_slots_stays_imaging_and_retryable",
+   "type": "function",
+   "name": "test_imagine_product_zero_slots_stays_imaging_and_retryable",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    92,
+    117
+   ],
+   "summary": "断言 0 图产出时商品停留 imaging（可重试）而非死亡，并保留错误信息。",
+   "tags": [
+    "test",
+    "error-handling",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_imagine_product_rejects_wrong_state",
+   "type": "function",
+   "name": "test_imagine_product_rejects_wrong_state",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    120,
+    126
+   ],
+   "summary": "断言非 sourced/imaging 状态的商品拒绝进入生图。",
+   "tags": [
+    "test",
+    "validation",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_imagine_product_unknown_category_dies_permanently",
+   "type": "function",
+   "name": "test_imagine_product_unknown_category_dies_permanently",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    129,
+    144
+   ],
+   "summary": "断言未知叶子类目按数据性永久失败（PermanentError）置 dead 且不重试。",
+   "tags": [
+    "test",
+    "error-handling",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_need_confirm_spec_flagged_for_review",
+   "type": "function",
+   "name": "test_need_confirm_spec_flagged_for_review",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    147,
+    163
+   ],
+   "summary": "断言文案 worker 返回 need_confirm 标记时商品仍进 review_pending 并携带需确认标记。",
+   "tags": [
+    "test",
+    "review",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_run_queue_serial_only_own_run_sourced",
+   "type": "function",
+   "name": "test_run_queue_serial_only_own_run_sourced",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    166,
+    189
+   ],
+   "summary": "断言 run_queue 串行处理且只拉取本 Run 的 sourced 商品。",
+   "tags": [
+    "test",
+    "queue",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_concurrent_state_change_not_pulled_back_to_review",
+   "type": "function",
+   "name": "test_concurrent_state_change_not_pulled_back_to_review",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    192,
+    207
+   ],
+   "summary": "断言 CAS 推进防止并发下已上架/下游商品被拽回 review 状态。",
+   "tags": [
+    "test",
+    "concurrency",
+    "state-machine"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_double_submit_rejected_while_in_flight",
+   "type": "function",
+   "name": "test_double_submit_rejected_while_in_flight",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    210,
+    223
+   ],
+   "summary": "断言同一商品生图在途时二次提交被拒绝。",
+   "tags": [
+    "test",
+    "concurrency",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_run_queue_skips_corrupt_metrics_row",
+   "type": "function",
+   "name": "test_run_queue_skips_corrupt_metrics_row",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    226,
+    235
+   ],
+   "summary": "断言 metrics_json 损坏的商品行被跳过而不中断队列。",
+   "tags": [
+    "test",
+    "error-handling",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_advance_cas_refuses_wrong_current_state",
+   "type": "function",
+   "name": "test_advance_cas_refuses_wrong_current_state",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    238,
+    250
+   ],
+   "summary": "断言 _advance 的 CAS 语义：当前态不符时拒绝推进且不写事件。",
+   "tags": [
+    "test",
+    "concurrency",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_content_stage_progress_persisted_before_images",
+   "type": "function",
+   "name": "test_content_stage_progress_persisted_before_images",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    253,
+    269
+   ],
+   "summary": "断言文案阶段进度先于套图阶段持久化，重启后可恢复。",
+   "tags": [
+    "test",
+    "progress-tracking",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_slot_progress_persisted_mid_run_and_after_completion",
+   "type": "function",
+   "name": "test_slot_progress_persisted_mid_run_and_after_completion",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    272,
+    312
+   ],
+   "summary": "断言每个 slot 完成即落盘进度，跑完后 completed/total 与产出图数一致。",
+   "tags": [
+    "test",
+    "progress-tracking",
+    "contract"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_partial_slot_failure_keeps_going_and_counts",
+   "type": "function",
+   "name": "test_partial_slot_failure_keeps_going_and_counts",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    315,
+    346
+   ],
+   "summary": "断言部分 slot 失败不中断整批，失败计入 progress 且商品仍进 review_pending。",
+   "tags": [
+    "test",
+    "error-handling",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_queue.py:test_retry_interruption_does_not_reuse_previous_failure",
+   "type": "function",
+   "name": "test_retry_interruption_does_not_reuse_previous_failure",
+   "filePath": "tests/test_imaging_queue.py",
+   "lineRange": [
+    349,
+    366
+   ],
+   "summary": "断言中断重试不复用上次的失败计数，进度从零重新累计。",
+   "tags": [
+    "test",
+    "recovery",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_seerfar_client.py",
+   "type": "file",
+   "name": "test_seerfar_client.py",
+   "filePath": "tests/test_seerfar_client.py",
+   "summary": "seerfar_client 契约测试：mock urlopen 零积分消耗，对齐一手文档验证计费/退积分语义、缓存命中、日/Run 熔断、业务失败扣 1 积分不重试、HTTP 错误重试一次、quota 免费不记账、429 有界退避与付费调用 2s 限速。",
+   "tags": [
+    "test",
+    "api-client",
+    "cost-control",
+    "rate-limiting"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:db",
+   "type": "function",
+   "name": "db",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    22,
+    27
+   ],
+   "summary": "夹具：隔离 pipeline.db 并初始化 schema。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:make_response",
+   "type": "function",
+   "name": "make_response",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    30,
+    37
+   ],
+   "summary": "夹具辅助：构造带 JSON body 的假 HTTP 响应。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:ok_payload",
+   "type": "function",
+   "name": "ok_payload",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    40,
+    42
+   ],
+   "summary": "夹具辅助：生成 code=200 的成功业务负载。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:patch_urlopen",
+   "type": "function",
+   "name": "patch_urlopen",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    45,
+    56
+   ],
+   "summary": "夹具：替换 urllib.urlopen 并按脚本化响应序列返回，同时清空缓存与限速状态。",
+   "tags": [
+    "test",
+    "fixture",
+    "mock"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_success_records_credits_and_returns_data",
+   "type": "function",
+   "name": "test_success_records_credits_and_returns_data",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    59,
+    66
+   ],
+   "summary": "断言成功调用记录预扣积分并返回数据。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_cache_hit_skips_second_call",
+   "type": "function",
+   "name": "test_cache_hit_skips_second_call",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    69,
+    74
+   ],
+   "summary": "断言相同 endpoint+body 在 24h 内命中缓存，第二次调用不发 HTTP 不扣费。",
+   "tags": [
+    "test",
+    "caching",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_daily_fuse",
+   "type": "function",
+   "name": "test_daily_fuse",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    77,
+    80
+   ],
+   "summary": "断言当日积分消耗超 DAILY_CREDIT_CAP 后拒绝调用并抛 CreditFuseError。",
+   "tags": [
+    "test",
+    "cost-control",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_run_fuse_counts_calls",
+   "type": "function",
+   "name": "test_run_fuse_counts_calls",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    83,
+    88
+   ],
+   "summary": "断言单 Run 调用次数超 max_run_calls 后熔断。",
+   "tags": [
+    "test",
+    "cost-control",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_business_failure_no_retry_logs_one_credit",
+   "type": "function",
+   "name": "test_business_failure_no_retry_logs_one_credit",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    91,
+    97
+   ],
+   "summary": "断言 HTTP 200 且 code!=200 的业务失败记 1 积分且不重试。",
+   "tags": [
+    "test",
+    "cost-control",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_http_error_retries_once",
+   "type": "function",
+   "name": "test_http_error_retries_once",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    100,
+    107
+   ],
+   "summary": "断言 HTTP 错误退预扣积分后安全重试一次并成功。",
+   "tags": [
+    "test",
+    "retry",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_quota_free_and_unlogged",
+   "type": "function",
+   "name": "test_quota_free_and_unlogged",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    110,
+    115
+   ],
+   "summary": "断言 quota 调用免费、不记积分台账、不受熔断限制。",
+   "tags": [
+    "test",
+    "cost-control",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_429_backs_off_then_succeeds",
+   "type": "function",
+   "name": "test_429_backs_off_then_succeeds",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    118,
+    130
+   ],
+   "summary": "断言 429 触发退避等待后重试成功。",
+   "tags": [
+    "test",
+    "rate-limiting",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_429_persistent_raises_after_bounded_backoff",
+   "type": "function",
+   "name": "test_429_persistent_raises_after_bounded_backoff",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    133,
+    141
+   ],
+   "summary": "断言持续 429 在有界 3 次退避后抛出而非无限等待。",
+   "tags": [
+    "test",
+    "rate-limiting",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_paid_calls_paced",
+   "type": "function",
+   "name": "test_paid_calls_paced",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    144,
+    152
+   ],
+   "summary": "断言串行付费调用间隔不低于 2 秒。",
+   "tags": [
+    "test",
+    "rate-limiting",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_seerfar_client.py:test_quota_429_backoff",
+   "type": "function",
+   "name": "test_quota_429_backoff",
+   "filePath": "tests/test_seerfar_client.py",
+   "lineRange": [
+    155,
+    162
+   ],
+   "summary": "断言 quota 遇 429 同样走退避且不计入付费限速。",
+   "tags": [
+    "test",
+    "rate-limiting",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:tests/test_select_from_pool.py",
+   "type": "file",
+   "name": "test_select_from_pool.py",
+   "filePath": "tests/test_select_from_pool.py",
+   "summary": "select_from_pool 契约测试：mock seerfar_client 零积分，验证过滤条件下推请求体、类目批次切分、策略过滤与去重、候选契约形状、Run 目录落盘、max_calls 上限，以及 approve 入库推进 scored/生成 sourcing 任务/跳过已有与死亡品/只处理勾选子集。",
+   "tags": [
+    "test",
+    "selection",
+    "filtering",
+    "deduplication"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:rec",
+   "type": "function",
+   "name": "rec",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    17,
+    25
+   ],
+   "summary": "夹具辅助：构造合法基线商品 record（可覆盖 weight/price/类目路径等字段）。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:db",
+   "type": "function",
+   "name": "db",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    29,
+    34
+   ],
+   "summary": "夹具：隔离 pipeline.db 并初始化 schema。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_build_body_pushes_filters_down",
+   "type": "function",
+   "name": "test_build_body_pushes_filters_down",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    37,
+    44
+   ],
+   "summary": "断言请求体将 weight/price/reviewCount/categoryIds 全部下推服务端。",
+   "tags": [
+    "test",
+    "filtering",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_batches_split",
+   "type": "function",
+   "name": "test_batches_split",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    47,
+    48
+   ],
+   "summary": "断言叶子类目按 50 个一批切分。",
+   "tags": [
+    "test",
+    "batching",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_filter_records_policy_and_run_dedup",
+   "type": "function",
+   "name": "test_filter_records_policy_and_run_dedup",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    51,
+    55
+   ],
+   "summary": "断言 filter_records 应用策略过滤并在 run 内去重。",
+   "tags": [
+    "test",
+    "filtering",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_to_candidate_contract",
+   "type": "function",
+   "name": "test_to_candidate_contract",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    58,
+    70
+   ],
+   "summary": "断言 record → candidate 的字段契约（ozonId/价格/类目路径/图片等）。",
+   "tags": [
+    "test",
+    "data-model",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_run_dedups_existing_products_and_writes_run_dir",
+   "type": "function",
+   "name": "test_run_dedups_existing_products_and_writes_run_dir",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    73,
+    97
+   ],
+   "summary": "断言 run 跳过 DB 已有 ozon_id、写 Run 目录 candidates.json/shortlist.md 等产物。",
+   "tags": [
+    "test",
+    "deduplication",
+    "contract"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_run_respects_max_calls",
+   "type": "function",
+   "name": "test_run_respects_max_calls",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    100,
+    110
+   ],
+   "summary": "断言 run 尊重 max_run_calls 上限，超限停止拉取。",
+   "tags": [
+    "test",
+    "cost-control",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_approve_inserts_and_advances_to_scored",
+   "type": "function",
+   "name": "test_approve_inserts_and_advances_to_scored",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    120,
+    133
+   ],
+   "summary": "断言 approve 将入选品入库并推进 scored。",
+   "tags": [
+    "test",
+    "state-machine",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_approve_skips_existing_active_and_dead",
+   "type": "function",
+   "name": "test_approve_skips_existing_active_and_dead",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    136,
+    149
+   ],
+   "summary": "断言 approve 跳过已存在活跃与死亡品，不重复入库。",
+   "tags": [
+    "test",
+    "deduplication",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_approve_generates_sourcing_tasks_for_inserted",
+   "type": "function",
+   "name": "test_approve_generates_sourcing_tasks_for_inserted",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    152,
+    157
+   ],
+   "summary": "断言 approve 为新入库品生成 sourcing 任务文件。",
+   "tags": [
+    "test",
+    "task-generation",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_approve_only_inserts_checked_subset",
+   "type": "function",
+   "name": "test_approve_only_inserts_checked_subset",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    160,
+    171
+   ],
+   "summary": "断言 approve 只入库/推进用户勾选的子集。",
+   "tags": [
+    "test",
+    "review",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_build_body_pushes_margin_and_return_filters",
+   "type": "function",
+   "name": "test_build_body_pushes_margin_and_return_filters",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    174,
+    179
+   ],
+   "summary": "断言设置毛利润率/退货率过滤时正确下推请求体。",
+   "tags": [
+    "test",
+    "filtering",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_select_from_pool.py:test_build_body_omits_margin_and_return_when_unset",
+   "type": "function",
+   "name": "test_build_body_omits_margin_and_return_when_unset",
+   "filePath": "tests/test_select_from_pool.py",
+   "lineRange": [
+    182,
+    186
+   ],
+   "summary": "断言未设置过滤时请求体不含相应字段。",
+   "tags": [
+    "test",
+    "filtering",
+    "contract"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:source_research.py",
+   "target": "function:source_research.py:_running",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "function:source_research.py:status",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "function:source_research.py:start",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "function:source_research.py:_search",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "class:source_research.py:SourceSearchConflict",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_image_progress_http.py",
+   "target": "function:tests/test_image_progress_http.py:test_queue_and_product_progress_survive_missing_in_memory_batch",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:env",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_imagine_product_advances_to_review_pending",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_imagine_product_zero_slots_stays_imaging_and_retryable",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_imagine_product_rejects_wrong_state",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_imagine_product_unknown_category_dies_permanently",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_need_confirm_spec_flagged_for_review",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_run_queue_serial_only_own_run_sourced",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_concurrent_state_change_not_pulled_back_to_review",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_double_submit_rejected_while_in_flight",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_run_queue_skips_corrupt_metrics_row",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_advance_cas_refuses_wrong_current_state",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_content_stage_progress_persisted_before_images",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_slot_progress_persisted_mid_run_and_after_completion",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_partial_slot_failure_keeps_going_and_counts",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "function:tests/test_imaging_queue.py:test_retry_interruption_does_not_reuse_previous_failure",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:db",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:make_response",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:ok_payload",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:patch_urlopen",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_success_records_credits_and_returns_data",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_cache_hit_skips_second_call",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_daily_fuse",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_run_fuse_counts_calls",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_business_failure_no_retry_logs_one_credit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_http_error_retries_once",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_quota_free_and_unlogged",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_429_backs_off_then_succeeds",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_429_persistent_raises_after_bounded_backoff",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_paid_calls_paced",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "function:tests/test_seerfar_client.py:test_quota_429_backoff",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:rec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:db",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_build_body_pushes_filters_down",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_batches_split",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_filter_records_policy_and_run_dedup",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_to_candidate_contract",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_run_dedups_existing_products_and_writes_run_dir",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_run_respects_max_calls",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_approve_inserts_and_advances_to_scored",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_approve_skips_existing_active_and_dead",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_approve_generates_sourcing_tasks_for_inserted",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_approve_only_inserts_checked_subset",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_build_body_pushes_margin_and_return_filters",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "function:tests/test_select_from_pool.py:test_build_body_omits_margin_and_return_when_unset",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "function:source_research.py:status",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "function:source_research.py:start",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "class:source_research.py:SourceSearchConflict",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "file:selection_runner.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "file:sourcing_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_image_progress_http.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_image_progress_http.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_image_progress_http.py",
+   "target": "file:review_server.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_imaging_queue.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_seerfar_client.py",
+   "target": "file:seerfar_client.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_select_from_pool.py",
+   "target": "file:select_from_pool.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:source_research.py",
+   "target": "file:tests/test_source_research.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:source_research.py:_search",
+   "target": "function:sourcing_agent.py:search_trace",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

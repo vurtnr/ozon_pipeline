@@ -1,0 +1,189 @@
+{
+  "nodes": [
+    {
+      "id": "file:ranking.py",
+      "type": "file",
+      "name": "ranking.py",
+      "filePath": "ranking.py",
+      "summary": "为 Seerfar 已购候选商品提供免费、确定性的加权评分与排序（RANK_VERSION=seerfar-free-v1），只排序不硬淘汰。基于分位数的稳健归一化计算 growth、demand、price_headroom、competition_health、return_health、review_quality 六个维度的加权总分，并补充 flags 与类目竞争证据。",
+      "tags": ["scoring", "ranking", "deterministic", "utility"],
+      "complexity": "moderate",
+      "languageNotes": "使用分位数（quantile）做稳健 min-max 归一化以抵抗极值；权重集中在 WEIGHTS 常量中便于校准，模块级函数全部为纯函数，保证同输入同输出的可追溯性。"
+    },
+    {
+      "id": "function:ranking.py:_quantile",
+      "type": "function",
+      "name": "_quantile",
+      "filePath": "ranking.py",
+      "lineRange": [26, 33],
+      "summary": "在数值列表上计算指定分位数，采用 floor/ceil 相邻元素插值，被评分归一化和统计模块（seerfar_response_stats.py）复用。",
+      "tags": ["utility", "statistics", "quantile"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ranking.py:_scale",
+      "type": "function",
+      "name": "_scale",
+      "filePath": "ranking.py",
+      "lineRange": [36, 45],
+      "summary": "将单个指标值按候选集的分位数范围稳健缩放到 0-1 区间，空值或区间退化（上下界相等）时返回 default 中性值。",
+      "tags": ["normalization", "scoring", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ranking.py:_category_evidence",
+      "type": "function",
+      "name": "_category_evidence",
+      "filePath": "ranking.py",
+      "lineRange": [60, 80],
+      "summary": "按类目对候选商品分组，聚合 revenue、sales 及竞争指标的数量、合计与中位数，生成用于评分校准的类目竞争证据（category competition evidence）。",
+      "tags": ["aggregation", "statistics", "category-evidence"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:ranking.py:rank_candidates",
+      "type": "function",
+      "name": "rank_candidates",
+      "filePath": "ranking.py",
+      "lineRange": [83, 145],
+      "summary": "核心评分入口：对候选列表逐一计算六个加权维度得分并合成总分，为缺失 growth/return 等情况打 flags，合并类目竞争证据后按总分稳定降序排序。",
+      "tags": ["entry-point", "scoring", "ranking", "deterministic"],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:seerfar_response_stats.py",
+      "type": "file",
+      "name": "seerfar_response_stats.py",
+      "filePath": "seerfar_response_stats.py",
+      "summary": "只读统计 Seerfar 已购响应数据的分布：默认从本地 SQLite 备份库读取 productReport 端点缓存，输出 sales、revenue、reviewRating 等 DEFAULT_FIELDS 字段的缺失率、分位数与异常值，为 ranking.py 的评分校准提供依据。",
+      "tags": ["statistics", "data-analysis", "sqlite", "calibration"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:seerfar_response_stats.py:_field_stats",
+      "type": "function",
+      "name": "_field_stats",
+      "filePath": "seerfar_response_stats.py",
+      "lineRange": [22, 42],
+      "summary": "对单个字段计算出现次数、缺失率、数值计数、均值与四分位数等分布统计，并检测零值异常占比。",
+      "tags": ["statistics", "utility", "quantile"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:seerfar_response_stats.py:summarize_records",
+      "type": "function",
+      "name": "summarize_records",
+      "filePath": "seerfar_response_stats.py",
+      "lineRange": [45, 53],
+      "summary": "汇总记录集：返回记录总数、SKU 等去重统计，以及各 DEFAULT_FIELDS 字段的缺失率与分位数分布字典。",
+      "tags": ["statistics", "aggregation", "utility"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:seerfar_response_stats.py:read_backup_records",
+      "type": "function",
+      "name": "read_backup_records",
+      "filePath": "seerfar_response_stats.py",
+      "lineRange": [56, 69],
+      "summary": "以只读 URI 模式（mode=ro）连接 SQLite 备份库，查询 seerfar_cache 表中 productReport 端点的 response_json 并解析出 records 列表。",
+      "tags": ["sqlite", "data-access", "read-only"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_ranking.py",
+      "type": "file",
+      "name": "test_ranking.py",
+      "filePath": "tests/test_ranking.py",
+      "summary": "ranking.py 的单元测试：以固定输入验证单候选 worked example 的各维度得分、缺失 growth/return 时的中性处理与 flags、排序稳定性与 tie-break，以及类目竞争证据的正确推导。",
+      "tags": ["test", "unit-test", "scoring"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_ranking.py:test_rank_candidates_single_candidate_worked_example",
+      "type": "function",
+      "name": "test_rank_candidates_single_candidate_worked_example",
+      "filePath": "tests/test_ranking.py",
+      "lineRange": [21, 39],
+      "summary": "单候选 worked example：验证 rank_candidates 对固定输入产出可解释、可追溯的六个维度得分与总分。",
+      "tags": ["test", "scoring", "deterministic"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_ranking.py:test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged",
+      "type": "function",
+      "name": "test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged",
+      "filePath": "tests/test_ranking.py",
+      "lineRange": [42, 49],
+      "summary": "验证候选缺失 growth 与 return 指标时对应维度得分为中性（不奖不罚），并在 flags 中正确标记。",
+      "tags": ["test", "edge-case", "flags"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_ranking.py:test_rank_candidates_stable_order_and_tie_break",
+      "type": "function",
+      "name": "test_rank_candidates_stable_order_and_tie_break",
+      "filePath": "tests/test_ranking.py",
+      "lineRange": [52, 64],
+      "summary": "验证相同输入多次排序结果完全稳定，且总分相同时按确定性规则 tie-break，保证排序可复现。",
+      "tags": ["test", "stability", "sorting"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_ranking.py:test_rank_candidates_derives_category_competition_evidence",
+      "type": "function",
+      "name": "test_rank_candidates_derives_category_competition_evidence",
+      "filePath": "tests/test_ranking.py",
+      "lineRange": [67, 80],
+      "summary": "验证 rank_candidates 能从候选集中正确推导类目竞争证据（如同类目销售额合计与中位数）并写入评分结果。",
+      "tags": ["test", "category-evidence", "aggregation"],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_seerfar_response_stats.py",
+      "type": "file",
+      "name": "test_seerfar_response_stats.py",
+      "filePath": "tests/test_seerfar_response_stats.py",
+      "summary": "seerfar_response_stats.py 的单元测试：验证 summarize_records 对含缺失值与异常值的记录正确报告缺失率、分位数与异常标记。",
+      "tags": ["test", "unit-test", "statistics"],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_seerfar_response_stats.py:test_summarize_records_reports_missing_quantiles_and_anomalies",
+      "type": "function",
+      "name": "test_summarize_records_reports_missing_quantiles_and_anomalies",
+      "filePath": "tests/test_seerfar_response_stats.py",
+      "lineRange": [10, 35],
+      "summary": "构造含缺失值与零值异常的记录，验证 summarize_records 输出的缺失率、四分位数与异常统计均正确。",
+      "tags": ["test", "statistics", "quantile"],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {"source": "file:ranking.py", "target": "function:ranking.py:_quantile", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:ranking.py", "target": "function:ranking.py:_scale", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:ranking.py", "target": "function:ranking.py:_category_evidence", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:ranking.py", "target": "function:ranking.py:rank_candidates", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:seerfar_response_stats.py", "target": "function:seerfar_response_stats.py:_field_stats", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:seerfar_response_stats.py", "target": "function:seerfar_response_stats.py:summarize_records", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:seerfar_response_stats.py", "target": "function:seerfar_response_stats.py:read_backup_records", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:tests/test_ranking.py", "target": "function:tests/test_ranking.py:test_rank_candidates_single_candidate_worked_example", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:tests/test_ranking.py", "target": "function:tests/test_ranking.py:test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:tests/test_ranking.py", "target": "function:tests/test_ranking.py:test_rank_candidates_stable_order_and_tie_break", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:tests/test_ranking.py", "target": "function:tests/test_ranking.py:test_rank_candidates_derives_category_competition_evidence", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:tests/test_seerfar_response_stats.py", "target": "function:tests/test_seerfar_response_stats.py:test_summarize_records_reports_missing_quantiles_and_anomalies", "type": "contains", "direction": "forward", "weight": 1.0},
+    {"source": "file:ranking.py", "target": "function:ranking.py:rank_candidates", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:ranking.py", "target": "function:ranking.py:_quantile", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:seerfar_response_stats.py", "target": "function:seerfar_response_stats.py:summarize_records", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:seerfar_response_stats.py", "target": "function:seerfar_response_stats.py:read_backup_records", "type": "exports", "direction": "forward", "weight": 0.8},
+    {"source": "file:seerfar_response_stats.py", "target": "file:ranking.py", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:tests/test_ranking.py", "target": "file:ranking.py", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "file:tests/test_seerfar_response_stats.py", "target": "file:seerfar_response_stats.py", "type": "imports", "direction": "forward", "weight": 0.7},
+    {"source": "function:tests/test_ranking.py:test_rank_candidates_single_candidate_worked_example", "target": "function:ranking.py:rank_candidates", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:tests/test_ranking.py:test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged", "target": "function:ranking.py:rank_candidates", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:tests/test_ranking.py:test_rank_candidates_stable_order_and_tie_break", "target": "function:ranking.py:rank_candidates", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:tests/test_ranking.py:test_rank_candidates_derives_category_competition_evidence", "target": "function:ranking.py:rank_candidates", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "function:tests/test_seerfar_response_stats.py:test_summarize_records_reports_missing_quantiles_and_anomalies", "target": "function:seerfar_response_stats.py:summarize_records", "type": "calls", "direction": "forward", "weight": 0.8},
+    {"source": "file:ranking.py", "target": "file:tests/test_ranking.py", "type": "tested_by", "direction": "forward", "weight": 0.5},
+    {"source": "file:seerfar_response_stats.py", "target": "file:tests/test_seerfar_response_stats.py", "type": "tested_by", "direction": "forward", "weight": 0.5}
+  ]
+}

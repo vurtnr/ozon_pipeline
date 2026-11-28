@@ -1,0 +1,60 @@
+{
+  "batchIndex": 6,
+  "files": [
+    {
+      "path": "ranking.py",
+      "language": "python",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ranking.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "ranking.py": [],
+    "seerfar_response_stats.py": [
+      "ranking.py"
+    ],
+    "tests/test_ranking.py": [
+      "ranking.py"
+    ],
+    "tests/test_seerfar_response_stats.py": [
+      "seerfar_response_stats.py"
+    ]
+  },
+  "neighborMap": {
+    "ranking.py": [
+      {
+        "path": "select_from_pool.py",
+        "batchIndex": 3,
+        "symbols": [
+          "build_body",
+          "batches",
+          "to_candidate",
+          "_check_with_filters",
+          "evaluate_records",
+          "filter_records",
+          "_existing_ozon_ids",
+          "run",
+          "approve"
+        ]
+      }
+    ]
+  }
+}

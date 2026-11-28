@@ -1,0 +1,8 @@
+# 卡8 配色并排（9card-v1 calm）｜多色号并排+短贴片（PIL overlay_badge "N ЦВЕТА"）
+# 条件生成：仅当有≥2个真实色号参考图（colors[].image_url）；禁止 AI 猜色。无占位符（色号由参考图携带）
+The products in the reference images must stay pixel-identical: same shape, proportions, materials, buttons and finish — only the colorway differs between them, exactly matching each reference photo. Do not redraw, restyle or reinterpret them; remove any text, labels, stickers or logos from their surfaces.
+Show the same product in the exact color variants of the reference images standing side by side in one row on a clean smooth light studio background, one product per reference colorway, all the same scale, fully visible and uncropped, soft even commercial lighting, gentle shadows, calm product photography with exact color fidelity to each reference.
+Composition rules (they will be checked):
+- The top 22% of the frame is evenly-lit empty background: no objects, no patterns.
+- The bottom 15% stays empty and evenly toned.
+Absolutely no text, letters, numbers, brand logos or invented colorways anywhere in the image.

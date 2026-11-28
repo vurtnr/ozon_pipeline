@@ -1,0 +1,63 @@
+{
+ "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+ "batchFiles": [
+  {
+   "path": "AGENTS.md",
+   "language": "markdown",
+   "sizeLines": 1,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "GLOSSARY.md",
+   "language": "markdown",
+   "sizeLines": 133,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "PRODUCT.md",
+   "language": "markdown",
+   "sizeLines": 54,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "README.md",
+   "language": "markdown",
+   "sizeLines": 1,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "ROADMAP.md",
+   "language": "markdown",
+   "sizeLines": 103,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "pipeline.html",
+   "language": "html",
+   "sizeLines": 395,
+   "fileCategory": "markup"
+  },
+  {
+   "path": "seeds.txt",
+   "language": "txt",
+   "sizeLines": 7,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "ui-sketch.html",
+   "language": "html",
+   "sizeLines": 316,
+   "fileCategory": "markup"
+  }
+ ],
+ "batchImportData": {
+  "AGENTS.md": [],
+  "GLOSSARY.md": [],
+  "PRODUCT.md": [],
+  "README.md": [],
+  "ROADMAP.md": [],
+  "pipeline.html": [],
+  "seeds.txt": [],
+  "ui-sketch.html": []
+ }
+}

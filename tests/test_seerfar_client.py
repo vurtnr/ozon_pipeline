@@ -52,6 +52,7 @@ def patch_urlopen(monkeypatch, side_effects):
             raise eff
         return make_response(eff)
     monkeypatch.setattr(urllib.request, "urlopen", fake)
+    monkeypatch.setattr(SF, "SEERFAR_API_KEY", "test-seerfar")
     return calls
 
 
@@ -112,3 +113,50 @@ def test_quota_free_and_unlogged(db, monkeypatch):
     assert q["creditUsed"] == 20
     with P.conn() as c:
         assert c.execute("SELECT COUNT(*) n FROM credit_log").fetchone()["n"] == 0
+
+
+def test_429_backs_off_then_succeeds(db, monkeypatch):
+    """429 限流必须退避再重试；立即重试落在同一限流窗必败（2026-11-16 用户报障）。"""
+    sleeps = []
+    monkeypatch.setattr(SF.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(SF, "_LAST_CALL_AT", 0.0)
+    calls = patch_urlopen(monkeypatch, [
+        urllib.error.HTTPError("u", 429, "rate", {}, None), ok_payload()])
+    data = SF.call("/open-api/productReport/search/ozon", {})
+    assert data["records"] == [{"sku": 1}]
+    assert len(calls) == 2
+    assert sleeps and sleeps[0] >= 3  # 退避而非立即重试
+    with P.conn() as c:
+        assert c.execute("SELECT COUNT(*) n FROM credit_log").fetchone()["n"] == 1
+
+
+def test_429_persistent_raises_after_bounded_backoff(db, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(SF.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(SF, "_LAST_CALL_AT", 0.0)
+    calls = patch_urlopen(monkeypatch, [urllib.error.HTTPError("u", 429, "rate", {}, None)])
+    with pytest.raises(urllib.error.HTTPError):
+        SF.call("/open-api/productReport/search/ozon", {})
+    assert len(calls) == 3  # 首试 + 3s + 跨分钟，有界重试
+    assert len(sleeps) == 2 and sleeps[0] >= 3 and sleeps[1] > 0
+
+
+def test_paid_calls_paced(db, monkeypatch):
+    """串行批调间隔≥2s：实测 1s 间隔仍踩 429，2s 间隔安全。"""
+    sleeps = []
+    monkeypatch.setattr(SF.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(SF, "_LAST_CALL_AT", 0.0)
+    patch_urlopen(monkeypatch, [ok_payload()])
+    SF.call("/open-api/productReport/search/ozon", {"p": 1})
+    SF.call("/open-api/productReport/search/ozon", {"p": 2})
+    assert any(s >= SF.MIN_CALL_INTERVAL - 0.05 for s in sleeps)
+
+
+def test_quota_429_backoff(db, monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(SF.time, "sleep", lambda s: sleeps.append(s))
+    patch_urlopen(monkeypatch, [
+        urllib.error.HTTPError("u", 429, "rate", {}, None),
+        {"code": 200, "data": {"creditUsed": 20}}])
+    assert SF.quota()["creditUsed"] == 20
+    assert sleeps and sleeps[0] >= 3

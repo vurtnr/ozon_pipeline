@@ -1,0 +1,50 @@
+{
+ "batchIndex": 15,
+ "files": [
+  {
+   "path": "tests/fixtures/1688_offer_detail.md",
+   "language": "markdown",
+   "sizeLines": 15,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "tests/fixtures/1688_offer_detail_login.md",
+   "language": "markdown",
+   "sizeLines": 3,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "tests/fixtures/1688_offer_detail_missing.md",
+   "language": "markdown",
+   "sizeLines": 14,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "tests/fixtures/1688_offer_detail_mixed.md",
+   "language": "markdown",
+   "sizeLines": 15,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "tests/fixtures/1688_offer_detail_multi_table.md",
+   "language": "markdown",
+   "sizeLines": 20,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "tests/fixtures/1688_offer_detail_no_skus.md",
+   "language": "markdown",
+   "sizeLines": 10,
+   "fileCategory": "docs"
+  }
+ ],
+ "batchImportData": {
+  "tests/fixtures/1688_offer_detail.md": [],
+  "tests/fixtures/1688_offer_detail_login.md": [],
+  "tests/fixtures/1688_offer_detail_missing.md": [],
+  "tests/fixtures/1688_offer_detail_mixed.md": [],
+  "tests/fixtures/1688_offer_detail_multi_table.md": [],
+  "tests/fixtures/1688_offer_detail_no_skus.md": []
+ },
+ "neighborMap": {}
+}

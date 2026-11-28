@@ -1,0 +1,122 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "listing_edit.py",
+      "language": "python",
+      "sizeLines": 87,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_worker.py",
+      "language": "python",
+      "sizeLines": 142,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pipeline.py",
+      "language": "python",
+      "sizeLines": 236,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seerfar_client.py",
+      "language": "python",
+      "sizeLines": 173,
+      "fileCategory": "code"
+    },
+    {
+      "path": "select_from_pool.py",
+      "language": "python",
+      "sizeLines": 231,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_policy.py",
+      "language": "python",
+      "sizeLines": 84,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_edit.py",
+      "language": "python",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_worker.py",
+      "language": "python",
+      "sizeLines": 72,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_client.py",
+      "language": "python",
+      "sizeLines": 161,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_select_from_pool.py",
+      "language": "python",
+      "sizeLines": 186,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_flow.py",
+      "language": "python",
+      "sizeLines": 66,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_policy.py",
+      "language": "python",
+      "sizeLines": 140,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "listing_edit.py": [
+      "pipeline.py"
+    ],
+    "listing_worker.py": [
+      "config.py",
+      "listing_edit.py",
+      "ozon_client.py",
+      "pipeline.py"
+    ],
+    "pipeline.py": [],
+    "seerfar_client.py": [
+      "config.py",
+      "pipeline.py"
+    ],
+    "select_from_pool.py": [
+      "pipeline.py",
+      "ranking.py",
+      "seerfar_client.py",
+      "selection_policy.py"
+    ],
+    "selection_policy.py": [],
+    "tests/test_listing_edit.py": [
+      "listing_edit.py",
+      "pipeline.py"
+    ],
+    "tests/test_listing_worker.py": [
+      "listing_worker.py"
+    ],
+    "tests/test_seerfar_client.py": [
+      "pipeline.py",
+      "seerfar_client.py"
+    ],
+    "tests/test_select_from_pool.py": [
+      "pipeline.py",
+      "select_from_pool.py"
+    ],
+    "tests/test_selection_flow.py": [
+      "pipeline.py",
+      "select_from_pool.py"
+    ],
+    "tests/test_selection_policy.py": [
+      "selection_policy.py"
+    ]
+  }
+}

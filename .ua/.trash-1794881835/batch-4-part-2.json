@@ -1,0 +1,1514 @@
+{
+ "nodes": [
+  {
+   "id": "file:tests/test_identity_gate.py",
+   "type": "file",
+   "name": "test_identity_gate.py",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "sourcing_agent 同一性闸单元测试：覆盖错误商品跳过、只留首个通过者、按相似度降序最多查 5 个、VL 图搜自动过闸、1688 节流、成人/儿童标题冲突拒绝与提示词注入清洗。",
+   "tags": [
+    "test",
+    "同一性闸",
+    "vl",
+    "安全"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_offer_detail.py",
+   "type": "file",
+   "name": "test_offer_detail.py",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "offer_detail 解析测试：全 SKU 归一化证据、缺字段不丢 SKU、占位符/非法包装拒绝、多个 SKU 表合并、登录墙与抓取失败/超时/Moli 不可用的 query_failed 快照、非 1688 URL 拒绝。",
+   "tags": [
+    "test",
+    "详情解析",
+    "边界条件",
+    "1688"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_source_selection.py",
+   "type": "file",
+   "name": "test_source_selection.py",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "select_source 选源规则测试：低 sim 与批发 MOQ 过滤、低价优先于相似度、offer/SKU 平局按 id 决胜、详情未就绪降级列表级锚点、不回退次低价 offer 等边界穷举。",
+   "tags": [
+    "test",
+    "选源",
+    "定价规则",
+    "边界条件"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:tests/test_sourcing_run.py",
+   "type": "file",
+   "name": "test_sourcing_run.py",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "找货运行与入库集成测试：app_key 过期报可操作错误、1688 限速 1 QPS、图片本地化复用、Run 目录并发隔离、sync_run 选最低价入库并推进状态、不可变选源快照校验、低 sim/批发 MOQ 记 dead。",
+   "tags": [
+    "test",
+    "集成测试",
+    "找货",
+    "入库"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_identity_gate_skips_wrong_product",
+   "type": "function",
+   "name": "test_identity_gate_skips_wrong_product",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证 VL 判为不同商品时该候选被跳过。",
+   "tags": [
+    "test",
+    "同一性闸"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    25,
+    33
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_identity_gate_keeps_only_first_pass",
+   "type": "function",
+   "name": "test_identity_gate_keeps_only_first_pass",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证只保留第一个通过同一性闸的候选。",
+   "tags": [
+    "test",
+    "同一性闸"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    36,
+    46
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_identity_gate_checks_highest_similarity_first",
+   "type": "function",
+   "name": "test_identity_gate_checks_highest_similarity_first",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证按相似度降序依次核查候选。",
+   "tags": [
+    "test",
+    "同一性闸",
+    "排序"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    49,
+    62
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_identity_gate_checks_at_most_five_suppliers",
+   "type": "function",
+   "name": "test_identity_gate_checks_at_most_five_suppliers",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证同一性闸最多核查 5 个供应商即止。",
+   "tags": [
+    "test",
+    "同一性闸",
+    "上限"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    65,
+    73
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_identity_gate_all_rejected_means_no_source",
+   "type": "function",
+   "name": "test_identity_gate_all_rejected_means_no_source",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证全部候选被拒时结果为 no_source。",
+   "tags": [
+    "test",
+    "同一性闸",
+    "no-source"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    76,
+    81
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_vl_image_auto_applies_identity_gate",
+   "type": "function",
+   "name": "test_vl_image_auto_applies_identity_gate",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证 VL 图搜路径自动套用同一性闸。",
+   "tags": [
+    "test",
+    "vl",
+    "同一性闸"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    84,
+    99
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_vl_image_search_applies_1688_throttle",
+   "type": "function",
+   "name": "test_vl_image_search_applies_1688_throttle",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证 VL 图搜遵守 1688 全进程 1 QPS 节流。",
+   "tags": [
+    "test",
+    "节流",
+    "1688"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    102,
+    118
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_vl_identity_gate_rejects_adult_child_title_conflict",
+   "type": "function",
+   "name": "test_vl_identity_gate_rejects_adult_child_title_conflict",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证成人/儿童类目标题冲突时同一性闸拒绝候选。",
+   "tags": [
+    "test",
+    "同一性闸",
+    "类目冲突"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    121,
+    152
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_search_vl_passes_ozon_description_to_identity_gate",
+   "type": "function",
+   "name": "test_search_vl_passes_ozon_description_to_identity_gate",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证 search_vl 把 Ozon 描述传给同一性闸参与判定。",
+   "tags": [
+    "test",
+    "vl",
+    "同一性闸"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    155,
+    188
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_identity_prompt_sanitizes_external_text",
+   "type": "function",
+   "name": "test_identity_prompt_sanitizes_external_text",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证同一性提示词清洗 1688 外部文本，防提示词注入。",
+   "tags": [
+    "test",
+    "安全",
+    "提示注入"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    191,
+    225
+   ]
+  },
+  {
+   "id": "function:tests/test_identity_gate.py:test_no_ozon_image_keeps_legacy_behavior",
+   "type": "function",
+   "name": "test_no_ozon_image_keeps_legacy_behavior",
+   "filePath": "tests/test_identity_gate.py",
+   "summary": "验证无 Ozon 主图时保留旧的图搜行为。",
+   "tags": [
+    "test",
+    "兼容"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    228,
+    235
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:mock_moli",
+   "type": "function",
+   "name": "mock_moli",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "测试辅助：monkeypatch Moli 抓取返回 fixture 页面，支持按 key 局部替换。",
+   "tags": [
+    "测试辅助",
+    "mock"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    17,
+    30
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_all_skus_with_normalized_evidence",
+   "type": "function",
+   "name": "test_load_offer_detail_returns_all_skus_with_normalized_evidence",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证全部 SKU 返回且重量/尺寸证据归一化。",
+   "tags": [
+    "test",
+    "sku",
+    "证据"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    33,
+    62
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_missing_fields_without_dropping_skus",
+   "type": "function",
+   "name": "test_load_offer_detail_marks_missing_fields_without_dropping_skus",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证缺字段只标记 issue 而不丢 SKU。",
+   "tags": [
+    "test",
+    "缺字段"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    65,
+    78
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_rejects_placeholder_and_invalid_package",
+   "type": "function",
+   "name": "test_load_offer_detail_rejects_placeholder_and_invalid_package",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "参数化验证占位符或非法包装值被拒绝并记 issue。",
+   "tags": [
+    "test",
+    "参数化",
+    "包装校验"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    89,
+    99
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_ignores_lookalike_package_section_outside_packaging",
+   "type": "function",
+   "name": "test_load_offer_detail_ignores_lookalike_package_section_outside_packaging",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证包装区段外的相似文案不被误当包装信息。",
+   "tags": [
+    "test",
+    "区段定位"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    102,
+    111
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_combines_all_sku_tables",
+   "type": "function",
+   "name": "test_load_offer_detail_combines_all_sku_tables",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证多个 SKU 表合并为同一 skus 列表。",
+   "tags": [
+    "test",
+    "sku",
+    "合并"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    114,
+    122
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_mixed_sale_conflict_and_preserves_skus",
+   "type": "function",
+   "name": "test_load_offer_detail_marks_mixed_sale_conflict_and_preserves_skus",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证混批冲突被标记且 SKU 保留。",
+   "tags": [
+    "test",
+    "冲突"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    125,
+    134
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_login_wall_and_preserves_raw_content",
+   "type": "function",
+   "name": "test_load_offer_detail_marks_login_wall_and_preserves_raw_content",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证登录墙记入状态并保留原始页面内容。",
+   "tags": [
+    "test",
+    "登录墙"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    137,
+    148
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_query_failed_with_fetch_diagnostics",
+   "type": "function",
+   "name": "test_load_offer_detail_returns_query_failed_with_fetch_diagnostics",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证抓取失败返回 query_failed 并带诊断信息。",
+   "tags": [
+    "test",
+    "容错"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    151,
+    162
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_query_failed_on_fetch_timeout",
+   "type": "function",
+   "name": "test_load_offer_detail_returns_query_failed_on_fetch_timeout",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证抓取超时返回 query_failed。",
+   "tags": [
+    "test",
+    "超时"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    165,
+    174
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_query_failed_when_moli_is_unavailable",
+   "type": "function",
+   "name": "test_load_offer_detail_returns_query_failed_when_moli_is_unavailable",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证 Moli 不可用时返回 query_failed。",
+   "tags": [
+    "test",
+    "容错"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    177,
+    187
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_unparseable_sku_list",
+   "type": "function",
+   "name": "test_load_offer_detail_marks_unparseable_sku_list",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证 SKU 表不可解析时记 issue。",
+   "tags": [
+    "test",
+    "解析失败"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    190,
+    197
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_missing_sku_specs",
+   "type": "function",
+   "name": "test_load_offer_detail_marks_missing_sku_specs",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "验证 SKU 规格缺失被标记。",
+   "tags": [
+    "test",
+    "缺字段"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    200,
+    209
+   ]
+  },
+  {
+   "id": "function:tests/test_offer_detail.py:test_load_offer_detail_rejects_non_1688_offer_urls",
+   "type": "function",
+   "name": "test_load_offer_detail_rejects_non_1688_offer_urls",
+   "filePath": "tests/test_offer_detail.py",
+   "summary": "参数化验证非 1688 的 offer URL 被拒绝。",
+   "tags": [
+    "test",
+    "参数化",
+    "url校验"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    217,
+    225
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_ignores_low_sim_and_bulk_moq_then_picks_cheapest_sku",
+   "type": "function",
+   "name": "test_select_source_ignores_low_sim_and_bulk_moq_then_picks_cheapest_sku",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证低 sim 与批发 MOQ 被过滤后取最低价 offer 与最低价 SKU。",
+   "tags": [
+    "test",
+    "过滤",
+    "最低价"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    39,
+    70
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_failure_codes_separate_sim_from_moq",
+   "type": "function",
+   "name": "test_select_source_failure_codes_separate_sim_from_moq",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证失败 code 区分 sim 不足与无单件 MOQ。",
+   "tags": [
+    "test",
+    "失败码"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    73,
+    88
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_skips_bulk_moq_top1_to_next_single_piece",
+   "type": "function",
+   "name": "test_select_source_skips_bulk_moq_top1_to_next_single_piece",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证 top1 是批发 MOQ 时跳到下一个单件 offer。",
+   "tags": [
+    "test",
+    "moq"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    91,
+    99
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_price_wins_over_higher_similarity",
+   "type": "function",
+   "name": "test_select_source_price_wins_over_higher_similarity",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证低价优先于更高相似度。",
+   "tags": [
+    "test",
+    "定价规则"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    102,
+    108
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_distinguishes_no_source_from_incomparable",
+   "type": "function",
+   "name": "test_select_source_distinguishes_no_source_from_incomparable",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证 no_source 与不可比（need_confirm）状态区分。",
+   "tags": [
+    "test",
+    "状态区分"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    111,
+    119
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_selects_without_ozon_specs",
+   "type": "function",
+   "name": "test_select_source_selects_without_ozon_specs",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证无 Ozon 规格也能完成选源（规格仅留痕）。",
+   "tags": [
+    "test",
+    "规格留痕"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    122,
+    131
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_reports_no_source_before_fetch",
+   "type": "function",
+   "name": "test_select_source_reports_no_source_before_fetch",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证无合格 offer 时在抓详情前即返回 no_source。",
+   "tags": [
+    "test",
+    "no-source"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    134,
+    145
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_rejects_incomparable_eligible_offer",
+   "type": "function",
+   "name": "test_select_source_rejects_incomparable_eligible_offer",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证胜出 offer 缺有效价/URL 时判 need_confirm。",
+   "tags": [
+    "test",
+    "need-confirm"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    154,
+    163
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_breaks_offer_and_sku_ties_by_id",
+   "type": "function",
+   "name": "test_select_source_breaks_offer_and_sku_ties_by_id",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证价格平局按 offer_id/sku_id 决胜，保证结果确定。",
+   "tags": [
+    "test",
+    "平局决胜"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    166,
+    180
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_picks_cheapest_when_duplicate_sku_ids",
+   "type": "function",
+   "name": "test_select_source_picks_cheapest_when_duplicate_sku_ids",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证重复 sku_id 时取最低价。",
+   "tags": [
+    "test",
+    "去重"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    183,
+    195
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_skips_invalid_sku_price",
+   "type": "function",
+   "name": "test_select_source_skips_invalid_sku_price",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证无效 SKU 价格被跳过。",
+   "tags": [
+    "test",
+    "价格校验"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    198,
+    209
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_degrades_when_no_valid_sku_price",
+   "type": "function",
+   "name": "test_select_source_degrades_when_no_valid_sku_price",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证无有效 SKU 价时降级用列表级单价。",
+   "tags": [
+    "test",
+    "降级"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    212,
+    222
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_does_not_fallback_to_other_offer",
+   "type": "function",
+   "name": "test_select_source_does_not_fallback_to_other_offer",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证详情异常时不回退到次低价 offer。",
+   "tags": [
+    "test",
+    "不回退"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    225,
+    240
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_degrades_to_list_level_when_detail_not_ready",
+   "type": "function",
+   "name": "test_select_source_degrades_to_list_level_when_detail_not_ready",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证详情未就绪时降级图搜列表级锚点。",
+   "tags": [
+    "test",
+    "降级"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    243,
+    257
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_passes_conflicting_specs_through_as_reference",
+   "type": "function",
+   "name": "test_select_source_passes_conflicting_specs_through_as_reference",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证冲突规格仅作参考留痕、不拦截选源。",
+   "tags": [
+    "test",
+    "规格留痕"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    260,
+    268
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_rejects_invalid_offers_input",
+   "type": "function",
+   "name": "test_select_source_rejects_invalid_offers_input",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "参数化验证非法 offers 输入被判 need_confirm。",
+   "tags": [
+    "test",
+    "参数化",
+    "输入校验"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    272,
+    279
+   ]
+  },
+  {
+   "id": "function:tests/test_source_selection.py:test_select_source_ignores_sku_spec_conflicts",
+   "type": "function",
+   "name": "test_select_source_ignores_sku_spec_conflicts",
+   "filePath": "tests/test_source_selection.py",
+   "summary": "验证 SKU 规格冲突不影响选源。",
+   "tags": [
+    "test",
+    "规格冲突"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    282,
+    294
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_app_key_expired_is_an_actionable_auth_error",
+   "type": "function",
+   "name": "test_app_key_expired_is_an_actionable_auth_error",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证 app_key 过期被映射为可操作的鉴权错误。",
+   "tags": [
+    "test",
+    "鉴权"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    18,
+    32
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_1688_skill_search_starts_at_most_once_per_second",
+   "type": "function",
+   "name": "test_1688_skill_search_starts_at_most_once_per_second",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证 1688 搜索全进程每秒最多发起一次。",
+   "tags": [
+    "test",
+    "节流",
+    "1688"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    35,
+    47
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_localize_reuses_downloaded_image",
+   "type": "function",
+   "name": "test_localize_reuses_downloaded_image",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证图片本地化结果被复用、不重复下载。",
+   "tags": [
+    "test",
+    "缓存",
+    "图片"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    50,
+    75
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_run_mode_reads_and_writes_run_directory",
+   "type": "function",
+   "name": "test_run_mode_reads_and_writes_run_directory",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证 run 模式正确读写 Run 目录的任务与报告文件。",
+   "tags": [
+    "test",
+    "run目录"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    78,
+    102
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_run_processes_products_concurrently_in_isolated_tmp_dirs",
+   "type": "function",
+   "name": "test_run_processes_products_concurrently_in_isolated_tmp_dirs",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证商品间并发执行且各自使用独立临时目录。",
+   "tags": [
+    "test",
+    "并发",
+    "隔离"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    105,
+    128
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_run_text_mode_records_missing_query_cn",
+   "type": "function",
+   "name": "test_run_text_mode_records_missing_query_cn",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证文字模式缺中文关键词会被记录。",
+   "tags": [
+    "test",
+    "文字搜"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    131,
+    144
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_run_mode_missing_tasks_file_has_clear_error",
+   "type": "function",
+   "name": "test_run_mode_missing_tasks_file_has_clear_error",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证任务文件缺失时报清晰错误。",
+   "tags": [
+    "test",
+    "错误处理"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    147,
+    152
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_missing_report_has_clear_error",
+   "type": "function",
+   "name": "test_sync_run_missing_report_has_clear_error",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证找货报告缺失时 sync_run 报清晰错误。",
+   "tags": [
+    "test",
+    "错误处理"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    155,
+    159
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_selects_lowest_offer_and_sku_and_advances_scored",
+   "type": "function",
+   "name": "test_sync_run_selects_lowest_offer_and_sku_and_advances_scored",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证 sync_run 选最低价 offer/SKU、货源证据写入 metrics 并推进 scored→sourced。",
+   "tags": [
+    "test",
+    "入库",
+    "状态推进"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    162,
+    230
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_missing_specs_and_bad_detail_advances_with_list_level_anchor",
+   "type": "function",
+   "name": "test_sync_run_missing_specs_and_bad_detail_advances_with_list_level_anchor",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证缺规格/坏详情时以图搜列表级锚点完成推进。",
+   "tags": [
+    "test",
+    "降级",
+    "入库"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    233,
+    279
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_reuses_immutable_selection_snapshot",
+   "type": "function",
+   "name": "test_sync_run_reuses_immutable_selection_snapshot",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证选源快照不可变，二次运行直接复用。",
+   "tags": [
+    "test",
+    "幂等",
+    "快照"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    282,
+    302
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_rejects_selection_snapshot_offer_mismatch",
+   "type": "function",
+   "name": "test_sync_run_rejects_selection_snapshot_offer_mismatch",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证选源快照与找货结果 offer 不一致时报错。",
+   "tags": [
+    "test",
+    "一致性"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    305,
+    321
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_skips_no_source_and_non_scored",
+   "type": "function",
+   "name": "test_sync_run_skips_no_source_and_non_scored",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证 no_source 与非 scored 商品被跳过不推进。",
+   "tags": [
+    "test",
+    "状态机"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    324,
+    358
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_marks_low_similarity_dead",
+   "type": "function",
+   "name": "test_sync_run_marks_low_similarity_dead",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证低相似度商品被记 dead。",
+   "tags": [
+    "test",
+    "dead"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    361,
+    389
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_marks_bulk_moq_dead",
+   "type": "function",
+   "name": "test_sync_run_marks_bulk_moq_dead",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证批发 MOQ 商品被记 dead。",
+   "tags": [
+    "test",
+    "dead",
+    "moq"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    392,
+    415
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_search_trace_keeps_full_raw_and_sorts_by_price",
+   "type": "function",
+   "name": "test_search_trace_keeps_full_raw_and_sorts_by_price",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证 trace 保留全量原始结果并按价格排序。",
+   "tags": [
+    "test",
+    "溯源",
+    "排序"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    418,
+    440
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_search_trace_failure_keeps_raw_response",
+   "type": "function",
+   "name": "test_search_trace_failure_keeps_raw_response",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证搜索失败时保留原始响应。",
+   "tags": [
+    "test",
+    "溯源",
+    "容错"
+   ],
+   "complexity": "simple",
+   "lineRange": [
+    443,
+    451
+   ]
+  },
+  {
+   "id": "function:tests/test_sourcing_run.py:test_sync_run_only_advances_products_from_same_run",
+   "type": "function",
+   "name": "test_sync_run_only_advances_products_from_same_run",
+   "filePath": "tests/test_sourcing_run.py",
+   "summary": "验证只推进同一 run_id 的商品，不误伤其他 Run。",
+   "tags": [
+    "test",
+    "run隔离"
+   ],
+   "complexity": "moderate",
+   "lineRange": [
+    454,
+    487
+   ]
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_identity_gate_skips_wrong_product",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_identity_gate_keeps_only_first_pass",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_identity_gate_checks_highest_similarity_first",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_identity_gate_checks_at_most_five_suppliers",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_identity_gate_all_rejected_means_no_source",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_vl_image_auto_applies_identity_gate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_vl_image_search_applies_1688_throttle",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_vl_identity_gate_rejects_adult_child_title_conflict",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_search_vl_passes_ozon_description_to_identity_gate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_identity_prompt_sanitizes_external_text",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "function:tests/test_identity_gate.py:test_no_ozon_image_keeps_legacy_behavior",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:mock_moli",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_all_skus_with_normalized_evidence",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_missing_fields_without_dropping_skus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_rejects_placeholder_and_invalid_package",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_ignores_lookalike_package_section_outside_packaging",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_combines_all_sku_tables",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_mixed_sale_conflict_and_preserves_skus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_login_wall_and_preserves_raw_content",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_query_failed_with_fetch_diagnostics",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_query_failed_on_fetch_timeout",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_returns_query_failed_when_moli_is_unavailable",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_unparseable_sku_list",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_marks_missing_sku_specs",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "function:tests/test_offer_detail.py:test_load_offer_detail_rejects_non_1688_offer_urls",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_ignores_low_sim_and_bulk_moq_then_picks_cheapest_sku",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_failure_codes_separate_sim_from_moq",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_skips_bulk_moq_top1_to_next_single_piece",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_price_wins_over_higher_similarity",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_distinguishes_no_source_from_incomparable",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_selects_without_ozon_specs",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_reports_no_source_before_fetch",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_rejects_incomparable_eligible_offer",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_breaks_offer_and_sku_ties_by_id",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_picks_cheapest_when_duplicate_sku_ids",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_skips_invalid_sku_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_degrades_when_no_valid_sku_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_does_not_fallback_to_other_offer",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_degrades_to_list_level_when_detail_not_ready",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_passes_conflicting_specs_through_as_reference",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_rejects_invalid_offers_input",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "function:tests/test_source_selection.py:test_select_source_ignores_sku_spec_conflicts",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_app_key_expired_is_an_actionable_auth_error",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_1688_skill_search_starts_at_most_once_per_second",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_localize_reuses_downloaded_image",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_run_mode_reads_and_writes_run_directory",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_run_processes_products_concurrently_in_isolated_tmp_dirs",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_run_text_mode_records_missing_query_cn",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_run_mode_missing_tasks_file_has_clear_error",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_missing_report_has_clear_error",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_selects_lowest_offer_and_sku_and_advances_scored",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_missing_specs_and_bad_detail_advances_with_list_level_anchor",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_reuses_immutable_selection_snapshot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_rejects_selection_snapshot_offer_mismatch",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_skips_no_source_and_non_scored",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_marks_low_similarity_dead",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_marks_bulk_moq_dead",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_search_trace_keeps_full_raw_and_sorts_by_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_search_trace_failure_keeps_raw_response",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "function:tests/test_sourcing_run.py:test_sync_run_only_advances_products_from_same_run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1.0
+  },
+  {
+   "source": "file:tests/test_identity_gate.py",
+   "target": "file:sourcing_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_offer_detail.py",
+   "target": "file:offer_detail.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_source_selection.py",
+   "target": "file:source_selection.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "file:source_selection.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "file:sourcing_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_sourcing_run.py",
+   "target": "file:sync_to_db.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  }
+ ]
+}

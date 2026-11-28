@@ -1,0 +1,147 @@
+{
+ "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+ "batchFiles": [
+  {
+   "path": "docs/research/ozon-image-set-hot-logic.md",
+   "language": "markdown",
+   "sizeLines": 69,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-linkpix-skills-techniques.md",
+   "language": "markdown",
+   "sizeLines": 158,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-listing-api.md",
+   "language": "markdown",
+   "sizeLines": 67,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-next-step-priority.md",
+   "language": "markdown",
+   "sizeLines": 78,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-official-image-rules.md",
+   "language": "markdown",
+   "sizeLines": 29,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-packy-vs-seedream-pilot.md",
+   "language": "markdown",
+   "sizeLines": 44,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-postgres-langmem-harness.md",
+   "language": "markdown",
+   "sizeLines": 187,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-pricing-formula.md",
+   "language": "markdown",
+   "sizeLines": 64,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-product-import-field-spec.md",
+   "language": "markdown",
+   "sizeLines": 136,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+   "language": "markdown",
+   "sizeLines": 132,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+   "language": "markdown",
+   "sizeLines": 209,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+   "language": "markdown",
+   "sizeLines": 147,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-seerfar-agent-architecture-research.md",
+   "language": "markdown",
+   "sizeLines": 227,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-seerfar-browser-agent.md",
+   "language": "markdown",
+   "sizeLines": 202,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-seerfar-hot-product-analysis.md",
+   "language": "markdown",
+   "sizeLines": 152,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-seerfar-market-20261113-analysis.md",
+   "language": "markdown",
+   "sizeLines": 179,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-seerfar-response-distribution.md",
+   "language": "markdown",
+   "sizeLines": 48,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-seller-form-alignment.md",
+   "language": "markdown",
+   "sizeLines": 52,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-simple-selection-input.md",
+   "language": "markdown",
+   "sizeLines": 79,
+   "fileCategory": "docs"
+  },
+  {
+   "path": "docs/research/ozon-sourcing-alternatives.md",
+   "language": "markdown",
+   "sizeLines": 176,
+   "fileCategory": "docs"
+  }
+ ],
+ "batchImportData": {
+  "docs/research/ozon-image-set-hot-logic.md": [],
+  "docs/research/ozon-linkpix-skills-techniques.md": [],
+  "docs/research/ozon-listing-api.md": [],
+  "docs/research/ozon-next-step-priority.md": [],
+  "docs/research/ozon-official-image-rules.md": [],
+  "docs/research/ozon-packy-vs-seedream-pilot.md": [],
+  "docs/research/ozon-postgres-langmem-harness.md": [],
+  "docs/research/ozon-pricing-formula.md": [],
+  "docs/research/ozon-product-import-field-spec.md": [],
+  "docs/research/ozon-qwen-constraint-loss-diagnosis.md": [],
+  "docs/research/ozon-qwen-size-scene-prompt-redesign.md": [],
+  "docs/research/ozon-qwen-vl-style-prompt-optimization.md": [],
+  "docs/research/ozon-seerfar-agent-architecture-research.md": [],
+  "docs/research/ozon-seerfar-browser-agent.md": [],
+  "docs/research/ozon-seerfar-hot-product-analysis.md": [],
+  "docs/research/ozon-seerfar-market-20261113-analysis.md": [],
+  "docs/research/ozon-seerfar-response-distribution.md": [],
+  "docs/research/ozon-seller-form-alignment.md": [],
+  "docs/research/ozon-simple-selection-input.md": [],
+  "docs/research/ozon-sourcing-alternatives.md": []
+ }
+}

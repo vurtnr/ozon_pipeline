@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """选品约束边界（Seerfar 品级池 → 硬过滤）。
 
-阈值 [user-decided 2026-11-13 Q11]：weight≤500g（服务端下推）、300–5000₽、
-upDays≥30、reviewCount≥10、returnCancellationRate 缺失按通过、crossBorderSellable 必须 True。
-sellerType 不做硬过滤（Q9：TOP100 实测跨境=0，仅作 LLM 排序信号）。
+阈值 [user-decided 2026-11-13 Q11]：weight≤500g（服务端下推）、300–5000₽、upDays≥30、reviewCount≥10、returnCancellationRate 缺失按通过、crossBorderSellable 必须 True。
+热销榜新增条件由选品任务传入：默认近90天上架、RFBS配送和sellerType=1跨境卖家。sellerType 没有 Seerfar 服务端请求字段，由选品池客户端过滤并在候选不足时翻页补足。
+sellerType 不在无任务上下文的 check_record 中硬过滤。
 
 禁售黑名单 [user-decided 2026-11-13]：docs/m.docx 八大组转中文类目路径关键词，
 匹配 records[].categoryInfo.cnTitlePath。组七（需资质）/组八（物流高风险）默认同硬禁售；
@@ -18,9 +18,9 @@ MIN_UP_DAYS = 30
 MIN_REVIEW_COUNT = 10
 
 BANNED_TOP_LEVEL: tuple[str, ...] = (
-    "电子产品", "鞋类", "食品", "药店", "珠宝", "书籍",
+    "服装", "电子产品", "鞋类", "食品", "药店", "珠宝", "书籍",
     "电影、音乐、视频游戏、软件", "Ozon Fresh食品", "慈善",
-)  # [user-decided 2026-11-14] 一级类目全禁，前缀匹配自动含全部子类目
+)  # [user-decided 2026-11-14] 含服装；一级类目全禁，前缀匹配自动含全部子类目
   # 命名经 PoC 实测校正：电影类含「、软件」；珠宝非一级类目，由 BANNED_GROUPS 关键词捕获深层路径
 
 BANNED_GROUPS: dict[str, tuple[str, ...]] = {

@@ -1,0 +1,7 @@
+# 卡3 结构特写（9card-v1 calm）｜局部特写+短卖点（PIL overlay_badge，禁百分比/材质声明）
+# 占位符：{{DETAIL_EN}}=英文特写部位描述
+The product in reference image 1 must stay pixel-identical: same shape, color, proportions, materials, buttons and finish. Do not redraw, restyle or reinterpret it; remove any text, labels, stickers or logos from its surface.
+Extreme close-up of {{DETAIL_EN}} of the product, shallow depth of field, the structure and texture of this part clearly readable, occupying most of the frame. Crisp commercial macro photography, soft even lighting, sharp focus on the featured part, true-to-reference colors, clean blurred background of the same scene.
+Composition rules (they will be checked):
+- The bottom 18% of the frame is a calm, evenly-toned empty area: no objects, no strong shadows, no patterns.
+Absolutely no text, letters, numbers, icons, logos, percentage signs or measurement marks anywhere in the image.

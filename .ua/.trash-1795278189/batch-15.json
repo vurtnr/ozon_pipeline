@@ -1,0 +1,145 @@
+{
+  "nodes": [
+    {
+      "id": "document:tests/fixtures/1688_offer_detail.md",
+      "type": "document",
+      "name": "1688_offer_detail.md",
+      "filePath": "tests/fixtures/1688_offer_detail.md",
+      "summary": "1688 商品详情解析测试的基准 fixture：包含两个 SKU（sku-red-m、sku-blue-l）的 SKU 信息表及包装信息/商品件重尺章节，模拟 Moli API 正常返回的商品详情页 markdown，用于验证 SKU 提取与字段归一化。",
+      "tags": ["test-fixture", "documentation", "markdown", "1688", "offer-detail"],
+      "complexity": "simple",
+      "languageNotes": "以 Markdown 表格与标题层级复刻 1688 详情页结构，测试中通过 mock_moli 读入并注入为 API 响应。"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_login.md",
+      "type": "document",
+      "name": "1688_offer_detail_login.md",
+      "filePath": "tests/fixtures/1688_offer_detail_login.md",
+      "summary": "模拟 1688 登录墙页面的测试 fixture（仅 3 行）：内容为要求登录与验证码验证的提示文本，用于验证 load_offer_detail 能标记 login wall 状态并保留原始内容。",
+      "tags": ["test-fixture", "documentation", "login-wall", "1688", "edge-case"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "type": "document",
+      "name": "1688_offer_detail_missing.md",
+      "filePath": "tests/fixtures/1688_offer_detail_missing.md",
+      "summary": "缺字段场景的测试 fixture：SKU 表缺少尺码/销售规格列且其中一个 SKU 价格为「未设置」、包装信息缺少尺寸字段，用于验证解析器将缺失字段标记为 missing 而不丢弃 SKU 行。",
+      "tags": ["test-fixture", "documentation", "edge-case", "missing-fields", "1688"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "type": "document",
+      "name": "1688_offer_detail_mixed.md",
+      "filePath": "tests/fixtures/1688_offer_detail_mixed.md",
+      "summary": "混卖商品场景的测试 fixture：同一 SKU 表中同时存在「单只装」与「十只装」两种销售规格，用于验证解析器检测混卖冲突并保留全部 SKU。",
+      "tags": ["test-fixture", "documentation", "mixed-sale", "edge-case", "1688"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "type": "document",
+      "name": "1688_offer_detail_multi_table.md",
+      "filePath": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "summary": "多 SKU 表场景的测试 fixture：同一详情页内含「SKU 信息」与「其他规格」两张 SKU 表（各一个 SKU），用于验证解析器合并多张表中的全部 SKU。",
+      "tags": ["test-fixture", "documentation", "multi-table", "1688", "offer-detail"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "type": "document",
+      "name": "1688_offer_detail_no_skus.md",
+      "filePath": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "summary": "无 SKU 场景的测试 fixture：页面正常返回但不含可识别的 SKU 表，仅保留包装信息章节，用于验证解析器将结果标记为 SKU 列表不可解析且不误报。",
+      "tags": ["test-fixture", "documentation", "edge-case", "no-skus", "1688"],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:tests/fixtures/1688_offer_detail.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail.md",
+      "target": "file:offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_login.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_login.md",
+      "target": "file:offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "target": "file:offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "target": "file:offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "target": "file:offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "target": "file:offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

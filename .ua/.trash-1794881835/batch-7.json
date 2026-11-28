@@ -1,0 +1,153 @@
+{
+  "nodes": [
+    {
+      "id": "config:data/categories-leaf.json",
+      "type": "config",
+      "name": "categories-leaf.json",
+      "filePath": "data/categories-leaf.json",
+      "summary": "Ozon 全量叶子类目表（含 categoryId/typeId/俄语路径），选品、文案与套图的类目来源。",
+      "tags": [
+        "配置",
+        "类目数据",
+        "ozon",
+        "只读数据"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "config:data/category-tree-ru.json",
+      "type": "config",
+      "name": "category-tree-ru.json",
+      "filePath": "data/category-tree-ru.json",
+      "summary": "Ozon 俄语类目树原始 API 响应（result 根节点），由 category_tree.py 抓取并派生叶子表。",
+      "tags": [
+        "配置",
+        "类目树",
+        "原始响应",
+        "俄罗斯站"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:data/ozon-commission.json",
+      "type": "config",
+      "name": "ozon-commission.json",
+      "filePath": "data/ozon-commission.json",
+      "summary": "Ozon 类目佣金率三档表（≤1500₽ / 1500–5000₽ / >5000₽），定价与审核台佣金档读取。",
+      "tags": [
+        "配置",
+        "佣金",
+        "定价",
+        "ozon"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "config:data/ozon-logistics.json",
+      "type": "config",
+      "name": "ozon-logistics.json",
+      "filePath": "data/ozon-logistics.json",
+      "summary": "Ozon 物流运费档位表：按货值档位给出 base 运费 + 每克单价，区分取货点与送上门。",
+      "tags": [
+        "配置",
+        "物流",
+        "运费",
+        "定价"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "config:data/selection-whitelist.json",
+      "type": "config",
+      "name": "selection-whitelist.json",
+      "filePath": "data/selection-whitelist.json",
+      "summary": "选品白名单：从叶子类目剔除 9 个顶级类目后的 6144 个 leaf_ids，带构建时间与来源。",
+      "tags": [
+        "配置",
+        "选品",
+        "白名单",
+        "类目过滤"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:content_agent.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:selection_input.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:imaging_queue.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:category_tree.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:build_whitelist.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/category-tree-ru.json",
+      "target": "file:category_tree.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-commission.json",
+      "target": "file:pricing.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-commission.json",
+      "target": "file:review_server.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-logistics.json",
+      "target": "file:pricing.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/selection-whitelist.json",
+      "target": "file:select_from_pool.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/selection-whitelist.json",
+      "target": "file:build_whitelist.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}

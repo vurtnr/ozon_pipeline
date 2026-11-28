@@ -101,3 +101,17 @@
 1. 👤 开通阿里云百炼，发我 key → 当天打通生图 worker（任务 1）
 2. agent：pipeline.db + trend_check + unit_econ（任务 2–4，不依赖外部条件）
 3. 👤 1688 控制台死循环三项自查（Chrome cookie / 支付宝主体 / 认证状态）——不阻塞 V1，但影响备胎厚度
+
+
+## 配置信息
+```
+ALI_1688_AK=dFg3TmtvbFgzc2VvZWd3WXNBQU9yUDR6eXc5Tk1ObEZDUzA1NTFhMTEyYjAwZTMwMDA=
+BAILIAN_API_KEY=your_bailian_api_key
+SEERFAR_API_KEY=your_seerfar_api_key
+OSS_ACCESS_KEY_ID=your_oss_access_key_id
+OSS_ACCESS_KEY_SECRET=your_oss_access_key_secret
+OSS_BUCKET=ozon-pipeline-img
+OSS_ENDPOINT=oss-eu-central-1.aliyuncs.com
+OZON_SELLER_API_KEY=your_ozon_api_key
+
+```

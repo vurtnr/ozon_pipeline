@@ -1,0 +1,26 @@
+{
+  "batchIndex": 14,
+  "neighborMap": {},
+  "importData": {
+    "prompts/card1_cover_vivid.txt": [],
+    "prompts/card2_scene.txt": [],
+    "prompts/card3_structure.txt": [],
+    "prompts/card4_specs.txt": [],
+    "prompts/card5_detail_triplet.txt": [],
+    "prompts/card6_closing_collage.txt": [],
+    "prompts/card7_multi_angle.txt": [],
+    "prompts/card8_colors.txt": [],
+    "prompts/card9_kit.txt": [],
+    "prompts/main_cover_packy_v1.txt": [],
+    "prompts/slot1_cover_hook_v3.txt": [],
+    "prompts/slot1_payoff_v4.txt": [],
+    "prompts/slot2_white_bg_v1.txt": [],
+    "prompts/slot3_arguments_v3.txt": [],
+    "prompts/slot4_usage_v3.txt": [],
+    "prompts/slot5_scene_v3.txt": [],
+    "prompts/slot6_detail_v3.txt": [],
+    "prompts/slot7_size_v3.txt": [],
+    "prompts/slot8_scenarios_v3.txt": [],
+    "prompts/slot_other_qwen_v1.txt": []
+  }
+}

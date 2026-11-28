@@ -1,0 +1,192 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "listing_edit.py",
+      "language": "python",
+      "sizeLines": 191,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_worker.py",
+      "language": "python",
+      "sizeLines": 541,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ozon_client.py",
+      "language": "python",
+      "sizeLines": 198,
+      "fileCategory": "code"
+    },
+    {
+      "path": "rich_content.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_batch.py",
+      "language": "python",
+      "sizeLines": 389,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_batch_http.py",
+      "language": "python",
+      "sizeLines": 85,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_edit.py",
+      "language": "python",
+      "sizeLines": 343,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_publish.py",
+      "language": "python",
+      "sizeLines": 132,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_receipt_errors.py",
+      "language": "python",
+      "sizeLines": 124,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_status.py",
+      "language": "python",
+      "sizeLines": 98,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_worker.py",
+      "language": "python",
+      "sizeLines": 105,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ozon_client.py",
+      "language": "python",
+      "sizeLines": 194,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_attribute_failure.py",
+      "language": "python",
+      "sizeLines": 45,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_copy_http.py",
+      "language": "python",
+      "sizeLines": 43,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_pricing.py",
+      "language": "python",
+      "sizeLines": 41,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_review_rich_content.py",
+      "language": "python",
+      "sizeLines": 158,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "listing_edit.py": [
+      "config.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "rich_content.py"
+    ],
+    "listing_worker.py": [
+      "config.py",
+      "listing_edit.py",
+      "ozon_client.py",
+      "pipeline.py"
+    ],
+    "ozon_client.py": [
+      "config.py"
+    ],
+    "rich_content.py": [],
+    "tests/test_listing_batch.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_batch_http.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_edit.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py"
+    ],
+    "tests/test_listing_publish.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_receipt_errors.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "tests/test_listing_batch.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_status.py": [
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_listing_worker.py": [
+      "listing_worker.py"
+    ],
+    "tests/test_ozon_client.py": [
+      "ozon_client.py"
+    ],
+    "tests/test_review_attribute_failure.py": [
+      "listing_edit.py",
+      "listing_form.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_review_copy_http.py": [
+      "content_agent.py",
+      "listing_edit.py",
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_review_pricing.py": [
+      "review_server.py",
+      "tests/test_listing_edit.py"
+    ],
+    "tests/test_review_rich_content.py": [
+      "content_agent.py",
+      "listing_edit.py",
+      "listing_worker.py",
+      "pipeline.py",
+      "review_server.py",
+      "rich_content.py",
+      "tests/test_listing_edit.py"
+    ]
+  }
+}

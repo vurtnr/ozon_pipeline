@@ -1,0 +1,1648 @@
+{
+ "nodes": [
+  {
+   "id": "file:offer_detail.py",
+   "type": "file",
+   "name": "offer_detail.py",
+   "filePath": "offer_detail.py",
+   "summary": "1688 offer 详情抓取与解析模块：通过 Moli 未登录只读接口抓取商品页 Markdown 快照，解析出 SKU 表、重量、尺寸、包装信息等结构化字段并留痕 issues，供确定性选源（source_selection）使用。",
+   "tags": [
+    "parser",
+    "1688",
+    "sku",
+    "data-extraction",
+    "service"
+   ],
+   "complexity": "complex",
+   "languageNotes": "用 TypedDict OfferDetailSnapshot 定义快照结构；解析基于 Markdown 表格切分而非 HTML，占位符与非法值统一记入 issues 而非丢弃。"
+  },
+  {
+   "id": "file:selection_input.py",
+   "type": "file",
+   "name": "selection_input.py",
+   "filePath": "selection_input.py",
+   "summary": "简单选品入口：解析用户提交的中文表单条件（类目叶子、价格下限、利润率、退货率等），把人民币过滤条件按 CNY→RUB 汇率换算为卢布区间，并抓取校验汇率，汇率不可用时阻止选品启动。",
+   "tags": [
+    "input-validation",
+    "form-parsing",
+    "exchange-rate",
+    "utility"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "用 Decimal + ROUND_HALF_UP 做精确小数校验；自定义 InputError / ExchangeRateUnavailable 区分用户可修正错误与系统级故障。"
+  },
+  {
+   "id": "file:selection_runner.py",
+   "type": "file",
+   "name": "selection_runner.py",
+   "filePath": "selection_runner.py",
+   "summary": "中文选品任务的后台编排器：串起表单解析、热销榜单选品（select_from_pool）、1688 找货（sourcing_agent）与 DB 回填（sync_to_db），提供 start/confirm/retry/status 入口，用 run 目录的 status.json 维护可恢复状态机。",
+   "tags": [
+    "orchestration",
+    "state-machine",
+    "background-task",
+    "service"
+   ],
+   "complexity": "complex",
+   "languageNotes": "线程锁 + 全局 ACTIVE_RUN_ID 保证同一时刻仅一个选品任务；子任务在 daemon 线程执行，状态只前进可重试。"
+  },
+  {
+   "id": "file:source_selection.py",
+   "type": "file",
+   "name": "source_selection.py",
+   "filePath": "source_selection.py",
+   "summary": "确定性选源模块：在图搜结果中筛选 sim≥0.70 且支持单件起订的 1688 offer，抓取详情后取最低价 offer 再取其最低价 SKU，输出带完整证据链与失败码的 SourceSelectionResult。",
+   "tags": [
+    "algorithm",
+    "selection",
+    "1688",
+    "deterministic"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "选源规则以 SELECTION_RULE 常量明示（sim>=0.70,moq=1,min_price）；规格冲突仅留痕不校验，失败码区分低相似度与 MOQ 不满足。"
+  },
+  {
+   "id": "file:sourcing_agent.py",
+   "type": "file",
+   "name": "sourcing_agent.py",
+   "filePath": "sourcing_agent.py",
+   "summary": "1688 找货 agent（流水线 Layer 3.5）：把 Ozon 爆款主图批量喂给 vendor/1688-product-find skill 做图搜/文字搜，经 1 QPS 限速、供应商筛选、Bailian VL 同一性闸与图片本地化后输出货源报告 JSON。",
+   "tags": [
+    "agent",
+    "1688",
+    "image-search",
+    "vlm",
+    "data-pipeline"
+   ],
+   "complexity": "complex",
+   "languageNotes": "全进程共享 threading.Lock 实现 1688 搜索 1 QPS 限速；ThreadPoolExecutor 商品间 4 路并发，内部调用 Bailian VL 模型做同一性判断与图片描述。"
+  },
+  {
+   "id": "class:offer_detail.py:OfferDetailSnapshot",
+   "type": "class",
+   "name": "OfferDetailSnapshot",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    13,
+    21
+   ],
+   "summary": "TypedDict 快照结构：offer_id、抓取时间、解析器版本、原始 Markdown、状态、issues 与解析出的 SKU 列表。",
+   "tags": [
+    "type-definition",
+    "data-model",
+    "1688",
+    "parser"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:offer_detail.py:_tables",
+   "type": "function",
+   "name": "_tables",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    32,
+    53
+   ],
+   "summary": "把 Markdown 文本切成带所属小节标题的表格列表，供各字段解析器定位数据。",
+   "tags": [
+    "parser",
+    "markdown",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:offer_detail.py:_package_section",
+   "type": "function",
+   "name": "_package_section",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    56,
+    84
+   ],
+   "summary": "在『包装信息 → 商品件重尺』小节中定位并解析包装表格，忽略包装小节之外长相相似的表格。",
+   "tags": [
+    "parser",
+    "packaging",
+    "1688"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:offer_detail.py:_weight",
+   "type": "function",
+   "name": "_weight",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    87,
+    99
+   ],
+   "summary": "从包装表格解析商品件重，识别占位符与非法值并记入 issues。",
+   "tags": [
+    "parser",
+    "validation",
+    "weight"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:offer_detail.py:_dimensions",
+   "type": "function",
+   "name": "_dimensions",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    102,
+    120
+   ],
+   "summary": "解析长×宽×高三维尺寸，校验占位值与数值合法性，异常时留痕 issues。",
+   "tags": [
+    "parser",
+    "validation",
+    "dimensions"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:offer_detail.py:_skus",
+   "type": "function",
+   "name": "_skus",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    123,
+    156
+   ],
+   "summary": "合并全部 SKU 表并解析为规格/价格条目列表，标记混合销售冲突与无法解析的 SKU 表。",
+   "tags": [
+    "parser",
+    "sku",
+    "data-model"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:offer_detail.py:load_offer_detail",
+   "type": "function",
+   "name": "load_offer_detail",
+   "filePath": "offer_detail.py",
+   "lineRange": [
+    159,
+    252
+   ],
+   "summary": "主入口：调用 Moli 只读抓取 1688 offer 页面 Markdown，解析 SKU/重量/尺寸/包装并产出带 issues 与状态（ok/login_wall/query_failed 等）的快照。",
+   "tags": [
+    "entry-point",
+    "parser",
+    "error-handling",
+    "1688"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "class:selection_input.py:InputError",
+   "type": "class",
+   "name": "InputError",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    14,
+    15
+   ],
+   "summary": "用户输入可自行修正的校验错误，选品 runner 与 review 服务据此返回可读提示。",
+   "tags": [
+    "exception",
+    "validation",
+    "error-handling"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:selection_input.py:ExchangeRateUnavailable",
+   "type": "class",
+   "name": "ExchangeRateUnavailable",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    18,
+    19
+   ],
+   "summary": "汇率不可用时抛出，阻止选品任务启动的系统级异常。",
+   "tags": [
+    "exception",
+    "exchange-rate",
+    "error-handling"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_input.py:enabled_leaf_ids",
+   "type": "function",
+   "name": "enabled_leaf_ids",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    26,
+    31
+   ],
+   "summary": "读取 categories-leaf.json，返回所有未禁用类目叶子的 categoryId 列表，为空时报错。",
+   "tags": [
+    "utility",
+    "category",
+    "validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_input.py:_decimal",
+   "type": "function",
+   "name": "_decimal",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    38,
+    50
+   ],
+   "summary": "把表单字符串解析为 Decimal 并按精度四舍五入，拒绝非法或超范围输入。",
+   "tags": [
+    "validation",
+    "utility",
+    "decimal"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_input.py:_optional_pct",
+   "type": "function",
+   "name": "_optional_pct",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    53,
+    66
+   ],
+   "summary": "解析可选的百分比字段（利润率/退货率），允许留空，超出 0–100 抛 InputError。",
+   "tags": [
+    "validation",
+    "form-parsing",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_input.py:parse_selection_form",
+   "type": "function",
+   "name": "parse_selection_form",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    69,
+    88
+   ],
+   "summary": "解析中文选品表单：叶子类目 ID、价格下限与可选百分比字段，输出结构化 criteria。",
+   "tags": [
+    "form-parsing",
+    "entry-point",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_input.py:rub_filters",
+   "type": "function",
+   "name": "rub_filters",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    91,
+    102
+   ],
+   "summary": "把人民币价格过滤条件按 CNY→RUB 汇率换算成卢布区间供选品过滤使用。",
+   "tags": [
+    "exchange-rate",
+    "utility",
+    "filtering"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_input.py:fetch_cny_rub_rate",
+   "type": "function",
+   "name": "fetch_cny_rub_rate",
+   "filePath": "selection_input.py",
+   "lineRange": [
+    108,
+    129
+   ],
+   "summary": "从公开汇率接口抓取 CNY→RUB 汇率，校验基准货币与时间戳新鲜度，异常载荷直接抛 ExchangeRateUnavailable。",
+   "tags": [
+    "exchange-rate",
+    "api-client",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:selection_runner.py:SelectionBusy",
+   "type": "class",
+   "name": "SelectionBusy",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    22,
+    23
+   ],
+   "summary": "已有选品任务运行时抛出，用于拒绝重复启动。",
+   "tags": [
+    "exception",
+    "concurrency",
+    "error-handling"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:_write_status",
+   "type": "function",
+   "name": "_write_status",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    32,
+    43
+   ],
+   "summary": "在 run 目录写入 status.json，记录任务阶段与可展示的中文状态。",
+   "tags": [
+    "state-machine",
+    "utility",
+    "persistence"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:_latest_by_states",
+   "type": "function",
+   "name": "_latest_by_states",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    46,
+    56
+   ],
+   "summary": "扫描 runs 目录按状态集合过滤出最新的 run，用于状态查询与列表。",
+   "tags": [
+    "utility",
+    "state-machine",
+    "query"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:get_selection_status",
+   "type": "function",
+   "name": "get_selection_status",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    63,
+    73
+   ],
+   "summary": "返回当前选品任务的状态快照，供 review 服务轮询展示。",
+   "tags": [
+    "api-handler",
+    "state-machine",
+    "service"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:active_selection",
+   "type": "function",
+   "name": "active_selection",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    76,
+    78
+   ],
+   "summary": "返回正在运行的 run_id，无任务时为 None。",
+   "tags": [
+    "utility",
+    "concurrency",
+    "service"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:list_selections",
+   "type": "function",
+   "name": "list_selections",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    81,
+    90
+   ],
+   "summary": "列出全部选品 run 的状态摘要供历史页面展示。",
+   "tags": [
+    "utility",
+    "service",
+    "state-machine"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:selection_log",
+   "type": "function",
+   "name": "selection_log",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    93,
+    123
+   ],
+   "summary": "读取并整理 run 的执行日志与各阶段时间线，过滤内部细节后返回。",
+   "tags": [
+    "logging",
+    "service",
+    "traceability"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_runner.py:selection_candidates",
+   "type": "function",
+   "name": "selection_candidates",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    126,
+    131
+   ],
+   "summary": "读取 run 目录的 candidates 结果供人工挑选页面使用。",
+   "tags": [
+    "service",
+    "data-access",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:_execute",
+   "type": "function",
+   "name": "_execute",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    143,
+    161
+   ],
+   "summary": "后台执行选品主流程：调用 select_from_pool 生成候选并写状态，失败时转为中文可读错误。",
+   "tags": [
+    "orchestration",
+    "background-task",
+    "error-handling"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_runner.py:_execute_sourcing",
+   "type": "function",
+   "name": "_execute_sourcing",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    164,
+    174
+   ],
+   "summary": "确认挑选后执行 1688 找货（sourcing_agent.run）并联动 sync_to_db.sync_run 回填数据库。",
+   "tags": [
+    "orchestration",
+    "background-task",
+    "pipeline"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:selection_runner.py:confirm_selection",
+   "type": "function",
+   "name": "confirm_selection",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    187,
+    209
+   ],
+   "summary": "处理人工挑选确认：校验等待状态与勾选商品，调用 select_from_pool.approve 后进入找货阶段。",
+   "tags": [
+    "state-machine",
+    "api-handler",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_runner.py:start_selection",
+   "type": "function",
+   "name": "start_selection",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    212,
+    234
+   ],
+   "summary": "启动一次选品任务：解析表单、抓取汇率、建 run 目录并起后台线程执行，重复启动抛 SelectionBusy。",
+   "tags": [
+    "entry-point",
+    "state-machine",
+    "concurrency"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:selection_runner.py:retry_selection",
+   "type": "function",
+   "name": "retry_selection",
+   "filePath": "selection_runner.py",
+   "lineRange": [
+    237,
+    251
+   ],
+   "summary": "重试失败任务：校验状态后跳过已完成的选品阶段，直接恢复找货执行。",
+   "tags": [
+    "state-machine",
+    "recovery",
+    "error-handling"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:source_selection.py:SourceSelectionResult",
+   "type": "class",
+   "name": "SourceSelectionResult",
+   "filePath": "source_selection.py",
+   "lineRange": [
+    15,
+    22
+   ],
+   "summary": "TypedDict 选源结果契约：状态、issues、选中的 offer/SKU、详情快照与选择证据。",
+   "tags": [
+    "type-definition",
+    "data-model",
+    "selection"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:source_selection.py:select_source",
+   "type": "function",
+   "name": "select_source",
+   "filePath": "source_selection.py",
+   "lineRange": [
+    61,
+    107
+   ],
+   "summary": "确定性选源主入口：对每个图搜 offer 过滤相似度与 MOQ，抓取详情后选最低价 offer 与 SKU，输出带失败码与证据的结果。",
+   "tags": [
+    "algorithm",
+    "selection",
+    "entry-point"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:sourcing_agent.py:run_skill",
+   "type": "function",
+   "name": "run_skill",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    54,
+    70
+   ],
+   "summary": "调用 vendor/1688-product-find skill 子进程并解析其 JSON 输出，image/text 搜索前先做 1 QPS 限速。",
+   "tags": [
+    "subprocess",
+    "1688",
+    "throttle"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:localize",
+   "type": "function",
+   "name": "localize",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    73,
+    94
+   ],
+   "summary": "把货源图片下载到本地缓存目录，生成可复用的本地路径供后续生图使用。",
+   "tags": [
+    "image",
+    "cache",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:_supplier",
+   "type": "function",
+   "name": "_supplier",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    104,
+    116
+   ],
+   "summary": "把 1688 搜索结果中的供应商条目归一化为内部结构（销量、相似度、价格区间等）。",
+   "tags": [
+    "normalization",
+    "data-model",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:sourcing_agent.py:pick_suppliers",
+   "type": "function",
+   "name": "pick_suppliers",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    119,
+    124
+   ],
+   "summary": "按销量下限与相似度阈值筛选供应商并保留前 TOP_KEEP 个。",
+   "tags": [
+    "filtering",
+    "algorithm",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:sourcing_agent.py:search_trace",
+   "type": "function",
+   "name": "search_trace",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    127,
+    157
+   ],
+   "summary": "记录一次图搜/文字搜的完整留痕：原始响应、排序后的货源与失败原因，供审计与测试。",
+   "tags": [
+    "traceability",
+    "audit",
+    "logging"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:search_one",
+   "type": "function",
+   "name": "search_one",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    160,
+    171
+   ],
+   "summary": "对单个 query 执行一次 1688 搜索并封装留痕结果。",
+   "tags": [
+    "utility",
+    "1688",
+    "search"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:sourcing_agent.py:vl_same_product",
+   "type": "function",
+   "name": "vl_same_product",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    178,
+    214
+   ],
+   "summary": "用 Bailian VL 模型判断 1688 货源图与 Ozon 主图是否同一商品，返回判定与理由。",
+   "tags": [
+    "vlm",
+    "identity-gate",
+    "bailian"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:sourcing_agent.py:identity_gate",
+   "type": "function",
+   "name": "identity_gate",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    217,
+    242
+   ],
+   "summary": "VL 同一性闸：按相似度从高到低逐个核验供应商主图，最多检查 5 个，图文冲突直接拒绝。",
+   "tags": [
+    "identity-gate",
+    "vlm",
+    "filtering"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:search_text",
+   "type": "function",
+   "name": "search_text",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    245,
+    278
+   ],
+   "summary": "文字搜路径：把俄语 query 本地化为中文关键词后调用 skill text_search，整理留痕与货源。",
+   "tags": [
+    "1688",
+    "text-search",
+    "localization"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:vl_describe",
+   "type": "function",
+   "name": "vl_describe",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    281,
+    318
+   ],
+   "summary": "用 Bailian VL 模型生成 Ozon 主图的中文商品描述，作为文字搜 query 与身份闸上下文。",
+   "tags": [
+    "vlm",
+    "bailian",
+    "image"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:search_with_fallback",
+   "type": "function",
+   "name": "search_with_fallback",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    321,
+    335
+   ],
+   "summary": "搜索编排：先图搜，相似度不足时降级文字搜，输出统一留痕结构。",
+   "tags": [
+    "orchestration",
+    "fallback",
+    "search"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:sourcing_agent.py:search_vl",
+   "type": "function",
+   "name": "search_vl",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    338,
+    392
+   ],
+   "summary": "VL 图搜完整流程：准备图片、执行图搜、自动应用身份闸并处理 1688 限速与失败降级。",
+   "tags": [
+    "image-search",
+    "vlm",
+    "orchestration"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:sourcing_agent.py:_run_tasks",
+   "type": "function",
+   "name": "_run_tasks",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    395,
+    445
+   ],
+   "summary": "读取任务清单，用 ThreadPoolExecutor 并发跑多个商品的找货流程并汇总写报告。",
+   "tags": [
+    "concurrency",
+    "orchestration",
+    "data-pipeline"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:sourcing_agent.py:run",
+   "type": "function",
+   "name": "run",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    448,
+    451
+   ],
+   "summary": "库入口：执行指定品级 Run 的已确认找货任务（供 selection_runner 调用）。",
+   "tags": [
+    "entry-point",
+    "pipeline",
+    "service"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:sourcing_agent.py:main",
+   "type": "function",
+   "name": "main",
+   "filePath": "sourcing_agent.py",
+   "lineRange": [
+    454,
+    468
+   ],
+   "summary": "CLI 入口：解析 --image/--limit/--run 等参数并执行找货，输出 data/sourcing-*.json 报告。",
+   "tags": [
+    "entry-point",
+    "cli",
+    "argparse"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:offer_detail.py",
+   "target": "class:offer_detail.py:OfferDetailSnapshot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "class:offer_detail.py:OfferDetailSnapshot",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_tables",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_tables",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_package_section",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_package_section",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_weight",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_weight",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_dimensions",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_dimensions",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_skus",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:_skus",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:load_offer_detail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "function:offer_detail.py:load_offer_detail",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "class:selection_input.py:InputError",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "class:selection_input.py:InputError",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "class:selection_input.py:ExchangeRateUnavailable",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "class:selection_input.py:ExchangeRateUnavailable",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:enabled_leaf_ids",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:enabled_leaf_ids",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:_decimal",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:_decimal",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:_optional_pct",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:_optional_pct",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:parse_selection_form",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:parse_selection_form",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:rub_filters",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:rub_filters",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:fetch_cny_rub_rate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "function:selection_input.py:fetch_cny_rub_rate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "class:selection_runner.py:SelectionBusy",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "class:selection_runner.py:SelectionBusy",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_write_status",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_write_status",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_latest_by_states",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_latest_by_states",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:get_selection_status",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:get_selection_status",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:active_selection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:active_selection",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:list_selections",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:list_selections",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:selection_log",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:selection_log",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:selection_candidates",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:selection_candidates",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_execute",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_execute",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_execute_sourcing",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:_execute_sourcing",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:confirm_selection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:confirm_selection",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:start_selection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:start_selection",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:retry_selection",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "function:selection_runner.py:retry_selection",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "class:source_selection.py:SourceSelectionResult",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "class:source_selection.py:SourceSelectionResult",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "function:source_selection.py:select_source",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "function:source_selection.py:select_source",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run_skill",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run_skill",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:localize",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:localize",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:_supplier",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:_supplier",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:pick_suppliers",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:pick_suppliers",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_trace",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_trace",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_one",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_one",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_same_product",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_same_product",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:identity_gate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:identity_gate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_text",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_text",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_describe",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:vl_describe",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_with_fallback",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_with_fallback",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_vl",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:search_vl",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:_run_tasks",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:_run_tasks",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:run",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:main",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "function:sourcing_agent.py:main",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "file:seerfar_client.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "file:select_from_pool.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "file:selection_input.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "file:sourcing_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "file:sync_to_db.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "file:offer_detail.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:config.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:offer_detail.py",
+   "target": "file:tests/test_offer_detail.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:selection_input.py",
+   "target": "file:tests/test_selection_input.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:selection_runner.py",
+   "target": "file:tests/test_selection_runner.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "file:tests/test_source_selection.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:source_selection.py",
+   "target": "file:tests/test_sourcing_run.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_candidate_trace.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_identity_gate.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_image_search_query.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:sourcing_agent.py",
+   "target": "file:tests/test_sourcing_run.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:selection_runner.py:_execute_sourcing",
+   "target": "function:sourcing_agent.py:run",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:selection_runner.py:_execute_sourcing",
+   "target": "function:sync_to_db.py:sync_run",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:selection_runner.py:_execute",
+   "target": "function:select_from_pool.py:run",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:selection_runner.py:confirm_selection",
+   "target": "function:select_from_pool.py:approve",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:selection_runner.py:start_selection",
+   "target": "function:selection_input.py:parse_selection_form",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:selection_runner.py:start_selection",
+   "target": "function:selection_input.py:fetch_cny_rub_rate",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:selection_runner.py:start_selection",
+   "target": "function:selection_input.py:rub_filters",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:source_selection.py:select_source",
+   "target": "function:offer_detail.py:load_offer_detail",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

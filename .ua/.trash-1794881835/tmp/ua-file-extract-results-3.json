@@ -1,0 +1,4519 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 9,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 9,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "config.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 25,
+      "functions": [
+        {
+          "name": "_load",
+          "startLine": 5,
+          "endLine": 11,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_load",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_load",
+          "callee": "Path",
+          "lineNumber": 6
+        },
+        {
+          "caller": "_load",
+          "callee": "env.read_text().splitlines",
+          "lineNumber": 7
+        },
+        {
+          "caller": "_load",
+          "callee": "env.read_text",
+          "lineNumber": 7
+        },
+        {
+          "caller": "_load",
+          "callee": "line.strip",
+          "lineNumber": 8
+        },
+        {
+          "caller": "_load",
+          "callee": "line.startswith",
+          "lineNumber": 9
+        },
+        {
+          "caller": "_load",
+          "callee": "line.split",
+          "lineNumber": 10
+        },
+        {
+          "caller": "_load",
+          "callee": "os.environ.setdefault",
+          "lineNumber": 11
+        },
+        {
+          "caller": "_load",
+          "callee": "k.strip",
+          "lineNumber": 11
+        },
+        {
+          "caller": "_load",
+          "callee": "v.strip",
+          "lineNumber": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "content_agent.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 324,
+      "nonEmptyLines": 289,
+      "functions": [
+        {
+          "name": "banned_in",
+          "startLine": 33,
+          "endLine": 41,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "lookup_category",
+          "startLine": 73,
+          "endLine": 77,
+          "params": [
+            "category_id"
+          ]
+        },
+        {
+          "name": "llm_spec",
+          "startLine": 80,
+          "endLine": 106,
+          "params": [
+            "query",
+            "title1688",
+            "cat",
+            "competitor_title",
+            "seerfar",
+            "intro_cn",
+            "size_reserved"
+          ]
+        },
+        {
+          "name": "seerfar_specs_text",
+          "startLine": 109,
+          "endLine": 116,
+          "params": [
+            "rec"
+          ]
+        },
+        {
+          "name": "parse_dims",
+          "startLine": 119,
+          "endLine": 129,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "ensure_intro",
+          "startLine": 132,
+          "endLine": 139,
+          "params": [
+            "intro",
+            "competitor_image"
+          ]
+        },
+        {
+          "name": "apply_mechanical",
+          "startLine": 142,
+          "endLine": 164,
+          "params": [
+            "spec",
+            "cat",
+            "rec",
+            "dims",
+            "dim_source",
+            "competitor_image"
+          ]
+        },
+        {
+          "name": "validate",
+          "startLine": 167,
+          "endLine": 271,
+          "params": [
+            "spec",
+            "sources"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 274,
+          "endLine": 320,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "banned_in",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "lookup_category",
+          "line": 73,
+          "isDefault": false
+        },
+        {
+          "name": "llm_spec",
+          "line": 80,
+          "isDefault": false
+        },
+        {
+          "name": "seerfar_specs_text",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "parse_dims",
+          "line": 119,
+          "isDefault": false
+        },
+        {
+          "name": "ensure_intro",
+          "line": 132,
+          "isDefault": false
+        },
+        {
+          "name": "apply_mechanical",
+          "line": 142,
+          "isDefault": false
+        },
+        {
+          "name": "validate",
+          "line": 167,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 274,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "banned_in",
+          "callee": "str(text).lower",
+          "lineNumber": 35
+        },
+        {
+          "caller": "banned_in",
+          "callee": "str",
+          "lineNumber": 35
+        },
+        {
+          "caller": "banned_in",
+          "callee": "re.search",
+          "lineNumber": 39
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.dumps",
+          "lineNumber": 83
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "seerfar_specs_text",
+          "lineNumber": 88
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "urllib.request.Request",
+          "lineNumber": 99
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.dumps(payload).encode",
+          "lineNumber": 101
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.dumps",
+          "lineNumber": 101
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.load",
+          "lineNumber": 104
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 104
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.loads",
+          "lineNumber": 106
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "rec.get",
+          "lineNumber": 112
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "parts.append",
+          "lineNumber": 113
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "rec.get",
+          "lineNumber": 114
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "parts.append",
+          "lineNumber": 115
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "\"; \".join",
+          "lineNumber": 116
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "re.search",
+          "lineNumber": 121
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "str",
+          "lineNumber": 121
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "re.search",
+          "lineNumber": 123
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "str",
+          "lineNumber": 124
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "re.search",
+          "lineNumber": 127
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "str",
+          "lineNumber": 127
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "int",
+          "lineNumber": 128
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "round",
+          "lineNumber": 128
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "float",
+          "lineNumber": 128
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "g.replace",
+          "lineNumber": 128
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "m.groups",
+          "lineNumber": 129
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "tempfile.TemporaryDirectory",
+          "lineNumber": 138
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "(vl_describe(competitor_image, Path(td)) or {}).get",
+          "lineNumber": 139
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "vl_describe",
+          "lineNumber": 139
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "Path",
+          "lineNumber": 139
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "next",
+          "lineNumber": 146
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec.setdefault",
+          "lineNumber": 146
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "s.get",
+          "lineNumber": 147
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec[\"slots\"].append",
+          "lineNumber": 150
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "cat[\"pathRu\"].split(\"/\")[-1].upper",
+          "lineNumber": 151
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "cat[\"pathRu\"].split",
+          "lineNumber": 151
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "rec.get",
+          "lineNumber": 152
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "rec.get",
+          "lineNumber": 154
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec.setdefault",
+          "lineNumber": 158
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "seerfar_specs_text",
+          "lineNumber": 158
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec[\"slots\"].append",
+          "lineNumber": 160
+        },
+        {
+          "caller": "validate",
+          "callee": "\" \".join",
+          "lineNumber": 171
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 172
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 173
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 175
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 176
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 177
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 177
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 179
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 180
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 181
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 181
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 183
+        },
+        {
+          "caller": "validate",
+          "callee": "a.get",
+          "lineNumber": 184
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 185
+        },
+        {
+          "caller": "validate",
+          "callee": "a.get",
+          "lineNumber": 187
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 188
+        },
+        {
+          "caller": "validate",
+          "callee": "re.fullmatch",
+          "lineNumber": 190
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 190
+        },
+        {
+          "caller": "validate",
+          "callee": "a.get",
+          "lineNumber": 190
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 191
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 193
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 193
+        },
+        {
+          "caller": "validate",
+          "callee": "range",
+          "lineNumber": 194
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 196
+        },
+        {
+          "caller": "validate",
+          "callee": "slots.get",
+          "lineNumber": 197
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 198
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 199
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 200
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 201
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 202
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 202
+        },
+        {
+          "caller": "words",
+          "callee": "len",
+          "lineNumber": 205
+        },
+        {
+          "caller": "words",
+          "callee": "str(t).split",
+          "lineNumber": 205
+        },
+        {
+          "caller": "words",
+          "callee": "str",
+          "lineNumber": 205
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 207
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 207
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 208
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 209
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 211
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 211
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 212
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 212
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 213
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 213
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 214
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 214
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 215
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 215
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 215
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 216
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 218
+        },
+        {
+          "caller": "validate",
+          "callee": "badge.get",
+          "lineNumber": 218
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 218
+        },
+        {
+          "caller": "validate",
+          "callee": "badge.get",
+          "lineNumber": 218
+        },
+        {
+          "caller": "validate",
+          "callee": "range",
+          "lineNumber": 220
+        },
+        {
+          "caller": "validate",
+          "callee": "slots.get",
+          "lineNumber": 221
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 222
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 225
+        },
+        {
+          "caller": "validate",
+          "callee": "all",
+          "lineNumber": 226
+        },
+        {
+          "caller": "validate",
+          "callee": "isinstance",
+          "lineNumber": 226
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 227
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 231
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 233
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 234
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 235
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 236
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 237
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 237
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 238
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 238
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 241
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 242
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 243
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 243
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 245
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 245
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 246
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 246
+        },
+        {
+          "caller": "validate",
+          "callee": "ru_texts.append",
+          "lineNumber": 247
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 247
+        },
+        {
+          "caller": "validate",
+          "callee": "ru_texts.append",
+          "lineNumber": 248
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 248
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 250
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 251
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 252
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 254
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 255
+        },
+        {
+          "caller": "validate",
+          "callee": "ru_texts.append",
+          "lineNumber": 257
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 257
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 259
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 261
+        },
+        {
+          "caller": "validate",
+          "callee": "banned_in",
+          "lineNumber": 264
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 266
+        },
+        {
+          "caller": "validate",
+          "callee": "re.findall",
+          "lineNumber": 267
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 267
+        },
+        {
+          "caller": "validate",
+          "callee": "re.search",
+          "lineNumber": 269
+        },
+        {
+          "caller": "validate",
+          "callee": "re.escape",
+          "lineNumber": 269
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 270
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 276
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 277
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 277
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 277
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 278
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 278
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 279
+        },
+        {
+          "caller": "main",
+          "callee": "lookup_category",
+          "lineNumber": 282
+        },
+        {
+          "caller": "main",
+          "callee": "sys.exit",
+          "lineNumber": 284
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 285
+        },
+        {
+          "caller": "main",
+          "callee": "json.loads",
+          "lineNumber": 287
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 287
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 289
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 290
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 292
+        },
+        {
+          "caller": "main",
+          "callee": "ensure_intro",
+          "lineNumber": 294
+        },
+        {
+          "caller": "main",
+          "callee": "parse_dims",
+          "lineNumber": 296
+        },
+        {
+          "caller": "main",
+          "callee": "rec.get",
+          "lineNumber": 296
+        },
+        {
+          "caller": "main",
+          "callee": "extract_dimensions",
+          "lineNumber": 299
+        },
+        {
+          "caller": "main",
+          "callee": "parse_dims",
+          "lineNumber": 300
+        },
+        {
+          "caller": "main",
+          "callee": "llm_spec",
+          "lineNumber": 301
+        },
+        {
+          "caller": "main",
+          "callee": "apply_mechanical",
+          "lineNumber": 306
+        },
+        {
+          "caller": "main",
+          "callee": "validate",
+          "lineNumber": 308
+        },
+        {
+          "caller": "main",
+          "callee": "seerfar_specs_text",
+          "lineNumber": 309
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 314
+        },
+        {
+          "caller": "main",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 316
+        },
+        {
+          "caller": "main",
+          "callee": "out.write_text",
+          "lineNumber": 317
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 318
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 320
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 9,
+        "functionCount": 9,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "dimensions.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 64,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "extract_dimensions",
+          "startLine": 27,
+          "endLine": 57,
+          "params": [
+            "image"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "extract_dimensions",
+          "line": 27,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "extract_dimensions",
+          "callee": "image.startswith",
+          "lineNumber": 30
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.Request",
+          "lineNumber": 31
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.urlopen(req, timeout=60).read",
+          "lineNumber": 32
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 32
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "Path(image).read_bytes",
+          "lineNumber": 34
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "Path",
+          "lineNumber": 34
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "base64.b64encode(raw).decode",
+          "lineNumber": 35
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "base64.b64encode",
+          "lineNumber": 35
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "json.dumps({\n            \"model\": \"qwen3-vl-plus\",\n            \"messages\": [{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"image_url\",\n                     \"image_url\": {\"url\": f\"data:image/jpeg;base64,{b64}\"}},\n                    {\"type\": \"text\", \"text\": PROMPT},\n                ],\n            }],\n        }).encode",
+          "lineNumber": 36
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "json.dumps",
+          "lineNumber": 36
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.Request",
+          "lineNumber": 47
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 51
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "json.load",
+          "lineNumber": 52
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "r[\"choices\"][0][\"message\"][\"content\"].strip",
+          "lineNumber": 53
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "text.upper",
+          "lineNumber": 54
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "print",
+          "lineNumber": 56
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "image_worker.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 373,
+      "nonEmptyLines": 330,
+      "functions": [
+        {
+          "name": "_image_bytes",
+          "startLine": 78,
+          "endLine": 83,
+          "params": [
+            "src"
+          ]
+        },
+        {
+          "name": "_multipart",
+          "startLine": 86,
+          "endLine": 97,
+          "params": [
+            "fields",
+            "image_data"
+          ]
+        },
+        {
+          "name": "_post_with_retry",
+          "startLine": 100,
+          "endLine": 117,
+          "params": [
+            "build_req"
+          ]
+        },
+        {
+          "name": "_save_result",
+          "startLine": 120,
+          "endLine": 131,
+          "params": [
+            "result",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_call_packy",
+          "startLine": 134,
+          "endLine": 147,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_call_seedream",
+          "startLine": 150,
+          "endLine": 168,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_call_qwen",
+          "startLine": 171,
+          "endLine": 188,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "call_api",
+          "startLine": 191,
+          "endLine": 196,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_fill",
+          "startLine": 199,
+          "endLine": 205,
+          "params": [
+            "template",
+            "mapping"
+          ]
+        },
+        {
+          "name": "build_main_prompt",
+          "startLine": 208,
+          "endLine": 239,
+          "params": [
+            "s1",
+            "analysis"
+          ]
+        },
+        {
+          "name": "_large_ozon",
+          "startLine": 242,
+          "endLine": 246,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "build_direction_prompt",
+          "startLine": 249,
+          "endLine": 300,
+          "params": [
+            "s",
+            "analysis"
+          ]
+        },
+        {
+          "name": "generate_slots",
+          "startLine": 303,
+          "endLine": 357,
+          "params": [
+            "spec_path",
+            "source_image",
+            "out_dir",
+            "only",
+            "competitor_image"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 360,
+          "endLine": 369,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_image_bytes",
+          "line": 78,
+          "isDefault": false
+        },
+        {
+          "name": "_multipart",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "_post_with_retry",
+          "line": 100,
+          "isDefault": false
+        },
+        {
+          "name": "_save_result",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "_call_packy",
+          "line": 134,
+          "isDefault": false
+        },
+        {
+          "name": "_call_seedream",
+          "line": 150,
+          "isDefault": false
+        },
+        {
+          "name": "_call_qwen",
+          "line": 171,
+          "isDefault": false
+        },
+        {
+          "name": "call_api",
+          "line": 191,
+          "isDefault": false
+        },
+        {
+          "name": "_fill",
+          "line": 199,
+          "isDefault": false
+        },
+        {
+          "name": "build_main_prompt",
+          "line": 208,
+          "isDefault": false
+        },
+        {
+          "name": "_large_ozon",
+          "line": 242,
+          "isDefault": false
+        },
+        {
+          "name": "build_direction_prompt",
+          "line": 249,
+          "isDefault": false
+        },
+        {
+          "name": "generate_slots",
+          "line": 303,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 360,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_image_bytes",
+          "callee": "src.startswith",
+          "lineNumber": 79
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "urllib.request.Request",
+          "lineNumber": 80
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 81
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "r.read",
+          "lineNumber": 82
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "Path(src).read_bytes",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "Path",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_multipart",
+          "callee": "uuid.uuid4",
+          "lineNumber": 87
+        },
+        {
+          "caller": "_multipart",
+          "callee": "fields.items",
+          "lineNumber": 89
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 90
+        },
+        {
+          "caller": "_multipart",
+          "callee": "f\"--{b}\\r\\nContent-Disposition: form-data; name=\\\"{k}\\\"\\r\\n\"\n                     f\"\\r\\n{v}\\r\\n\".encode",
+          "lineNumber": 90
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 92
+        },
+        {
+          "caller": "_multipart",
+          "callee": "f\"--{b}\\r\\nContent-Disposition: form-data; name=\\\"image\\\"; \"\n                 f\"filename=\\\"reference.jpg\\\"\\r\\nContent-Type: image/jpeg\\r\\n\"\n                 f\"\\r\\n\".encode",
+          "lineNumber": 92
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 95
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 96
+        },
+        {
+          "caller": "_multipart",
+          "callee": "f\"--{b}--\\r\\n\".encode",
+          "lineNumber": 96
+        },
+        {
+          "caller": "_multipart",
+          "callee": "b\"\".join",
+          "lineNumber": 97
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "range",
+          "lineNumber": 103
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 105
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "build_req",
+          "lineNumber": 105
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "json.load",
+          "lineNumber": 106
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "time.sleep",
+          "lineNumber": 110
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "time.sleep",
+          "lineNumber": 115
+        },
+        {
+          "caller": "_save_result",
+          "callee": "item.get",
+          "lineNumber": 122
+        },
+        {
+          "caller": "_save_result",
+          "callee": "urllib.request.Request",
+          "lineNumber": 123
+        },
+        {
+          "caller": "_save_result",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 125
+        },
+        {
+          "caller": "_save_result",
+          "callee": "r.read",
+          "lineNumber": 126
+        },
+        {
+          "caller": "_save_result",
+          "callee": "base64.b64decode",
+          "lineNumber": 128
+        },
+        {
+          "caller": "_save_result",
+          "callee": "out_path.parent.mkdir",
+          "lineNumber": 129
+        },
+        {
+          "caller": "_save_result",
+          "callee": "out_path.write_bytes",
+          "lineNumber": 130
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_multipart",
+          "lineNumber": 136
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_image_bytes",
+          "lineNumber": 139
+        },
+        {
+          "caller": "req",
+          "callee": "urllib.request.Request",
+          "lineNumber": 142
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_save_result",
+          "lineNumber": 147
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_post_with_retry",
+          "lineNumber": 147
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "source_image.startswith",
+          "lineNumber": 152
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "base64.b64encode(_image_bytes(source_image)).decode",
+          "lineNumber": 154
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "base64.b64encode",
+          "lineNumber": 154
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "_image_bytes",
+          "lineNumber": 154
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "json.dumps({\n        \"model\": SEEDREAM_MODEL, \"prompt\": prompt, \"image\": src,\n        \"size\": SIZE, \"response_format\": \"url\", \"output_format\": \"png\",\n        \"watermark\": False, \"stream\": False,\n    }).encode",
+          "lineNumber": 155
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "json.dumps",
+          "lineNumber": 155
+        },
+        {
+          "caller": "req",
+          "callee": "urllib.request.Request",
+          "lineNumber": 163
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "_save_result",
+          "lineNumber": 168
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "_post_with_retry",
+          "lineNumber": 168
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "source_image.startswith",
+          "lineNumber": 173
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "base64.b64encode(_image_bytes(source_image)).decode",
+          "lineNumber": 175
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "base64.b64encode",
+          "lineNumber": 175
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "_image_bytes",
+          "lineNumber": 175
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "json.dumps({\n        \"model\": QWEN_MODEL, \"prompt\": prompt, \"size\": SIZE,\n        \"prompt_extend\": False, \"image\": src,\n        \"negative_prompt\": NEG_QWEN,  # 3.0 系列官方支持 ≤500 字符\n    }).encode",
+          "lineNumber": 176
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "json.dumps",
+          "lineNumber": 176
+        },
+        {
+          "caller": "req",
+          "callee": "urllib.request.Request",
+          "lineNumber": 183
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "_save_result",
+          "lineNumber": 188
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "_post_with_retry",
+          "lineNumber": 188
+        },
+        {
+          "caller": "call_api",
+          "callee": "_call_seedream",
+          "lineNumber": 193
+        },
+        {
+          "caller": "call_api",
+          "callee": "_call_qwen",
+          "lineNumber": 195
+        },
+        {
+          "caller": "call_api",
+          "callee": "_call_packy",
+          "lineNumber": 196
+        },
+        {
+          "caller": "_fill",
+          "callee": "mapping.items",
+          "lineNumber": 200
+        },
+        {
+          "caller": "_fill",
+          "callee": "template.replace",
+          "lineNumber": 201
+        },
+        {
+          "caller": "_fill",
+          "callee": "re.findall",
+          "lineNumber": 202
+        },
+        {
+          "caller": "_fill",
+          "callee": "ValueError",
+          "lineNumber": 204
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 210
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "\"\\n\".join",
+          "lineNumber": 211
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 212
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 213
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 213
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "enumerate",
+          "lineNumber": 214
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 215
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 218
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "', '.join",
+          "lineNumber": 219
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "(ROOT / \"prompts/main_cover_packy_v1.txt\").read_text",
+          "lineNumber": 221
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "_fill",
+          "lineNumber": 222
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 223
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "analysis.get",
+          "lineNumber": 224
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "analysis.get",
+          "lineNumber": 225
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 226
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 227
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 232
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 233
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "exact.append",
+          "lineNumber": 235
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 235
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 235
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "exact.append",
+          "lineNumber": 237
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "\"\\n\".join",
+          "lineNumber": 239
+        },
+        {
+          "caller": "_large_ozon",
+          "callee": "re.sub",
+          "lineNumber": 245
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 252
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 254
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 256
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 257
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 258
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 259
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "a.get",
+          "lineNumber": 263
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "a.get",
+          "lineNumber": 264
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 266
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "{3: [(\"产品右侧一条垂直线测高\", 0), (\"上方一条水平线测宽\", 1),\n                    (\"底部一条斜偏移线测深\", 2)],\n                2: [(\"产品右侧一条垂直线测高\", 0), (\"上方一条水平线测宽\", 1)]}.get",
+          "lineNumber": 267
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "len",
+          "lineNumber": 270
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "\"；\".join",
+          "lineNumber": 271
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "len",
+          "lineNumber": 272
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "_fill",
+          "lineNumber": 273
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "(ROOT / \"prompts/slot_size_qwen_v1.txt\").read_text",
+          "lineNumber": 273
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "str",
+          "lineNumber": 275
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "len",
+          "lineNumber": 275
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 278
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "_fill",
+          "lineNumber": 279
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "(ROOT / \"prompts/slot_scene_qwen_v1.txt\").read_text",
+          "lineNumber": 279
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 280
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 282
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "\"；\".join",
+          "lineNumber": 283
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "c.get",
+          "lineNumber": 284
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "a.get",
+          "lineNumber": 284
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "c.get",
+          "lineNumber": 285
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "enumerate",
+          "lineNumber": 286
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "{\"detail\": \"微距特写：所示部件属于参考图同一产品，单张连续微距照片。\",\n              \"structure\": \"微距特写：所示部件属于参考图同一产品，单张连续微距照片。\",\n              \"angle\": f\"仅换视角（{s.get('scene_en', '')}），所有可见细节与参考图完全一致。\",\n              \"compare\": \"同一张连续照片的同一场景内并置两个物体（如桌面并排），禁止画面分割线/双联画；第二物体为通用无品牌家居用品，不得出现品牌/标识。\"}.get",
+          "lineNumber": 288
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 290
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 292
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "_fill",
+          "lineNumber": 293
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "(ROOT / \"prompts/slot_other_qwen_v1.txt\").read_text",
+          "lineNumber": 293
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 294
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 297
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "\"；\".join",
+          "lineNumber": 298
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "enumerate",
+          "lineNumber": 299
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.load",
+          "lineNumber": 306
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 306
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "(spec.get(\"_meta\") or {}).get",
+          "lineNumber": 307
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 307
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "_large_ozon",
+          "lineNumber": 308
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "(spec.get(\"_meta\") or {}).get",
+          "lineNumber": 309
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 309
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "RuntimeError",
+          "lineNumber": 310
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "out_dir.mkdir",
+          "lineNumber": 311
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 312
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "range",
+          "lineNumber": 314
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "next",
+          "lineNumber": 318
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 318
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "x.get",
+          "lineNumber": 318
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "records.append",
+          "lineNumber": 320
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "build_main_prompt",
+          "lineNumber": 325
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "build_direction_prompt",
+          "lineNumber": 326
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "s.get",
+          "lineNumber": 327
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "call_api",
+          "lineNumber": 330
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "records.append",
+          "lineNumber": 331
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "str",
+          "lineNumber": 331
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "print",
+          "lineNumber": 332
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "records.append",
+          "lineNumber": 334
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "str",
+          "lineNumber": 334
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "print",
+          "lineNumber": 335
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.load",
+          "lineNumber": 339
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 339
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "report.exists",
+          "lineNumber": 340
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "old.get",
+          "lineNumber": 343
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "by_slot.update",
+          "lineNumber": 344
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sorted",
+          "lineNumber": 345
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 346
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now",
+          "lineNumber": 346
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.dump",
+          "lineNumber": 347
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 347
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.dump",
+          "lineNumber": 350
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 351
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now",
+          "lineNumber": 351
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 353
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sum",
+          "lineNumber": 354
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 354
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sum",
+          "lineNumber": 355
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 355
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 355
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "print",
+          "lineNumber": 356
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "len",
+          "lineNumber": 356
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 363
+        },
+        {
+          "caller": "main",
+          "callee": "set",
+          "lineNumber": 364
+        },
+        {
+          "caller": "main",
+          "callee": "get(\"--only\").split",
+          "lineNumber": 364
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 364
+        },
+        {
+          "caller": "main",
+          "callee": "generate_slots",
+          "lineNumber": 365
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 365
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 365
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 366
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 366
+        },
+        {
+          "caller": "main",
+          "callee": "sys.exit",
+          "lineNumber": 369
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 14,
+        "functionCount": 14,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "ozon_client.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 88,
+      "nonEmptyLines": 77,
+      "functions": [
+        {
+          "name": "_post",
+          "startLine": 25,
+          "endLine": 32,
+          "params": [
+            "path",
+            "body"
+          ]
+        },
+        {
+          "name": "parse_category_ids",
+          "startLine": 35,
+          "endLine": 41,
+          "params": [
+            "category_id_path"
+          ]
+        },
+        {
+          "name": "get_attributes",
+          "startLine": 44,
+          "endLine": 76,
+          "params": [
+            "desc_id",
+            "type_id",
+            "refresh"
+          ]
+        },
+        {
+          "name": "get_attr_values",
+          "startLine": 79,
+          "endLine": 88,
+          "params": [
+            "desc_id",
+            "type_id",
+            "attr_id",
+            "query",
+            "limit"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_post",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "parse_category_ids",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "get_attributes",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "get_attr_values",
+          "line": 79,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_post",
+          "callee": "urllib.request.Request",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_post",
+          "callee": "json.dumps(body).encode",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_post",
+          "callee": "json.dumps",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_post",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_post",
+          "callee": "json.load",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_post",
+          "callee": "RuntimeError",
+          "lineNumber": 32
+        },
+        {
+          "caller": "_post",
+          "callee": "e.read().decode",
+          "lineNumber": 32
+        },
+        {
+          "caller": "_post",
+          "callee": "e.read",
+          "lineNumber": 32
+        },
+        {
+          "caller": "parse_category_ids",
+          "callee": "category_id_path.split",
+          "lineNumber": 38
+        },
+        {
+          "caller": "parse_category_ids",
+          "callee": "len",
+          "lineNumber": 39
+        },
+        {
+          "caller": "parse_category_ids",
+          "callee": "ValueError",
+          "lineNumber": 40
+        },
+        {
+          "caller": "parse_category_ids",
+          "callee": "int",
+          "lineNumber": 41
+        },
+        {
+          "caller": "parse_category_ids",
+          "callee": "int",
+          "lineNumber": 41
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "CACHE.mkdir",
+          "lineNumber": 46
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "cache_file.is_file",
+          "lineNumber": 48
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "json.loads",
+          "lineNumber": 49
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "cache_file.read_text",
+          "lineNumber": 49
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "isinstance",
+          "lineNumber": 50
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "cached.get",
+          "lineNumber": 50
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "_post",
+          "lineNumber": 53
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "_post",
+          "lineNumber": 56
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "rz.get",
+          "lineNumber": 59
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "r.get",
+          "lineNumber": 61
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "attrs.append",
+          "lineNumber": 62
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 64
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "zh.get",
+          "lineNumber": 65
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 66
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "bool",
+          "lineNumber": 67
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 67
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "bool",
+          "lineNumber": 68
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 68
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "bool",
+          "lineNumber": 69
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 69
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "a.get",
+          "lineNumber": 70
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "attrs.sort",
+          "lineNumber": 72
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "cache_file.write_text",
+          "lineNumber": 73
+        },
+        {
+          "caller": "get_attributes",
+          "callee": "json.dumps",
+          "lineNumber": 74
+        },
+        {
+          "caller": "get_attr_values",
+          "callee": "_post",
+          "lineNumber": 86
+        },
+        {
+          "caller": "get_attr_values",
+          "callee": "v.get",
+          "lineNumber": 87
+        },
+        {
+          "caller": "get_attr_values",
+          "callee": "r.get",
+          "lineNumber": 88
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 4,
+        "functionCount": 4,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_ozon_client.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 34,
+      "nonEmptyLines": 29,
+      "functions": [
+        {
+          "name": "test_get_attributes_includes_optional_and_collection",
+          "startLine": 24,
+          "endLine": 34,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_get_attributes_includes_optional_and_collection",
+          "line": 24,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_get_attributes_includes_optional_and_collection",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 26
+        },
+        {
+          "caller": "test_get_attributes_includes_optional_and_collection",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_get_attributes_includes_optional_and_collection",
+          "callee": "OC.get_attributes",
+          "lineNumber": 28
+        },
+        {
+          "caller": "test_get_attributes_includes_optional_and_collection",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 32
+        },
+        {
+          "caller": "test_get_attributes_includes_optional_and_collection",
+          "callee": "pytest.fail",
+          "lineNumber": 33
+        },
+        {
+          "caller": "test_get_attributes_includes_optional_and_collection",
+          "callee": "OC.get_attributes",
+          "lineNumber": 34
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_packy_content.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 155,
+      "nonEmptyLines": 119,
+      "functions": [
+        {
+          "name": "_spec",
+          "startLine": 13,
+          "endLine": 41,
+          "params": [
+            "**over"
+          ]
+        },
+        {
+          "name": "test_valid_spec_passes",
+          "startLine": 44,
+          "endLine": 45,
+          "params": []
+        },
+        {
+          "name": "test_banned_words",
+          "startLine": 55,
+          "endLine": 57,
+          "params": [
+            "text",
+            "field"
+          ]
+        },
+        {
+          "name": "test_badge_number_must_be_traceable",
+          "startLine": 60,
+          "endLine": 64,
+          "params": []
+        },
+        {
+          "name": "test_direction_number_must_be_traceable",
+          "startLine": 67,
+          "endLine": 71,
+          "params": []
+        },
+        {
+          "name": "test_requires_eight_directions",
+          "startLine": 74,
+          "endLine": 78,
+          "params": []
+        },
+        {
+          "name": "test_main_cards_two_to_four",
+          "startLine": 82,
+          "endLine": 86,
+          "params": [
+            "n"
+          ]
+        },
+        {
+          "name": "test_colors_must_be_hex",
+          "startLine": 89,
+          "endLine": 93,
+          "params": []
+        },
+        {
+          "name": "test_description_length_cap",
+          "startLine": 96,
+          "endLine": 98,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_fills_category_word_and_badge",
+          "startLine": 104,
+          "endLine": 112,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_dimension_fallback",
+          "startLine": 115,
+          "endLine": 118,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_no_data_omits_badge",
+          "startLine": 121,
+          "endLine": 124,
+          "params": []
+        },
+        {
+          "name": "test_llm_spec_single_call_structured",
+          "startLine": 127,
+          "endLine": 155,
+          "params": [
+            "monkeypatch"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_spec",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "test_valid_spec_passes",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "test_banned_words",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "test_badge_number_must_be_traceable",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "test_direction_number_must_be_traceable",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "test_requires_eight_directions",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "test_main_cards_two_to_four",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "test_colors_must_be_hex",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_length_cap",
+          "line": 96,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_fills_category_word_and_badge",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_dimension_fallback",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_no_data_omits_badge",
+          "line": 121,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_single_call_structured",
+          "line": 127,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_spec",
+          "callee": "zip",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_spec",
+          "callee": "range",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_spec",
+          "callee": "base.update",
+          "lineNumber": 40
+        },
+        {
+          "caller": "test_valid_spec_passes",
+          "callee": "CA.validate",
+          "lineNumber": 45
+        },
+        {
+          "caller": "test_valid_spec_passes",
+          "callee": "_spec",
+          "lineNumber": 45
+        },
+        {
+          "caller": "test_banned_words",
+          "callee": "CA.validate",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_banned_words",
+          "callee": "_spec",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_banned_words",
+          "callee": "any",
+          "lineNumber": 57
+        },
+        {
+          "caller": "test_badge_number_must_be_traceable",
+          "callee": "_spec",
+          "lineNumber": 61
+        },
+        {
+          "caller": "test_badge_number_must_be_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_badge_number_must_be_traceable",
+          "callee": "any",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_direction_number_must_be_traceable",
+          "callee": "_spec",
+          "lineNumber": 68
+        },
+        {
+          "caller": "test_direction_number_must_be_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 70
+        },
+        {
+          "caller": "test_direction_number_must_be_traceable",
+          "callee": "any",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_requires_eight_directions",
+          "callee": "_spec",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_requires_eight_directions",
+          "callee": "CA.validate",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_requires_eight_directions",
+          "callee": "any",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_main_cards_two_to_four",
+          "callee": "_spec",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_main_cards_two_to_four",
+          "callee": "CA.validate",
+          "lineNumber": 85
+        },
+        {
+          "caller": "test_main_cards_two_to_four",
+          "callee": "any",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_colors_must_be_hex",
+          "callee": "_spec",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_colors_must_be_hex",
+          "callee": "CA.validate",
+          "lineNumber": 92
+        },
+        {
+          "caller": "test_colors_must_be_hex",
+          "callee": "any",
+          "lineNumber": 93
+        },
+        {
+          "caller": "test_description_length_cap",
+          "callee": "CA.validate",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_description_length_cap",
+          "callee": "_spec",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_description_length_cap",
+          "callee": "any",
+          "lineNumber": 98
+        },
+        {
+          "caller": "test_apply_mechanical_fills_category_word_and_badge",
+          "callee": "_spec",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_apply_mechanical_fills_category_word_and_badge",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_apply_mechanical_dimension_fallback",
+          "callee": "_spec",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_apply_mechanical_dimension_fallback",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_apply_mechanical_no_data_omits_badge",
+          "callee": "_spec",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_apply_mechanical_no_data_omits_badge",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "_spec",
+          "lineNumber": 129
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"choices\": [{\"message\": {\n                \"content\": json.dumps(canned, ensure_ascii=False)}}]}).encode",
+          "lineNumber": 139
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 139
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 140
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 144
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 145
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 147
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "CA.llm_spec",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "len",
+          "lineNumber": 155
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 13,
+        "functionCount": 13,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_packy_image.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 224,
+      "nonEmptyLines": 178,
+      "functions": [
+        {
+          "name": "_url_resp",
+          "startLine": 28,
+          "endLine": 29,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "_b64_resp",
+          "startLine": 32,
+          "endLine": 33,
+          "params": []
+        },
+        {
+          "name": "src",
+          "startLine": 37,
+          "endLine": 40,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "_capture",
+          "startLine": 43,
+          "endLine": 55,
+          "params": [
+            "monkeypatch",
+            "responses"
+          ]
+        },
+        {
+          "name": "test_edits_multipart_payload",
+          "startLine": 58,
+          "endLine": 74,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_seedream_json_payload",
+          "startLine": 77,
+          "endLine": 91,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_qwen_json_payload",
+          "startLine": 94,
+          "endLine": 106,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_b64_response_decoded",
+          "startLine": 109,
+          "endLine": 112,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_transient_retry_once",
+          "startLine": 115,
+          "endLine": 121,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_permanent_4xx_no_retry",
+          "startLine": 124,
+          "endLine": 129,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "_spec",
+          "startLine": 132,
+          "endLine": 150,
+          "params": []
+        },
+        {
+          "name": "test_main_prompt_fills_template",
+          "startLine": 153,
+          "endLine": 160,
+          "params": []
+        },
+        {
+          "name": "test_direction_pose_lock_and_override",
+          "startLine": 163,
+          "endLine": 169,
+          "params": []
+        },
+        {
+          "name": "test_generate_slots_partial_failure",
+          "startLine": 172,
+          "endLine": 190,
+          "params": [
+            "tmp_path",
+            "src",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_only_merges_report",
+          "startLine": 193,
+          "endLine": 204,
+          "params": [
+            "tmp_path",
+            "src",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_extra_prompt_appended",
+          "startLine": 207,
+          "endLine": 217,
+          "params": [
+            "tmp_path",
+            "src",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_rejects_legacy_spec",
+          "startLine": 220,
+          "endLine": 224,
+          "params": [
+            "tmp_path",
+            "src"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "Resp",
+          "startLine": 14,
+          "endLine": 25,
+          "methods": [
+            "__init__",
+            "__enter__",
+            "__exit__",
+            "read"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Resp",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "_url_resp",
+          "line": 28,
+          "isDefault": false
+        },
+        {
+          "name": "_b64_resp",
+          "line": 32,
+          "isDefault": false
+        },
+        {
+          "name": "src",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "_capture",
+          "line": 43,
+          "isDefault": false
+        },
+        {
+          "name": "test_edits_multipart_payload",
+          "line": 58,
+          "isDefault": false
+        },
+        {
+          "name": "test_seedream_json_payload",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "test_qwen_json_payload",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "test_b64_response_decoded",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "test_transient_retry_once",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "test_permanent_4xx_no_retry",
+          "line": 124,
+          "isDefault": false
+        },
+        {
+          "name": "_spec",
+          "line": 132,
+          "isDefault": false
+        },
+        {
+          "name": "test_main_prompt_fills_template",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "test_direction_pose_lock_and_override",
+          "line": 163,
+          "isDefault": false
+        },
+        {
+          "name": "test_generate_slots_partial_failure",
+          "line": 172,
+          "isDefault": false
+        },
+        {
+          "name": "test_only_merges_report",
+          "line": 193,
+          "isDefault": false
+        },
+        {
+          "name": "test_extra_prompt_appended",
+          "line": 207,
+          "isDefault": false
+        },
+        {
+          "name": "test_rejects_legacy_spec",
+          "line": 220,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_url_resp",
+          "callee": "Resp",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_url_resp",
+          "callee": "json.dumps({\"data\": [{\"url\": url}]}).encode",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_url_resp",
+          "callee": "json.dumps",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "Resp",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "json.dumps({\"data\": [{\"b64_json\": base64.b64encode(PNG).decode()}]}).encode",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "json.dumps",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "base64.b64encode(PNG).decode",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "base64.b64encode",
+          "lineNumber": 33
+        },
+        {
+          "caller": "src",
+          "callee": "p.write_bytes",
+          "lineNumber": 39
+        },
+        {
+          "caller": "src",
+          "callee": "str",
+          "lineNumber": 40
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "calls.append",
+          "lineNumber": 48
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "len",
+          "lineNumber": 49
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "isinstance",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_capture",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 54
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "_capture",
+          "lineNumber": 59
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "_url_resp",
+          "lineNumber": 59
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "Resp",
+          "lineNumber": 59
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "IW.call_api",
+          "lineNumber": 60
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.full_url.endswith",
+          "lineNumber": 62
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.get_header(\"Authorization\").startswith",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.get_header",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.get_header",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "ctype.startswith",
+          "lineNumber": 65
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 74
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "_capture",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "_url_resp",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "Resp",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "IW.call_api",
+          "lineNumber": 80
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "req.get_header",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "json.loads",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "body[\"image\"].startswith",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 91
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "_capture",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "_url_resp",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "Resp",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "IW.call_api",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "req.full_url.endswith",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "json.loads",
+          "lineNumber": 100
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "body[\"image\"].startswith",
+          "lineNumber": 104
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 106
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "_capture",
+          "lineNumber": 110
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "_b64_resp",
+          "lineNumber": 110
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "IW.call_api",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 112
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "_capture",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "urllib.error.URLError",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "_url_resp",
+          "lineNumber": 118
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "Resp",
+          "lineNumber": 118
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "IW.call_api",
+          "lineNumber": 119
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "len",
+          "lineNumber": 120
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "(tmp_path / \"out.png\").exists",
+          "lineNumber": 121
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "urllib.error.HTTPError",
+          "lineNumber": 125
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "_capture",
+          "lineNumber": 126
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "pytest.raises",
+          "lineNumber": 127
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "IW.call_api",
+          "lineNumber": 128
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "len",
+          "lineNumber": 129
+        },
+        {
+          "caller": "_spec",
+          "callee": "range",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_main_prompt_fills_template",
+          "callee": "_spec",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_main_prompt_fills_template",
+          "callee": "IW.build_main_prompt",
+          "lineNumber": 155
+        },
+        {
+          "caller": "test_direction_pose_lock_and_override",
+          "callee": "_spec",
+          "lineNumber": 164
+        },
+        {
+          "caller": "test_direction_pose_lock_and_override",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 165
+        },
+        {
+          "caller": "test_direction_pose_lock_and_override",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 168
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "spec_path.write_text",
+          "lineNumber": 174
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "json.dumps",
+          "lineNumber": 174
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "_spec",
+          "lineNumber": 174
+        },
+        {
+          "caller": "flaky",
+          "callee": "str",
+          "lineNumber": 178
+        },
+        {
+          "caller": "flaky",
+          "callee": "RuntimeError",
+          "lineNumber": 179
+        },
+        {
+          "caller": "flaky",
+          "callee": "out.write_bytes",
+          "lineNumber": 180
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 183
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "IW.generate_slots",
+          "lineNumber": 184
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "str",
+          "lineNumber": 184
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "len",
+          "lineNumber": 185
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "sum",
+          "lineNumber": 186
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "next",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "json.loads",
+          "lineNumber": 188
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "(tmp_path / \"gen/slots-report.json\").read_text",
+          "lineNumber": 188
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "len",
+          "lineNumber": 189
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "(tmp_path / \"gen/slot1.png\").exists",
+          "lineNumber": 190
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "gen.mkdir",
+          "lineNumber": 195
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "(gen / \"slots-report.json\").write_text",
+          "lineNumber": 196
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "json.dumps",
+          "lineNumber": 196
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "spec_path.write_text",
+          "lineNumber": 199
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "json.dumps",
+          "lineNumber": 199
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "_spec",
+          "lineNumber": 199
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 200
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "o.write_bytes",
+          "lineNumber": 201
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "IW.generate_slots",
+          "lineNumber": 202
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "str",
+          "lineNumber": 202
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "json.loads",
+          "lineNumber": 203
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "(gen / \"slots-report.json\").read_text",
+          "lineNumber": 203
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "_spec",
+          "lineNumber": 208
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "spec_path.write_text",
+          "lineNumber": 211
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "json.dumps",
+          "lineNumber": 211
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 213
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "seen.append",
+          "lineNumber": 214
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "o.write_bytes",
+          "lineNumber": 214
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "IW.generate_slots",
+          "lineNumber": 216
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "str",
+          "lineNumber": 216
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "spec_path.write_text",
+          "lineNumber": 222
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "json.dumps",
+          "lineNumber": 222
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "pytest.raises",
+          "lineNumber": 223
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "IW.generate_slots",
+          "lineNumber": 224
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "str",
+          "lineNumber": 224
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 18,
+        "functionCount": 17,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "tests/test_qwen_v2.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 247,
+      "nonEmptyLines": 184,
+      "functions": [
+        {
+          "name": "test_parse_dims",
+          "startLine": 25,
+          "endLine": 26,
+          "params": [
+            "text",
+            "expect"
+          ]
+        },
+        {
+          "name": "_dir",
+          "startLine": 29,
+          "endLine": 37,
+          "params": [
+            "i",
+            "t",
+            "**kw"
+          ]
+        },
+        {
+          "name": "_spec",
+          "startLine": 40,
+          "endLine": 59,
+          "params": [
+            "n_scene",
+            "with_size"
+          ]
+        },
+        {
+          "name": "test_valid_dynamic_spec_passes",
+          "startLine": 62,
+          "endLine": 63,
+          "params": []
+        },
+        {
+          "name": "test_no_size_slot_eight_directions_passes",
+          "startLine": 66,
+          "endLine": 67,
+          "params": []
+        },
+        {
+          "name": "test_scene_floor_three",
+          "startLine": 70,
+          "endLine": 72,
+          "params": []
+        },
+        {
+          "name": "test_spec_type_retired",
+          "startLine": 75,
+          "endLine": 78,
+          "params": []
+        },
+        {
+          "name": "test_llm_cannot_emit_size",
+          "startLine": 81,
+          "endLine": 84,
+          "params": []
+        },
+        {
+          "name": "test_scene_cards_one_to_two",
+          "startLine": 87,
+          "endLine": 90,
+          "params": []
+        },
+        {
+          "name": "test_ensure_intro_fallback",
+          "startLine": 93,
+          "endLine": 99,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_icon_number_traceable",
+          "startLine": 102,
+          "endLine": 105,
+          "params": []
+        },
+        {
+          "name": "test_number_substring_not_traceable",
+          "startLine": 108,
+          "endLine": 111,
+          "params": []
+        },
+        {
+          "name": "test_size_numbers_traceable",
+          "startLine": 114,
+          "endLine": 117,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_adds_size_slot",
+          "startLine": 120,
+          "endLine": 126,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_no_dims_no_size_slot",
+          "startLine": 129,
+          "endLine": 132,
+          "params": []
+        },
+        {
+          "name": "test_llm_spec_feeds_intro_and_reserved",
+          "startLine": 135,
+          "endLine": 160,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_scene_template_chinese_physics",
+          "startLine": 166,
+          "endLine": 172,
+          "params": []
+        },
+        {
+          "name": "test_size_template_labels_once_no_russian_words",
+          "startLine": 175,
+          "endLine": 183,
+          "params": []
+        },
+        {
+          "name": "test_other_type_clauses",
+          "startLine": 186,
+          "endLine": 189,
+          "params": []
+        },
+        {
+          "name": "test_legacy_direction_keeps_english_lock",
+          "startLine": 192,
+          "endLine": 195,
+          "params": []
+        },
+        {
+          "name": "test_qwen_negative_prompt",
+          "startLine": 198,
+          "endLine": 221,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_large_ozon_variant",
+          "startLine": 224,
+          "endLine": 227,
+          "params": []
+        },
+        {
+          "name": "test_generate_slots_competitor_reference",
+          "startLine": 230,
+          "endLine": 247,
+          "params": [
+            "tmp_path",
+            "monkeypatch"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_parse_dims",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "_dir",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "_spec",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "test_valid_dynamic_spec_passes",
+          "line": 62,
+          "isDefault": false
+        },
+        {
+          "name": "test_no_size_slot_eight_directions_passes",
+          "line": 66,
+          "isDefault": false
+        },
+        {
+          "name": "test_scene_floor_three",
+          "line": 70,
+          "isDefault": false
+        },
+        {
+          "name": "test_spec_type_retired",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_cannot_emit_size",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "test_scene_cards_one_to_two",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "test_ensure_intro_fallback",
+          "line": 93,
+          "isDefault": false
+        },
+        {
+          "name": "test_icon_number_traceable",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "test_number_substring_not_traceable",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "test_size_numbers_traceable",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_adds_size_slot",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_no_dims_no_size_slot",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_feeds_intro_and_reserved",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "test_scene_template_chinese_physics",
+          "line": 166,
+          "isDefault": false
+        },
+        {
+          "name": "test_size_template_labels_once_no_russian_words",
+          "line": 175,
+          "isDefault": false
+        },
+        {
+          "name": "test_other_type_clauses",
+          "line": 186,
+          "isDefault": false
+        },
+        {
+          "name": "test_legacy_direction_keeps_english_lock",
+          "line": 192,
+          "isDefault": false
+        },
+        {
+          "name": "test_qwen_negative_prompt",
+          "line": 198,
+          "isDefault": false
+        },
+        {
+          "name": "test_large_ozon_variant",
+          "line": 224,
+          "isDefault": false
+        },
+        {
+          "name": "test_generate_slots_competitor_reference",
+          "line": 230,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_parse_dims",
+          "callee": "CA.parse_dims",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_dir",
+          "callee": "d.update",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_spec",
+          "callee": "_dir",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_spec",
+          "callee": "enumerate",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_spec",
+          "callee": "slots.append",
+          "lineNumber": 52
+        },
+        {
+          "caller": "test_valid_dynamic_spec_passes",
+          "callee": "CA.validate",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_valid_dynamic_spec_passes",
+          "callee": "_spec",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_no_size_slot_eight_directions_passes",
+          "callee": "CA.validate",
+          "lineNumber": 67
+        },
+        {
+          "caller": "test_no_size_slot_eight_directions_passes",
+          "callee": "_spec",
+          "lineNumber": 67
+        },
+        {
+          "caller": "test_scene_floor_three",
+          "callee": "CA.validate",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_scene_floor_three",
+          "callee": "_spec",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_scene_floor_three",
+          "callee": "any",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_spec_type_retired",
+          "callee": "_spec",
+          "lineNumber": 76
+        },
+        {
+          "caller": "test_spec_type_retired",
+          "callee": "any",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_spec_type_retired",
+          "callee": "CA.validate",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_llm_cannot_emit_size",
+          "callee": "_spec",
+          "lineNumber": 82
+        },
+        {
+          "caller": "test_llm_cannot_emit_size",
+          "callee": "any",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_llm_cannot_emit_size",
+          "callee": "CA.validate",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_scene_cards_one_to_two",
+          "callee": "_spec",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_scene_cards_one_to_two",
+          "callee": "any",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_scene_cards_one_to_two",
+          "callee": "CA.validate",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "CA.ensure_intro",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "CA.ensure_intro",
+          "lineNumber": 98
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "CA.ensure_intro",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_icon_number_traceable",
+          "callee": "_spec",
+          "lineNumber": 103
+        },
+        {
+          "caller": "test_icon_number_traceable",
+          "callee": "any",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_icon_number_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_number_substring_not_traceable",
+          "callee": "_spec",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_number_substring_not_traceable",
+          "callee": "any",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_number_substring_not_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_size_numbers_traceable",
+          "callee": "_spec",
+          "lineNumber": 115
+        },
+        {
+          "caller": "test_size_numbers_traceable",
+          "callee": "any",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_size_numbers_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_apply_mechanical_adds_size_slot",
+          "callee": "_spec",
+          "lineNumber": 121
+        },
+        {
+          "caller": "test_apply_mechanical_adds_size_slot",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test_apply_mechanical_adds_size_slot",
+          "callee": "next",
+          "lineNumber": 125
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "_spec",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 131
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "any",
+          "lineNumber": 132
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "s.get",
+          "lineNumber": 132
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"choices\": [{\"message\": {\n                \"content\": json.dumps(_spec(), ensure_ascii=False)}}]}).encode",
+          "lineNumber": 146
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 146
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 147
+        },
+        {
+          "caller": "read",
+          "callee": "_spec",
+          "lineNumber": 147
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 150
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 151
+        },
+        {
+          "caller": "test_llm_spec_feeds_intro_and_reserved",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 153
+        },
+        {
+          "caller": "test_llm_spec_feeds_intro_and_reserved",
+          "callee": "CA.llm_spec",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_llm_spec_feeds_intro_and_reserved",
+          "callee": "json.loads",
+          "lineNumber": 156
+        },
+        {
+          "caller": "test_scene_template_chinese_physics",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_scene_template_chinese_physics",
+          "callee": "_dir",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_size_template_labels_once_no_russian_words",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 177
+        },
+        {
+          "caller": "test_size_template_labels_once_no_russian_words",
+          "callee": "p.count",
+          "lineNumber": 179
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "_dir",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 188
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "_dir",
+          "lineNumber": 188
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 189
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "_dir",
+          "lineNumber": 189
+        },
+        {
+          "caller": "test_legacy_direction_keeps_english_lock",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 195
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 199
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"data\": [{\"b64_json\": \"\"}]}).encode",
+          "lineNumber": 210
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 210
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "calls.append",
+          "lineNumber": 213
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 213
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 214
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 216
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "src.write_bytes",
+          "lineNumber": 218
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "IW.call_api",
+          "lineNumber": 219
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "str",
+          "lineNumber": 219
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "len",
+          "lineNumber": 221
+        },
+        {
+          "caller": "test_large_ozon_variant",
+          "callee": "IW._large_ozon",
+          "lineNumber": 225
+        },
+        {
+          "caller": "test_large_ozon_variant",
+          "callee": "IW._large_ozon",
+          "lineNumber": 227
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "_spec",
+          "lineNumber": 231
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "spec_path.write_text",
+          "lineNumber": 233
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "json.dumps",
+          "lineNumber": 233
+        },
+        {
+          "caller": "fake_api",
+          "callee": "out.write_bytes",
+          "lineNumber": 238
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 241
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "IW.generate_slots",
+          "lineNumber": 243
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "str",
+          "lineNumber": 243
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "comp.replace",
+          "lineNumber": 246
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "comp.replace",
+          "lineNumber": 247
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 23,
+        "functionCount": 23,
+        "classCount": 0
+      }
+    }
+  ]
+}

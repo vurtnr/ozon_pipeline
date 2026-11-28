@@ -1,0 +1,137 @@
+{
+ "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+ "batchFiles": [
+  {
+   "path": "imaging_queue.py",
+   "language": "python",
+   "sizeLines": 317,
+   "fileCategory": "code"
+  },
+  {
+   "path": "pipeline.py",
+   "language": "python",
+   "sizeLines": 237,
+   "fileCategory": "code"
+  },
+  {
+   "path": "seerfar_client.py",
+   "language": "python",
+   "sizeLines": 175,
+   "fileCategory": "code"
+  },
+  {
+   "path": "select_from_pool.py",
+   "language": "python",
+   "sizeLines": 231,
+   "fileCategory": "code"
+  },
+  {
+   "path": "selection_policy.py",
+   "language": "python",
+   "sizeLines": 84,
+   "fileCategory": "code"
+  },
+  {
+   "path": "source_research.py",
+   "language": "python",
+   "sizeLines": 167,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_image_progress_http.py",
+   "language": "python",
+   "sizeLines": 38,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_imaging_queue.py",
+   "language": "python",
+   "sizeLines": 366,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_seerfar_client.py",
+   "language": "python",
+   "sizeLines": 162,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_select_from_pool.py",
+   "language": "python",
+   "sizeLines": 186,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_selection_flow.py",
+   "language": "python",
+   "sizeLines": 66,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_selection_policy.py",
+   "language": "python",
+   "sizeLines": 140,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_source_research.py",
+   "language": "python",
+   "sizeLines": 189,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "imaging_queue.py": [
+   "image_worker.py",
+   "pipeline.py"
+  ],
+  "pipeline.py": [],
+  "seerfar_client.py": [
+   "config.py",
+   "pipeline.py"
+  ],
+  "select_from_pool.py": [
+   "pipeline.py",
+   "ranking.py",
+   "seerfar_client.py",
+   "selection_policy.py"
+  ],
+  "selection_policy.py": [],
+  "source_research.py": [
+   "imaging_queue.py",
+   "pipeline.py",
+   "selection_runner.py",
+   "sourcing_agent.py"
+  ],
+  "tests/test_image_progress_http.py": [
+   "imaging_queue.py",
+   "pipeline.py",
+   "review_server.py"
+  ],
+  "tests/test_imaging_queue.py": [
+   "imaging_queue.py",
+   "pipeline.py"
+  ],
+  "tests/test_seerfar_client.py": [
+   "pipeline.py",
+   "seerfar_client.py"
+  ],
+  "tests/test_select_from_pool.py": [
+   "pipeline.py",
+   "select_from_pool.py"
+  ],
+  "tests/test_selection_flow.py": [
+   "pipeline.py",
+   "select_from_pool.py"
+  ],
+  "tests/test_selection_policy.py": [
+   "selection_policy.py"
+  ],
+  "tests/test_source_research.py": [
+   "imaging_queue.py",
+   "pipeline.py",
+   "review_server.py",
+   "source_research.py"
+  ]
+ }
+}

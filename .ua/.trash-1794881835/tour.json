@@ -1,0 +1,81 @@
+[
+  {
+    "order": 1,
+    "title": "项目定位与领域语言",
+    "description": "从 PRODUCT.md 开始理解这个项目：面向普通 Ozon 跨境运营人员的自动化流水线，默认入口只要求期望售价、重量上限和候选数量，并明确划分了自动化与人工确认的边界。GLOSSARY.md 则统一了「选品条件、候选、选源、图搜轨迹、闸门、待审、打回」等领域术语，是后续阅读所有代码文档的词汇表。README.md 只有一行标题，真正的产品定义在这里。",
+    "nodeIds": ["document:PRODUCT.md", "document:GLOSSARY.md"]
+  },
+  {
+    "order": 2,
+    "title": "CLI 状态机与唯一事实源",
+    "description": "pipeline.py 是全项目的中枢：以 SQLite pipeline.db 为唯一事实源的「选品→上架」状态机，定义 TRANSITIONS 合法流转白名单、SCHEMA 全量建表与增量迁移，并对外提供 conn/now/_event 等共享 DB 基础设施（图上 17 个模块直接依赖它）。config.py 在导入时解析 .env 并导出百炼/Ozon/Seerfar/OSS/Packy 全部外部凭证与端点常量，是所有模块共享的配置入口。先掌握这两个文件，后面每一步都在这套骨架上展开。",
+    "nodeIds": ["file:pipeline.py", "file:config.py"],
+    "languageLesson": "状态机用「字典白名单 + 事件表」实现：TRANSITIONS 把合法流转显式枚举成数据而非 if-else 链，任何非法状态推进在入口处即被拒绝——这是纯标准库 Python 里最易审计的状态机写法。"
+  },
+  {
+    "order": 3,
+    "title": "选品入口与任务编排",
+    "description": "selection_input.py 负责选品入口的输入层：Web 表单解析与校验（Decimal 精度、百分比边界），并获取 CNY/RUB 汇率做时效校验，汇率不可用直接禁止启动。selection_runner.py 是中文选品任务编排器，以 start/confirm/retry 三个入口用后台线程串起「选品→热销榜单暂停人工挑选→确认后找货→生图队列→同步 DB」，状态持久化在 data/runs/ 下可恢复。selection-whitelist.json 则圈定了 6144 个合法叶子类目，是选品的第一道边界。",
+    "nodeIds": ["file:selection_input.py", "file:selection_runner.py", "config:data/selection-whitelist.json"]
+  },
+  {
+    "order": 4,
+    "title": "品级选品与硬过滤",
+    "description": "select_from_pool.py 执行品级选品：叶子类目分批拉取 Seerfar 热销榜单（硬约束尽量下推服务端以省积分），再用 check_record 兜底过滤与两级去重，产出 Run 目录的 candidates.json；人工 approve 后才入库并推进到 scored。selection_policy.py 是纯函数的硬过滤规则——重量≤500g、价格 300–5000₽、评论≥10、可跨境等约束加八大禁售类目关键词，命中即拒并返回全部原因。确定性规则放在纯函数里，让「为什么被过滤」永远可解释、可测试。",
+    "nodeIds": ["file:select_from_pool.py", "file:selection_policy.py"]
+  },
+  {
+    "order": 5,
+    "title": "Seerfar 采集与确定性评分",
+    "description": "seerfar_client.py 是 Seerfar Open API 的薄封装，把成本控制做进了客户端：积分台账、日熔断 500 积分、Run 级 10 次硬上限、参数哈希缓存（命中不扣费）与付费调用串行限速。ranking.py 对已购候选做免费确定性评分——增长、需求、价格空间、竞争健康度等六维加权算出 0–100 总分，纯本地计算不调外部服务。seerfar_response_stats.py 则从历史响应统计字段缺失率与分位数，为评分权重校准提供数据依据，三个文件共同回答「钱花在哪、货怎么排」。",
+    "nodeIds": ["file:seerfar_client.py", "file:ranking.py", "file:seerfar_response_stats.py"],
+    "languageLesson": "有界退避（bounded exponential backoff）：429 重试时间随次数指数增长但设置上限，避免雪崩；配合参数哈希缓存让相同请求「命中不扣费」——外部付费 API 客户端的标配三件套是限速、熔断、幂等缓存。"
+  },
+  {
+    "order": 6,
+    "title": "1688 找货与选源回填",
+    "description": "选品确认后进入找货：sourcing_agent.py 把 Ozon 爆款图喂给 1688 图搜 skill（带全进程 1 QPS 节流、qwen-vl 同一性闸与文字搜降级链路），产出 Run 目录的 sourcing.json 货源报告。source_selection.py 用确定性规则选源——图搜相似度 ≥0.70 且单件起订的 offer 中取最低价；offer_detail.py 抓取 1688 详情页 Markdown 快照提取件重、尺寸与 SKU 采购价，预期内失败写入快照而不抛错。最后 sync_to_db.py 把找货产物幂等回填 pipeline.db，仅推进 scored→sourced（无货源记 dead），选源快照不可变。",
+    "nodeIds": ["file:sourcing_agent.py", "file:source_selection.py", "file:offer_detail.py", "file:sync_to_db.py"]
+  },
+  {
+    "order": 7,
+    "title": "跨境定价与数据资产",
+    "description": "定价是这条流水线的商业核心：pricing.py 按毛子 ERP 公式，以采购价/重量/汇率计算 ₽ 售价与划线价，佣金三档迭代收敛、物流按尺寸档匹配本地费率库，并通过对拍测试验证到分。支撑它的静态数据资产都在 data/ 下：类目佣金三档表、物流运费档位表（区分取货点与送上门），以及 category-tree-ru.json 派生出的全量叶子类目表 categories-leaf.json——后者同时是选品、文案与套图的类目来源。数据与代码分离，让费率调整不需要改一行代码。",
+    "nodeIds": ["file:pricing.py", "config:data/ozon-commission.json", "config:data/ozon-logistics.json", "config:data/category-tree-ru.json", "config:data/categories-leaf.json"],
+    "languageLesson": "佣金三档表按售价区间反向依赖售价本身（卖 1500₽ 上下佣金率不同），所以定价要用迭代收敛而非一次公式：先假设高档算售价，再校验档位是否一致，不一致则换档重算直到稳定。"
+  },
+  {
+    "order": 8,
+    "title": "俄语文案生成与提示词资产",
+    "description": "content_agent.py 把商品信息（query、1688 标题、类目、竞品图）经一次 qwen-plus 调用产出四段卖点分析 + 8 个俄语图表达方向的 content spec JSON，再用机械填充（品类词/徽章/尺寸）与严格校验（禁词、数字溯源、slot 数量）保证可过审。提示词本身是版本化的文本资产：prompts/ 目录下 22 个 slot/card 模板，如 slot1_cover_hook_v3.txt 是旧 8-slot 封面钩子（文字全走 PIL 贴字），card1_cover_vivid.txt 是 9 卡新轨的封面卡（场景化留白、AI 禁字）。提示词进版本库、按文件名迭代版本，是 LLM 工程里最朴素也最有效的管理方式。",
+    "nodeIds": ["file:content_agent.py", "document:prompts/slot1_cover_hook_v3.txt", "document:prompts/card1_cover_vivid.txt"],
+    "languageLesson": "LLM 输出契约模式：一次调用产出结构化 JSON 后，绝不信模型——用机械校验（禁词表、数字必须可溯源、slot 数量核对）兜底，不合法即失败重试。「LLM 提草稿、代码做裁判」比提示词里反复强调格式可靠得多。"
+  },
+  {
+    "order": 9,
+    "title": "9 卡套图生成",
+    "description": "image_worker.py 是全项目被依赖最多的模块（fan-in 29）：读取 content spec，把 1688 货源主图经 packy gpt-image-2 edits 生成 slot1–9 完整 Ozon 套图，处理 multipart 构造、600s 超时与瞬时错误重试，并落 slots-report.json 成本报告。imaging_queue.py 是串行自动推进的生图队列——找货完成后自动走「文案→9 卡套图→审图」，部分 slot 失败照常进审图、整品失败留痕可重试。dimensions.py 用 qwen3-vl-plus 对供应商营销图做视觉 OCR 提取尺寸标注，作为 slot7 数字溯源闸的出处（采信级别=商家自填）。",
+    "nodeIds": ["file:image_worker.py", "file:imaging_queue.py", "file:dimensions.py"],
+    "languageLesson": "生图双轨制：AI 负责画（产品场景、留白构图，提示词里显式「AI 禁字」），Pillow 负责字（中文/俄语文字全部本地合成，规避 AI 生字的错别字与字体版权问题）。「AI 生成底图 + 确定性排版」是电商套图的工程共识。"
+  },
+  {
+    "order": 10,
+    "title": "本地图审台",
+    "description": "review_server.py 用 stdlib http.server 零依赖实现本地图审台：/select 中文选品、/board 流水线看板、/review 图审三动作（过/打回/毙品）、/media 生成图服务及全部 JSON API，所有视图直读 pipeline.db。selection_view.py 是面向普通运营的极简选品页——热销榜单人工挑选、无内部黑话；run_view.py 把 run 产物渲染成运营可读的证据卡片。ui-sketch.html 是这套界面的线框设计稿，定义了四 tab 结构与「每次点击=一条 eval 标签」的交互原则，先看它再看代码会快很多。",
+    "nodeIds": ["file:review_server.py", "file:selection_view.py", "file:run_view.py", "file:ui-sketch.html"],
+    "languageLesson": "不用框架的 Web 服务：http.server.BaseHTTPRequestHandler 按 URL 路由分发，模板就是 Python 字符串拼接。对单机本地工具而言，「零依赖 + 一个文件」的可维护性常常胜过引入 Flask/FastAPI 的生态成本。"
+  },
+  {
+    "order": 11,
+    "title": "上架发布链路",
+    "description": "审核通过后的最后一公里：listing_worker.py 读 spec 与 listing_edits 组装 /v3/product/import payload（尺寸 cm→mm、缺品牌注入「Нет бренда」），本地 slot 图先传阿里云 OSS 再提交 Ozon 并轮询 task，offer_id=ozp-{pid} 保证幂等重跑不重复建卡，最终推进 listed。listing_edit.py 是审核台编辑器的唯一写入通道——人工编辑写回 spec JSON 的 listing_edits 区块，编辑即人工确认；ozon_client.py 为编辑器提供 Ozon 类目属性查询并按类目磁盘缓存。至此「选品→找货→定价→生图→审核→发布」闭环完成。",
+    "nodeIds": ["file:listing_worker.py", "file:listing_edit.py", "file:ozon_client.py"]
+  },
+  {
+    "order": 12,
+    "title": "测试护栏",
+    "description": "收尾看质量防线：26 个 pytest 测试覆盖了前面每一步的关键契约——test_pricing.py 对拍毛子 ERP 定价基准到分；test_offer_detail.py 验证 1688 详情解析的边界（登录墙、占位符、缺字段不丢 SKU）；test_sourcing_run.py 是找货到入库的集成测试（1 QPS 限速、不可变选源快照、低相似度记 dead）；test_selection_flow.py 用 Seerfar Mock 跑选品端到端与跨类目去重；test_packy_image.py 锁住生图客户端契约（multipart 载荷、瞬时错误重试、4xx 不重试）。确定性规则多、外部依赖全部 mock，这正是这条流水线敢自动化的底气。",
+    "nodeIds": ["file:tests/test_pricing.py", "file:tests/test_offer_detail.py", "file:tests/test_sourcing_run.py", "file:tests/test_selection_flow.py", "file:tests/test_packy_image.py"],
+    "languageLesson": "对拍测试（differential testing）：test_pricing 用一组人工核算的「期望售价」做基准，公式每改一次就与历史基准全量对拍到分——比单元测试断言内部步骤更能守住「结果不变」这条商业底线。"
+  }
+]

@@ -1,0 +1,30 @@
+{
+  "issues": [],
+  "warnings": [
+    "Node 'document:AGENTS.md' has no edges (orphan)"
+  ],
+  "stats": {
+    "totalNodes": 731,
+    "totalEdges": 1410,
+    "totalLayers": 9,
+    "tourSteps": 15,
+    "nodeTypes": {
+      "file": 80,
+      "function": 515,
+      "class": 19,
+      "document": 114,
+      "config": 3
+    },
+    "edgeTypes": {
+      "contains": 534,
+      "exports": 203,
+      "imports": 150,
+      "tested_by": 89,
+      "calls": 81,
+      "depends_on": 4,
+      "documents": 268,
+      "related": 78,
+      "configures": 3
+    }
+  }
+}

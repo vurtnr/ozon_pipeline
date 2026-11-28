@@ -1,0 +1,368 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "results": [
+    {
+      "path": "docs/research/ozon-user-driven-selection-plan-review.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 269,
+      "nonEmptyLines": 184,
+      "sections": [
+        {
+          "heading": "用户驱动选品功能规划审核：架构、实现与成本",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 审核结论",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "可以保留",
+          "level": 3,
+          "line": 12
+        },
+        {
+          "heading": "必须修正",
+          "level": 3,
+          "line": 21
+        },
+        {
+          "heading": "2. 架构审核",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "A1【Critical】Run 与 Product 是两种不同状态",
+          "level": 3,
+          "line": 36
+        },
+        {
+          "heading": "A2【Critical】“最新文件”无法支撑多次运行",
+          "level": 3,
+          "line": 48
+        },
+        {
+          "heading": "A3【High】执行模块需要独立进程，不应由 Web 请求承载",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "A4【High】现有 Worker 接口需要返回值与事件，而非只写文件",
+          "level": 3,
+          "line": 75
+        },
+        {
+          "heading": "A5【High】V1 应限制一个活动选品 Run",
+          "level": 3,
+          "line": 88
+        },
+        {
+          "heading": "A6【High】当前状态推进与真实闸门冲突",
+          "level": 3,
+          "line": 94
+        },
+        {
+          "heading": "A7【Medium】计划生成与计划执行是两个动作",
+          "level": 3,
+          "line": 100
+        },
+        {
+          "heading": "A8【Medium】on_sale 应是派生结果",
+          "level": 3,
+          "line": 106
+        },
+        {
+          "heading": "3. 修订后的最小架构",
+          "level": 2,
+          "line": 112
+        },
+        {
+          "heading": "最小模块接口",
+          "level": 3,
+          "line": 139
+        },
+        {
+          "heading": "4. 现有代码改造面",
+          "level": 2,
+          "line": 152
+        },
+        {
+          "heading": "当前“自动开跑”事实需要单独定位",
+          "level": 3,
+          "line": 165
+        },
+        {
+          "heading": "5. 成本审核",
+          "level": 2,
+          "line": 171
+        },
+        {
+          "heading": "5.1 Nexscope 数据成本",
+          "level": 3,
+          "line": 173
+        },
+        {
+          "heading": "5.2 生图成本",
+          "level": 3,
+          "line": 200
+        },
+        {
+          "heading": "5.3 其他模型与服务成本",
+          "level": 3,
+          "line": 214
+        },
+        {
+          "heading": "5.4 实现成本方向",
+          "level": 3,
+          "line": 220
+        },
+        {
+          "heading": "6. 对原任务拆解的修订建议",
+          "level": 2,
+          "line": 235
+        },
+        {
+          "heading": "7. 最终裁决",
+          "level": 2,
+          "line": 247
+        },
+        {
+          "heading": "8. 源码依据",
+          "level": 2,
+          "line": 257
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 25
+      }
+    },
+    {
+      "path": "docs/research/sourcing-match-and-post-selection-flow.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 121,
+      "nonEmptyLines": 92,
+      "sections": [
+        {
+          "heading": "1688 货源匹配链路与选品后流程调查",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "当前操作：错误货源重新图搜（2026-11-20）",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "A. 1688 货源匹配链路",
+          "level": 2,
+          "line": 20
+        },
+        {
+          "heading": "A1. similarity_score 的来源与阈值",
+          "level": 3,
+          "line": 22
+        },
+        {
+          "heading": "A2. 候选产生：排序、截断、同一性闸",
+          "level": 3,
+          "line": 39
+        },
+        {
+          "heading": "A3. 匹配结果写入哪些文件",
+          "level": 3,
+          "line": 49
+        },
+        {
+          "heading": "A4. run_view.py 展示什么",
+          "level": 3,
+          "line": 56
+        },
+        {
+          "heading": "B. 选品之后的流程",
+          "level": 2,
+          "line": 67
+        },
+        {
+          "heading": "B1. source-selection.json 产出后，代码里实际的下一步",
+          "level": 3,
+          "line": 69
+        },
+        {
+          "heading": "B2. 完整设计流程逐段标注",
+          "level": 3,
+          "line": 79
+        },
+        {
+          "heading": "B3. review_server.py 与选品后续相关的人工入口",
+          "level": 3,
+          "line": 95
+        },
+        {
+          "heading": "B 结论（\"选品结果出来之后当前设计的下一步\"）",
+          "level": 3,
+          "line": 106
+        },
+        {
+          "heading": "top-1 实现记录（2026-11-15，已落地）",
+          "level": 2,
+          "line": 112
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "docs/research/specs-nonblocking-fallback-feasibility.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 79,
+      "nonEmptyLines": 57,
+      "sections": [
+        {
+          "heading": "规格失败不阻塞 + 兜底流程可行性研究（只读）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "总结论：**有条件可行**",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "逐环节核实",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "1. 阻塞点：规格失败卡在哪，「不停下」的最小改法",
+          "level": 3,
+          "line": 18
+        },
+        {
+          "heading": "2. Seerfar 数据面：characteristics 实际长什么样，「转中文」行不行",
+          "level": 3,
+          "line": 26
+        },
+        {
+          "heading": "3. 1688 详情页抓取：vendor 实现与 offer_detail_not_ready",
+          "level": 3,
+          "line": 37
+        },
+        {
+          "heading": "4. 人工入口现状",
+          "level": 3,
+          "line": 45
+        },
+        {
+          "heading": "5. Seerfar `/open-api/product/detail/search/ozon` 文档（仅文档研究，未调用）",
+          "level": 3,
+          "line": 51
+        },
+        {
+          "heading": "与现行决策的冲突清单",
+          "level": 2,
+          "line": 58
+        },
+        {
+          "heading": "最小实现切片建议（只建议不实现）",
+          "level": 2,
+          "line": 65
+        },
+        {
+          "heading": "开放边界问题（供后续 grilling）",
+          "level": 2,
+          "line": 73
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "docs/research/v1-selection-to-listing-facts.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 67,
+      "nonEmptyLines": 52,
+      "sections": [
+        {
+          "heading": "v1 选品→图搜放行→审图补规格→API 上架：只读事实清单",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 同一性闸与 1688 图搜",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "2. select_source 去掉规格闸后剩什么",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "3. listing 现状",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "4. 中间态步骤链与最小步骤序列",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "5. Ozon API payload",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "与新决策的差距（非建议，仅事实）",
+          "level": 2,
+          "line": 55
+        },
+        {
+          "heading": "缺口清单",
+          "level": 2,
+          "line": 62
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    }
+  ]
+}

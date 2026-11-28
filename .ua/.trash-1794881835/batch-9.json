@@ -1,0 +1,126 @@
+{
+  "nodes": [
+    {
+      "id": "document:tests/fixtures/1688_offer_detail.md",
+      "type": "document",
+      "name": "1688_offer_detail.md",
+      "filePath": "tests/fixtures/1688_offer_detail.md",
+      "summary": "1688 详情页夹具：完整 SKU 表（颜色/尺码/销售规格/价格/库存 双 SKU）。",
+      "tags": [
+        "测试夹具",
+        "完整 SKU 表",
+        "1688"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_login.md",
+      "type": "document",
+      "name": "1688_offer_detail_login.md",
+      "filePath": "tests/fixtures/1688_offer_detail_login.md",
+      "summary": "1688 详情页夹具：未登录提示页，用于测试抓取失败降级。",
+      "tags": [
+        "测试夹具",
+        "登录墙",
+        "1688"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "type": "document",
+      "name": "1688_offer_detail_missing.md",
+      "filePath": "tests/fixtures/1688_offer_detail_missing.md",
+      "summary": "1688 详情页夹具：SKU 表缺尺码与价格字段。",
+      "tags": [
+        "测试夹具",
+        "缺字段",
+        "1688"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "type": "document",
+      "name": "1688_offer_detail_mixed.md",
+      "filePath": "tests/fixtures/1688_offer_detail_mixed.md",
+      "summary": "1688 详情页夹具：单只装与十只装混卖，用于起订量与单价选择测试。",
+      "tags": [
+        "测试夹具",
+        "混卖装",
+        "1688"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "type": "document",
+      "name": "1688_offer_detail_multi_table.md",
+      "filePath": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "summary": "1688 详情页夹具：多张表格混排，测试解析器只取目标 SKU 表。",
+      "tags": [
+        "测试夹具",
+        "多表",
+        "1688"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "type": "document",
+      "name": "1688_offer_detail_no_skus.md",
+      "filePath": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "summary": "1688 详情页夹具：无可识别 SKU 表，仅有包装/重量信息。",
+      "tags": [
+        "测试夹具",
+        "无 SKU",
+        "1688"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:tests/fixtures/1688_offer_detail.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_login.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

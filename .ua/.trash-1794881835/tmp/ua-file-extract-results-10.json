@@ -1,0 +1,2401 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 10,
+  "filesSkipped": [
+    "prompts/slot_scene_qwen_v1.txt",
+    "prompts/slot_size_qwen_v1.txt"
+  ],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 10,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 7,
+      "failed": 0,
+      "skipped": 3
+    }
+  },
+  "results": [
+    {
+      "path": "build_whitelist.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 65,
+      "nonEmptyLines": 54,
+      "functions": [
+        {
+          "name": "build",
+          "startLine": 39,
+          "endLine": 43,
+          "params": [
+            "leaves"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 46,
+          "endLine": 61,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "build",
+          "line": 39,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 46,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "build",
+          "callee": "l.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "build",
+          "callee": "l[\"pathRu\"].split",
+          "lineNumber": 43
+        },
+        {
+          "caller": "main",
+          "callee": "json.loads",
+          "lineNumber": 47
+        },
+        {
+          "caller": "main",
+          "callee": "SRC.read_text",
+          "lineNumber": 47
+        },
+        {
+          "caller": "main",
+          "callee": "build",
+          "lineNumber": 48
+        },
+        {
+          "caller": "main",
+          "callee": "OUT.write_text",
+          "lineNumber": 49
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 49
+        },
+        {
+          "caller": "main",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 50
+        },
+        {
+          "caller": "main",
+          "callee": "datetime.now",
+          "lineNumber": 50
+        },
+        {
+          "caller": "main",
+          "callee": "sorted",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 53
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 56
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 56
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 56
+        },
+        {
+          "caller": "main",
+          "callee": "sorted",
+          "lineNumber": 57
+        },
+        {
+          "caller": "main",
+          "callee": "l[\"pathRu\"].split",
+          "lineNumber": 57
+        },
+        {
+          "caller": "main",
+          "callee": "l[\"pathRu\"].split",
+          "lineNumber": 58
+        },
+        {
+          "caller": "main",
+          "callee": "l.get",
+          "lineNumber": 58
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 59
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 61
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 2,
+        "functionCount": 2,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "category_tree.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 67,
+      "nonEmptyLines": 55,
+      "functions": [
+        {
+          "name": "fetch_tree",
+          "startLine": 22,
+          "endLine": 26,
+          "params": []
+        },
+        {
+          "name": "flatten",
+          "startLine": 29,
+          "endLine": 46,
+          "params": [
+            "nodes",
+            "prefix",
+            "ids",
+            "out"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 49,
+          "endLine": 63,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "fetch_tree",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "flatten",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 49,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "fetch_tree",
+          "callee": "json.dumps({\"language\": \"RU\"}).encode",
+          "lineNumber": 23
+        },
+        {
+          "caller": "fetch_tree",
+          "callee": "json.dumps",
+          "lineNumber": 23
+        },
+        {
+          "caller": "fetch_tree",
+          "callee": "urllib.request.Request",
+          "lineNumber": 24
+        },
+        {
+          "caller": "fetch_tree",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 25
+        },
+        {
+          "caller": "fetch_tree",
+          "callee": "json.load",
+          "lineNumber": 26
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 33
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 33
+        },
+        {
+          "caller": "flatten",
+          "callee": "str",
+          "lineNumber": 34
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 34
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 34
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 36
+        },
+        {
+          "caller": "flatten",
+          "callee": "flatten",
+          "lineNumber": 38
+        },
+        {
+          "caller": "flatten",
+          "callee": "out.append",
+          "lineNumber": 40
+        },
+        {
+          "caller": "flatten",
+          "callee": "\"_\".join",
+          "lineNumber": 41
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "flatten",
+          "callee": "\"/\".join",
+          "lineNumber": 43
+        },
+        {
+          "caller": "flatten",
+          "callee": "node.get",
+          "lineNumber": 44
+        },
+        {
+          "caller": "flatten",
+          "callee": "len",
+          "lineNumber": 45
+        },
+        {
+          "caller": "main",
+          "callee": "fetch_tree",
+          "lineNumber": 50
+        },
+        {
+          "caller": "main",
+          "callee": "open",
+          "lineNumber": 51
+        },
+        {
+          "caller": "main",
+          "callee": "json.dump",
+          "lineNumber": 52
+        },
+        {
+          "caller": "main",
+          "callee": "flatten",
+          "lineNumber": 55
+        },
+        {
+          "caller": "main",
+          "callee": "tree.get",
+          "lineNumber": 55
+        },
+        {
+          "caller": "main",
+          "callee": "open",
+          "lineNumber": 56
+        },
+        {
+          "caller": "main",
+          "callee": "json.dump",
+          "lineNumber": 57
+        },
+        {
+          "caller": "main",
+          "callee": "Counter",
+          "lineNumber": 60
+        },
+        {
+          "caller": "main",
+          "callee": "p[\"pathRu\"].split",
+          "lineNumber": 60
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 61
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 61
+        },
+        {
+          "caller": "main",
+          "callee": "len",
+          "lineNumber": 61
+        },
+        {
+          "caller": "main",
+          "callee": "top.most_common",
+          "lineNumber": 62
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 63
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 20,
+      "nonEmptyLines": 16,
+      "sections": [
+        {
+          "heading": "切换 packy gpt-image-2 并退役文字双轨制",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Consequences",
+          "level": 2,
+          "line": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 30,
+      "nonEmptyLines": 25,
+      "sections": [
+        {
+          "heading": "qwen-v2：动态套图构成 + 竞品主图参考 + 中文专用模板",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Consequences",
+          "level": 2,
+          "line": 22
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 2
+      }
+    },
+    {
+      "path": "docs/ozon-user-driven-selection-workflow-plan.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 509,
+      "nonEmptyLines": 396,
+      "sections": [
+        {
+          "heading": "用户驱动的选品、过程可视化与可售控制功能规划",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 默认入口简化（2026-11-15，本轮确认）",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "1. 背景与问题",
+          "level": 2,
+          "line": 21
+        },
+        {
+          "heading": "2. 已确认的产品决策",
+          "level": 2,
+          "line": 36
+        },
+        {
+          "heading": "3. 目标与非目标",
+          "level": 2,
+          "line": 55
+        },
+        {
+          "heading": "3.1 目标",
+          "level": 3,
+          "line": 57
+        },
+        {
+          "heading": "3.2 非目标",
+          "level": 3,
+          "line": 69
+        },
+        {
+          "heading": "4. 核心用户旅程",
+          "level": 2,
+          "line": 79
+        },
+        {
+          "heading": "5. 功能规划",
+          "level": 2,
+          "line": 116
+        },
+        {
+          "heading": "F1. 选品计划页",
+          "level": 3,
+          "line": 118
+        },
+        {
+          "heading": "页面内容",
+          "level": 4,
+          "line": 120
+        },
+        {
+          "heading": "页面状态",
+          "level": 4,
+          "line": 136
+        },
+        {
+          "heading": "启动约束",
+          "level": 4,
+          "line": 144
+        },
+        {
+          "heading": "F2. 运行阶段与真实进度",
+          "level": 3,
+          "line": 152
+        },
+        {
+          "heading": "阶段定义",
+          "level": 4,
+          "line": 154
+        },
+        {
+          "heading": "进度规则",
+          "level": 4,
+          "line": 168
+        },
+        {
+          "heading": "F3. 热卖商品与热词展示",
+          "level": 3,
+          "line": 176
+        },
+        {
+          "heading": "候选数据契约",
+          "level": 4,
+          "line": 190
+        },
+        {
+          "heading": "免费确定性评分 `[planned]`",
+          "level": 4,
+          "line": 198
+        },
+        {
+          "heading": "F4. 商品与 1688 货源映射",
+          "level": 3,
+          "line": 213
+        },
+        {
+          "heading": "1688 详情抓取与 SKU 选源 `[user-decided]`",
+          "level": 4,
+          "line": 227
+        },
+        {
+          "heading": "F5. 执行日志、原始数据与失败处理",
+          "level": 3,
+          "line": 240
+        },
+        {
+          "heading": "F6. 生图与商品必要参数确认、图审交接",
+          "level": 3,
+          "line": 252
+        },
+        {
+          "heading": "F7. 库存与 on_sale 选项",
+          "level": 3,
+          "line": 262
+        },
+        {
+          "heading": "A. 设置库存",
+          "level": 4,
+          "line": 266
+        },
+        {
+          "heading": "B. 内容审核通过后进入 on_sale",
+          "level": 4,
+          "line": 273
+        },
+        {
+          "heading": "结果状态",
+          "level": 4,
+          "line": 281
+        },
+        {
+          "heading": "6. 信息架构",
+          "level": 2,
+          "line": 294
+        },
+        {
+          "heading": "7. 验收契约",
+          "level": 2,
+          "line": 315
+        },
+        {
+          "heading": "7.1 计划与启动",
+          "level": 3,
+          "line": 317
+        },
+        {
+          "heading": "7.2 进度与映射",
+          "level": 3,
+          "line": 326
+        },
+        {
+          "heading": "7.3 业务闸门与交接",
+          "level": 3,
+          "line": 343
+        },
+        {
+          "heading": "7.4 库存与 on_sale",
+          "level": 3,
+          "line": 355
+        },
+        {
+          "heading": "7.5 UI 验收场景",
+          "level": 3,
+          "line": 365
+        },
+        {
+          "heading": "8. 任务拆解（垂直切片）",
+          "level": 2,
+          "line": 383
+        },
+        {
+          "heading": "Slice A：计划页与显式启动",
+          "level": 3,
+          "line": 385
+        },
+        {
+          "heading": "Slice B：运行生命周期与阶段进度",
+          "level": 3,
+          "line": 394
+        },
+        {
+          "heading": "Slice C：候选分析、热卖商品与 1688 货源可视化",
+          "level": 3,
+          "line": 403
+        },
+        {
+          "heading": "Slice D：真实闸门与图审交接",
+          "level": 3,
+          "line": 415
+        },
+        {
+          "heading": "Slice E：库存与 on_sale 控制",
+          "level": 3,
+          "line": 424
+        },
+        {
+          "heading": "Slice F：确定性门禁与交付",
+          "level": 3,
+          "line": 433
+        },
+        {
+          "heading": "9. 建议测试边界",
+          "level": 2,
+          "line": 444
+        },
+        {
+          "heading": "10. 实施顺序与依赖",
+          "level": 2,
+          "line": 460
+        },
+        {
+          "heading": "11. 风险与待验证项",
+          "level": 2,
+          "line": 478
+        },
+        {
+          "heading": "12. 完成定义（DoD）",
+          "level": 2,
+          "line": 495
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 45
+      }
+    },
+    {
+      "path": "spec_normalization.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 73,
+      "nonEmptyLines": 66,
+      "functions": [
+        {
+          "name": "_pack_quantity",
+          "startLine": 35,
+          "endLine": 39,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "normalize_value",
+          "startLine": 42,
+          "endLine": 56,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "normalize_specs",
+          "startLine": 59,
+          "endLine": 73,
+          "params": [
+            "specs"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_pack_quantity",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "normalize_value",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "normalize_specs",
+          "line": 59,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_pack_quantity",
+          "callee": "PACK_QUANTITY.fullmatch",
+          "lineNumber": 38
+        },
+        {
+          "caller": "_pack_quantity",
+          "callee": "match.group",
+          "lineNumber": 39
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "\" \".join(str(value).strip().casefold().split()).replace",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "\" \".join",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "str(value).strip().casefold().split",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "str(value).strip().casefold",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "str(value).strip",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "str",
+          "lineNumber": 43
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "_pack_quantity",
+          "lineNumber": 46
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.fullmatch",
+          "lineNumber": 49
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.split",
+          "lineNumber": 50
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.sub",
+          "lineNumber": 51
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.sub",
+          "lineNumber": 52
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.sub",
+          "lineNumber": 53
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.sub",
+          "lineNumber": 54
+        },
+        {
+          "caller": "normalize_value",
+          "callee": "re.sub",
+          "lineNumber": 55
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "specs.items",
+          "lineNumber": 62
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str(key).strip().casefold",
+          "lineNumber": 63
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str(key).strip",
+          "lineNumber": 63
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str",
+          "lineNumber": 63
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "ATTRIBUTE_NAMES.get",
+          "lineNumber": 64
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str(key).strip",
+          "lineNumber": 64
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str",
+          "lineNumber": 64
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "normalize_value",
+          "lineNumber": 65
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "_pack_quantity",
+          "lineNumber": 67
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str(value).strip().casefold",
+          "lineNumber": 67
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str(value).strip",
+          "lineNumber": 67
+        },
+        {
+          "caller": "normalize_specs",
+          "callee": "str",
+          "lineNumber": 67
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "style_optimizer.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 67,
+      "nonEmptyLines": 59,
+      "functions": [
+        {
+          "name": "_pilot",
+          "startLine": 21,
+          "endLine": 58,
+          "params": [
+            "index",
+            "source_override"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_pilot",
+          "line": 21,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_pilot",
+          "callee": "sqlite3.connect",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_pilot",
+          "callee": "con.execute",
+          "lineNumber": 28
+        },
+        {
+          "caller": "_pilot",
+          "callee": "json.loads(rj)[\"data\"].get",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_pilot",
+          "callee": "json.loads",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_pilot",
+          "callee": "enumerate",
+          "lineNumber": 31
+        },
+        {
+          "caller": "_pilot",
+          "callee": "str",
+          "lineNumber": 34
+        },
+        {
+          "caller": "_pilot",
+          "callee": "(r.get(\"categoryInfo\") or {}).get",
+          "lineNumber": 34
+        },
+        {
+          "caller": "_pilot",
+          "callee": "r.get",
+          "lineNumber": 34
+        },
+        {
+          "caller": "_pilot",
+          "callee": "CA.lookup_category",
+          "lineNumber": 35
+        },
+        {
+          "caller": "_pilot",
+          "callee": "SFP.evaluate_records",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_pilot",
+          "callee": "sys.exit",
+          "lineNumber": 40
+        },
+        {
+          "caller": "_pilot",
+          "callee": "CA.llm_spec",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_pilot",
+          "callee": "r.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_pilot",
+          "callee": "r.get",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_pilot",
+          "callee": "r.get",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_pilot",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_pilot",
+          "callee": "CA.validate",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_pilot",
+          "callee": "r.get",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_pilot",
+          "callee": "CA.seerfar_specs_text",
+          "lineNumber": 47
+        },
+        {
+          "caller": "_pilot",
+          "callee": "r.get",
+          "lineNumber": 51
+        },
+        {
+          "caller": "_pilot",
+          "callee": "out.mkdir",
+          "lineNumber": 53
+        },
+        {
+          "caller": "_pilot",
+          "callee": "spec_path.write_text",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_pilot",
+          "callee": "json.dumps",
+          "lineNumber": 55
+        },
+        {
+          "caller": "_pilot",
+          "callee": "print",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_pilot",
+          "callee": "CA.seerfar_specs_text",
+          "lineNumber": 56
+        },
+        {
+          "caller": "_pilot",
+          "callee": "IW.generate_slots",
+          "lineNumber": 58
+        },
+        {
+          "caller": "_pilot",
+          "callee": "str",
+          "lineNumber": 58
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_spec_normalization.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 36,
+      "nonEmptyLines": 24,
+      "functions": [
+        {
+          "name": "test_normalizes_known_color_and_dimension_units",
+          "startLine": 10,
+          "endLine": 14,
+          "params": []
+        },
+        {
+          "name": "test_normalizes_common_russian_color_spellings",
+          "startLine": 17,
+          "endLine": 21,
+          "params": []
+        },
+        {
+          "name": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+          "startLine": 24,
+          "endLine": 28,
+          "params": []
+        },
+        {
+          "name": "test_unknown_values_are_not_translated_or_guessed",
+          "startLine": 31,
+          "endLine": 32,
+          "params": []
+        },
+        {
+          "name": "test_conflicting_normalized_keys_are_rejected",
+          "startLine": 35,
+          "endLine": 36,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_normalizes_known_color_and_dimension_units",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "test_normalizes_common_russian_color_spellings",
+          "line": 17,
+          "isDefault": false
+        },
+        {
+          "name": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "test_unknown_values_are_not_translated_or_guessed",
+          "line": 31,
+          "isDefault": false
+        },
+        {
+          "name": "test_conflicting_normalized_keys_are_rejected",
+          "line": 35,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_normalizes_known_color_and_dimension_units",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 11
+        },
+        {
+          "caller": "test_normalizes_known_color_and_dimension_units",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 12
+        },
+        {
+          "caller": "test_normalizes_common_russian_color_spellings",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 18
+        },
+        {
+          "caller": "test_normalizes_common_russian_color_spellings",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 19
+        },
+        {
+          "caller": "test_normalizes_common_russian_color_spellings",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 20
+        },
+        {
+          "caller": "test_normalizes_common_russian_color_spellings",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 21
+        },
+        {
+          "caller": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 25
+        },
+        {
+          "caller": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 26
+        },
+        {
+          "caller": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 28
+        },
+        {
+          "caller": "test_unknown_values_are_not_translated_or_guessed",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 32
+        },
+        {
+          "caller": "test_conflicting_normalized_keys_are_rejected",
+          "callee": "SN.normalize_specs",
+          "lineNumber": 36
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_whitelist.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 47,
+      "nonEmptyLines": 34,
+      "functions": [
+        {
+          "name": "leaf",
+          "startLine": 10,
+          "endLine": 11,
+          "params": [
+            "cid",
+            "path",
+            "disabled"
+          ]
+        },
+        {
+          "name": "test_excludes_banned_top_level",
+          "startLine": 14,
+          "endLine": 22,
+          "params": []
+        },
+        {
+          "name": "test_excludes_all_user_banned_top_level",
+          "startLine": 25,
+          "endLine": 30,
+          "params": []
+        },
+        {
+          "name": "test_excludes_disabled",
+          "startLine": 33,
+          "endLine": 35,
+          "params": []
+        },
+        {
+          "name": "test_banned_set_covers_expected",
+          "startLine": 38,
+          "endLine": 41,
+          "params": []
+        },
+        {
+          "name": "test_keeps_allowed_beauty",
+          "startLine": 44,
+          "endLine": 47,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "leaf",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "test_excludes_banned_top_level",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "test_excludes_all_user_banned_top_level",
+          "line": 25,
+          "isDefault": false
+        },
+        {
+          "name": "test_excludes_disabled",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "test_banned_set_covers_expected",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "test_keeps_allowed_beauty",
+          "line": 44,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_excludes_banned_top_level",
+          "callee": "leaf",
+          "lineNumber": 16
+        },
+        {
+          "caller": "test_excludes_banned_top_level",
+          "callee": "leaf",
+          "lineNumber": 17
+        },
+        {
+          "caller": "test_excludes_banned_top_level",
+          "callee": "leaf",
+          "lineNumber": 18
+        },
+        {
+          "caller": "test_excludes_banned_top_level",
+          "callee": "leaf",
+          "lineNumber": 19
+        },
+        {
+          "caller": "test_excludes_banned_top_level",
+          "callee": "leaf",
+          "lineNumber": 20
+        },
+        {
+          "caller": "test_excludes_banned_top_level",
+          "callee": "build",
+          "lineNumber": 22
+        },
+        {
+          "caller": "test_excludes_all_user_banned_top_level",
+          "callee": "leaf",
+          "lineNumber": 29
+        },
+        {
+          "caller": "test_excludes_all_user_banned_top_level",
+          "callee": "enumerate",
+          "lineNumber": 29
+        },
+        {
+          "caller": "test_excludes_all_user_banned_top_level",
+          "callee": "build",
+          "lineNumber": 30
+        },
+        {
+          "caller": "test_excludes_disabled",
+          "callee": "leaf",
+          "lineNumber": 34
+        },
+        {
+          "caller": "test_excludes_disabled",
+          "callee": "build",
+          "lineNumber": 35
+        },
+        {
+          "caller": "test_keeps_allowed_beauty",
+          "callee": "leaf",
+          "lineNumber": 45
+        },
+        {
+          "caller": "test_keeps_allowed_beauty",
+          "callee": "leaf",
+          "lineNumber": 46
+        },
+        {
+          "caller": "test_keeps_allowed_beauty",
+          "callee": "build",
+          "lineNumber": 47
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 6,
+        "functionCount": 6,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "text_overlay.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 314,
+      "nonEmptyLines": 270,
+      "functions": [
+        {
+          "name": "_font",
+          "startLine": 23,
+          "endLine": 30,
+          "params": [
+            "size"
+          ]
+        },
+        {
+          "name": "_wrap",
+          "startLine": 33,
+          "endLine": 47,
+          "params": [
+            "draw",
+            "words",
+            "font",
+            "max_w"
+          ]
+        },
+        {
+          "name": "_adaptive_color",
+          "startLine": 50,
+          "endLine": 53,
+          "params": [
+            "img",
+            "band_h"
+          ]
+        },
+        {
+          "name": "overlay_title",
+          "startLine": 56,
+          "endLine": 91,
+          "params": [
+            "src",
+            "title",
+            "out",
+            "color"
+          ]
+        },
+        {
+          "name": "_fit_single",
+          "startLine": 94,
+          "endLine": 100,
+          "params": [
+            "draw",
+            "text",
+            "max_w",
+            "start"
+          ]
+        },
+        {
+          "name": "overlay_badge",
+          "startLine": 103,
+          "endLine": 121,
+          "params": [
+            "src",
+            "text",
+            "out",
+            "color"
+          ]
+        },
+        {
+          "name": "_uniform_fit",
+          "startLine": 124,
+          "endLine": 130,
+          "params": [
+            "draw",
+            "texts",
+            "max_w",
+            "start"
+          ]
+        },
+        {
+          "name": "_draw_chip",
+          "startLine": 140,
+          "endLine": 149,
+          "params": [
+            "draw",
+            "cx",
+            "cy",
+            "text",
+            "font",
+            "bg"
+          ]
+        },
+        {
+          "name": "_composite",
+          "startLine": 152,
+          "endLine": 155,
+          "params": [
+            "img",
+            "draw_fn"
+          ]
+        },
+        {
+          "name": "overlay_chips",
+          "startLine": 158,
+          "endLine": 179,
+          "params": [
+            "src",
+            "texts",
+            "out",
+            "color"
+          ]
+        },
+        {
+          "name": "overlay_chips_bottom",
+          "startLine": 182,
+          "endLine": 198,
+          "params": [
+            "src",
+            "texts",
+            "out"
+          ]
+        },
+        {
+          "name": "overlay_icon_labels",
+          "startLine": 201,
+          "endLine": 219,
+          "params": [
+            "src",
+            "labels",
+            "out",
+            "color"
+          ]
+        },
+        {
+          "name": "overlay_caption",
+          "startLine": 222,
+          "endLine": 235,
+          "params": [
+            "src",
+            "text",
+            "out",
+            "color"
+          ]
+        },
+        {
+          "name": "overlay_spec_rows",
+          "startLine": 238,
+          "endLine": 270,
+          "params": [
+            "src",
+            "rows",
+            "out"
+          ]
+        },
+        {
+          "name": "_selftest",
+          "startLine": 273,
+          "endLine": 302,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_font",
+          "line": 23,
+          "isDefault": false
+        },
+        {
+          "name": "_wrap",
+          "line": 33,
+          "isDefault": false
+        },
+        {
+          "name": "_adaptive_color",
+          "line": 50,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_title",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "_fit_single",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_badge",
+          "line": 103,
+          "isDefault": false
+        },
+        {
+          "name": "_uniform_fit",
+          "line": 124,
+          "isDefault": false
+        },
+        {
+          "name": "_draw_chip",
+          "line": 140,
+          "isDefault": false
+        },
+        {
+          "name": "_composite",
+          "line": 152,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_chips",
+          "line": 158,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_chips_bottom",
+          "line": 182,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_icon_labels",
+          "line": 201,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_caption",
+          "line": 222,
+          "isDefault": false
+        },
+        {
+          "name": "overlay_spec_rows",
+          "line": 238,
+          "isDefault": false
+        },
+        {
+          "name": "_selftest",
+          "line": 273,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_font",
+          "callee": "FONT.exists",
+          "lineNumber": 24
+        },
+        {
+          "caller": "_font",
+          "callee": "ImageFont.truetype",
+          "lineNumber": 25
+        },
+        {
+          "caller": "_font",
+          "callee": "str",
+          "lineNumber": 25
+        },
+        {
+          "caller": "_font",
+          "callee": "f.set_variation_by_name",
+          "lineNumber": 27
+        },
+        {
+          "caller": "_wrap",
+          "callee": "f\"{cur} {w}\".strip",
+          "lineNumber": 37
+        },
+        {
+          "caller": "_wrap",
+          "callee": "draw.textlength",
+          "lineNumber": 38
+        },
+        {
+          "caller": "_wrap",
+          "callee": "lines.append",
+          "lineNumber": 41
+        },
+        {
+          "caller": "_wrap",
+          "callee": "len",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_wrap",
+          "callee": "lines.append",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_wrap",
+          "callee": "len",
+          "lineNumber": 47
+        },
+        {
+          "caller": "_adaptive_color",
+          "callee": "img.crop((0, 0, img.width, int(band_h))).convert",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_adaptive_color",
+          "callee": "img.crop",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_adaptive_color",
+          "callee": "int",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_adaptive_color",
+          "callee": "ImageStat.Stat",
+          "lineNumber": 53
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 59
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "Image.open",
+          "lineNumber": 59
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 61
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "_adaptive_color",
+          "lineNumber": 65
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "range",
+          "lineNumber": 68
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "int",
+          "lineNumber": 68
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "_font",
+          "lineNumber": 69
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "_wrap",
+          "lineNumber": 70
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "title.split",
+          "lineNumber": 70
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "font.getmetrics",
+          "lineNumber": 73
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "len",
+          "lineNumber": 74
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "ValueError",
+          "lineNumber": 79
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "draw.text",
+          "lineNumber": 84
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "Path",
+          "lineNumber": 87
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 88
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "img.save",
+          "lineNumber": 89
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "str",
+          "lineNumber": 90
+        },
+        {
+          "caller": "overlay_title",
+          "callee": "str",
+          "lineNumber": 91
+        },
+        {
+          "caller": "_fit_single",
+          "callee": "range",
+          "lineNumber": 96
+        },
+        {
+          "caller": "_fit_single",
+          "callee": "_font",
+          "lineNumber": 97
+        },
+        {
+          "caller": "_fit_single",
+          "callee": "draw.textlength",
+          "lineNumber": 98
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 106
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "Image.open",
+          "lineNumber": 106
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 108
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "_fit_single",
+          "lineNumber": 109
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "int",
+          "lineNumber": 109
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "ValueError",
+          "lineNumber": 111
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "draw.textlength",
+          "lineNumber": 112
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "draw.rounded_rectangle",
+          "lineNumber": 116
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "draw.text",
+          "lineNumber": 117
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "Path",
+          "lineNumber": 118
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 119
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "img.save",
+          "lineNumber": 120
+        },
+        {
+          "caller": "overlay_badge",
+          "callee": "str",
+          "lineNumber": 121
+        },
+        {
+          "caller": "_uniform_fit",
+          "callee": "range",
+          "lineNumber": 126
+        },
+        {
+          "caller": "_uniform_fit",
+          "callee": "_font",
+          "lineNumber": 127
+        },
+        {
+          "caller": "_uniform_fit",
+          "callee": "all",
+          "lineNumber": 128
+        },
+        {
+          "caller": "_uniform_fit",
+          "callee": "draw.textlength",
+          "lineNumber": 128
+        },
+        {
+          "caller": "_draw_chip",
+          "callee": "draw.textlength",
+          "lineNumber": 142
+        },
+        {
+          "caller": "_draw_chip",
+          "callee": "draw.rounded_rectangle",
+          "lineNumber": 145
+        },
+        {
+          "caller": "_draw_chip",
+          "callee": "draw.text",
+          "lineNumber": 147
+        },
+        {
+          "caller": "_composite",
+          "callee": "Image.new",
+          "lineNumber": 153
+        },
+        {
+          "caller": "_composite",
+          "callee": "draw_fn",
+          "lineNumber": 154
+        },
+        {
+          "caller": "_composite",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 154
+        },
+        {
+          "caller": "_composite",
+          "callee": "Image.alpha_composite(img.convert(\"RGBA\"), layer).convert",
+          "lineNumber": 155
+        },
+        {
+          "caller": "_composite",
+          "callee": "Image.alpha_composite",
+          "lineNumber": 155
+        },
+        {
+          "caller": "_composite",
+          "callee": "img.convert",
+          "lineNumber": 155
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 161
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "Image.open",
+          "lineNumber": 161
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 163
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "_uniform_fit",
+          "lineNumber": 164
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "int",
+          "lineNumber": 164
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "ValueError",
+          "lineNumber": 166
+        },
+        {
+          "caller": "fn",
+          "callee": "_draw_chip",
+          "lineNumber": 174
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "Path",
+          "lineNumber": 176
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 177
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "_composite(img, fn).save",
+          "lineNumber": 178
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "_composite",
+          "lineNumber": 178
+        },
+        {
+          "caller": "overlay_chips",
+          "callee": "str",
+          "lineNumber": 179
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 184
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "Image.open",
+          "lineNumber": 184
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "len",
+          "lineNumber": 186
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 187
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "_uniform_fit",
+          "lineNumber": 188
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "int",
+          "lineNumber": 188
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "ValueError",
+          "lineNumber": 190
+        },
+        {
+          "caller": "fn",
+          "callee": "enumerate",
+          "lineNumber": 193
+        },
+        {
+          "caller": "fn",
+          "callee": "_draw_chip",
+          "lineNumber": 194
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "Path",
+          "lineNumber": 195
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 196
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "_composite(img, fn).save",
+          "lineNumber": 197
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "_composite",
+          "lineNumber": 197
+        },
+        {
+          "caller": "overlay_chips_bottom",
+          "callee": "str",
+          "lineNumber": 198
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 204
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "Image.open",
+          "lineNumber": 204
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "len",
+          "lineNumber": 206
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 207
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "_uniform_fit",
+          "lineNumber": 208
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "int",
+          "lineNumber": 208
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "ValueError",
+          "lineNumber": 210
+        },
+        {
+          "caller": "fn",
+          "callee": "enumerate",
+          "lineNumber": 213
+        },
+        {
+          "caller": "fn",
+          "callee": "d.text",
+          "lineNumber": 214
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "Path",
+          "lineNumber": 216
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 217
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "_composite(img, fn).save",
+          "lineNumber": 218
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "_composite",
+          "lineNumber": 218
+        },
+        {
+          "caller": "overlay_icon_labels",
+          "callee": "str",
+          "lineNumber": 219
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 225
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "Image.open",
+          "lineNumber": 225
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 227
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "_fit_single",
+          "lineNumber": 228
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "int",
+          "lineNumber": 228
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "ValueError",
+          "lineNumber": 230
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "draw.text",
+          "lineNumber": 231
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "Path",
+          "lineNumber": 232
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 233
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "img.save",
+          "lineNumber": 234
+        },
+        {
+          "caller": "overlay_caption",
+          "callee": "str",
+          "lineNumber": 235
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "ValueError",
+          "lineNumber": 241
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "Image.open(src).convert",
+          "lineNumber": 242
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "Image.open",
+          "lineNumber": 242
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "ImageDraw.Draw",
+          "lineNumber": 244
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "str",
+          "lineNumber": 245
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "r.get",
+          "lineNumber": 245
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "str",
+          "lineNumber": 246
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "r.get",
+          "lineNumber": 246
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "len",
+          "lineNumber": 249
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "_uniform_fit",
+          "lineNumber": 251
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "min",
+          "lineNumber": 252
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "int",
+          "lineNumber": 252
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "int",
+          "lineNumber": 252
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "_uniform_fit",
+          "lineNumber": 253
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "min",
+          "lineNumber": 254
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "int",
+          "lineNumber": 254
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "int",
+          "lineNumber": 254
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "ValueError",
+          "lineNumber": 256
+        },
+        {
+          "caller": "fn",
+          "callee": "d.rounded_rectangle",
+          "lineNumber": 259
+        },
+        {
+          "caller": "fn",
+          "callee": "enumerate",
+          "lineNumber": 261
+        },
+        {
+          "caller": "fn",
+          "callee": "zip",
+          "lineNumber": 261
+        },
+        {
+          "caller": "fn",
+          "callee": "d.text",
+          "lineNumber": 263
+        },
+        {
+          "caller": "fn",
+          "callee": "d.text",
+          "lineNumber": 265
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "Path",
+          "lineNumber": 267
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 268
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "_composite(img, fn).save",
+          "lineNumber": 269
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "_composite",
+          "lineNumber": 269
+        },
+        {
+          "caller": "overlay_spec_rows",
+          "callee": "str",
+          "lineNumber": 270
+        },
+        {
+          "caller": "_selftest",
+          "callee": "Image.new",
+          "lineNumber": 274
+        },
+        {
+          "caller": "_selftest",
+          "callee": "Path",
+          "lineNumber": 275
+        },
+        {
+          "caller": "_selftest",
+          "callee": "img.save",
+          "lineNumber": 276
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_title",
+          "lineNumber": 277
+        },
+        {
+          "caller": "_selftest",
+          "callee": "len",
+          "lineNumber": 280
+        },
+        {
+          "caller": "_selftest",
+          "callee": "Image.open(src).crop",
+          "lineNumber": 282
+        },
+        {
+          "caller": "_selftest",
+          "callee": "Image.open",
+          "lineNumber": 282
+        },
+        {
+          "caller": "_selftest",
+          "callee": "int",
+          "lineNumber": 282
+        },
+        {
+          "caller": "_selftest",
+          "callee": "Image.open(rec[\"out\"]).crop",
+          "lineNumber": 283
+        },
+        {
+          "caller": "_selftest",
+          "callee": "Image.open",
+          "lineNumber": 283
+        },
+        {
+          "caller": "_selftest",
+          "callee": "int",
+          "lineNumber": 283
+        },
+        {
+          "caller": "_selftest",
+          "callee": "list",
+          "lineNumber": 284
+        },
+        {
+          "caller": "_selftest",
+          "callee": "before.getdata",
+          "lineNumber": 284
+        },
+        {
+          "caller": "_selftest",
+          "callee": "list",
+          "lineNumber": 284
+        },
+        {
+          "caller": "_selftest",
+          "callee": "after.getdata",
+          "lineNumber": 284
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_badge",
+          "lineNumber": 286
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_caption",
+          "lineNumber": 287
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_chips",
+          "lineNumber": 290
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_chips_bottom",
+          "lineNumber": 292
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_icon_labels",
+          "lineNumber": 294
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_chips",
+          "lineNumber": 297
+        },
+        {
+          "caller": "_selftest",
+          "callee": "overlay_spec_rows",
+          "lineNumber": 299
+        },
+        {
+          "caller": "_selftest",
+          "callee": "print",
+          "lineNumber": 302
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 15,
+        "functionCount": 15,
+        "classCount": 0
+      }
+    }
+  ]
+}

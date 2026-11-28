@@ -1,0 +1,1880 @@
+{
+  "nodes": [
+    {
+      "id": "file:listing_edit.py",
+      "type": "file",
+      "name": "listing_edit.py",
+      "filePath": "listing_edit.py",
+      "summary": "上架编辑持久化模块，是审核台编辑器写入商品数据的唯一通道：校验编辑草稿、映射类目属性与富内容，并在事务中保存 spec 与审核记录。",
+      "tags": [
+        "data-model",
+        "validation",
+        "persistence",
+        "ozon-api"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:listing_edit.py:validate",
+      "type": "function",
+      "name": "validate",
+      "filePath": "listing_edit.py",
+      "lineRange": [
+        24,
+        54
+      ],
+      "summary": "校验编辑草稿的合法性（标题必填且限长、重量非负等），complete 模式下追加完整性检查，返回错误消息或 None。",
+      "tags": [
+        "validation",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_edit.py:slot_images",
+      "type": "function",
+      "name": "slot_images",
+      "filePath": "listing_edit.py",
+      "lineRange": [
+        57,
+        63
+      ],
+      "summary": "从商品 metrics 中提取各图片槽位对应的本地文件路径，供上传流程使用。",
+      "tags": [
+        "utility",
+        "images"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_edit.py:listing_image_url",
+      "type": "function",
+      "name": "listing_image_url",
+      "filePath": "listing_edit.py",
+      "lineRange": [
+        66,
+        68
+      ],
+      "summary": "拼接商品槽位图片上传后的 OSS 公网访问 URL。",
+      "tags": [
+        "utility",
+        "oss-upload"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_edit.py:category_attributes",
+      "type": "function",
+      "name": "category_attributes",
+      "filePath": "listing_edit.py",
+      "lineRange": [
+        71,
+        86
+      ],
+      "summary": "按 spec 元数据中的 categoryId 调用 Ozon API 拉取类目上架属性定义，供编辑器渲染表单。",
+      "tags": [
+        "ozon-api",
+        "service"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_edit.py:import_attributes",
+      "type": "function",
+      "name": "import_attributes",
+      "filePath": "listing_edit.py",
+      "lineRange": [
+        89,
+        119
+      ],
+      "summary": "将编辑值映射为 Ozon import 接口所需的 attributes 结构，并处理类型/简介等特殊映射属性与富内容 JSON。",
+      "tags": [
+        "data-model",
+        "ozon-api",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_edit.py:save",
+      "type": "function",
+      "name": "save",
+      "filePath": "listing_edit.py",
+      "lineRange": [
+        122,
+        191
+      ],
+      "summary": "编辑写入的唯一通道：以事务方式保存 spec 与属性值、更新 metrics、记录 pipeline 事件与图片审核记录，失败时整体回滚。",
+      "tags": [
+        "persistence",
+        "transaction",
+        "service"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:listing_worker.py",
+      "type": "file",
+      "name": "listing_worker.py",
+      "filePath": "listing_worker.py",
+      "summary": "approved → listed 的最小上架链路执行器：批量认领商品、构建 Ozon import item、上传图片到 OSS、提交发布并核对回执，含并发锁与批次状态管理。",
+      "tags": [
+        "service",
+        "listing-publisher",
+        "concurrency",
+        "batch-processing",
+        "oss-upload"
+      ],
+      "complexity": "complex",
+      "languageNotes": "使用 threading.Lock（_FLIGHT_LOCK）与数据库认领机制保证多 worker 并发安全；进程重启后由 _interrupt_batch 结算残留批次。"
+    },
+    {
+      "id": "function:listing_worker.py:publication_status",
+      "type": "function",
+      "name": "publication_status",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        54,
+        66
+      ],
+      "summary": "读取商品的上架发布状态记录（含批次关联与结果），供状态查询与续跑判断使用。",
+      "tags": [
+        "state-management",
+        "service"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:publishable_ids",
+      "type": "function",
+      "name": "publishable_ids",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        69,
+        78
+      ],
+      "summary": "筛选当前处于 approved 状态且可进入上架流程的商品 ID 列表。",
+      "tags": [
+        "service",
+        "listing-publisher"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:_claim",
+      "type": "function",
+      "name": "_claim",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        81,
+        104
+      ],
+      "summary": "通过数据库行级认领（含持有者存活检测）获取商品的处理权，防止多 worker 并发操作同一商品。",
+      "tags": [
+        "concurrency",
+        "locking"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_worker.py:start_listing",
+      "type": "function",
+      "name": "start_listing",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        112,
+        132
+      ],
+      "summary": "单商品上架入口：认领商品后依次执行构建 item、上传图片与提交发布，并负责释放认领。",
+      "tags": [
+        "entry-point",
+        "listing-publisher"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_worker.py:_batch_active",
+      "type": "function",
+      "name": "_batch_active",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        147,
+        161
+      ],
+      "summary": "判断批次任务是否仍在运行：检查工作线程/进程的存活状态与数据库中的批次标记。",
+      "tags": [
+        "concurrency",
+        "batch-processing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:_interrupt_batch",
+      "type": "function",
+      "name": "_interrupt_batch",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        172,
+        200
+      ],
+      "summary": "进程重启后的批次结算：将排队中的商品重置为可重新确认状态，避免任务悬挂。",
+      "tags": [
+        "batch-processing",
+        "recovery"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_worker.py:_batch_result",
+      "type": "function",
+      "name": "_batch_result",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        203,
+        217
+      ],
+      "summary": "汇总批次内各商品的最终结果（成功/失败/不确定），用于生成批次状态报告。",
+      "tags": [
+        "batch-processing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:start_batch",
+      "type": "function",
+      "name": "start_batch",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        220,
+        305
+      ],
+      "summary": "批量上架主流程：按序认领并发布每个商品，处理冲突、失败与不确定态，支持 all-or-nothing 与失败续跑模式。",
+      "tags": [
+        "batch-processing",
+        "entry-point",
+        "concurrency"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:listing_worker.py:batch_status",
+      "type": "function",
+      "name": "batch_status",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        308,
+        353
+      ],
+      "summary": "输出批次状态报告：进度、各商品结果与不确定任务的查询指引，纯只读操作。",
+      "tags": [
+        "reporting",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_worker.py:build_item",
+      "type": "function",
+      "name": "build_item",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        356,
+        384
+      ],
+      "summary": "将审核通过的编辑数据构建为 Ozon import API 的 product item：尺寸换算为 mm、必填校验、品牌不编造、富内容作为单一属性。",
+      "tags": [
+        "data-model",
+        "ozon-api",
+        "listing-publisher"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_worker.py:upload_images",
+      "type": "function",
+      "name": "upload_images",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        387,
+        402
+      ],
+      "summary": "将各槽位图片上传到 OSS 并生成对应的公网 URL 列表。",
+      "tags": [
+        "oss-upload",
+        "images"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:_listing_record",
+      "type": "function",
+      "name": "_listing_record",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        405,
+        421
+      ],
+      "summary": "组装并更新商品在数据库中的上架记录字段（task_id、状态、错误信息等）。",
+      "tags": [
+        "persistence",
+        "state-management"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:list_product",
+      "type": "function",
+      "name": "list_product",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        424,
+        431
+      ],
+      "summary": "向 Ozon 提交单个商品的 import 请求并返回 task_id。",
+      "tags": [
+        "ozon-api",
+        "publishing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:listing_worker.py:_check_import",
+      "type": "function",
+      "name": "_check_import",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        434,
+        476
+      ],
+      "summary": "轮询 Ozon import/info 回执校验导入结果：区分成功、仅警告的成功与失败，含错误信息提取。",
+      "tags": [
+        "receipt-validation",
+        "ozon-api",
+        "error-handling"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:listing_worker.py:_publish",
+      "type": "function",
+      "name": "_publish",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        479,
+        533
+      ],
+      "summary": "单商品发布核心：预检已有 offer 冲突、上传图片、提交 import 并核对回执，失败或结果不明时进入不确定态。",
+      "tags": [
+        "publishing",
+        "listing-publisher",
+        "error-handling"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:listing_worker.py:ListingConflict",
+      "type": "class",
+      "name": "ListingConflict",
+      "filePath": "listing_worker.py",
+      "lineRange": [
+        40,
+        41
+      ],
+      "summary": "表示上架并发冲突（同一商品正被其他流程处理）的异常类型，用于触发认领失败路径。",
+      "tags": [
+        "exception",
+        "concurrency"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:ozon_client.py",
+      "type": "file",
+      "name": "ozon_client.py",
+      "filePath": "ozon_client.py",
+      "summary": "Ozon Seller API 薄封装：获取类目上架属性定义与字典属性值，带磁盘缓存、分页拉取与颜色字典核验逻辑。",
+      "tags": [
+        "api-client",
+        "ozon-api",
+        "cache",
+        "pagination"
+      ],
+      "complexity": "complex",
+      "languageNotes": "仅用标准库 urllib 发请求；颜色字典缓存以 _VERIFIED_COLOR_IDS 的 frozenset ID 区间拒绝被截断的缓存数据。"
+    },
+    {
+      "id": "function:ozon_client.py:_post",
+      "type": "function",
+      "name": "_post",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        37,
+        52
+      ],
+      "summary": "基于 urllib 的 POST 封装：附带 Client-Id/Api-Key 请求头，解析 JSON 响应并统一抛出 OzonAPIError。",
+      "tags": [
+        "api-client",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ozon_client.py:parse_category_ids",
+      "type": "function",
+      "name": "parse_category_ids",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        55,
+        61
+      ],
+      "summary": "从 spec 元数据解析 description_id 与 type_id 类目对，供属性查询使用。",
+      "tags": [
+        "utility",
+        "parsing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ozon_client.py:get_attributes",
+      "type": "function",
+      "name": "get_attributes",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        64,
+        101
+      ],
+      "summary": "拉取类目上架属性定义（含可选属性与集合型属性），优先使用 data/attr-cache 磁盘缓存。",
+      "tags": [
+        "ozon-api",
+        "cache",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:ozon_client.py:_list_attr_values_all",
+      "type": "function",
+      "name": "_list_attr_values_all",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        104,
+        122
+      ],
+      "summary": "分页拉取字典属性的全部候选值，聚合各页结果直到取完。",
+      "tags": [
+        "pagination",
+        "ozon-api"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ozon_client.py:_read_color_cache",
+      "type": "function",
+      "name": "_read_color_cache",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        125,
+        149
+      ],
+      "summary": "读取并校验本地颜色字典缓存：对照已核验的 ID 区间拒绝被截断或不完整的缓存数据。",
+      "tags": [
+        "cache",
+        "validation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:ozon_client.py:get_attr_values",
+      "type": "function",
+      "name": "get_attr_values",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        152,
+        198
+      ],
+      "summary": "获取字典属性候选值：支持中文/俄文大小写不敏感检索，并按 ID 合并颜色字典缓存。",
+      "tags": [
+        "ozon-api",
+        "cache",
+        "service"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:ozon_client.py:OzonAPIError",
+      "type": "class",
+      "name": "OzonAPIError",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        33,
+        34
+      ],
+      "summary": "Ozon Seller API 请求失败或响应异常时抛出的统一错误类型。",
+      "tags": [
+        "exception",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:rich_content.py",
+      "type": "file",
+      "name": "rich_content.py",
+      "filePath": "rich_content.py",
+      "summary": "Ozon Rich Content v0.3 富内容的构建与解析模块：生成确定性图文布局 JSON，并提供保存与导入共用的一致性校验。",
+      "tags": [
+        "validation",
+        "serialization",
+        "rich-content",
+        "utility"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "对富内容 JSON 做白名单式结构校验，图片 URL 合法性检查借助 ipaddress/urlsplit 标准库。"
+    },
+    {
+      "id": "function:rich_content.py:build",
+      "type": "function",
+      "name": "build",
+      "filePath": "rich_content.py",
+      "lineRange": [
+        13,
+        29
+      ],
+      "summary": "由图文 section 列表与图片 URL 构建 Ozon Rich Content v0.3 的 JSON 结构，采用确定性的布局生成。",
+      "tags": [
+        "rich-content",
+        "serialization"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:rich_content.py:parse",
+      "type": "function",
+      "name": "parse",
+      "filePath": "rich_content.py",
+      "lineRange": [
+        32,
+        97
+      ],
+      "summary": "解析并校验富内容 JSON：内容必须覆盖 introduction、图片 URL 必须合法、禁止未知字段等基础一致性检查。",
+      "tags": [
+        "validation",
+        "rich-content",
+        "parsing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:tests/test_listing_batch.py",
+      "type": "file",
+      "name": "test_listing_batch.py",
+      "filePath": "tests/test_listing_batch.py",
+      "summary": "批量上架核心测试：覆盖串行推进、并发冲突、all-or-nothing、失败与不确定态恢复、重启中断以及锁认领/释放等批次生命周期场景。",
+      "tags": [
+        "test",
+        "batch-processing",
+        "concurrency"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:isolated_worker_memory",
+      "type": "function",
+      "name": "isolated_worker_memory",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        22,
+        24
+      ],
+      "summary": "pytest fixture：为 worker 测试提供隔离的内存环境。",
+      "tags": [
+        "test",
+        "fixture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:_approved",
+      "type": "function",
+      "name": "_approved",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        27,
+        40
+      ],
+      "summary": "构造已审核通过的商品数据的辅助函数。",
+      "tags": [
+        "test",
+        "helper"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:_double",
+      "type": "function",
+      "name": "_double",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        43,
+        69
+      ],
+      "summary": "创建两个待上架商品并返回其关键信息的辅助函数。",
+      "tags": [
+        "test",
+        "helper"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_serial_order_progress_and_batch_association",
+      "type": "function",
+      "name": "test_serial_order_progress_and_batch_association",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        124,
+        160
+      ],
+      "summary": "验证串行上架按顺序推进，且商品与批次正确关联记录。",
+      "tags": [
+        "test",
+        "batch-processing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_conflicts_with_single_api_cli_and_second_batch",
+      "type": "function",
+      "name": "test_conflicts_with_single_api_cli_and_second_batch",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        163,
+        190
+      ],
+      "summary": "验证单商品 API/CLI 调用与第二批次并发时被冲突机制拒绝。",
+      "tags": [
+        "test",
+        "concurrency"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_all_or_nothing_ineligible_or_missing",
+      "type": "function",
+      "name": "test_all_or_nothing_ineligible_or_missing",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        193,
+        206
+      ],
+      "summary": "验证 all-or-nothing 模式下存在不合格或缺失商品时整批拒绝发布。",
+      "tags": [
+        "test",
+        "batch-processing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_continue_after_failure_and_uncertain",
+      "type": "function",
+      "name": "test_continue_after_failure_and_uncertain",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        209,
+        226
+      ],
+      "summary": "验证批次中某商品失败或不确定后，剩余商品仍可继续处理。",
+      "tags": [
+        "test",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_history_frozen_after_product_retry",
+      "type": "function",
+      "name": "test_history_frozen_after_product_retry",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        229,
+        242
+      ],
+      "summary": "验证商品重试后其历史记录保持冻结、不被后续操作改写。",
+      "tags": [
+        "test",
+        "state-management"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_status_readonly_and_absent_table",
+      "type": "function",
+      "name": "test_status_readonly_and_absent_table",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        245,
+        259
+      ],
+      "summary": "验证批次状态查询是只读操作，且状态表缺失时不抛错。",
+      "tags": [
+        "test",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_restart_interrupts_queued_and_allows_reconfirm",
+      "type": "function",
+      "name": "test_restart_interrupts_queued_and_allows_reconfirm",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        262,
+        284
+      ],
+      "summary": "验证 worker 重启后排队的任务被中断标记，商品可重新确认后再上架。",
+      "tags": [
+        "test",
+        "recovery"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_restart_midsubmit_stays_blocked",
+      "type": "function",
+      "name": "test_restart_midsubmit_stays_blocked",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        287,
+        300
+      ],
+      "summary": "验证提交中途重启后商品保持阻塞状态，防止重复提交。",
+      "tags": [
+        "test",
+        "recovery"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_foreign_live_owner_blocks_release",
+      "type": "function",
+      "name": "test_foreign_live_owner_blocks_release",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        303,
+        324
+      ],
+      "summary": "验证持有者仍存活时，其他进程不能释放其认领锁。",
+      "tags": [
+        "test",
+        "locking"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_foreign_dead_owner_settles",
+      "type": "function",
+      "name": "test_foreign_dead_owner_settles",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        327,
+        346
+      ],
+      "summary": "验证持有者已死亡时，接管方可以结算并释放其认领锁。",
+      "tags": [
+        "test",
+        "locking"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_invalid_input_rejected",
+      "type": "function",
+      "name": "test_invalid_input_rejected",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        350,
+        353
+      ],
+      "summary": "验证批次命令对非法输入参数直接拒绝。",
+      "tags": [
+        "test",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_dedup_preserves_order",
+      "type": "function",
+      "name": "test_dedup_preserves_order",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        356,
+        363
+      ],
+      "summary": "验证商品去重时保持原始提交顺序。",
+      "tags": [
+        "test",
+        "batch-processing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_listing_batch.py:test_thread_start_failure_releases_and_recovers",
+      "type": "function",
+      "name": "test_thread_start_failure_releases_and_recovers",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        366,
+        389
+      ],
+      "summary": "验证工作线程启动失败时释放认领，且后续可恢复正常运行。",
+      "tags": [
+        "test",
+        "concurrency"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_listing_batch.py:_StubThread",
+      "type": "class",
+      "name": "_StubThread",
+      "filePath": "tests/test_listing_batch.py",
+      "lineRange": [
+        86,
+        93
+      ],
+      "summary": "可控的线程替身类，用于模拟线程启动失败等异常场景。",
+      "tags": [
+        "test",
+        "test-double"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_listing_batch_http.py",
+      "type": "file",
+      "name": "test_listing_batch_http.py",
+      "filePath": "tests/test_listing_batch_http.py",
+      "summary": "通过 HTTP 层验证批次接口的守卫逻辑（并发/重复请求防护），并确保进度查询不会触发重复 import。",
+      "tags": [
+        "test",
+        "http",
+        "batch-processing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_listing_batch_http.py:test_batch_http_guards_and_progress_do_not_duplicate_import",
+      "type": "function",
+      "name": "test_batch_http_guards_and_progress_do_not_duplicate_import",
+      "filePath": "tests/test_listing_batch_http.py",
+      "lineRange": [
+        14,
+        85
+      ],
+      "summary": "通过 HTTP 接口验证批次守卫逻辑（并发/重复请求防护），并确认进度查询不会触发重复的 import 提交。",
+      "tags": [
+        "test",
+        "http",
+        "batch-processing"
+      ],
+      "complexity": "complex"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:validate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:validate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:slot_images",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:slot_images",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:listing_image_url",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:listing_image_url",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:category_attributes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:category_attributes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:import_attributes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:import_attributes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:save",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "function:listing_edit.py:save",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:publication_status",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:publication_status",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:publishable_ids",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:publishable_ids",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_claim",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:start_listing",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:start_listing",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_batch_active",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_interrupt_batch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_batch_result",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:start_batch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:start_batch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:batch_status",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:batch_status",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:build_item",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:build_item",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:upload_images",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:upload_images",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_listing_record",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:list_product",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:list_product",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_check_import",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "function:listing_worker.py:_publish",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "class:listing_worker.py:ListingConflict",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "class:listing_worker.py:ListingConflict",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:_post",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:parse_category_ids",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:parse_category_ids",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attributes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attributes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:_list_attr_values_all",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:_read_color_cache",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attr_values",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attr_values",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "class:ozon_client.py:OzonAPIError",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "class:ozon_client.py:OzonAPIError",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:rich_content.py",
+      "target": "function:rich_content.py:build",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:rich_content.py",
+      "target": "function:rich_content.py:build",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:rich_content.py",
+      "target": "function:rich_content.py:parse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:rich_content.py",
+      "target": "function:rich_content.py:parse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:isolated_worker_memory",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:isolated_worker_memory",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:_approved",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:_double",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_serial_order_progress_and_batch_association",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_serial_order_progress_and_batch_association",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_conflicts_with_single_api_cli_and_second_batch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_conflicts_with_single_api_cli_and_second_batch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_all_or_nothing_ineligible_or_missing",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_all_or_nothing_ineligible_or_missing",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_continue_after_failure_and_uncertain",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_continue_after_failure_and_uncertain",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_history_frozen_after_product_retry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_history_frozen_after_product_retry",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_status_readonly_and_absent_table",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_status_readonly_and_absent_table",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_restart_interrupts_queued_and_allows_reconfirm",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_restart_interrupts_queued_and_allows_reconfirm",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_restart_midsubmit_stays_blocked",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_restart_midsubmit_stays_blocked",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_foreign_live_owner_blocks_release",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_foreign_live_owner_blocks_release",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_foreign_dead_owner_settles",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_foreign_dead_owner_settles",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_invalid_input_rejected",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_invalid_input_rejected",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_dedup_preserves_order",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_dedup_preserves_order",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_thread_start_failure_releases_and_recovers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "function:tests/test_listing_batch.py:test_thread_start_failure_releases_and_recovers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "class:tests/test_listing_batch.py:_StubThread",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch_http.py",
+      "target": "function:tests/test_listing_batch_http.py:test_batch_http_guards_and_progress_do_not_duplicate_import",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_listing_batch_http.py",
+      "target": "function:tests/test_listing_batch_http.py:test_batch_http_guards_and_progress_do_not_duplicate_import",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:rich_content.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "file:listing_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch_http.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch_http.py",
+      "target": "file:listing_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch_http.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_batch_http.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_batch.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_batch.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_listing_batch.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_batch_http.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_batch_http.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_listing_batch_http.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_publish.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_publish.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_receipt_errors.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_receipt_errors.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:tests/test_listing_receipt_errors.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_status.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_status.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_worker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:tests/test_ozon_client.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_review_attribute_failure.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:tests/test_review_attribute_failure.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_review_copy_http.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_review_rich_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_review_rich_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:rich_content.py",
+      "target": "file:tests/test_review_rich_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "function:listing_edit.py:category_attributes",
+      "target": "function:ozon_client.py:parse_category_ids",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:category_attributes",
+      "target": "function:ozon_client.py:get_attributes",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:import_attributes",
+      "target": "function:rich_content.py:parse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:save",
+      "target": "function:rich_content.py:parse",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:save",
+      "target": "function:pipeline.py:conn",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:save",
+      "target": "function:pipeline.py:now",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:save",
+      "target": "function:pipeline.py:_event",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_edit.py:save",
+      "target": "function:pipeline.py:record_review",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:build_item",
+      "target": "function:listing_edit.py:validate",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:build_item",
+      "target": "function:listing_edit.py:import_attributes",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:build_item",
+      "target": "function:ozon_client.py:parse_category_ids",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:upload_images",
+      "target": "function:listing_edit.py:slot_images",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:upload_images",
+      "target": "function:listing_edit.py:listing_image_url",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:_check_import",
+      "target": "function:ozon_client.py:_post",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:_publish",
+      "target": "function:listing_edit.py:category_attributes",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:_publish",
+      "target": "function:listing_edit.py:slot_images",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "function:listing_worker.py:_publish",
+      "target": "function:ozon_client.py:_post",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    }
+  ]
+}

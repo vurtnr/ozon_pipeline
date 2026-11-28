@@ -1,0 +1,226 @@
+{
+ "config.py": [
+  {
+   "path": "listing_edit.py",
+   "batchIndex": 1,
+   "symbols": [
+    "validate",
+    "slot_images",
+    "listing_image_url",
+    "category_attributes",
+    "import_attributes",
+    "save"
+   ]
+  },
+  {
+   "path": "listing_worker.py",
+   "batchIndex": 1,
+   "symbols": [
+    "ListingConflict",
+    "_publish_flags",
+    "publication_status",
+    "publishable_ids",
+    "_claim",
+    "_release",
+    "start_listing",
+    "_batch_active",
+    "_batch_reserved",
+    "_interrupt_batch",
+    "_batch_result",
+    "start_batch",
+    "batch_status",
+    "build_item",
+    "upload_images",
+    "_listing_record",
+    "list_product",
+    "_check_import",
+    "_publish"
+   ]
+  },
+  {
+   "path": "ozon_client.py",
+   "batchIndex": 1,
+   "symbols": [
+    "OzonAPIError",
+    "_post",
+    "parse_category_ids",
+    "get_attributes",
+    "_list_attr_values_all",
+    "_read_color_cache",
+    "get_attr_values"
+   ]
+  },
+  {
+   "path": "seerfar_client.py",
+   "batchIndex": 3,
+   "symbols": [
+    "CreditFuseError",
+    "spent_today",
+    "_run_calls",
+    "_log",
+    "_hash",
+    "_cache_get",
+    "_cache_put",
+    "_request",
+    "_pace",
+    "_request_with_429_backoff",
+    "_post_with_retry",
+    "call",
+    "quota",
+    "product_report"
+   ]
+  },
+  {
+   "path": "sourcing_agent.py",
+   "batchIndex": 2,
+   "symbols": [
+    "_throttle_1688",
+    "run_skill",
+    "localize",
+    "_num",
+    "_supplier",
+    "pick_suppliers",
+    "search_trace",
+    "search_one",
+    "_prompt_text",
+    "vl_same_product",
+    "identity_gate",
+    "search_text",
+    "vl_describe",
+    "search_with_fallback",
+    "search_vl",
+    "_run_tasks",
+    "run",
+    "main"
+   ]
+  }
+ ],
+ "content_agent.py": [
+  {
+   "path": "review_server.py",
+   "batchIndex": 4,
+   "symbols": [
+    "_run_batch",
+    "load",
+    "topbar",
+    "page",
+    "mini",
+    "board",
+    "_spec",
+    "_slots",
+    "_compose_measurements",
+    "_overlay_text_problems",
+    "gen_slot7",
+    "gen_slot9",
+    "regen_slot",
+    "review",
+    "trace",
+    "products",
+    "_spec_ids",
+    "_editor_attrs",
+    "_package_defaults",
+    "_commission_options",
+    "_tag_attribute",
+    "_rich_attribute",
+    "_rich_images",
+    "editor_data",
+    "attr_values",
+    "copy_suggestion",
+    "shipping",
+    "api_price",
+    "api_edit",
+    "run_detail",
+    "Handler"
+   ]
+  },
+  {
+   "path": "tests/test_review_copy_http.py",
+   "batchIndex": 1,
+   "symbols": [
+    "test_copy_provider_error_is_actionable_without_leaking"
+   ]
+  },
+  {
+   "path": "tests/test_review_rich_content.py",
+   "batchIndex": 1,
+   "symbols": [
+    "test_invalid_rich_content_never_persists",
+    "test_rich_generation_edit_save_clear_and_queue",
+    "test_rich_prerequisite_failure_makes_no_model_call"
+   ]
+  }
+ ],
+ "image_worker.py": [
+  {
+   "path": "imaging_queue.py",
+   "batchIndex": 3,
+   "symbols": [
+    "PermanentError",
+    "_advance",
+    "_leaf_ids",
+    "imagine_product",
+    "_work",
+    "run_queue",
+    "_save_progress",
+    "_pint",
+    "progress",
+    "batch_progress"
+   ]
+  },
+  {
+   "path": "review_server.py",
+   "batchIndex": 4,
+   "symbols": [
+    "_run_batch",
+    "load",
+    "topbar",
+    "page",
+    "mini",
+    "board",
+    "_spec",
+    "_slots",
+    "_compose_measurements",
+    "_overlay_text_problems",
+    "gen_slot7",
+    "gen_slot9",
+    "regen_slot",
+    "review",
+    "trace",
+    "products",
+    "_spec_ids",
+    "_editor_attrs",
+    "_package_defaults",
+    "_commission_options",
+    "_tag_attribute",
+    "_rich_attribute",
+    "_rich_images",
+    "editor_data",
+    "attr_values",
+    "copy_suggestion",
+    "shipping",
+    "api_price",
+    "api_edit",
+    "run_detail",
+    "Handler"
+   ]
+  }
+ ],
+ "tests/test_imaging_progress.py": [
+  {
+   "path": "imaging_queue.py",
+   "batchIndex": 3,
+   "symbols": [
+    "PermanentError",
+    "_advance",
+    "_leaf_ids",
+    "imagine_product",
+    "_work",
+    "run_queue",
+    "_save_progress",
+    "_pint",
+    "progress",
+    "batch_progress"
+   ]
+  }
+ ]
+}

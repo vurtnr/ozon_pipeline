@@ -1,0 +1,206 @@
+{
+  "nodes": [
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "summary": "仓库级协作约定：所有回答必须使用中文，约束 agent 与维护者的沟通语言。",
+      "tags": [
+        "文档",
+        "协作规范",
+        "agent"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:GLOSSARY.md",
+      "type": "document",
+      "name": "GLOSSARY.md",
+      "filePath": "GLOSSARY.md",
+      "summary": "领域术语表：统一选品条件、候选、选源、图搜轨迹、闸门、待审、打回、姿态锁等术语，避免实现层黑话泄漏到运营界面。",
+      "tags": [
+        "文档",
+        "术语表",
+        "领域语言",
+        "产品语言"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:PRODUCT.md",
+      "type": "document",
+      "name": "PRODUCT.md",
+      "filePath": "PRODUCT.md",
+      "summary": "产品定义：面向普通 Ozon 运营人员，默认入口只要求期望售价/重量上限/候选数量，明确自动化与人工确认边界。",
+      "tags": [
+        "文档",
+        "产品定义",
+        "用户旅程",
+        "约束"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "项目标题占位 README，仅一行项目名 ozon_pipeline。",
+      "tags": [
+        "文档",
+        "入口",
+        "占位"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:ROADMAP.md",
+      "type": "document",
+      "name": "ROADMAP.md",
+      "filePath": "ROADMAP.md",
+      "summary": "V0→V1→V2 路线图：当前迭代目标、必须关闭的三个红色缺口、明确不做项与节奏。",
+      "tags": [
+        "文档",
+        "路线图",
+        "迭代计划"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:pipeline.html",
+      "type": "file",
+      "name": "pipeline.html",
+      "filePath": "pipeline.html",
+      "summary": "全流程说明文档（单页 HTML）：总览、环节详解、AI 生图规则、三条数据纪律、成本预算、红线与架构决策。",
+      "tags": [
+        "文档",
+        "流程说明",
+        "html",
+        "架构决策"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "document:seeds.txt",
+      "type": "document",
+      "name": "seeds.txt",
+      "filePath": "seeds.txt",
+      "summary": "俄语种子词清单（5 个常见跟卖类目），供选品 PoC 拉取相关词。",
+      "tags": [
+        "数据",
+        "种子词",
+        "俄语",
+        "选品"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:ui-sketch.html",
+      "type": "file",
+      "name": "ui-sketch.html",
+      "filePath": "ui-sketch.html",
+      "summary": "审核台与流水线视图的线框设计稿：四 tab、单品 trace、每次点击=一条 eval 标签。",
+      "tags": [
+        "设计稿",
+        "ui",
+        "html",
+        "审核台"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:pipeline.html",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:image_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:text_overlay.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ui-sketch.html",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GLOSSARY.md",
+      "target": "file:selection_runner.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GLOSSARY.md",
+      "target": "file:source_selection.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:selection_input.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:run_view.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:ROADMAP.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:PRODUCT.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:seeds.txt",
+      "target": "file:sourcing_agent.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

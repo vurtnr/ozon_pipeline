@@ -1,0 +1,3 @@
+{"state": "running", "message": "正在准备选品", "updated_at": "2026-11-28T11:25:17"}
+{"state": "running", "message": "正在分析商品", "updated_at": "2026-11-28T11:25:17"}
+{"state": "awaiting_selection", "message": "热销榜单已生成，请挑选需要找货的商品", "updated_at": "2026-11-28T11:25:20"}

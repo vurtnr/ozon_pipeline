@@ -1,0 +1,7 @@
+# 卡6 收束双场景（9card-v1 calm）｜双场景拼接+底部促销信息区留白（价格未知不填）
+# 允许拼版（本卡专属）；占位符：{{SCENE_A}}/{{SCENE_B}}=两个英文使用场景
+The product in reference image 1 must stay pixel-identical in both panels: same shape, color, proportions, materials and finish — the same single product, same colorway, never duplicated into different variants. Remove any text, labels, stickers or logos from its surface.
+A two-panel collage: the top panel (about 55% of the frame) shows the product in a photorealistic {{SCENE_A}}; the middle panel (about 25%) shows the same product in a photorealistic {{SCENE_B}}; panels separated by a thin clean white gutter. Soft natural commercial lighting, consistent color grade across both panels, product fully visible in each; calm believable contexts, no forced drama.
+Composition rules (they will be checked):
+- The bottom 20% of the frame is a completely empty, calm, evenly-toned area reserved for later typesetting: no objects, no shadows, no patterns.
+Absolutely no text, letters, numbers, prices, icons or logos anywhere in the image.

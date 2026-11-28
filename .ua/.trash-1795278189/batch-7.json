@@ -1,0 +1,201 @@
+{
+  "nodes": [
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "summary": "单行 agent 行为约定文件，要求所有回答必须使用中文，作为 AI 协作时的语言约束说明。",
+      "tags": ["documentation", "agent-instructions", "conventions"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:GLOSSARY.md",
+      "type": "document",
+      "name": "GLOSSARY.md",
+      "filePath": "GLOSSARY.md",
+      "summary": "项目领域术语表，定义选品条件、选品任务、候选（Candidate）、选源（source selection）、同款可采购最低价、备用货源、目标款、最低价未决等核心业务概念，并为每个术语列出应避免的误用表述，统一全项目的业务语言。",
+      "tags": ["documentation", "glossary", "domain-terms", "sourcing"],
+      "complexity": "moderate",
+      "languageNotes": "采用「术语定义 + _Avoid_ 反例」的条目结构，明确区分展示报价与可采购成交价等易混淆概念。"
+    },
+    {
+      "id": "document:PRODUCT.md",
+      "type": "document",
+      "name": "PRODUCT.md",
+      "filePath": "PRODUCT.md",
+      "summary": "产品定位文档，按 Platform / Users / Product Purpose / Positioning / Operating Context / Capabilities and Constraints / Brand Commitments / Product Principles 十个小节说明面向中国卖家（Ozon Global realFBS 跨境店）的产品定位、能力边界与品牌承诺。",
+      "tags": ["documentation", "product", "positioning", "principles"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "项目 README，仅含 ozon_pipeline 标题占位，标记项目名称；项目实际说明分散在 GLOSSARY、PRODUCT、ROADMAP 与 pipeline.html 中。",
+      "tags": ["documentation", "entry-point", "overview"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:ROADMAP.md",
+      "type": "document",
+      "name": "ROADMAP.md",
+      "filePath": "ROADMAP.md",
+      "summary": "产品框架迭代路线图：盘点 V0 现状，规划 V1（流程跑通，含任务分解、三个必须关闭的红色缺口、明确不做项与节奏）、V2（无人值守）、V3（自优化与规模化），并附跨版本风险登记与本周行动清单。",
+      "tags": ["documentation", "roadmap", "planning", "iteration"],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:pipeline.html",
+      "type": "file",
+      "name": "pipeline.html",
+      "filePath": "pipeline.html",
+      "summary": "独立的静态 HTML 流程规范页（深色主题，v1.0），可视化呈现选品到上架的十层自动化流程：类目剪枝、热销类目四维评分、关键词漏斗、商品体检、单位经济闸门、1688 图搜找货、AI 主图套图、Ozon 上架、AI 视频与数据反哺，并逐环节给出接口、阈值、成本与已实测/待验证/人工/红线标注。",
+      "tags": ["documentation", "pipeline-flow", "html", "process-spec", "visualization"],
+      "complexity": "complex",
+      "languageNotes": "纯静态 HTML+CSS 单页（无 JavaScript），用内联样式实现流程图卡片、状态 tag（✅已实测/⚠️待验证/👤人工/⛔红线）与阈值表格。"
+    },
+    {
+      "id": "document:seeds.txt",
+      "type": "document",
+      "name": "seeds.txt",
+      "filePath": "seeds.txt",
+      "summary": "Ozon 选品 PoC 的俄语种子词列表，首批 5 个常见跟卖类目关键词（厨房收纳架、水龙头喷头、洗手液按压瓶、小夜灯、车载手机支架），每行一个，供脚本拉取相关词并统一过滤。",
+      "tags": ["data-input", "seed-keywords", "sourcing", "russian"],
+      "complexity": "simple",
+      "languageNotes": "关键词为俄语（西里尔字母），首两行为中文 # 注释说明用途与格式。"
+    },
+    {
+      "id": "file:ui-sketch.html",
+      "type": "file",
+      "name": "ui-sketch.html",
+      "filePath": "ui-sketch.html",
+      "summary": "操作界面设计草图 v1（静态 HTML 线框），描绘人工审核台（图片槽位、通过/重做/放弃按钮、驳回原因）、自动/人工状态机条与七列流水线看板，用紫色高亮突出人工确认点，是审核台 Web 界面的交互设计蓝本。",
+      "tags": ["ui-sketch", "wireframe", "html", "human-review", "design"],
+      "complexity": "complex",
+      "languageNotes": "纯静态 HTML+CSS 线框（无 JavaScript），通过 .human 紫色描边等视觉语言区分人工环节与自动环节。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:README.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GLOSSARY.md",
+      "target": "file:source_selection.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GLOSSARY.md",
+      "target": "file:selection_runner.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:ROADMAP.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:ROADMAP.md",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:seeds.txt",
+      "target": "file:pipeline.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:category_tree.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:data/categories-leaf.json",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:pricing.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:source_research.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:image_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:listing_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:ozon_client.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ui-sketch.html",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ui-sketch.html",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

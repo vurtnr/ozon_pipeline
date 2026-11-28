@@ -1,0 +1,87 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "config.py",
+      "language": "python",
+      "sizeLines": 27,
+      "fileCategory": "code"
+    },
+    {
+      "path": "content_agent.py",
+      "language": "python",
+      "sizeLines": 324,
+      "fileCategory": "code"
+    },
+    {
+      "path": "dimensions.py",
+      "language": "python",
+      "sizeLines": 64,
+      "fileCategory": "code"
+    },
+    {
+      "path": "image_worker.py",
+      "language": "python",
+      "sizeLines": 373,
+      "fileCategory": "code"
+    },
+    {
+      "path": "ozon_client.py",
+      "language": "python",
+      "sizeLines": 88,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ozon_client.py",
+      "language": "python",
+      "sizeLines": 34,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_content.py",
+      "language": "python",
+      "sizeLines": 155,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_image.py",
+      "language": "python",
+      "sizeLines": 224,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_qwen_v2.py",
+      "language": "python",
+      "sizeLines": 247,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "config.py": [],
+    "content_agent.py": [
+      "config.py"
+    ],
+    "dimensions.py": [
+      "config.py"
+    ],
+    "image_worker.py": [
+      "config.py"
+    ],
+    "ozon_client.py": [
+      "config.py"
+    ],
+    "tests/test_ozon_client.py": [
+      "ozon_client.py"
+    ],
+    "tests/test_packy_content.py": [
+      "content_agent.py"
+    ],
+    "tests/test_packy_image.py": [
+      "image_worker.py"
+    ],
+    "tests/test_qwen_v2.py": [
+      "content_agent.py",
+      "image_worker.py"
+    ]
+  }
+}

@@ -1,0 +1,5 @@
+# 卡5 细节三联（9card-v1 calm）｜三联特写+高亮圆圈/箭头（图形标注,无文字）
+# 允许拼版（本卡专属，其余卡禁拼贴）；占位符：{{DETAILS_EN}}=3个英文细节描述,逗号分隔
+The product in reference image 1 must stay pixel-identical in every panel: same shape, color, proportions, materials and finish. Do not redraw, restyle or reinterpret it; remove any text, labels, stickers or logos from its surface.
+A vertical triptych collage of exactly three stacked macro panels separated by thin clean white gutters, each panel a close-up of one detail: {{DETAILS_EN}}. In each panel draw one clean highlight circle or arrow annotation pointing at the featured detail — graphic annotation shapes only, single restrained accent color. Crisp commercial macro photography, soft consistent lighting and color grade across all three panels.
+Absolutely no text, letters, numbers, icons or logos anywhere in the image — circles and arrows are the only allowed annotations.

@@ -1,0 +1,220 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 6,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 6,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 6
+    }
+  },
+  "results": [
+    {
+      "path": "tests/fixtures/1688_offer_detail.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 15,
+      "nonEmptyLines": 10,
+      "sections": [
+        {
+          "heading": "测试商品详情",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "SKU 信息",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "包装信息",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "商品件重尺",
+          "level": 3,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_login.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 3,
+      "nonEmptyLines": 2,
+      "sections": [
+        {
+          "heading": "1688 登录",
+          "level": 1,
+          "line": 1
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 1
+      }
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_missing.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 14,
+      "nonEmptyLines": 9,
+      "sections": [
+        {
+          "heading": "缺字段商品",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "SKU 信息",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "包装信息",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "商品件重尺",
+          "level": 3,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_mixed.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 15,
+      "nonEmptyLines": 10,
+      "sections": [
+        {
+          "heading": "混卖商品详情",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "SKU 信息",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "包装信息",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "商品件重尺",
+          "level": 3,
+          "line": 12
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 20,
+      "nonEmptyLines": 13,
+      "sections": [
+        {
+          "heading": "多表商品详情",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "SKU 信息",
+          "level": 2,
+          "line": 3
+        },
+        {
+          "heading": "其他规格",
+          "level": 3,
+          "line": 9
+        },
+        {
+          "heading": "包装信息",
+          "level": 2,
+          "line": 15
+        },
+        {
+          "heading": "商品件重尺",
+          "level": 3,
+          "line": 17
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 10,
+      "nonEmptyLines": 6,
+      "sections": [
+        {
+          "heading": "商品详情",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "包装信息",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "商品件重尺",
+          "level": 3,
+          "line": 7
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 3
+      }
+    }
+  ]
+}

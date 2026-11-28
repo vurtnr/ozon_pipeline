@@ -1,0 +1,15 @@
+{
+  "fixedSectionOk": true,
+  "nodesRecovered": 0,
+  "edgesRestored": 3,
+  "crossBatchEdgesAdded": 0,
+  "typesRemapped": 0,
+  "complexityRemapped": 0,
+  "notes": [
+    "合并脚本已修正全部机械问题；未出现未知节点类型或未知 complexity。",
+    "MISSING-SYMBOL 修复：batch-3 补齐 3 个跨模块被调用的短函数节点（content_agent.banned_in、ozon_client._post、ozon_client.parse_category_ids），并补 contains 边，恢复 3 条 calls 边。",
+    "5 条 documents 边指向 docs/research/**（本次分析范围外、有意排除的调研笔记），保持丢弃。",
+    "imports 边与 scan importMap 完全一致（80/80）；99 个文件全部有节点；无悬空边；孤儿节点已通过 related 边消除。",
+    "测试覆盖：tested_by 40 条，24 个生产节点带 tested 标签。"
+  ]
+}

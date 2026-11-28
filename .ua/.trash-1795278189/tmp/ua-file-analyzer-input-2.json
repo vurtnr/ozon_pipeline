@@ -1,0 +1,432 @@
+{
+ "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+ "batchFiles": [
+  {
+   "path": "offer_detail.py",
+   "language": "python",
+   "sizeLines": 252,
+   "fileCategory": "code"
+  },
+  {
+   "path": "selection_input.py",
+   "language": "python",
+   "sizeLines": 129,
+   "fileCategory": "code"
+  },
+  {
+   "path": "selection_runner.py",
+   "language": "python",
+   "sizeLines": 251,
+   "fileCategory": "code"
+  },
+  {
+   "path": "source_selection.py",
+   "language": "python",
+   "sizeLines": 107,
+   "fileCategory": "code"
+  },
+  {
+   "path": "sourcing_agent.py",
+   "language": "python",
+   "sizeLines": 472,
+   "fileCategory": "code"
+  },
+  {
+   "path": "sync_to_db.py",
+   "language": "python",
+   "sizeLines": 282,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_candidate_trace.py",
+   "language": "python",
+   "sizeLines": 99,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_identity_gate.py",
+   "language": "python",
+   "sizeLines": 238,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_image_search_query.py",
+   "language": "python",
+   "sizeLines": 39,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_offer_detail.py",
+   "language": "python",
+   "sizeLines": 225,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_selection_input.py",
+   "language": "python",
+   "sizeLines": 112,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_selection_runner.py",
+   "language": "python",
+   "sizeLines": 331,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_source_selection.py",
+   "language": "python",
+   "sizeLines": 294,
+   "fileCategory": "code"
+  },
+  {
+   "path": "tests/test_sourcing_run.py",
+   "language": "python",
+   "sizeLines": 517,
+   "fileCategory": "code"
+  }
+ ],
+ "batchImportData": {
+  "offer_detail.py": [],
+  "selection_input.py": [],
+  "selection_runner.py": [
+   "seerfar_client.py",
+   "select_from_pool.py",
+   "selection_input.py",
+   "sourcing_agent.py",
+   "sync_to_db.py"
+  ],
+  "source_selection.py": [
+   "offer_detail.py"
+  ],
+  "sourcing_agent.py": [
+   "config.py"
+  ],
+  "sync_to_db.py": [
+   "pipeline.py",
+   "source_selection.py"
+  ],
+  "tests/test_candidate_trace.py": [
+   "pipeline.py",
+   "select_from_pool.py",
+   "sourcing_agent.py"
+  ],
+  "tests/test_identity_gate.py": [
+   "sourcing_agent.py"
+  ],
+  "tests/test_image_search_query.py": [
+   "sourcing_agent.py"
+  ],
+  "tests/test_offer_detail.py": [
+   "offer_detail.py"
+  ],
+  "tests/test_selection_input.py": [
+   "selection_input.py"
+  ],
+  "tests/test_selection_runner.py": [
+   "selection_runner.py"
+  ],
+  "tests/test_source_selection.py": [
+   "source_selection.py"
+  ],
+  "tests/test_sourcing_run.py": [
+   "pipeline.py",
+   "source_selection.py",
+   "sourcing_agent.py",
+   "sync_to_db.py"
+  ]
+ },
+ "neighborMap": {
+  "selection_input.py": [
+   {
+    "path": "review_server.py",
+    "batchIndex": 4,
+    "symbols": [
+     "_run_batch",
+     "load",
+     "topbar",
+     "page",
+     "mini",
+     "board",
+     "_spec",
+     "_slots",
+     "_compose_measurements",
+     "_overlay_text_problems",
+     "gen_slot7",
+     "gen_slot9",
+     "regen_slot",
+     "review",
+     "trace",
+     "products",
+     "_spec_ids",
+     "_editor_attrs",
+     "_package_defaults",
+     "_commission_options",
+     "_tag_attribute",
+     "_rich_attribute",
+     "_rich_images",
+     "editor_data",
+     "attr_values",
+     "copy_suggestion",
+     "shipping",
+     "api_price",
+     "api_edit",
+     "run_detail",
+     "Handler"
+    ]
+   }
+  ],
+  "selection_runner.py": [
+   {
+    "path": "seerfar_client.py",
+    "batchIndex": 3,
+    "symbols": [
+     "CreditFuseError",
+     "spent_today",
+     "_run_calls",
+     "_log",
+     "_hash",
+     "_cache_get",
+     "_cache_put",
+     "_request",
+     "_pace",
+     "_request_with_429_backoff",
+     "_post_with_retry",
+     "call",
+     "quota",
+     "product_report"
+    ]
+   },
+   {
+    "path": "select_from_pool.py",
+    "batchIndex": 3,
+    "symbols": [
+     "build_body",
+     "batches",
+     "to_candidate",
+     "_check_with_filters",
+     "evaluate_records",
+     "filter_records",
+     "_existing_ozon_ids",
+     "run",
+     "approve"
+    ]
+   },
+   {
+    "path": "review_server.py",
+    "batchIndex": 4,
+    "symbols": [
+     "_run_batch",
+     "load",
+     "topbar",
+     "page",
+     "mini",
+     "board",
+     "_spec",
+     "_slots",
+     "_compose_measurements",
+     "_overlay_text_problems",
+     "gen_slot7",
+     "gen_slot9",
+     "regen_slot",
+     "review",
+     "trace",
+     "products",
+     "_spec_ids",
+     "_editor_attrs",
+     "_package_defaults",
+     "_commission_options",
+     "_tag_attribute",
+     "_rich_attribute",
+     "_rich_images",
+     "editor_data",
+     "attr_values",
+     "copy_suggestion",
+     "shipping",
+     "api_price",
+     "api_edit",
+     "run_detail",
+     "Handler"
+    ]
+   },
+   {
+    "path": "source_research.py",
+    "batchIndex": 3,
+    "symbols": [
+     "SourceSearchConflict",
+     "_atomic_write",
+     "_row",
+     "_running",
+     "status",
+     "start",
+     "_fail",
+     "_search"
+    ]
+   },
+   {
+    "path": "tests/test_selection_observability.py",
+    "batchIndex": 4,
+    "symbols": [
+     "_handler",
+     "test_status_timeline_history_and_sourcing_errors_are_safe",
+     "test_legacy_run_without_log_falls_back_to_public_status",
+     "test_history_and_log_routes_link_existing_results",
+     "test_review_navigation_links_back_to_selection_history"
+    ]
+   }
+  ],
+  "source_selection.py": [
+   {
+    "path": "review_server.py",
+    "batchIndex": 4,
+    "symbols": [
+     "_run_batch",
+     "load",
+     "topbar",
+     "page",
+     "mini",
+     "board",
+     "_spec",
+     "_slots",
+     "_compose_measurements",
+     "_overlay_text_problems",
+     "gen_slot7",
+     "gen_slot9",
+     "regen_slot",
+     "review",
+     "trace",
+     "products",
+     "_spec_ids",
+     "_editor_attrs",
+     "_package_defaults",
+     "_commission_options",
+     "_tag_attribute",
+     "_rich_attribute",
+     "_rich_images",
+     "editor_data",
+     "attr_values",
+     "copy_suggestion",
+     "shipping",
+     "api_price",
+     "api_edit",
+     "run_detail",
+     "Handler"
+    ]
+   },
+   {
+    "path": "run_view.py",
+    "batchIndex": 4,
+    "symbols": [
+     "_url",
+     "_show",
+     "_rows",
+     "_source",
+     "_specs",
+     "_dimensions",
+     "_offer",
+     "_selection_message",
+     "_selection",
+     "_research",
+     "_sourcing",
+     "_stage",
+     "_score",
+     "_candidate_card",
+     "_run_stage",
+     "render_run"
+    ]
+   }
+  ],
+  "sourcing_agent.py": [
+   {
+    "path": "config.py",
+    "batchIndex": 5,
+    "symbols": [
+     "_load"
+    ]
+   },
+   {
+    "path": "source_research.py",
+    "batchIndex": 3,
+    "symbols": [
+     "SourceSearchConflict",
+     "_atomic_write",
+     "_row",
+     "_running",
+     "status",
+     "start",
+     "_fail",
+     "_search"
+    ]
+   }
+  ],
+  "sync_to_db.py": [
+   {
+    "path": "pipeline.py",
+    "batchIndex": 3,
+    "symbols": [
+     "conn",
+     "_migrate",
+     "now",
+     "cmd_init",
+     "_event",
+     "cmd_add",
+     "cmd_advance",
+     "cmd_kill",
+     "cmd_list",
+     "record_review"
+    ]
+   }
+  ],
+  "tests/test_candidate_trace.py": [
+   {
+    "path": "pipeline.py",
+    "batchIndex": 3,
+    "symbols": [
+     "conn",
+     "_migrate",
+     "now",
+     "cmd_init",
+     "_event",
+     "cmd_add",
+     "cmd_advance",
+     "cmd_kill",
+     "cmd_list",
+     "record_review"
+    ]
+   },
+   {
+    "path": "select_from_pool.py",
+    "batchIndex": 3,
+    "symbols": [
+     "build_body",
+     "batches",
+     "to_candidate",
+     "_check_with_filters",
+     "evaluate_records",
+     "filter_records",
+     "_existing_ozon_ids",
+     "run",
+     "approve"
+    ]
+   }
+  ],
+  "tests/test_sourcing_run.py": [
+   {
+    "path": "pipeline.py",
+    "batchIndex": 3,
+    "symbols": [
+     "conn",
+     "_migrate",
+     "now",
+     "cmd_init",
+     "_event",
+     "cmd_add",
+     "cmd_advance",
+     "cmd_kill",
+     "cmd_list",
+     "record_review"
+    ]
+   }
+  ]
+ }
+}

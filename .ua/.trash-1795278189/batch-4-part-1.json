@@ -1,0 +1,1244 @@
+{
+ "nodes": [
+  {
+   "id": "file:listing_form.py",
+   "type": "file",
+   "name": "listing_form.py",
+   "filePath": "listing_form.py",
+   "summary": "图审工作台内的 Ozon 上架表单渲染模块：render() 生成含俄语标题、简介、主题标签、富内容与包装尺寸/重量等字段的 HTML 表单，类目属性与字典项由前端异步加载。",
+   "tags": [
+    "view",
+    "form",
+    "html-rendering",
+    "listing"
+   ],
+   "complexity": "complex",
+   "languageNotes": "纯视图模块：以 f-string 拼 HTML，类目属性经 data-attrs 以 JSON 内嵌给前端 JS 使用。"
+  },
+  {
+   "id": "file:listing_view.py",
+   "type": "file",
+   "name": "listing_view.py",
+   "filePath": "listing_view.py",
+   "summary": "商品上架工作台展示层：把商品状态与发布记录映射为用户可读的中文状态/提示，渲染商品列表页与单品已保存资料页。",
+   "tags": [
+    "view",
+    "listing",
+    "status-mapping",
+    "html-rendering"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:pricing.py",
+   "type": "file",
+   "name": "pricing.py",
+   "filePath": "pricing.py",
+   "summary": "Ozon 跨境定价计算器（毛子ERP 公式）：物流费按重量计费、售价按 (成本+国内运费+物流费)/(1−各费率) 反推，佣金按售价₽三档迭代收敛，输出划线价与逐项费用明细；费率库存于 data/ 下的 JSON 文件。",
+   "tags": [
+    "pricing",
+    "calculator",
+    "commission-tiers",
+    "logistics",
+    "utility"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "佣金按售价₽三档（≤1500/≤5000/>5000），低档起算、跨档重算至收敛；本店币种为 CNY。"
+  },
+  {
+   "id": "file:review_server.py",
+   "type": "file",
+   "name": "review_server.py",
+   "filePath": "review_server.py",
+   "summary": "本地人工审核服务器（Ozon 运营助手总入口）：以 stdlib http.server 零依赖实现 Web UI，以 pipeline.db 为唯一事实源，提供选品表单、流水线看板、图审工作台、商品列表与上架队列等页面及配套 JSON API；内置尺寸图/套装卡人工确认、单图重生与图片灯箱。",
+   "tags": [
+    "entry-point",
+    "http-server",
+    "web-ui",
+    "review-workflow",
+    "api-handler"
+   ],
+   "complexity": "complex",
+   "languageNotes": "仅用 Python 标准库（ThreadingHTTPServer + 正则路由）实现多线程 Web 服务；HTML/CSS/JS 以 f-string 内嵌，依赖 17 个本地模块完成业务分发。"
+  },
+  {
+   "id": "function:listing_form.py:render",
+   "type": "function",
+   "name": "render",
+   "filePath": "listing_form.py",
+   "lineRange": [
+    6,
+    98
+   ],
+   "summary": "生成整个上架表单 HTML（POST /edit）：标题/简介/标签/富内容编辑区、包装尺寸与重量必填项、含包装与定价字段，并附 AI 文案生成工具按钮；编辑过的值优先于 spec 与 package 默认值。",
+   "tags": [
+    "form",
+    "html-rendering",
+    "listing"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:listing_view.py:status",
+   "type": "function",
+   "name": "status",
+   "filePath": "listing_view.py",
+   "lineRange": [
+    16,
+    36
+   ],
+   "summary": "把商品记录与 metrics 中的 listing 阶段归类为 failed/approved/processing/listed 等展示桶，并给出对应中文标签与用户提示文案。",
+   "tags": [
+    "status-mapping",
+    "listing",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:listing_view.py:render_products",
+   "type": "function",
+   "name": "render_products",
+   "filePath": "listing_view.py",
+   "lineRange": [
+    39,
+    119
+   ],
+   "summary": "渲染商品列表页：按关键词（ID/标题/查询词/平台 ID）与状态桶全量过滤，为每件商品生成中文状态标签与批量上架操作入口。",
+   "tags": [
+    "listing",
+    "html-rendering",
+    "filter"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:listing_view.py:render_saved",
+   "type": "function",
+   "name": "render_saved",
+   "filePath": "listing_view.py",
+   "lineRange": [
+    122,
+    197
+   ],
+   "summary": "渲染单品已保存资料页：展示类目属性定义、已保存的编辑值、8-slot 图片与发布记录状态（发布任务回执）。",
+   "tags": [
+    "listing",
+    "html-rendering",
+    "detail-view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:pricing.py:logistics_class",
+   "type": "function",
+   "name": "logistics_class",
+   "filePath": "pricing.py",
+   "lineRange": [
+    26,
+    31
+   ],
+   "summary": "按采购价（CNY 货值）划分物流尺寸档：≤135 为 extra_small、≤400 为 small、其余为 premium_small。",
+   "tags": [
+    "pricing",
+    "logistics",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pricing.py:commission_tiers",
+   "type": "function",
+   "name": "commission_tiers",
+   "filePath": "pricing.py",
+   "lineRange": [
+    38,
+    43
+   ],
+   "summary": "从佣金库按类目 ID 返回 {1:低档,2:中档,3:高档} 佣金率；未命中抛 KeyError，提示需在界面人工选类目。",
+   "tags": [
+    "pricing",
+    "commission-tiers",
+    "data-files"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pricing.py:shipping_options",
+   "type": "function",
+   "name": "shipping_options",
+   "filePath": "pricing.py",
+   "lineRange": [
+    46,
+    52
+   ],
+   "summary": "按尺寸档与包裹重量计算本地费率库中所有物流方案的运费，按运费升序返回。",
+   "tags": [
+    "logistics",
+    "pricing",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pricing.py:calc",
+   "type": "function",
+   "name": "calc",
+   "filePath": "pricing.py",
+   "lineRange": [
+    59,
+    114
+   ],
+   "summary": "核心定价计算：低佣金档起算，售价₽跨档则用新档重算至收敛（人工指定档时跳过迭代），校验费率合计后输出 ¥/₽ 售价、划线价与佣金/物流/利润等逐项明细。",
+   "tags": [
+    "pricing",
+    "iteration",
+    "calculator"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:_run_batch",
+   "type": "function",
+   "name": "_run_batch",
+   "filePath": "review_server.py",
+   "lineRange": [
+    258,
+    269
+   ],
+   "summary": "批量生图线程体：对选中商品逐个调用 imaging_queue.imagine_product 入队并收集每件的错误信息。",
+   "tags": [
+    "imaging",
+    "batch",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:topbar",
+   "type": "function",
+   "name": "topbar",
+   "filePath": "review_server.py",
+   "lineRange": [
+    276,
+    295
+   ],
+   "summary": "查询 pipeline.db 生成顶栏保险丝指标：今日上架数、待审图数、审图决策统计等。",
+   "tags": [
+    "dashboard",
+    "metrics",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:page",
+   "type": "function",
+   "name": "page",
+   "filePath": "review_server.py",
+   "lineRange": [
+    298,
+    438
+   ],
+   "summary": "页面骨架：拼装顶栏、四 tab 导航、页面主体与全局 CSS/JS，包含灯箱、尺寸图/套装卡/单图重生弹层及决策流程脚本。",
+   "tags": [
+    "html-rendering",
+    "layout",
+    "web-ui"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:mini",
+   "type": "function",
+   "name": "mini",
+   "filePath": "review_server.py",
+   "lineRange": [
+    441,
+    452
+   ],
+   "summary": "渲染看板列内的商品小卡片，附货源与审图阶段的摘要文字。",
+   "tags": [
+    "dashboard",
+    "html-rendering",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:board",
+   "type": "function",
+   "name": "board",
+   "filePath": "review_server.py",
+   "lineRange": [
+    455,
+    477
+   ],
+   "summary": "流水线看板页：把全部商品按状态分列展示（选品→审图全过程，只读）。",
+   "tags": [
+    "dashboard",
+    "pipeline",
+    "html-rendering"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:_spec",
+   "type": "function",
+   "name": "_spec",
+   "filePath": "review_server.py",
+   "lineRange": [
+    480,
+    490
+   ],
+   "summary": "读取商品 spec JSON 文件并容错返回 dict（缺失或损坏时返回空对象）。",
+   "tags": [
+    "serialization",
+    "utility",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:_slots",
+   "type": "function",
+   "name": "_slots",
+   "filePath": "review_server.py",
+   "lineRange": [
+    493,
+    546
+   ],
+   "summary": "生成图审详情的 8/9-slot 图片网格 HTML：含 slot 徽标、缺失占位、放大入口与单图重生按钮。",
+   "tags": [
+    "html-rendering",
+    "imaging",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:_compose_measurements",
+   "type": "function",
+   "name": "_compose_measurements",
+   "filePath": "review_server.py",
+   "lineRange": [
+    549,
+    560
+   ],
+   "summary": "从 spec、人工输入与货源数据拼装包装尺寸/重量的展示值。",
+   "tags": [
+    "utility",
+    "measurements",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:_overlay_text_problems",
+   "type": "function",
+   "name": "_overlay_text_problems",
+   "filePath": "review_server.py",
+   "lineRange": [
+    563,
+    572
+   ],
+   "summary": "检查生成图上文字叠层的已知问题并生成提示标记。",
+   "tags": [
+    "validation",
+    "imaging",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:gen_slot7",
+   "type": "function",
+   "name": "gen_slot7",
+   "filePath": "review_server.py",
+   "lineRange": [
+    575,
+    632
+   ],
+   "summary": "处理 POST /slot7：校验人工输入的真实包装尺寸（长宽高/容量），写入 spec 后触发尺寸图（slot7）生成。",
+   "tags": [
+    "route-handler",
+    "imaging",
+    "human-in-loop"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:gen_slot9",
+   "type": "function",
+   "name": "gen_slot9",
+   "filePath": "review_server.py",
+   "lineRange": [
+    635,
+    681
+   ],
+   "summary": "处理 POST /kit9：校验人工确认的套装物品清单（俄语、逐行），写入 spec 后生成套装组合卡（slot9）。",
+   "tags": [
+    "route-handler",
+    "imaging",
+    "human-in-loop"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:regen_slot",
+   "type": "function",
+   "name": "regen_slot",
+   "filePath": "review_server.py",
+   "lineRange": [
+    684,
+    743
+   ],
+   "summary": "处理 POST /api/slot-regen：单图重生——校验商品状态与 slot 编号、防路径穿越，附加提示词持久化进 spec 后调用 image_worker 只重生该图。",
+   "tags": [
+    "route-handler",
+    "imaging",
+    "validation"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:review",
+   "type": "function",
+   "name": "review",
+   "filePath": "review_server.py",
+   "lineRange": [
+    746,
+    880
+   ],
+   "summary": "图审工作台主页面：左侧待审队列 + 右侧详情（slot 网格、决策 kv、佣金选项与上架表单、通过/打回/毙品三动作及死因弹层）。",
+   "tags": [
+    "review-workflow",
+    "html-rendering",
+    "web-ui"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:trace",
+   "type": "function",
+   "name": "trace",
+   "filePath": "review_server.py",
+   "lineRange": [
+    883,
+    910
+   ],
+   "summary": "单品 trace 页：events 时间线、reviews 历史、已保存资料页与发布任务回执状态。",
+   "tags": [
+    "observability",
+    "html-rendering",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:products",
+   "type": "function",
+   "name": "products",
+   "filePath": "review_server.py",
+   "lineRange": [
+    913,
+    917
+   ],
+   "summary": "商品查询页处理器：按关键词与状态渲染商品列表并附可发布集合。",
+   "tags": [
+    "route-handler",
+    "listing",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:_package_defaults",
+   "type": "function",
+   "name": "_package_defaults",
+   "filePath": "review_server.py",
+   "lineRange": [
+    938,
+    964
+   ],
+   "summary": "从选品货源记录推导包装重量/尺寸默认值（1688→seerfar→人工优先级），供上架表单自动填入。",
+   "tags": [
+    "packaging",
+    "defaults",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:_commission_options",
+   "type": "function",
+   "name": "_commission_options",
+   "filePath": "review_server.py",
+   "lineRange": [
+    966,
+    977
+   ],
+   "summary": "按类目读取真实佣金三档费率，生成上架表单的佣金档下拉选项（含自动档）。",
+   "tags": [
+    "pricing",
+    "form",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:editor_data",
+   "type": "function",
+   "name": "editor_data",
+   "filePath": "review_server.py",
+   "lineRange": [
+    996,
+    1015
+   ],
+   "summary": "/api/editor-data：返回编辑器所需 JSON——类目属性定义（固定白名单）、当前编辑值与商品图集。",
+   "tags": [
+    "api-handler",
+    "editor",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:attr_values",
+   "type": "function",
+   "name": "attr_values",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1018,
+    1028
+   ],
+   "summary": "/api/attr-values：类目字典属性值的异步搜索接口（前端下拉联想）。",
+   "tags": [
+    "api-handler",
+    "dictionary",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:copy_suggestion",
+   "type": "function",
+   "name": "copy_suggestion",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1031,
+    1090
+   ],
+   "summary": "/api/copy-suggestion：按 kind（标题/简介/标签/富内容）调用内容代理生成俄语文案建议，校验类目属性白名单后返回预览。",
+   "tags": [
+    "api-handler",
+    "content-generation",
+    "view"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:review_server.py:shipping",
+   "type": "function",
+   "name": "shipping",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1093,
+    1095
+   ],
+   "summary": "/api/shipping：按采购价与包裹重量返回物流尺寸档与可用方案。",
+   "tags": [
+    "api-handler",
+    "logistics",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:review_server.py:api_price",
+   "type": "function",
+   "name": "api_price",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1098,
+    1115
+   ],
+   "summary": "/api/price：调用定价计算器返回 ¥/₽ 售价、划线价与逐项费用建议。",
+   "tags": [
+    "api-handler",
+    "pricing",
+    "view"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:api_edit",
+   "type": "function",
+   "name": "api_edit",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1118,
+    1140
+   ],
+   "summary": "POST /edit 处理器：保存上架编辑；intent=approve 时经校验后把商品转入待上架队列。",
+   "tags": [
+    "route-handler",
+    "listing",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:review_server.py:run_detail",
+   "type": "function",
+   "name": "run_detail",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1143,
+    1148
+   ],
+   "summary": "选品任务详情页处理器：按 run_id 渲染任务结果页。",
+   "tags": [
+    "route-handler",
+    "selection",
+    "view"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:review_server.py:Handler",
+   "type": "class",
+   "name": "Handler",
+   "filePath": "review_server.py",
+   "lineRange": [
+    1151,
+    1629
+   ],
+   "summary": "BaseHTTPRequestHandler 子类：do_GET/do_POST 用正则路由分发全部页面与 JSON API（选品启动/确认、图搜、批量生图、上架队列与批量进度等），_send/_redirect 统一响应，log_message 静默访问日志。",
+   "tags": [
+    "http-server",
+    "routing",
+    "api-handler"
+   ],
+   "complexity": "complex"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:listing_form.py",
+   "target": "function:listing_form.py:render",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:listing_view.py",
+   "target": "function:listing_view.py:status",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:listing_view.py",
+   "target": "function:listing_view.py:render_products",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:listing_view.py",
+   "target": "function:listing_view.py:render_saved",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pricing.py",
+   "target": "function:pricing.py:logistics_class",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pricing.py",
+   "target": "function:pricing.py:commission_tiers",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pricing.py",
+   "target": "function:pricing.py:shipping_options",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pricing.py",
+   "target": "function:pricing.py:calc",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_run_batch",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:topbar",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:page",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:mini",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:board",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_spec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_slots",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_compose_measurements",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_overlay_text_problems",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:gen_slot7",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:gen_slot9",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:regen_slot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:review",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:trace",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:products",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_package_defaults",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:_commission_options",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:editor_data",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:attr_values",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:copy_suggestion",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:shipping",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:api_price",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:api_edit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "function:review_server.py:run_detail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "class:review_server.py:Handler",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:content_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:image_worker.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:listing_edit.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:listing_form.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:listing_view.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:listing_worker.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:ozon_client.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:pricing.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:rich_content.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:run_view.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:selection_input.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:selection_runner.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:selection_view.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:source_research.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:source_selection.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:listing_form.py",
+   "target": "file:tests/test_review_attribute_failure.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pricing.py",
+   "target": "file:tests/test_pricing.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_run_view.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_selection_observability.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_selection_web.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_image_progress_http.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_listing_batch_http.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_listing_edit.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_listing_publish.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_listing_status.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_review_attribute_failure.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_review_copy_http.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_review_pricing.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_review_rich_content.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_source_research.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:review_server.py:review",
+   "target": "function:listing_form.py:render",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:trace",
+   "target": "function:listing_view.py:render_saved",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:products",
+   "target": "function:listing_view.py:render_products",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:_commission_options",
+   "target": "function:pricing.py:commission_tiers",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:shipping",
+   "target": "function:pricing.py:logistics_class",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:api_price",
+   "target": "function:pricing.py:calc",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:_run_batch",
+   "target": "function:imaging_queue.py:imagine_product",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:regen_slot",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:trace",
+   "target": "function:listing_worker.py:publication_status",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:products",
+   "target": "function:listing_worker.py:publishable_ids",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:_package_defaults",
+   "target": "function:selection_runner.py:_run_dir",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:_package_defaults",
+   "target": "function:content_agent.py:parse_dims",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:copy_suggestion",
+   "target": "function:content_agent.py:suggest_listing_copy",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:editor_data",
+   "target": "function:listing_edit.py:category_attributes",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:review_server.py:api_edit",
+   "target": "function:listing_edit.py:save",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:imaging_queue.py:batch_progress",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:selection_runner.py:selection_candidates",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:listing_worker.py:batch_status",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:source_research.py:status",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:source_research.py:start",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:selection_runner.py:start_selection",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:selection_runner.py:confirm_selection",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "class:review_server.py:Handler",
+   "target": "function:selection_runner.py:retry_selection",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

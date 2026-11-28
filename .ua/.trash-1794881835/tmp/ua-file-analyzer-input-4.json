@@ -1,0 +1,92 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "offer_detail.py",
+      "language": "python",
+      "sizeLines": 252,
+      "fileCategory": "code"
+    },
+    {
+      "path": "source_selection.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sourcing_agent.py",
+      "language": "python",
+      "sizeLines": 460,
+      "fileCategory": "code"
+    },
+    {
+      "path": "sync_to_db.py",
+      "language": "python",
+      "sizeLines": 282,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_candidate_trace.py",
+      "language": "python",
+      "sizeLines": 99,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_identity_gate.py",
+      "language": "python",
+      "sizeLines": 238,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_offer_detail.py",
+      "language": "python",
+      "sizeLines": 225,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_source_selection.py",
+      "language": "python",
+      "sizeLines": 294,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_sourcing_run.py",
+      "language": "python",
+      "sizeLines": 487,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "offer_detail.py": [],
+    "source_selection.py": [
+      "offer_detail.py"
+    ],
+    "sourcing_agent.py": [
+      "config.py"
+    ],
+    "sync_to_db.py": [
+      "pipeline.py",
+      "source_selection.py"
+    ],
+    "tests/test_candidate_trace.py": [
+      "pipeline.py",
+      "select_from_pool.py",
+      "sourcing_agent.py"
+    ],
+    "tests/test_identity_gate.py": [
+      "sourcing_agent.py"
+    ],
+    "tests/test_offer_detail.py": [
+      "offer_detail.py"
+    ],
+    "tests/test_source_selection.py": [
+      "source_selection.py"
+    ],
+    "tests/test_sourcing_run.py": [
+      "pipeline.py",
+      "source_selection.py",
+      "sourcing_agent.py",
+      "sync_to_db.py"
+    ]
+  }
+}

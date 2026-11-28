@@ -1,0 +1,1554 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 20,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 20,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 20
+    }
+  },
+  "results": [
+    {
+      "path": "docs/research/ozon-image-set-hot-logic.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 69,
+      "nonEmptyLines": 53,
+      "sections": [
+        {
+          "heading": "Ozon 热卖商品卡套图逻辑 + qwen-image I2I 提示词实践",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. Ozon 官方/平台规则（硬约束）",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "2. 热卖套图的 8 张漏斗结构（核心结论）",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "3. qwen-image I2I 提示词工程（官方+实践）",
+          "level": 2,
+          "line": 41
+        },
+        {
+          "heading": "4. 对本流水线的设计结论 [推断]",
+          "level": 2,
+          "line": 54
+        },
+        {
+          "heading": "5. 2026-11-10 乱码事故补充 [direct: 实测]",
+          "level": 2,
+          "line": 63
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "docs/research/ozon-linkpix-skills-techniques.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 158,
+      "nonEmptyLines": 127,
+      "sections": [
+        {
+          "heading": "Research: autoagc/linkpix-skills — Ozon 相关技术提取（供 ozon-pipeline 反馈）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 任务第 4 项核验：仓库状态",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "1. 仓库清单",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "1.1 身份与活跃度",
+          "level": 3,
+          "line": 21
+        },
+        {
+          "heading": "1.2 结构与依赖模型",
+          "level": 3,
+          "line": 33
+        },
+        {
+          "heading": "1.3 Ozon 相关技能全集（29 个 ozon 命名 + 邻接）",
+          "level": 3,
+          "line": 38
+        },
+        {
+          "heading": "2. 逐技法提取与反馈提案（按预期价值排序）",
+          "level": 2,
+          "line": 49
+        },
+        {
+          "heading": "T1（价值：高）Ozon 爆款选品作战手册：双榜对照 + 趋势验真 + 四档策略决策表",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "T2（价值：高）9 图套图的逐卡职责表 + 反编造验收规范（对我们 9 卡规范的独立外部印证）",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "T3（价值：中高）积分预算纪律：同参数先估价、只认信封实扣、单轮调用上限、尾部成本行",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "T4（价值：中）爆款主图风格复刻：双参考图 + 品牌/文字排除约束",
+          "level": 3,
+          "line": 76
+        },
+        {
+          "heading": "T5（价值：中）无数据时的降级纪律：候选=研究假设、指标口径分离、成本表只留公式",
+          "level": 3,
+          "line": 82
+        },
+        {
+          "heading": "T6（价值：中）竞店截流分析框架：相似规模优先 + 出单矩阵 + 切入时机",
+          "level": 3,
+          "line": 88
+        },
+        {
+          "heading": "T7（价值：中低，但零成本）俄区审美偏好佐证：「沉稳、实用性」",
+          "level": 3,
+          "line": 94
+        },
+        {
+          "heading": "T8（价值：决策项）24 个 Ozon 数据工具 + 1688 图搜工具：潜在 Seerfar 补位/备份",
+          "level": 3,
+          "line": 100
+        },
+        {
+          "heading": "T9（价值：低）类目蓝海闸：大盘基准先行 + 饱和度双指标 + 限量输出",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "3. 冲突与风险（对照我们的用户既定不变量 + Ozon 平台规则；只标记，不盲推）",
+          "level": 2,
+          "line": 112
+        },
+        {
+          "heading": "4. 矛盾记录",
+          "level": 2,
+          "line": 127
+        },
+        {
+          "heading": "5. 缺失证据 / 未验证",
+          "level": 2,
+          "line": 131
+        },
+        {
+          "heading": "6. 来源",
+          "level": 2,
+          "line": 138
+        },
+        {
+          "heading": "7. 下一步（最有用的跟进）",
+          "level": 2,
+          "line": 155
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 21
+      }
+    },
+    {
+      "path": "docs/research/ozon-listing-api.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 67,
+      "nonEmptyLines": 47,
+      "sections": [
+        {
+          "heading": "Ozon Seller API 上架链路 · 一手来源调研",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 商品创建：POST /v3/product/import",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "2. 类目与属性发现",
+          "level": 2,
+          "line": 29
+        },
+        {
+          "heading": "3. 价格与库存（realFBS）",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "4. 配额与限流",
+          "level": 2,
+          "line": 45
+        },
+        {
+          "heading": "5. 上架后状态查询",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "6. 与本项目相关的坑（按踩坑概率排序）",
+          "level": 2,
+          "line": 59
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "docs/research/ozon-next-step-priority.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 78,
+      "nonEmptyLines": 64,
+      "sections": [
+        {
+          "heading": "Research: ozon-pipeline 下一步优先级只读事实核查",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Summary",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "Findings",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "Contradictions",
+          "level": 2,
+          "line": 52
+        },
+        {
+          "heading": "Missing evidence",
+          "level": 2,
+          "line": 56
+        },
+        {
+          "heading": "Sources",
+          "level": 2,
+          "line": 62
+        },
+        {
+          "heading": "Next steps",
+          "level": 2,
+          "line": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "docs/research/ozon-official-image-rules.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 30,
+      "nonEmptyLines": 21,
+      "sections": [
+        {
+          "heading": "Ozon Global 官方图片规则（主图背景核实）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "文件参数",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "主图规则",
+          "level": 2,
+          "line": 13
+        },
+        {
+          "heading": "禁止内容（主图+附图，进入 prompt 禁词契约）",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "对本项目的结论",
+          "level": 2,
+          "line": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/research/ozon-packy-vs-seedream-pilot.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 45,
+      "nonEmptyLines": 35,
+      "sections": [
+        {
+          "heading": "packy vs seedream vs qwen 生图对比（同 spec 同品）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "结论：packy 文字准确度胜出，seedream 重现西里尔字母级错误",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "qwen-image-3.0（第三组，IMAGE_BACKEND=qwen）",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "seedream API 契约（已验证可用）",
+          "level": 2,
+          "line": 32
+        },
+        {
+          "heading": "决策状态",
+          "level": 2,
+          "line": 41
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/research/ozon-postgres-langmem-harness.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 187,
+      "nonEmptyLines": 135,
+      "sections": [
+        {
+          "heading": "Research: ozon-pipeline Agent Harness「SQLite→PostgreSQL + LangMem 记忆管理」架构影响评估",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Summary",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "0. 现状回源核验（源码级证据，本轮直接读取）",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "Findings",
+          "level": 2,
+          "line": 29
+        },
+        {
+          "heading": "1. PydanticAI 当前官方 Harness 架构（最新一手，替代前次报告中\"仅 core + deferred tools\"的认知）",
+          "level": 3,
+          "line": 31
+        },
+        {
+          "heading": "2. PostgreSQL 队列/事件语义（官方原文，直接回答\"能否替代独立 queue/event service\"）",
+          "level": 3,
+          "line": 41
+        },
+        {
+          "heading": "3. pgvector 官方语义与适用边界（能否替代独立向量服务）",
+          "level": 3,
+          "line": 51
+        },
+        {
+          "heading": "4. LangMem 接管什么、不接什么（官方概念指南一手核验 + 维护状态事实）",
+          "level": 3,
+          "line": 60
+        },
+        {
+          "heading": "5. 推荐集成方式：自建 schema（PG）+ LangMem 功能核（延后、pin、可降级）",
+          "level": 3,
+          "line": 78
+        },
+        {
+          "heading": "6. 七张表 + memory_items 在 PG 上的具体落地影响（逐项）",
+          "level": 3,
+          "line": 90
+        },
+        {
+          "heading": "7. 新旧方案收益/成本对比与实施顺序",
+          "level": 3,
+          "line": 109
+        },
+        {
+          "heading": "8. 数据迁移、回滚、测试与分阶段验收",
+          "level": 3,
+          "line": 124
+        },
+        {
+          "heading": "Contradictions",
+          "level": 2,
+          "line": 134
+        },
+        {
+          "heading": "Missing evidence",
+          "level": 2,
+          "line": 141
+        },
+        {
+          "heading": "Sources",
+          "level": 2,
+          "line": 149
+        },
+        {
+          "heading": "Next steps",
+          "level": 2,
+          "line": 176
+        },
+        {
+          "heading": "Acceptance",
+          "level": 2,
+          "line": 184
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 17
+      }
+    },
+    {
+      "path": "docs/research/ozon-pricing-formula.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 64,
+      "nonEmptyLines": 45,
+      "sections": [
+        {
+          "heading": "Ozon 跨境定价公式 · 逆向自毛子ERP定价工具",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 定价公式（已验证到分）",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "2. 佣金按售价分档（实现必须迭代）",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "3. 物流尺寸档（按货值匹配）",
+          "level": 2,
+          "line": 40
+        },
+        {
+          "heading": "4. 与 ROADMAP 任务 4（unit_econ）的关系 [user-decided 2026-11-11]",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "5. 数据来源与维护",
+          "level": 2,
+          "line": 59
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 6
+      }
+    },
+    {
+      "path": "docs/research/ozon-product-import-field-spec.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 136,
+      "nonEmptyLines": 101,
+      "sections": [
+        {
+          "heading": "Ozon 新商品导入：图审时必须核对什么",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "字段清单",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "类目核对：鼓风机，不是全平台模板",
+          "level": 2,
+          "line": 28
+        },
+        {
+          "heading": "图审入队与发布边界",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "在工作台找回入队商品",
+          "level": 3,
+          "line": 55
+        },
+        {
+          "heading": "如何提交到 Ozon",
+          "level": 3,
+          "line": 63
+        },
+        {
+          "heading": "列表批量上架",
+          "level": 3,
+          "line": 73
+        },
+        {
+          "heading": "2026-11-19：3 件成功误报、平台列表仅见 2 件",
+          "level": 3,
+          "line": 84
+        },
+        {
+          "heading": "2026-11-20：批量发布只显示通用 RuntimeError",
+          "level": 3,
+          "line": 91
+        },
+        {
+          "heading": "2026-11-20：生图无进度、图审标签与富内容消失",
+          "level": 3,
+          "line": 100
+        },
+        {
+          "heading": "证据如何复核",
+          "level": 2,
+          "line": 109
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 132,
+      "nonEmptyLines": 97,
+      "sections": [
+        {
+          "heading": "Research: qwen-image-3.0 生图「约束全丢」根因诊断 + seedream 对照评估（pilot 5980454127）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Summary",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "1. 逐 slot 失败分类表（全部 9 张逐一目验 [direct]）",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "2. 「参考图错锁」假设检验（用户关键假设）",
+          "level": 2,
+          "line": 41
+        },
+        {
+          "heading": "3. 根因裁决：「为何没走约束」",
+          "level": 2,
+          "line": 49
+        },
+        {
+          "heading": "3.1 模型 I2I 保真/指令遵循固有局限（权重 ~50%，主因）",
+          "level": 3,
+          "line": 53
+        },
+        {
+          "heading": "3.2 Prompt 约束自相矛盾/稀释（权重 ~40%，重要且可修的诱因）",
+          "level": 3,
+          "line": 59
+        },
+        {
+          "heading": "3.3 架构因素（权重计入 3.1）",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "4. seedream 对照预期差异（供主会话解读测试，勿直接下结论）",
+          "level": 2,
+          "line": 75
+        },
+        {
+          "heading": "5. 最小修复建议排序 [agent-suggested]（全部为建议，本研究未改任何文件）",
+          "level": 2,
+          "line": 95
+        },
+        {
+          "heading": "6. 来源清单",
+          "level": 2,
+          "line": 111
+        },
+        {
+          "heading": "7. 缺失证据与矛盾",
+          "level": 2,
+          "line": 128
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 12
+      }
+    },
+    {
+      "path": "docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 209,
+      "nonEmptyLines": 163,
+      "sections": [
+        {
+          "heading": "Research: qwen 生图后端「尺寸图 + 场景图」提示词与流程重设计（ozon-pipeline）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 失败诊断：两个报障 → 代码缺陷 → pilot 图片证据",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "1.1 代码缺陷（一手源码，行号为近似值，函数名为准）",
+          "level": 3,
+          "line": 12
+        },
+        {
+          "heading": "1.2 pilot 图片证据（本研究用 read 工具直接目验；n=1）",
+          "level": 3,
+          "line": 24
+        },
+        {
+          "heading": "2. linkpix-skills 可借鉴技术清单（一手，repo commit `1f0b0a715c11d2a162c02db9aa68db5ce36cf315`，2026-11-06 main HEAD）",
+          "level": 2,
+          "line": 39
+        },
+        {
+          "heading": "3. 重设计方案",
+          "level": 2,
+          "line": 59
+        },
+        {
+          "heading": "3.a 尺寸图专用模板（direction_type=size）[agent-suggested]",
+          "level": 3,
+          "line": 61
+        },
+        {
+          "heading": "3.b 场景图专用模板（direction_type=scene）[agent-suggested]",
+          "level": 3,
+          "line": 94
+        },
+        {
+          "heading": "3.c 其余方向最小加固 [agent-suggested]",
+          "level": 3,
+          "line": 133
+        },
+        {
+          "heading": "3.d 流程改动最小方案（按改动成本升序；主图不动 [user-decided]）",
+          "level": 3,
+          "line": 139
+        },
+        {
+          "heading": "3.e 俄语字母错误风险缓解（不回退 PIL [user-decided]）[agent-suggested]",
+          "level": 3,
+          "line": 150
+        },
+        {
+          "heading": "4. 官方文档核实（阿里云百炼，一手）",
+          "level": 2,
+          "line": 160
+        },
+        {
+          "heading": "5. 开放问题（需用户拍板）",
+          "level": 2,
+          "line": 172
+        },
+        {
+          "heading": "6. 矛盾记录",
+          "level": 2,
+          "line": 184
+        },
+        {
+          "heading": "7. 缺失证据",
+          "level": 2,
+          "line": 190
+        },
+        {
+          "heading": "8. 来源",
+          "level": 2,
+          "line": 197
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 16
+      }
+    },
+    {
+      "path": "docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 147,
+      "nonEmptyLines": 108,
+      "sections": [
+        {
+          "heading": "Research: qwen3-vl-plus multi-image contract for a per-product image-prompt optimizer",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Summary",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "Findings",
+          "level": 2,
+          "line": 15
+        },
+        {
+          "heading": "1. Multi-image input contract (qwen3-vl-plus)",
+          "level": 3,
+          "line": 17
+        },
+        {
+          "heading": "2. Officially recommended newer tiers",
+          "level": 3,
+          "line": 43
+        },
+        {
+          "heading": "3. Official pricing (China Beijing, list price, CNY per 1M tokens)",
+          "level": 3,
+          "line": 49
+        },
+        {
+          "heading": "4. Structured JSON output (officially supported)",
+          "level": 3,
+          "line": 71
+        },
+        {
+          "heading": "5. Reference/style images to condition generation prompts (not image generation)",
+          "level": 3,
+          "line": 89
+        },
+        {
+          "heading": "6. Local call shape (SECONDARY — repo evidence, no doc claim)",
+          "level": 3,
+          "line": 98
+        },
+        {
+          "heading": "Contradictions",
+          "level": 2,
+          "line": 109
+        },
+        {
+          "heading": "Missing evidence",
+          "level": 2,
+          "line": 115
+        },
+        {
+          "heading": "Sources",
+          "level": 2,
+          "line": 123
+        },
+        {
+          "heading": "Next steps",
+          "level": 2,
+          "line": 143
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "docs/research/ozon-seerfar-agent-architecture-research.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 227,
+      "nonEmptyLines": 176,
+      "sections": [
+        {
+          "heading": "研究：选品逻辑切换 Seerfar Open API + 架构向 AI Agent 形态调整",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Summary（直接回答）",
+          "level": 2,
+          "line": 10
+        },
+        {
+          "heading": "1. 事实来源层级（本报告的证据结构）",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "2. Seerfar Open API 一手事实（本轮直接抓取）",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "2.1 基础与鉴权",
+          "level": 3,
+          "line": 33
+        },
+        {
+          "heading": "2.2 计费与限速（决策关键，原文引用）",
+          "level": 3,
+          "line": 39
+        },
+        {
+          "heading": "2.3 全端点积分价目表 [一手：api-pricing.example.json]",
+          "level": 3,
+          "line": 45
+        },
+        {
+          "heading": "2.4 `productReport/search/ozon` 完整规格 [一手：api-docs.config.json ozon-product-report-search 端点]",
+          "level": 3,
+          "line": 65
+        },
+        {
+          "heading": "2.5 与选品相关的其他端点补充",
+          "level": 3,
+          "line": 85
+        },
+        {
+          "heading": "3. 本地既有研究关键结论（二手·已审核，本轮复读核对）",
+          "level": 2,
+          "line": 92
+        },
+        {
+          "heading": "4. 当前代码架构扫描 [一手：逐文件读取]",
+          "level": 2,
+          "line": 105
+        },
+        {
+          "heading": "4.1 模块与 pipeline 阶段",
+          "level": 3,
+          "line": 107
+        },
+        {
+          "heading": "4.2 数据源 client 的 seam 形状（平替评估的基准）",
+          "level": 3,
+          "line": 122
+        },
+        {
+          "heading": "4.3 选品入口 seam 与\"品级池\"的形状差",
+          "level": 3,
+          "line": 129
+        },
+        {
+          "heading": "4.4 LLM 调用点（与数据源切换正交）",
+          "level": 3,
+          "line": 134
+        },
+        {
+          "heading": "4.5 Run 隔离与成本预检现状",
+          "level": 3,
+          "line": 142
+        },
+        {
+          "heading": "4.6 配置与 .env 约定",
+          "level": 3,
+          "line": 148
+        },
+        {
+          "heading": "4.7 测试布局",
+          "level": 3,
+          "line": 152
+        },
+        {
+          "heading": "5. 要接入 Seerfar 商品池需要改动的具体清单 [推断：基于 §2 一手 API + §4 一手代码 + 二手 A1–A8 裁决]",
+          "level": 2,
+          "line": 158
+        },
+        {
+          "heading": "新增",
+          "level": 3,
+          "line": 160
+        },
+        {
+          "heading": "修改",
+          "level": 3,
+          "line": 169
+        },
+        {
+          "heading": "不动",
+          "level": 3,
+          "line": 179
+        },
+        {
+          "heading": "实施顺序（沿用切片裁决）",
+          "level": 3,
+          "line": 182
+        },
+        {
+          "heading": "6. Seam 判断与矛盾/缺口",
+          "level": 2,
+          "line": 187
+        },
+        {
+          "heading": "6.1 「现有 seam 是否足以平替数据源」的裁决 [推断]",
+          "level": 3,
+          "line": 189
+        },
+        {
+          "heading": "6.2 矛盾与文档不一致（记录，不静默解决）",
+          "level": 3,
+          "line": 194
+        },
+        {
+          "heading": "6.3 Missing evidence（未验证/未公开）",
+          "level": 3,
+          "line": 201
+        },
+        {
+          "heading": "7. Sources",
+          "level": 2,
+          "line": 211
+        },
+        {
+          "heading": "8. Next steps",
+          "level": 2,
+          "line": 224
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 29
+      }
+    },
+    {
+      "path": "docs/research/ozon-seerfar-browser-agent.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 202,
+      "nonEmptyLines": 163,
+      "sections": [
+        {
+          "heading": "研究：用浏览器 Agent 采集 Seerfar 市场页热销 Top200 并接入 ozon-pipeline 的可行性与架构",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Summary",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "Findings",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "1. 浏览器 Agent 与普通爬虫的真实差异和边界（任务问题 1）",
+          "level": 3,
+          "line": 18
+        },
+        {
+          "heading": "2. 拉取 200 条的工程细节（任务问题 2）——按 Open API 路径回答",
+          "level": 3,
+          "line": 38
+        },
+        {
+          "heading": "3. 架构（任务问题 3）",
+          "level": 3,
+          "line": 72
+        },
+        {
+          "heading": "4. 与 Seerfar CSV、Nexscope 的角色分工（任务问题 4）",
+          "level": 3,
+          "line": 105
+        },
+        {
+          "heading": "5. 合法性 / 服务条款 / 账号风险（任务问题 5）",
+          "level": 3,
+          "line": 119
+        },
+        {
+          "heading": "6. 最小 PoC 与可验证验收（任务问题 6）——先 20 条再 200 条，不改业务代码",
+          "level": 3,
+          "line": 133
+        },
+        {
+          "heading": "Contradictions",
+          "level": 2,
+          "line": 160
+        },
+        {
+          "heading": "Missing evidence",
+          "level": 2,
+          "line": 167
+        },
+        {
+          "heading": "Sources",
+          "level": 2,
+          "line": 176
+        },
+        {
+          "heading": "Next steps",
+          "level": 2,
+          "line": 197
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    },
+    {
+      "path": "docs/research/ozon-seerfar-hot-product-analysis.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 152,
+      "nonEmptyLines": 127,
+      "sections": [
+        {
+          "heading": "研究：Seerfar 热销商品接口（productReport/search/ozon）当前过滤逻辑盘点与潜力爆款分析方案",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. Summary（直接回答）",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "1. 当前代码实际做了什么（全部 [实测]，逐项引用）",
+          "level": 2,
+          "line": 17
+        },
+        {
+          "heading": "1.1 服务端下推（零边际积分成本）",
+          "level": 3,
+          "line": 19
+        },
+        {
+          "heading": "1.2 客户端兜底硬过滤（`selection_policy.py:53-89 check_record`，全过才放行）",
+          "level": 3,
+          "line": 27
+        },
+        {
+          "heading": "1.3 去重、排序、落盘、入库",
+          "level": 3,
+          "line": 39
+        },
+        {
+          "heading": "1.4 字段实际使用一览（任务要求逐字段）",
+          "level": 3,
+          "line": 45
+        },
+        {
+          "heading": "1.5 真实 Run 实测观察（[实测]）",
+          "level": 3,
+          "line": 61
+        },
+        {
+          "heading": "2. Seerfar 官方 API 能力（全部 [官方]，本轮直接抓取原文核对）",
+          "level": 2,
+          "line": 66
+        },
+        {
+          "heading": "2.1 productReport/search/ozon（POST，10 积分/次，3次/3秒）",
+          "level": 3,
+          "line": 68
+        },
+        {
+          "heading": "2.2 配套端点（价目一手核对：热销榜单/查店铺/查市场热词/查类目均 10 积分/次；查竞品 3；查相似 15；**月度销量趋势 1 积分/次**；quota 0）",
+          "level": 3,
+          "line": 73
+        },
+        {
+          "heading": "3. Gap 分析（现状 vs 可用能力）",
+          "level": 2,
+          "line": 78
+        },
+        {
+          "heading": "4. 推荐方案（本节全部为 [建议]，权重/阈值为起点，需 Run 数据校准；未标注\"官方\"的字段用法均以第 2 节官方字段清单为边界，不使用官方文档之外的字段）",
+          "level": 2,
+          "line": 90
+        },
+        {
+          "heading": "4.1 指标定义（全部可由已购响应派生，零新增积分）",
+          "level": 3,
+          "line": 92
+        },
+        {
+          "heading": "4.2 淘汰/评分顺序（省积分原则：先免费，后 1 积分，最后外部成本）",
+          "level": 3,
+          "line": 101
+        },
+        {
+          "heading": "4.3 monthlySalesTrend 未验证限制（任务指定注明）",
+          "level": 3,
+          "line": 117
+        },
+        {
+          "heading": "5. Contradictions（记录，不静默解决）",
+          "level": 2,
+          "line": 121
+        },
+        {
+          "heading": "6. Missing evidence（未验证/未公开，禁止脑补）",
+          "level": 2,
+          "line": 127
+        },
+        {
+          "heading": "7. Sources",
+          "level": 2,
+          "line": 136
+        },
+        {
+          "heading": "8. Next steps",
+          "level": 2,
+          "line": 149
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 20
+      }
+    },
+    {
+      "path": "docs/research/ozon-seerfar-market-20261113-analysis.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 179,
+      "nonEmptyLines": 124,
+      "sections": [
+        {
+          "heading": "Seerfar Market 2026-11-13 近 30 天热销表分析",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 结论",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "1. 数据质量与结构",
+          "level": 2,
+          "line": 21
+        },
+        {
+          "heading": "1.1 基本分布",
+          "level": 3,
+          "line": 23
+        },
+        {
+          "heading": "1.2 关键局限",
+          "level": 3,
+          "line": 31
+        },
+        {
+          "heading": "1.3 指标使用边界",
+          "level": 3,
+          "line": 44
+        },
+        {
+          "heading": "2. 专业卖家初筛顺序",
+          "level": 2,
+          "line": 50
+        },
+        {
+          "heading": "第一层：经营可行性硬过滤",
+          "level": 3,
+          "line": 52
+        },
+        {
+          "heading": "第二层：需求质量",
+          "level": 3,
+          "line": 59
+        },
+        {
+          "heading": "第三层：商品级补全",
+          "level": 3,
+          "line": 72
+        },
+        {
+          "heading": "第四层：1688 与经济硬闸",
+          "level": 3,
+          "line": 81
+        },
+        {
+          "heading": "3. 当前表格中的候选分层",
+          "level": 2,
+          "line": 89
+        },
+        {
+          "heading": "A. 可进入商品级复核，但不能直接上架",
+          "level": 3,
+          "line": 91
+        },
+        {
+          "heading": "第 27 行：文具胶带",
+          "level": 4,
+          "line": 93
+        },
+        {
+          "heading": "B. 观察，不建议当前进入自动化",
+          "level": 3,
+          "line": 106
+        },
+        {
+          "heading": "第 36 行：砧板",
+          "level": 4,
+          "line": 108
+        },
+        {
+          "heading": "第 5/7/28/43/46/47/48/49 行：清洁剂与餐具洗涤剂",
+          "level": 4,
+          "line": 115
+        },
+        {
+          "heading": "C. 直接排除",
+          "level": 3,
+          "line": 121
+        },
+        {
+          "heading": "4. 推荐的自动化输入契约",
+          "level": 2,
+          "line": 131
+        },
+        {
+          "heading": "5. 对当前流程的具体调整",
+          "level": 2,
+          "line": 151
+        },
+        {
+          "heading": "6. 下一次 Seerfar 导出建议",
+          "level": 2,
+          "line": 168
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 21
+      }
+    },
+    {
+      "path": "docs/research/ozon-seerfar-response-distribution.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 48,
+      "nonEmptyLines": 41,
+      "sections": [
+        {
+          "heading": "Seerfar 已购响应字段分布（Slice C2）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "统计口径",
+          "level": 2,
+          "line": 9
+        },
+        {
+          "heading": "字段分布",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "对 C3 的约束",
+          "level": 2,
+          "line": 41
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/research/ozon-seller-form-alignment.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 52,
+      "nonEmptyLines": 41,
+      "sections": [
+        {
+          "heading": "Ozon 后台上架表单字段对齐（seller.ozon.ru）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "第 1 步：商品信息（listing_worker 必填映射）",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "第 2 步：特征（该类目实测 21 个属性）",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "审核台编辑器对齐实现（2026-11-11）",
+          "level": 2,
+          "line": 40
+        },
+        {
+          "heading": "内容评级（右侧栏）",
+          "level": 2,
+          "line": 49
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 5
+      }
+    },
+    {
+      "path": "docs/research/ozon-simple-selection-input.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 79,
+      "nonEmptyLines": 58,
+      "sections": [
+        {
+          "heading": "Research：取消推荐选品计划 → 用户填条件直接选品 + 界面中文化",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "1. 当前「推荐选品计划」入口与启动流程",
+          "level": 2,
+          "line": 6
+        },
+        {
+          "heading": "2. Pipeline 真正支持的类目/价格/重量过滤",
+          "level": 2,
+          "line": 18
+        },
+        {
+          "heading": "3. Ozon 官方 API 能支持什么（选品输入 vs 上架属性）",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "4. 最小研究结论（供 redesign 决策，不含实现）",
+          "level": 2,
+          "line": 39
+        },
+        {
+          "heading": "5. 追加核查（redesign 确认后：类目必选、智能默认、点击只到选源、UI 无内部术语）",
+          "level": 2,
+          "line": 48
+        },
+        {
+          "heading": "5.1 中文类目名的可靠性",
+          "level": 3,
+          "line": 50
+        },
+        {
+          "heading": "5.2 run() 的调用/数量/预算实际限制",
+          "level": 3,
+          "line": 57
+        },
+        {
+          "heading": "5.3 300–5000₽ / 500g 作为全局 fallback",
+          "level": 3,
+          "line": 65
+        },
+        {
+          "heading": "5.4 UI 无内部术语映射建议（事实）",
+          "level": 3,
+          "line": 70
+        },
+        {
+          "heading": "6. 用户指定的人民币汇率来源（2026-11-15 核查）",
+          "level": 2,
+          "line": 74
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 11
+      }
+    },
+    {
+      "path": "docs/research/ozon-sourcing-alternatives.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 176,
+      "nonEmptyLines": 139,
+      "sections": [
+        {
+          "heading": "Research: Ozon 货源是否只能依赖 1688 · 多渠道货源评估",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 结论摘要",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "1. 1688 当前解决了什么（代码级现状）",
+          "level": 2,
+          "line": 14
+        },
+        {
+          "heading": "2. 换平台解决不了的风险（供应链固有属性）",
+          "level": 2,
+          "line": 28
+        },
+        {
+          "heading": "3. 渠道系统比较",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "A/B/C/D 分类（\"有网页\"≠\"有 API\"，逐一核对过官方入口）",
+          "level": 3,
+          "line": 55
+        },
+        {
+          "heading": "4. 多货源策略（目标商品 → 确认供应商）",
+          "level": 2,
+          "line": 65
+        },
+        {
+          "heading": "5. V1 最小可执行渠道组合与优先级（首批 ≤20 卡）",
+          "level": 2,
+          "line": 88
+        },
+        {
+          "heading": "6. 对 Harness 的影响（不重写框架）",
+          "level": 2,
+          "line": 107
+        },
+        {
+          "heading": "7. 风险与未验证假设",
+          "level": 2,
+          "line": 129
+        },
+        {
+          "heading": "Contradictions",
+          "level": 2,
+          "line": 139
+        },
+        {
+          "heading": "Missing evidence",
+          "level": 2,
+          "line": 145
+        },
+        {
+          "heading": "Sources",
+          "level": 2,
+          "line": 152
+        },
+        {
+          "heading": "Next steps",
+          "level": 2,
+          "line": 172
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 14
+      }
+    }
+  ]
+}

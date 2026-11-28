@@ -1,0 +1,6058 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 9,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 9,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "config.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 27,
+      "nonEmptyLines": 25,
+      "functions": [
+        {
+          "name": "_load",
+          "startLine": 5,
+          "endLine": 11,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_load",
+          "line": 5,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_load",
+          "callee": "Path",
+          "lineNumber": 6
+        },
+        {
+          "caller": "_load",
+          "callee": "env.read_text().splitlines",
+          "lineNumber": 7
+        },
+        {
+          "caller": "_load",
+          "callee": "env.read_text",
+          "lineNumber": 7
+        },
+        {
+          "caller": "_load",
+          "callee": "line.strip",
+          "lineNumber": 8
+        },
+        {
+          "caller": "_load",
+          "callee": "line.startswith",
+          "lineNumber": 9
+        },
+        {
+          "caller": "_load",
+          "callee": "line.split",
+          "lineNumber": 10
+        },
+        {
+          "caller": "_load",
+          "callee": "os.environ.setdefault",
+          "lineNumber": 11
+        },
+        {
+          "caller": "_load",
+          "callee": "k.strip",
+          "lineNumber": 11
+        },
+        {
+          "caller": "_load",
+          "callee": "v.strip",
+          "lineNumber": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "content_agent.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 494,
+      "nonEmptyLines": 447,
+      "functions": [
+        {
+          "name": "banned_in",
+          "startLine": 35,
+          "endLine": 43,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "lookup_category",
+          "startLine": 77,
+          "endLine": 81,
+          "params": [
+            "category_id"
+          ]
+        },
+        {
+          "name": "_bailian_chat",
+          "startLine": 84,
+          "endLine": 106,
+          "params": [
+            "payload",
+            "timeout"
+          ]
+        },
+        {
+          "name": "_norm_hashtags",
+          "startLine": 109,
+          "endLine": 126,
+          "params": [
+            "raw"
+          ]
+        },
+        {
+          "name": "llm_spec",
+          "startLine": 129,
+          "endLine": 153,
+          "params": [
+            "query",
+            "title1688",
+            "cat",
+            "competitor_title",
+            "seerfar",
+            "intro_cn",
+            "size_reserved"
+          ]
+        },
+        {
+          "name": "_jpeg_b64",
+          "startLine": 176,
+          "endLine": 189,
+          "params": [
+            "path"
+          ]
+        },
+        {
+          "name": "suggest_listing_copy",
+          "startLine": 192,
+          "endLine": 276,
+          "params": [
+            "kind",
+            "category",
+            "title",
+            "introduction",
+            "supplier_title",
+            "image"
+          ]
+        },
+        {
+          "name": "seerfar_specs_text",
+          "startLine": 279,
+          "endLine": 286,
+          "params": [
+            "rec"
+          ]
+        },
+        {
+          "name": "parse_dims",
+          "startLine": 289,
+          "endLine": 299,
+          "params": [
+            "text"
+          ]
+        },
+        {
+          "name": "ensure_intro",
+          "startLine": 302,
+          "endLine": 309,
+          "params": [
+            "intro",
+            "competitor_image"
+          ]
+        },
+        {
+          "name": "apply_mechanical",
+          "startLine": 312,
+          "endLine": 334,
+          "params": [
+            "spec",
+            "cat",
+            "rec",
+            "dims",
+            "dim_source",
+            "competitor_image"
+          ]
+        },
+        {
+          "name": "validate",
+          "startLine": 337,
+          "endLine": 441,
+          "params": [
+            "spec",
+            "sources"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 444,
+          "endLine": 490,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "banned_in",
+          "line": 35,
+          "isDefault": false
+        },
+        {
+          "name": "lookup_category",
+          "line": 77,
+          "isDefault": false
+        },
+        {
+          "name": "_bailian_chat",
+          "line": 84,
+          "isDefault": false
+        },
+        {
+          "name": "_norm_hashtags",
+          "line": 109,
+          "isDefault": false
+        },
+        {
+          "name": "llm_spec",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "_jpeg_b64",
+          "line": 176,
+          "isDefault": false
+        },
+        {
+          "name": "suggest_listing_copy",
+          "line": 192,
+          "isDefault": false
+        },
+        {
+          "name": "seerfar_specs_text",
+          "line": 279,
+          "isDefault": false
+        },
+        {
+          "name": "parse_dims",
+          "line": 289,
+          "isDefault": false
+        },
+        {
+          "name": "ensure_intro",
+          "line": 302,
+          "isDefault": false
+        },
+        {
+          "name": "apply_mechanical",
+          "line": 312,
+          "isDefault": false
+        },
+        {
+          "name": "validate",
+          "line": 337,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 444,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "banned_in",
+          "callee": "str(text).lower",
+          "lineNumber": 37
+        },
+        {
+          "caller": "banned_in",
+          "callee": "str",
+          "lineNumber": 37
+        },
+        {
+          "caller": "banned_in",
+          "callee": "re.search",
+          "lineNumber": 41
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "urllib.request.Request",
+          "lineNumber": 86
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "json.dumps({\"enable_thinking\": False, **payload}).encode",
+          "lineNumber": 88
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "json.dumps",
+          "lineNumber": 88
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 92
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "json.load",
+          "lineNumber": 93
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "isinstance",
+          "lineNumber": 95
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "text.strip",
+          "lineNumber": 95
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "RuntimeError",
+          "lineNumber": 102
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "reasons.get",
+          "lineNumber": 102
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "RuntimeError",
+          "lineNumber": 104
+        },
+        {
+          "caller": "_bailian_chat",
+          "callee": "RuntimeError",
+          "lineNumber": 106
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "isinstance",
+          "lineNumber": 112
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "isinstance",
+          "lineNumber": 115
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "re.sub",
+          "lineNumber": 117
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "item.strip().lower().lstrip",
+          "lineNumber": 117
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "item.strip().lower",
+          "lineNumber": 117
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "item.strip",
+          "lineNumber": 117
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "re.sub(r\"_+\", \"_\", tag).strip",
+          "lineNumber": 118
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "re.sub",
+          "lineNumber": 118
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "re.fullmatch",
+          "lineNumber": 119
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "banned_in",
+          "lineNumber": 119
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "out.append",
+          "lineNumber": 123
+        },
+        {
+          "caller": "_norm_hashtags",
+          "callee": "len",
+          "lineNumber": 124
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.dumps",
+          "lineNumber": 132
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "seerfar_specs_text",
+          "lineNumber": 137
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "_bailian_chat",
+          "lineNumber": 148
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "json.loads",
+          "lineNumber": 149
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "_norm_hashtags",
+          "lineNumber": 150
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "spec.pop",
+          "lineNumber": 150
+        },
+        {
+          "caller": "llm_spec",
+          "callee": "len",
+          "lineNumber": 151
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "path.is_file",
+          "lineNumber": 180
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "ValueError",
+          "lineNumber": 181
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "Image.open",
+          "lineNumber": 183
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "img.thumbnail",
+          "lineNumber": 184
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "BytesIO",
+          "lineNumber": 185
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "img.convert(\"RGB\").save",
+          "lineNumber": 186
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "img.convert",
+          "lineNumber": 186
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "ValueError",
+          "lineNumber": 188
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "base64.b64encode(buf.getvalue()).decode",
+          "lineNumber": 189
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "base64.b64encode",
+          "lineNumber": 189
+        },
+        {
+          "caller": "_jpeg_b64",
+          "callee": "buf.getvalue",
+          "lineNumber": 189
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "json.dumps",
+          "lineNumber": 197
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "_norm_hashtags",
+          "lineNumber": 206
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "json.loads(_bailian_chat(payload)).get",
+          "lineNumber": 206
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "json.loads",
+          "lineNumber": 206
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "_bailian_chat",
+          "lineNumber": 206
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 208
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "len",
+          "lineNumber": 209
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 210
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "json.dumps",
+          "lineNumber": 213
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "json.loads",
+          "lineNumber": 220
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "_bailian_chat",
+          "lineNumber": 220
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "isinstance",
+          "lineNumber": 221
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "len",
+          "lineNumber": 221
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "isinstance",
+          "lineNumber": 225
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "set",
+          "lineNumber": 225
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "isinstance",
+          "lineNumber": 228
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "len",
+          "lineNumber": 228
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "isinstance",
+          "lineNumber": 231
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "value.strip",
+          "lineNumber": 231
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.search",
+          "lineNumber": 232
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.search",
+          "lineNumber": 233
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "banned_in",
+          "lineNumber": 233
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "text.append",
+          "lineNumber": 235
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "\" \".join",
+          "lineNumber": 236
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "len",
+          "lineNumber": 237
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "\" \".join",
+          "lineNumber": 239
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.findall",
+          "lineNumber": 240
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.search",
+          "lineNumber": 241
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.escape",
+          "lineNumber": 241
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 245
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "ValueError",
+          "lineNumber": 248
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "_jpeg_b64",
+          "lineNumber": 249
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "Path",
+          "lineNumber": 249
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "_bailian_chat(payload).strip",
+          "lineNumber": 258
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "_bailian_chat",
+          "lineNumber": 258
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 260
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "ln.strip",
+          "lineNumber": 261
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "desc.splitlines",
+          "lineNumber": 261
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "ln.strip",
+          "lineNumber": 261
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "len",
+          "lineNumber": 262
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.search",
+          "lineNumber": 262
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "lines[0].startswith",
+          "lineNumber": 262
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 263
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "all",
+          "lineNumber": 264
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.match",
+          "lineNumber": 264
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 265
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "\"\\n\".join",
+          "lineNumber": 266
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "ln[1:].strip",
+          "lineNumber": 266
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "len",
+          "lineNumber": 267
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 268
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "banned_in",
+          "lineNumber": 269
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.search",
+          "lineNumber": 269
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 270
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "\" \".join",
+          "lineNumber": 271
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.findall",
+          "lineNumber": 272
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.search",
+          "lineNumber": 273
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "re.escape",
+          "lineNumber": 273
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "RuntimeError",
+          "lineNumber": 274
+        },
+        {
+          "caller": "suggest_listing_copy",
+          "callee": "ValueError",
+          "lineNumber": 276
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "rec.get",
+          "lineNumber": 282
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "parts.append",
+          "lineNumber": 283
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "rec.get",
+          "lineNumber": 284
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "parts.append",
+          "lineNumber": 285
+        },
+        {
+          "caller": "seerfar_specs_text",
+          "callee": "\"; \".join",
+          "lineNumber": 286
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "re.search",
+          "lineNumber": 291
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "str",
+          "lineNumber": 291
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "re.search",
+          "lineNumber": 293
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "str",
+          "lineNumber": 294
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "re.search",
+          "lineNumber": 297
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "str",
+          "lineNumber": 297
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "int",
+          "lineNumber": 298
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "round",
+          "lineNumber": 298
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "float",
+          "lineNumber": 298
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "g.replace",
+          "lineNumber": 298
+        },
+        {
+          "caller": "parse_dims",
+          "callee": "m.groups",
+          "lineNumber": 299
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "tempfile.TemporaryDirectory",
+          "lineNumber": 308
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "(vl_describe(competitor_image, Path(td)) or {}).get",
+          "lineNumber": 309
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "vl_describe",
+          "lineNumber": 309
+        },
+        {
+          "caller": "ensure_intro",
+          "callee": "Path",
+          "lineNumber": 309
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "next",
+          "lineNumber": 316
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec.setdefault",
+          "lineNumber": 316
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "s.get",
+          "lineNumber": 317
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec[\"slots\"].append",
+          "lineNumber": 320
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "cat[\"pathRu\"].split(\"/\")[-1].upper",
+          "lineNumber": 321
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "cat[\"pathRu\"].split",
+          "lineNumber": 321
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "rec.get",
+          "lineNumber": 322
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "rec.get",
+          "lineNumber": 324
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec.setdefault",
+          "lineNumber": 328
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "seerfar_specs_text",
+          "lineNumber": 328
+        },
+        {
+          "caller": "apply_mechanical",
+          "callee": "spec[\"slots\"].append",
+          "lineNumber": 330
+        },
+        {
+          "caller": "validate",
+          "callee": "\" \".join",
+          "lineNumber": 341
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 342
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 343
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 345
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 346
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 347
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 347
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 349
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 350
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 351
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 351
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 353
+        },
+        {
+          "caller": "validate",
+          "callee": "a.get",
+          "lineNumber": 354
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 355
+        },
+        {
+          "caller": "validate",
+          "callee": "a.get",
+          "lineNumber": 357
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 358
+        },
+        {
+          "caller": "validate",
+          "callee": "re.fullmatch",
+          "lineNumber": 360
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 360
+        },
+        {
+          "caller": "validate",
+          "callee": "a.get",
+          "lineNumber": 360
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 361
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 363
+        },
+        {
+          "caller": "validate",
+          "callee": "spec.get",
+          "lineNumber": 363
+        },
+        {
+          "caller": "validate",
+          "callee": "range",
+          "lineNumber": 364
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 366
+        },
+        {
+          "caller": "validate",
+          "callee": "slots.get",
+          "lineNumber": 367
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 368
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 369
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 370
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 371
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 372
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 372
+        },
+        {
+          "caller": "words",
+          "callee": "len",
+          "lineNumber": 375
+        },
+        {
+          "caller": "words",
+          "callee": "str(t).split",
+          "lineNumber": 375
+        },
+        {
+          "caller": "words",
+          "callee": "str",
+          "lineNumber": 375
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 377
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 377
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 378
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 379
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 381
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 381
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 382
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 382
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 383
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 383
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 384
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 384
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 385
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 385
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 385
+        },
+        {
+          "caller": "validate",
+          "callee": "s1.get",
+          "lineNumber": 386
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 388
+        },
+        {
+          "caller": "validate",
+          "callee": "badge.get",
+          "lineNumber": 388
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 388
+        },
+        {
+          "caller": "validate",
+          "callee": "badge.get",
+          "lineNumber": 388
+        },
+        {
+          "caller": "validate",
+          "callee": "range",
+          "lineNumber": 390
+        },
+        {
+          "caller": "validate",
+          "callee": "slots.get",
+          "lineNumber": 391
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 392
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 395
+        },
+        {
+          "caller": "validate",
+          "callee": "all",
+          "lineNumber": 396
+        },
+        {
+          "caller": "validate",
+          "callee": "isinstance",
+          "lineNumber": 396
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 397
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 401
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 403
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 404
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 405
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 406
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 407
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 407
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 408
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 408
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 411
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 412
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 413
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 413
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 415
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 415
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 416
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 416
+        },
+        {
+          "caller": "validate",
+          "callee": "ru_texts.append",
+          "lineNumber": 417
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 417
+        },
+        {
+          "caller": "validate",
+          "callee": "ru_texts.append",
+          "lineNumber": 418
+        },
+        {
+          "caller": "validate",
+          "callee": "c.get",
+          "lineNumber": 418
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 420
+        },
+        {
+          "caller": "validate",
+          "callee": "len",
+          "lineNumber": 421
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 422
+        },
+        {
+          "caller": "validate",
+          "callee": "words",
+          "lineNumber": 424
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 425
+        },
+        {
+          "caller": "validate",
+          "callee": "ru_texts.append",
+          "lineNumber": 427
+        },
+        {
+          "caller": "validate",
+          "callee": "s.get",
+          "lineNumber": 427
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 429
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 431
+        },
+        {
+          "caller": "validate",
+          "callee": "banned_in",
+          "lineNumber": 434
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 436
+        },
+        {
+          "caller": "validate",
+          "callee": "re.findall",
+          "lineNumber": 437
+        },
+        {
+          "caller": "validate",
+          "callee": "str",
+          "lineNumber": 437
+        },
+        {
+          "caller": "validate",
+          "callee": "re.search",
+          "lineNumber": 439
+        },
+        {
+          "caller": "validate",
+          "callee": "re.escape",
+          "lineNumber": 439
+        },
+        {
+          "caller": "validate",
+          "callee": "problems.append",
+          "lineNumber": 440
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 446
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 447
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 447
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 447
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 448
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 448
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 449
+        },
+        {
+          "caller": "main",
+          "callee": "lookup_category",
+          "lineNumber": 452
+        },
+        {
+          "caller": "main",
+          "callee": "sys.exit",
+          "lineNumber": 454
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 455
+        },
+        {
+          "caller": "main",
+          "callee": "json.loads",
+          "lineNumber": 457
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 457
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 459
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 460
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 462
+        },
+        {
+          "caller": "main",
+          "callee": "ensure_intro",
+          "lineNumber": 464
+        },
+        {
+          "caller": "main",
+          "callee": "parse_dims",
+          "lineNumber": 466
+        },
+        {
+          "caller": "main",
+          "callee": "rec.get",
+          "lineNumber": 466
+        },
+        {
+          "caller": "main",
+          "callee": "extract_dimensions",
+          "lineNumber": 469
+        },
+        {
+          "caller": "main",
+          "callee": "parse_dims",
+          "lineNumber": 470
+        },
+        {
+          "caller": "main",
+          "callee": "llm_spec",
+          "lineNumber": 471
+        },
+        {
+          "caller": "main",
+          "callee": "apply_mechanical",
+          "lineNumber": 476
+        },
+        {
+          "caller": "main",
+          "callee": "validate",
+          "lineNumber": 478
+        },
+        {
+          "caller": "main",
+          "callee": "seerfar_specs_text",
+          "lineNumber": 479
+        },
+        {
+          "caller": "main",
+          "callee": "json.dumps",
+          "lineNumber": 484
+        },
+        {
+          "caller": "main",
+          "callee": "out.parent.mkdir",
+          "lineNumber": 486
+        },
+        {
+          "caller": "main",
+          "callee": "out.write_text",
+          "lineNumber": 487
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 488
+        },
+        {
+          "caller": "main",
+          "callee": "print",
+          "lineNumber": 490
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 13,
+        "functionCount": 13,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "dimensions.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 64,
+      "nonEmptyLines": 56,
+      "functions": [
+        {
+          "name": "extract_dimensions",
+          "startLine": 27,
+          "endLine": 57,
+          "params": [
+            "image"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "extract_dimensions",
+          "line": 27,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "extract_dimensions",
+          "callee": "image.startswith",
+          "lineNumber": 30
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.Request",
+          "lineNumber": 31
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.urlopen(req, timeout=60).read",
+          "lineNumber": 32
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 32
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "Path(image).read_bytes",
+          "lineNumber": 34
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "Path",
+          "lineNumber": 34
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "base64.b64encode(raw).decode",
+          "lineNumber": 35
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "base64.b64encode",
+          "lineNumber": 35
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "json.dumps({\n            \"model\": \"qwen3-vl-plus\",\n            \"messages\": [{\n                \"role\": \"user\",\n                \"content\": [\n                    {\"type\": \"image_url\",\n                     \"image_url\": {\"url\": f\"data:image/jpeg;base64,{b64}\"}},\n                    {\"type\": \"text\", \"text\": PROMPT},\n                ],\n            }],\n        }).encode",
+          "lineNumber": 36
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "json.dumps",
+          "lineNumber": 36
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.Request",
+          "lineNumber": 47
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 51
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "json.load",
+          "lineNumber": 52
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "r[\"choices\"][0][\"message\"][\"content\"].strip",
+          "lineNumber": 53
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "text.upper",
+          "lineNumber": 54
+        },
+        {
+          "caller": "extract_dimensions",
+          "callee": "print",
+          "lineNumber": 56
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "image_worker.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 382,
+      "nonEmptyLines": 339,
+      "functions": [
+        {
+          "name": "_image_bytes",
+          "startLine": 78,
+          "endLine": 83,
+          "params": [
+            "src"
+          ]
+        },
+        {
+          "name": "_multipart",
+          "startLine": 86,
+          "endLine": 97,
+          "params": [
+            "fields",
+            "image_data"
+          ]
+        },
+        {
+          "name": "_post_with_retry",
+          "startLine": 100,
+          "endLine": 121,
+          "params": [
+            "build_req"
+          ]
+        },
+        {
+          "name": "_save_result",
+          "startLine": 124,
+          "endLine": 135,
+          "params": [
+            "result",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_call_packy",
+          "startLine": 138,
+          "endLine": 153,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_call_seedream",
+          "startLine": 156,
+          "endLine": 174,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_call_qwen",
+          "startLine": 177,
+          "endLine": 194,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "call_api",
+          "startLine": 197,
+          "endLine": 202,
+          "params": [
+            "prompt",
+            "source_image",
+            "out_path"
+          ]
+        },
+        {
+          "name": "_fill",
+          "startLine": 205,
+          "endLine": 211,
+          "params": [
+            "template",
+            "mapping"
+          ]
+        },
+        {
+          "name": "build_main_prompt",
+          "startLine": 214,
+          "endLine": 245,
+          "params": [
+            "s1",
+            "analysis"
+          ]
+        },
+        {
+          "name": "_large_ozon",
+          "startLine": 248,
+          "endLine": 252,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "build_direction_prompt",
+          "startLine": 255,
+          "endLine": 306,
+          "params": [
+            "s",
+            "analysis"
+          ]
+        },
+        {
+          "name": "generate_slots",
+          "startLine": 309,
+          "endLine": 366,
+          "params": [
+            "spec_path",
+            "source_image",
+            "out_dir",
+            "only",
+            "competitor_image",
+            "on_progress"
+          ]
+        },
+        {
+          "name": "main",
+          "startLine": 369,
+          "endLine": 378,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_image_bytes",
+          "line": 78,
+          "isDefault": false
+        },
+        {
+          "name": "_multipart",
+          "line": 86,
+          "isDefault": false
+        },
+        {
+          "name": "_post_with_retry",
+          "line": 100,
+          "isDefault": false
+        },
+        {
+          "name": "_save_result",
+          "line": 124,
+          "isDefault": false
+        },
+        {
+          "name": "_call_packy",
+          "line": 138,
+          "isDefault": false
+        },
+        {
+          "name": "_call_seedream",
+          "line": 156,
+          "isDefault": false
+        },
+        {
+          "name": "_call_qwen",
+          "line": 177,
+          "isDefault": false
+        },
+        {
+          "name": "call_api",
+          "line": 197,
+          "isDefault": false
+        },
+        {
+          "name": "_fill",
+          "line": 205,
+          "isDefault": false
+        },
+        {
+          "name": "build_main_prompt",
+          "line": 214,
+          "isDefault": false
+        },
+        {
+          "name": "_large_ozon",
+          "line": 248,
+          "isDefault": false
+        },
+        {
+          "name": "build_direction_prompt",
+          "line": 255,
+          "isDefault": false
+        },
+        {
+          "name": "generate_slots",
+          "line": 309,
+          "isDefault": false
+        },
+        {
+          "name": "main",
+          "line": 369,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_image_bytes",
+          "callee": "src.startswith",
+          "lineNumber": 79
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "urllib.request.Request",
+          "lineNumber": 80
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 81
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "r.read",
+          "lineNumber": 82
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "Path(src).read_bytes",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_image_bytes",
+          "callee": "Path",
+          "lineNumber": 83
+        },
+        {
+          "caller": "_multipart",
+          "callee": "uuid.uuid4",
+          "lineNumber": 87
+        },
+        {
+          "caller": "_multipart",
+          "callee": "fields.items",
+          "lineNumber": 89
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 90
+        },
+        {
+          "caller": "_multipart",
+          "callee": "f\"--{b}\\r\\nContent-Disposition: form-data; name=\\\"{k}\\\"\\r\\n\"\n                     f\"\\r\\n{v}\\r\\n\".encode",
+          "lineNumber": 90
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 92
+        },
+        {
+          "caller": "_multipart",
+          "callee": "f\"--{b}\\r\\nContent-Disposition: form-data; name=\\\"image\\\"; \"\n                 f\"filename=\\\"reference.jpg\\\"\\r\\nContent-Type: image/jpeg\\r\\n\"\n                 f\"\\r\\n\".encode",
+          "lineNumber": 92
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 95
+        },
+        {
+          "caller": "_multipart",
+          "callee": "parts.append",
+          "lineNumber": 96
+        },
+        {
+          "caller": "_multipart",
+          "callee": "f\"--{b}--\\r\\n\".encode",
+          "lineNumber": 96
+        },
+        {
+          "caller": "_multipart",
+          "callee": "b\"\".join",
+          "lineNumber": 97
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "range",
+          "lineNumber": 103
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 105
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "build_req",
+          "lineNumber": 105
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "json.load",
+          "lineNumber": 106
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "time.sleep",
+          "lineNumber": 110
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "exc.read().decode",
+          "lineNumber": 113
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "exc.read",
+          "lineNumber": 113
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "urllib.error.HTTPError",
+          "lineNumber": 114
+        },
+        {
+          "caller": "_post_with_retry",
+          "callee": "time.sleep",
+          "lineNumber": 119
+        },
+        {
+          "caller": "_save_result",
+          "callee": "item.get",
+          "lineNumber": 126
+        },
+        {
+          "caller": "_save_result",
+          "callee": "urllib.request.Request",
+          "lineNumber": 127
+        },
+        {
+          "caller": "_save_result",
+          "callee": "urllib.request.urlopen",
+          "lineNumber": 129
+        },
+        {
+          "caller": "_save_result",
+          "callee": "r.read",
+          "lineNumber": 130
+        },
+        {
+          "caller": "_save_result",
+          "callee": "base64.b64decode",
+          "lineNumber": 132
+        },
+        {
+          "caller": "_save_result",
+          "callee": "out_path.parent.mkdir",
+          "lineNumber": 133
+        },
+        {
+          "caller": "_save_result",
+          "callee": "out_path.write_bytes",
+          "lineNumber": 134
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "PACKY_IMAGE_API_KEY.strip",
+          "lineNumber": 140
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "PACKY_BASE_URL.strip",
+          "lineNumber": 140
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "RuntimeError",
+          "lineNumber": 141
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_multipart",
+          "lineNumber": 142
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_image_bytes",
+          "lineNumber": 145
+        },
+        {
+          "caller": "req",
+          "callee": "urllib.request.Request",
+          "lineNumber": 148
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_save_result",
+          "lineNumber": 153
+        },
+        {
+          "caller": "_call_packy",
+          "callee": "_post_with_retry",
+          "lineNumber": 153
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "source_image.startswith",
+          "lineNumber": 158
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "base64.b64encode(_image_bytes(source_image)).decode",
+          "lineNumber": 160
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "base64.b64encode",
+          "lineNumber": 160
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "_image_bytes",
+          "lineNumber": 160
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "json.dumps({\n        \"model\": SEEDREAM_MODEL, \"prompt\": prompt, \"image\": src,\n        \"size\": SIZE, \"response_format\": \"url\", \"output_format\": \"png\",\n        \"watermark\": False, \"stream\": False,\n    }).encode",
+          "lineNumber": 161
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "json.dumps",
+          "lineNumber": 161
+        },
+        {
+          "caller": "req",
+          "callee": "urllib.request.Request",
+          "lineNumber": 169
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "_save_result",
+          "lineNumber": 174
+        },
+        {
+          "caller": "_call_seedream",
+          "callee": "_post_with_retry",
+          "lineNumber": 174
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "source_image.startswith",
+          "lineNumber": 179
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "base64.b64encode(_image_bytes(source_image)).decode",
+          "lineNumber": 181
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "base64.b64encode",
+          "lineNumber": 181
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "_image_bytes",
+          "lineNumber": 181
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "json.dumps({\n        \"model\": QWEN_MODEL, \"prompt\": prompt, \"size\": SIZE,\n        \"prompt_extend\": False, \"image\": src,\n        \"negative_prompt\": NEG_QWEN,  # 3.0 系列官方支持 ≤500 字符\n    }).encode",
+          "lineNumber": 182
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "json.dumps",
+          "lineNumber": 182
+        },
+        {
+          "caller": "req",
+          "callee": "urllib.request.Request",
+          "lineNumber": 189
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "_save_result",
+          "lineNumber": 194
+        },
+        {
+          "caller": "_call_qwen",
+          "callee": "_post_with_retry",
+          "lineNumber": 194
+        },
+        {
+          "caller": "call_api",
+          "callee": "_call_seedream",
+          "lineNumber": 199
+        },
+        {
+          "caller": "call_api",
+          "callee": "_call_qwen",
+          "lineNumber": 201
+        },
+        {
+          "caller": "call_api",
+          "callee": "_call_packy",
+          "lineNumber": 202
+        },
+        {
+          "caller": "_fill",
+          "callee": "mapping.items",
+          "lineNumber": 206
+        },
+        {
+          "caller": "_fill",
+          "callee": "template.replace",
+          "lineNumber": 207
+        },
+        {
+          "caller": "_fill",
+          "callee": "re.findall",
+          "lineNumber": 208
+        },
+        {
+          "caller": "_fill",
+          "callee": "ValueError",
+          "lineNumber": 210
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 216
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "\"\\n\".join",
+          "lineNumber": 217
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 218
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 219
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 219
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "enumerate",
+          "lineNumber": 220
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 221
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 224
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "', '.join",
+          "lineNumber": 225
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "(ROOT / \"prompts/main_cover_packy_v1.txt\").read_text",
+          "lineNumber": 227
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "_fill",
+          "lineNumber": 228
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 229
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "analysis.get",
+          "lineNumber": 230
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "analysis.get",
+          "lineNumber": 231
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 232
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 233
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 238
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "s1.get",
+          "lineNumber": 239
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "exact.append",
+          "lineNumber": 241
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 241
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "c.get",
+          "lineNumber": 241
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "exact.append",
+          "lineNumber": 243
+        },
+        {
+          "caller": "build_main_prompt",
+          "callee": "\"\\n\".join",
+          "lineNumber": 245
+        },
+        {
+          "caller": "_large_ozon",
+          "callee": "re.sub",
+          "lineNumber": 251
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 258
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 260
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 262
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 263
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 264
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 265
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "a.get",
+          "lineNumber": 269
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "a.get",
+          "lineNumber": 270
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 272
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "{3: [(\"产品右侧一条垂直线测高\", 0), (\"上方一条水平线测宽\", 1),\n                    (\"底部一条斜偏移线测深\", 2)],\n                2: [(\"产品右侧一条垂直线测高\", 0), (\"上方一条水平线测宽\", 1)]}.get",
+          "lineNumber": 273
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "len",
+          "lineNumber": 276
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "\"；\".join",
+          "lineNumber": 277
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "len",
+          "lineNumber": 278
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "_fill",
+          "lineNumber": 279
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "(ROOT / \"prompts/slot_size_qwen_v1.txt\").read_text",
+          "lineNumber": 279
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "str",
+          "lineNumber": 281
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "len",
+          "lineNumber": 281
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 284
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "_fill",
+          "lineNumber": 285
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "(ROOT / \"prompts/slot_scene_qwen_v1.txt\").read_text",
+          "lineNumber": 285
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 286
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 288
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "\"；\".join",
+          "lineNumber": 289
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "c.get",
+          "lineNumber": 290
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "a.get",
+          "lineNumber": 290
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "c.get",
+          "lineNumber": 291
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "enumerate",
+          "lineNumber": 292
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "{\"detail\": \"微距特写：所示部件属于参考图同一产品，单张连续微距照片。\",\n              \"structure\": \"微距特写：所示部件属于参考图同一产品，单张连续微距照片。\",\n              \"angle\": f\"仅换视角（{s.get('scene_en', '')}），所有可见细节与参考图完全一致。\",\n              \"compare\": \"同一张连续照片的同一场景内并置两个物体（如桌面并排），禁止画面分割线/双联画；第二物体为通用无品牌家居用品，不得出现品牌/标识。\"}.get",
+          "lineNumber": 294
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 296
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 298
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "_fill",
+          "lineNumber": 299
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "(ROOT / \"prompts/slot_other_qwen_v1.txt\").read_text",
+          "lineNumber": 299
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 300
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "s.get",
+          "lineNumber": 303
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "\"；\".join",
+          "lineNumber": 304
+        },
+        {
+          "caller": "build_direction_prompt",
+          "callee": "enumerate",
+          "lineNumber": 305
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.load",
+          "lineNumber": 313
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 313
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "(spec.get(\"_meta\") or {}).get",
+          "lineNumber": 314
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 314
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "_large_ozon",
+          "lineNumber": 315
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "(spec.get(\"_meta\") or {}).get",
+          "lineNumber": 316
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 316
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "RuntimeError",
+          "lineNumber": 317
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "out_dir.mkdir",
+          "lineNumber": 318
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 319
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sum",
+          "lineNumber": 321
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "range",
+          "lineNumber": 321
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "range",
+          "lineNumber": 322
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "next",
+          "lineNumber": 326
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "spec.get",
+          "lineNumber": 326
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "x.get",
+          "lineNumber": 326
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "RuntimeError",
+          "lineNumber": 330
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "build_main_prompt",
+          "lineNumber": 331
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "build_direction_prompt",
+          "lineNumber": 332
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "s.get",
+          "lineNumber": 333
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "call_api",
+          "lineNumber": 336
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "records.append",
+          "lineNumber": 337
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "str",
+          "lineNumber": 337
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "print",
+          "lineNumber": 338
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "records.append",
+          "lineNumber": 340
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "str",
+          "lineNumber": 340
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "print",
+          "lineNumber": 341
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "on_progress",
+          "lineNumber": 343
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "len",
+          "lineNumber": 343
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sum",
+          "lineNumber": 344
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 344
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.load",
+          "lineNumber": 348
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 348
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "report.exists",
+          "lineNumber": 349
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "old.get",
+          "lineNumber": 352
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "by_slot.update",
+          "lineNumber": 353
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sorted",
+          "lineNumber": 354
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 355
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now",
+          "lineNumber": 355
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.dump",
+          "lineNumber": 356
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 356
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "json.dump",
+          "lineNumber": 359
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now().isoformat",
+          "lineNumber": 360
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "datetime.now",
+          "lineNumber": 360
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "open",
+          "lineNumber": 362
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sum",
+          "lineNumber": 363
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 363
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "sum",
+          "lineNumber": 364
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 364
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "r.get",
+          "lineNumber": 364
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "print",
+          "lineNumber": 365
+        },
+        {
+          "caller": "generate_slots",
+          "callee": "len",
+          "lineNumber": 365
+        },
+        {
+          "caller": "main",
+          "callee": "args.index",
+          "lineNumber": 372
+        },
+        {
+          "caller": "main",
+          "callee": "set",
+          "lineNumber": 373
+        },
+        {
+          "caller": "main",
+          "callee": "get(\"--only\").split",
+          "lineNumber": 373
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 373
+        },
+        {
+          "caller": "main",
+          "callee": "generate_slots",
+          "lineNumber": 374
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 374
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 374
+        },
+        {
+          "caller": "main",
+          "callee": "Path",
+          "lineNumber": 375
+        },
+        {
+          "caller": "main",
+          "callee": "get",
+          "lineNumber": 375
+        },
+        {
+          "caller": "main",
+          "callee": "sys.exit",
+          "lineNumber": 378
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 14,
+        "functionCount": 14,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_imaging_progress.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 154,
+      "nonEmptyLines": 129,
+      "functions": [
+        {
+          "name": "_row",
+          "startLine": 14,
+          "endLine": 17,
+          "params": [
+            "state",
+            "metrics",
+            "pid"
+          ]
+        },
+        {
+          "name": "test_progress_legacy_and_interrupted",
+          "startLine": 20,
+          "endLine": 43,
+          "params": []
+        },
+        {
+          "name": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "startLine": 46,
+          "endLine": 57,
+          "params": []
+        },
+        {
+          "name": "test_batch_progress_recovery_mix",
+          "startLine": 60,
+          "endLine": 73,
+          "params": []
+        },
+        {
+          "name": "test_batch_progress_empty_failed_and_queued",
+          "startLine": 76,
+          "endLine": 91,
+          "params": []
+        },
+        {
+          "name": "test_interrupted_batch_does_not_claim_it_is_still_generating",
+          "startLine": 94,
+          "endLine": 99,
+          "params": []
+        },
+        {
+          "name": "gen_env",
+          "startLine": 103,
+          "endLine": 117,
+          "params": [
+            "tmp_path",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_callback_counts_every_slot_including_failure",
+          "startLine": 120,
+          "endLine": 125,
+          "params": [
+            "gen_env",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_callback_only_and_missing_slot",
+          "startLine": 128,
+          "endLine": 141,
+          "params": [
+            "gen_env",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_callback_exception_not_swallowed_as_model_error",
+          "startLine": 144,
+          "endLine": 149,
+          "params": [
+            "gen_env",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_no_callback_still_compatible",
+          "startLine": 152,
+          "endLine": 154,
+          "params": [
+            "gen_env",
+            "tmp_path"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_row",
+          "line": 14,
+          "isDefault": false
+        },
+        {
+          "name": "test_progress_legacy_and_interrupted",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "test_batch_progress_recovery_mix",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "test_batch_progress_empty_failed_and_queued",
+          "line": 76,
+          "isDefault": false
+        },
+        {
+          "name": "test_interrupted_batch_does_not_claim_it_is_still_generating",
+          "line": 94,
+          "isDefault": false
+        },
+        {
+          "name": "gen_env",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "test_callback_counts_every_slot_including_failure",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "test_callback_only_and_missing_slot",
+          "line": 128,
+          "isDefault": false
+        },
+        {
+          "name": "test_callback_exception_not_swallowed_as_model_error",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "test_no_callback_still_compatible",
+          "line": 152,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_row",
+          "callee": "json.dumps",
+          "lineNumber": 17
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 22
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 22
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "range",
+          "lineNumber": 23
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 27
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 31
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 31
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 35
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 35
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 38
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 38
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 41
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 41
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 42
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 42
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "IQ.progress",
+          "lineNumber": 43
+        },
+        {
+          "caller": "test_progress_legacy_and_interrupted",
+          "callee": "_row",
+          "lineNumber": 43
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "IQ.progress",
+          "lineNumber": 47
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "IQ.progress",
+          "lineNumber": 49
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "_row",
+          "lineNumber": 49
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "IQ.progress",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "_row",
+          "lineNumber": 51
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "IQ.progress",
+          "lineNumber": 55
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "_row",
+          "lineNumber": 55
+        },
+        {
+          "caller": "test_progress_safe_on_corrupt_and_zero_denominator",
+          "callee": "json.dumps",
+          "lineNumber": 57
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "IQ.progress",
+          "lineNumber": 62
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "_row",
+          "lineNumber": 62
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "range",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "IQ.progress",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "_row",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "IQ.batch_progress",
+          "lineNumber": 66
+        },
+        {
+          "caller": "test_batch_progress_recovery_mix",
+          "callee": "json.dumps",
+          "lineNumber": 73
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "IQ.batch_progress",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "IQ.progress",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "_row",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "IQ.progress",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "_row",
+          "lineNumber": 81
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "IQ.progress",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "_row",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "IQ.batch_progress",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_batch_progress_empty_failed_and_queued",
+          "callee": "IQ.batch_progress",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_interrupted_batch_does_not_claim_it_is_still_generating",
+          "callee": "IQ.progress",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_interrupted_batch_does_not_claim_it_is_still_generating",
+          "callee": "_row",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_interrupted_batch_does_not_claim_it_is_still_generating",
+          "callee": "IQ.batch_progress",
+          "lineNumber": 97
+        },
+        {
+          "caller": "gen_env",
+          "callee": "spec_path.write_text",
+          "lineNumber": 105
+        },
+        {
+          "caller": "gen_env",
+          "callee": "json.dumps",
+          "lineNumber": 105
+        },
+        {
+          "caller": "gen_env",
+          "callee": "range",
+          "lineNumber": 107
+        },
+        {
+          "caller": "gen_env",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 108
+        },
+        {
+          "caller": "gen_env",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 109
+        },
+        {
+          "caller": "fake_api",
+          "callee": "RuntimeError",
+          "lineNumber": 113
+        },
+        {
+          "caller": "fake_api",
+          "callee": "out.write_bytes",
+          "lineNumber": 114
+        },
+        {
+          "caller": "gen_env",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_callback_counts_every_slot_including_failure",
+          "callee": "IW.generate_slots",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_callback_counts_every_slot_including_failure",
+          "callee": "str",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_callback_counts_every_slot_including_failure",
+          "callee": "seen.append",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test_callback_counts_every_slot_including_failure",
+          "callee": "range",
+          "lineNumber": 124
+        },
+        {
+          "caller": "test_callback_counts_every_slot_including_failure",
+          "callee": "sum",
+          "lineNumber": 125
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "IW.generate_slots",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "str",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "seen.append",
+          "lineNumber": 131
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "json.loads",
+          "lineNumber": 133
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "gen_env.read_text",
+          "lineNumber": 133
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "gen_env.write_text",
+          "lineNumber": 135
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "json.dumps",
+          "lineNumber": 135
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "IW.generate_slots",
+          "lineNumber": 137
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "str",
+          "lineNumber": 137
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "seen.append",
+          "lineNumber": 138
+        },
+        {
+          "caller": "test_callback_only_and_missing_slot",
+          "callee": "next",
+          "lineNumber": 140
+        },
+        {
+          "caller": "bad_cb",
+          "callee": "ValueError",
+          "lineNumber": 146
+        },
+        {
+          "caller": "test_callback_exception_not_swallowed_as_model_error",
+          "callee": "pytest.raises",
+          "lineNumber": 147
+        },
+        {
+          "caller": "test_callback_exception_not_swallowed_as_model_error",
+          "callee": "IW.generate_slots",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_callback_exception_not_swallowed_as_model_error",
+          "callee": "str",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_callback_exception_not_swallowed_as_model_error",
+          "callee": "(tmp_path / \"gen/slot1.png\").exists",
+          "lineNumber": 149
+        },
+        {
+          "caller": "test_no_callback_still_compatible",
+          "callee": "IW.generate_slots",
+          "lineNumber": 153
+        },
+        {
+          "caller": "test_no_callback_still_compatible",
+          "callee": "str",
+          "lineNumber": 153
+        },
+        {
+          "caller": "test_no_callback_still_compatible",
+          "callee": "len",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_no_callback_still_compatible",
+          "callee": "sum",
+          "lineNumber": 154
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 11,
+        "functionCount": 11,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_packy_content.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 155,
+      "nonEmptyLines": 119,
+      "functions": [
+        {
+          "name": "_spec",
+          "startLine": 13,
+          "endLine": 41,
+          "params": [
+            "**over"
+          ]
+        },
+        {
+          "name": "test_valid_spec_passes",
+          "startLine": 44,
+          "endLine": 45,
+          "params": []
+        },
+        {
+          "name": "test_banned_words",
+          "startLine": 55,
+          "endLine": 57,
+          "params": [
+            "text",
+            "field"
+          ]
+        },
+        {
+          "name": "test_badge_number_must_be_traceable",
+          "startLine": 60,
+          "endLine": 64,
+          "params": []
+        },
+        {
+          "name": "test_direction_number_must_be_traceable",
+          "startLine": 67,
+          "endLine": 71,
+          "params": []
+        },
+        {
+          "name": "test_requires_eight_directions",
+          "startLine": 74,
+          "endLine": 78,
+          "params": []
+        },
+        {
+          "name": "test_main_cards_two_to_four",
+          "startLine": 82,
+          "endLine": 86,
+          "params": [
+            "n"
+          ]
+        },
+        {
+          "name": "test_colors_must_be_hex",
+          "startLine": 89,
+          "endLine": 93,
+          "params": []
+        },
+        {
+          "name": "test_description_length_cap",
+          "startLine": 96,
+          "endLine": 98,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_fills_category_word_and_badge",
+          "startLine": 104,
+          "endLine": 112,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_dimension_fallback",
+          "startLine": 115,
+          "endLine": 118,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_no_data_omits_badge",
+          "startLine": 121,
+          "endLine": 124,
+          "params": []
+        },
+        {
+          "name": "test_llm_spec_single_call_structured",
+          "startLine": 127,
+          "endLine": 155,
+          "params": [
+            "monkeypatch"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_spec",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "test_valid_spec_passes",
+          "line": 44,
+          "isDefault": false
+        },
+        {
+          "name": "test_banned_words",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "test_badge_number_must_be_traceable",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "test_direction_number_must_be_traceable",
+          "line": 67,
+          "isDefault": false
+        },
+        {
+          "name": "test_requires_eight_directions",
+          "line": 74,
+          "isDefault": false
+        },
+        {
+          "name": "test_main_cards_two_to_four",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "test_colors_must_be_hex",
+          "line": 89,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_length_cap",
+          "line": 96,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_fills_category_word_and_badge",
+          "line": 104,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_dimension_fallback",
+          "line": 115,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_no_data_omits_badge",
+          "line": 121,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_single_call_structured",
+          "line": 127,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_spec",
+          "callee": "zip",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_spec",
+          "callee": "range",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_spec",
+          "callee": "base.update",
+          "lineNumber": 40
+        },
+        {
+          "caller": "test_valid_spec_passes",
+          "callee": "CA.validate",
+          "lineNumber": 45
+        },
+        {
+          "caller": "test_valid_spec_passes",
+          "callee": "_spec",
+          "lineNumber": 45
+        },
+        {
+          "caller": "test_banned_words",
+          "callee": "CA.validate",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_banned_words",
+          "callee": "_spec",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_banned_words",
+          "callee": "any",
+          "lineNumber": 57
+        },
+        {
+          "caller": "test_badge_number_must_be_traceable",
+          "callee": "_spec",
+          "lineNumber": 61
+        },
+        {
+          "caller": "test_badge_number_must_be_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_badge_number_must_be_traceable",
+          "callee": "any",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_direction_number_must_be_traceable",
+          "callee": "_spec",
+          "lineNumber": 68
+        },
+        {
+          "caller": "test_direction_number_must_be_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 70
+        },
+        {
+          "caller": "test_direction_number_must_be_traceable",
+          "callee": "any",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_requires_eight_directions",
+          "callee": "_spec",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_requires_eight_directions",
+          "callee": "CA.validate",
+          "lineNumber": 77
+        },
+        {
+          "caller": "test_requires_eight_directions",
+          "callee": "any",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_main_cards_two_to_four",
+          "callee": "_spec",
+          "lineNumber": 83
+        },
+        {
+          "caller": "test_main_cards_two_to_four",
+          "callee": "CA.validate",
+          "lineNumber": 85
+        },
+        {
+          "caller": "test_main_cards_two_to_four",
+          "callee": "any",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_colors_must_be_hex",
+          "callee": "_spec",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_colors_must_be_hex",
+          "callee": "CA.validate",
+          "lineNumber": 92
+        },
+        {
+          "caller": "test_colors_must_be_hex",
+          "callee": "any",
+          "lineNumber": 93
+        },
+        {
+          "caller": "test_description_length_cap",
+          "callee": "CA.validate",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_description_length_cap",
+          "callee": "_spec",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_description_length_cap",
+          "callee": "any",
+          "lineNumber": 98
+        },
+        {
+          "caller": "test_apply_mechanical_fills_category_word_and_badge",
+          "callee": "_spec",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_apply_mechanical_fills_category_word_and_badge",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_apply_mechanical_dimension_fallback",
+          "callee": "_spec",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_apply_mechanical_dimension_fallback",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_apply_mechanical_no_data_omits_badge",
+          "callee": "_spec",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_apply_mechanical_no_data_omits_badge",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "_spec",
+          "lineNumber": 129
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"choices\": [{\"message\": {\n                \"content\": json.dumps(canned, ensure_ascii=False)}}]}).encode",
+          "lineNumber": 139
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 139
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 140
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 144
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 145
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 147
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "CA.llm_spec",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_llm_spec_single_call_structured",
+          "callee": "len",
+          "lineNumber": 155
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 13,
+        "functionCount": 13,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_packy_image.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 246,
+      "nonEmptyLines": 196,
+      "functions": [
+        {
+          "name": "_pin_packy",
+          "startLine": 16,
+          "endLine": 21,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "_url_resp",
+          "startLine": 38,
+          "endLine": 39,
+          "params": [
+            "url"
+          ]
+        },
+        {
+          "name": "_b64_resp",
+          "startLine": 42,
+          "endLine": 43,
+          "params": []
+        },
+        {
+          "name": "src",
+          "startLine": 47,
+          "endLine": 50,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "_capture",
+          "startLine": 53,
+          "endLine": 65,
+          "params": [
+            "monkeypatch",
+            "responses"
+          ]
+        },
+        {
+          "name": "test_edits_multipart_payload",
+          "startLine": 68,
+          "endLine": 84,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_seedream_json_payload",
+          "startLine": 87,
+          "endLine": 103,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_qwen_json_payload",
+          "startLine": 106,
+          "endLine": 118,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_b64_response_decoded",
+          "startLine": 121,
+          "endLine": 124,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_transient_retry_once",
+          "startLine": 127,
+          "endLine": 133,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_permanent_4xx_no_retry",
+          "startLine": 136,
+          "endLine": 141,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_4xx_error_carries_response_body",
+          "startLine": 144,
+          "endLine": 151,
+          "params": [
+            "monkeypatch",
+            "src",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "_spec",
+          "startLine": 154,
+          "endLine": 172,
+          "params": []
+        },
+        {
+          "name": "test_main_prompt_fills_template",
+          "startLine": 175,
+          "endLine": 182,
+          "params": []
+        },
+        {
+          "name": "test_direction_pose_lock_and_override",
+          "startLine": 185,
+          "endLine": 191,
+          "params": []
+        },
+        {
+          "name": "test_generate_slots_partial_failure",
+          "startLine": 194,
+          "endLine": 212,
+          "params": [
+            "tmp_path",
+            "src",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_only_merges_report",
+          "startLine": 215,
+          "endLine": 226,
+          "params": [
+            "tmp_path",
+            "src",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_extra_prompt_appended",
+          "startLine": 229,
+          "endLine": 239,
+          "params": [
+            "tmp_path",
+            "src",
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_rejects_legacy_spec",
+          "startLine": 242,
+          "endLine": 246,
+          "params": [
+            "tmp_path",
+            "src"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "Resp",
+          "startLine": 24,
+          "endLine": 35,
+          "methods": [
+            "__init__",
+            "__enter__",
+            "__exit__",
+            "read"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "_pin_packy",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "Resp",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "_url_resp",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "_b64_resp",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "src",
+          "line": 46,
+          "isDefault": false
+        },
+        {
+          "name": "_capture",
+          "line": 53,
+          "isDefault": false
+        },
+        {
+          "name": "test_edits_multipart_payload",
+          "line": 68,
+          "isDefault": false
+        },
+        {
+          "name": "test_seedream_json_payload",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "test_qwen_json_payload",
+          "line": 106,
+          "isDefault": false
+        },
+        {
+          "name": "test_b64_response_decoded",
+          "line": 121,
+          "isDefault": false
+        },
+        {
+          "name": "test_transient_retry_once",
+          "line": 127,
+          "isDefault": false
+        },
+        {
+          "name": "test_permanent_4xx_no_retry",
+          "line": 136,
+          "isDefault": false
+        },
+        {
+          "name": "test_4xx_error_carries_response_body",
+          "line": 144,
+          "isDefault": false
+        },
+        {
+          "name": "_spec",
+          "line": 154,
+          "isDefault": false
+        },
+        {
+          "name": "test_main_prompt_fills_template",
+          "line": 175,
+          "isDefault": false
+        },
+        {
+          "name": "test_direction_pose_lock_and_override",
+          "line": 185,
+          "isDefault": false
+        },
+        {
+          "name": "test_generate_slots_partial_failure",
+          "line": 194,
+          "isDefault": false
+        },
+        {
+          "name": "test_only_merges_report",
+          "line": 215,
+          "isDefault": false
+        },
+        {
+          "name": "test_extra_prompt_appended",
+          "line": 229,
+          "isDefault": false
+        },
+        {
+          "name": "test_rejects_legacy_spec",
+          "line": 242,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_pin_packy",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 18
+        },
+        {
+          "caller": "_pin_packy",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 19
+        },
+        {
+          "caller": "_pin_packy",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 20
+        },
+        {
+          "caller": "_pin_packy",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 21
+        },
+        {
+          "caller": "_url_resp",
+          "callee": "Resp",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_url_resp",
+          "callee": "json.dumps({\"data\": [{\"url\": url}]}).encode",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_url_resp",
+          "callee": "json.dumps",
+          "lineNumber": 39
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "Resp",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "json.dumps({\"data\": [{\"b64_json\": base64.b64encode(PNG).decode()}]}).encode",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "json.dumps",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "base64.b64encode(PNG).decode",
+          "lineNumber": 43
+        },
+        {
+          "caller": "_b64_resp",
+          "callee": "base64.b64encode",
+          "lineNumber": 43
+        },
+        {
+          "caller": "src",
+          "callee": "p.write_bytes",
+          "lineNumber": 49
+        },
+        {
+          "caller": "src",
+          "callee": "str",
+          "lineNumber": 50
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "calls.append",
+          "lineNumber": 58
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "len",
+          "lineNumber": 59
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "isinstance",
+          "lineNumber": 60
+        },
+        {
+          "caller": "_capture",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 64
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "_capture",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "_url_resp",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "Resp",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "IW.call_api",
+          "lineNumber": 70
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.full_url.endswith",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.get_header(\"Authorization\").startswith",
+          "lineNumber": 73
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.get_header",
+          "lineNumber": 73
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "req.get_header",
+          "lineNumber": 74
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "ctype.startswith",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_edits_multipart_payload",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 89
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "_capture",
+          "lineNumber": 91
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "_url_resp",
+          "lineNumber": 91
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "Resp",
+          "lineNumber": 91
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "IW.call_api",
+          "lineNumber": 92
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "req.get_header",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "json.loads",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "body[\"image\"].startswith",
+          "lineNumber": 101
+        },
+        {
+          "caller": "test_seedream_json_payload",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 103
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 107
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "_capture",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "_url_resp",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "Resp",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "IW.call_api",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "req.full_url.endswith",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "json.loads",
+          "lineNumber": 112
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "body[\"image\"].startswith",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_qwen_json_payload",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 118
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "_capture",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "_b64_resp",
+          "lineNumber": 122
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "IW.call_api",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test_b64_response_decoded",
+          "callee": "(tmp_path / \"out.png\").read_bytes",
+          "lineNumber": 124
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 128
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "_capture",
+          "lineNumber": 129
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "urllib.error.URLError",
+          "lineNumber": 129
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "_url_resp",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "Resp",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "IW.call_api",
+          "lineNumber": 131
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "len",
+          "lineNumber": 132
+        },
+        {
+          "caller": "test_transient_retry_once",
+          "callee": "(tmp_path / \"out.png\").exists",
+          "lineNumber": 133
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "urllib.error.HTTPError",
+          "lineNumber": 137
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "_capture",
+          "lineNumber": 138
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "pytest.raises",
+          "lineNumber": 139
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "IW.call_api",
+          "lineNumber": 140
+        },
+        {
+          "caller": "test_permanent_4xx_no_retry",
+          "callee": "len",
+          "lineNumber": 141
+        },
+        {
+          "caller": "test_4xx_error_carries_response_body",
+          "callee": "urllib.error.HTTPError",
+          "lineNumber": 146
+        },
+        {
+          "caller": "test_4xx_error_carries_response_body",
+          "callee": "io.BytesIO",
+          "lineNumber": 147
+        },
+        {
+          "caller": "test_4xx_error_carries_response_body",
+          "callee": "_capture",
+          "lineNumber": 148
+        },
+        {
+          "caller": "test_4xx_error_carries_response_body",
+          "callee": "pytest.raises",
+          "lineNumber": 149
+        },
+        {
+          "caller": "test_4xx_error_carries_response_body",
+          "callee": "IW.call_api",
+          "lineNumber": 150
+        },
+        {
+          "caller": "test_4xx_error_carries_response_body",
+          "callee": "str",
+          "lineNumber": 151
+        },
+        {
+          "caller": "_spec",
+          "callee": "range",
+          "lineNumber": 170
+        },
+        {
+          "caller": "test_main_prompt_fills_template",
+          "callee": "_spec",
+          "lineNumber": 176
+        },
+        {
+          "caller": "test_main_prompt_fills_template",
+          "callee": "IW.build_main_prompt",
+          "lineNumber": 177
+        },
+        {
+          "caller": "test_direction_pose_lock_and_override",
+          "callee": "_spec",
+          "lineNumber": 186
+        },
+        {
+          "caller": "test_direction_pose_lock_and_override",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_direction_pose_lock_and_override",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 190
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "spec_path.write_text",
+          "lineNumber": 196
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "json.dumps",
+          "lineNumber": 196
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "_spec",
+          "lineNumber": 196
+        },
+        {
+          "caller": "flaky",
+          "callee": "str",
+          "lineNumber": 200
+        },
+        {
+          "caller": "flaky",
+          "callee": "RuntimeError",
+          "lineNumber": 201
+        },
+        {
+          "caller": "flaky",
+          "callee": "out.write_bytes",
+          "lineNumber": 202
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 205
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "IW.generate_slots",
+          "lineNumber": 206
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "str",
+          "lineNumber": 206
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "len",
+          "lineNumber": 207
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "sum",
+          "lineNumber": 208
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "next",
+          "lineNumber": 209
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "json.loads",
+          "lineNumber": 210
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "(tmp_path / \"gen/slots-report.json\").read_text",
+          "lineNumber": 210
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "len",
+          "lineNumber": 211
+        },
+        {
+          "caller": "test_generate_slots_partial_failure",
+          "callee": "(tmp_path / \"gen/slot1.png\").exists",
+          "lineNumber": 212
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "gen.mkdir",
+          "lineNumber": 217
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "(gen / \"slots-report.json\").write_text",
+          "lineNumber": 218
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "json.dumps",
+          "lineNumber": 218
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "spec_path.write_text",
+          "lineNumber": 221
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "json.dumps",
+          "lineNumber": 221
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "_spec",
+          "lineNumber": 221
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 222
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "o.write_bytes",
+          "lineNumber": 223
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "IW.generate_slots",
+          "lineNumber": 224
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "str",
+          "lineNumber": 224
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "json.loads",
+          "lineNumber": 225
+        },
+        {
+          "caller": "test_only_merges_report",
+          "callee": "(gen / \"slots-report.json\").read_text",
+          "lineNumber": 225
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "_spec",
+          "lineNumber": 230
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "spec_path.write_text",
+          "lineNumber": 233
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "json.dumps",
+          "lineNumber": 233
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 235
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "seen.append",
+          "lineNumber": 236
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "o.write_bytes",
+          "lineNumber": 236
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "IW.generate_slots",
+          "lineNumber": 238
+        },
+        {
+          "caller": "test_extra_prompt_appended",
+          "callee": "str",
+          "lineNumber": 238
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "spec_path.write_text",
+          "lineNumber": 244
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "json.dumps",
+          "lineNumber": 244
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "pytest.raises",
+          "lineNumber": 245
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "IW.generate_slots",
+          "lineNumber": 246
+        },
+        {
+          "caller": "test_rejects_legacy_spec",
+          "callee": "str",
+          "lineNumber": 246
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 20,
+        "functionCount": 19,
+        "classCount": 1
+      }
+    },
+    {
+      "path": "tests/test_qwen_v2.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 247,
+      "nonEmptyLines": 184,
+      "functions": [
+        {
+          "name": "test_parse_dims",
+          "startLine": 25,
+          "endLine": 26,
+          "params": [
+            "text",
+            "expect"
+          ]
+        },
+        {
+          "name": "_dir",
+          "startLine": 29,
+          "endLine": 37,
+          "params": [
+            "i",
+            "t",
+            "**kw"
+          ]
+        },
+        {
+          "name": "_spec",
+          "startLine": 40,
+          "endLine": 59,
+          "params": [
+            "n_scene",
+            "with_size"
+          ]
+        },
+        {
+          "name": "test_valid_dynamic_spec_passes",
+          "startLine": 62,
+          "endLine": 63,
+          "params": []
+        },
+        {
+          "name": "test_no_size_slot_eight_directions_passes",
+          "startLine": 66,
+          "endLine": 67,
+          "params": []
+        },
+        {
+          "name": "test_scene_floor_three",
+          "startLine": 70,
+          "endLine": 72,
+          "params": []
+        },
+        {
+          "name": "test_spec_type_retired",
+          "startLine": 75,
+          "endLine": 78,
+          "params": []
+        },
+        {
+          "name": "test_llm_cannot_emit_size",
+          "startLine": 81,
+          "endLine": 84,
+          "params": []
+        },
+        {
+          "name": "test_scene_cards_one_to_two",
+          "startLine": 87,
+          "endLine": 90,
+          "params": []
+        },
+        {
+          "name": "test_ensure_intro_fallback",
+          "startLine": 93,
+          "endLine": 99,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_icon_number_traceable",
+          "startLine": 102,
+          "endLine": 105,
+          "params": []
+        },
+        {
+          "name": "test_number_substring_not_traceable",
+          "startLine": 108,
+          "endLine": 111,
+          "params": []
+        },
+        {
+          "name": "test_size_numbers_traceable",
+          "startLine": 114,
+          "endLine": 117,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_adds_size_slot",
+          "startLine": 120,
+          "endLine": 126,
+          "params": []
+        },
+        {
+          "name": "test_apply_mechanical_no_dims_no_size_slot",
+          "startLine": 129,
+          "endLine": 132,
+          "params": []
+        },
+        {
+          "name": "test_llm_spec_feeds_intro_and_reserved",
+          "startLine": 135,
+          "endLine": 160,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_scene_template_chinese_physics",
+          "startLine": 166,
+          "endLine": 172,
+          "params": []
+        },
+        {
+          "name": "test_size_template_labels_once_no_russian_words",
+          "startLine": 175,
+          "endLine": 183,
+          "params": []
+        },
+        {
+          "name": "test_other_type_clauses",
+          "startLine": 186,
+          "endLine": 189,
+          "params": []
+        },
+        {
+          "name": "test_legacy_direction_keeps_english_lock",
+          "startLine": 192,
+          "endLine": 195,
+          "params": []
+        },
+        {
+          "name": "test_qwen_negative_prompt",
+          "startLine": 198,
+          "endLine": 221,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_large_ozon_variant",
+          "startLine": 224,
+          "endLine": 227,
+          "params": []
+        },
+        {
+          "name": "test_generate_slots_competitor_reference",
+          "startLine": 230,
+          "endLine": 247,
+          "params": [
+            "tmp_path",
+            "monkeypatch"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_parse_dims",
+          "line": 15,
+          "isDefault": false
+        },
+        {
+          "name": "_dir",
+          "line": 29,
+          "isDefault": false
+        },
+        {
+          "name": "_spec",
+          "line": 40,
+          "isDefault": false
+        },
+        {
+          "name": "test_valid_dynamic_spec_passes",
+          "line": 62,
+          "isDefault": false
+        },
+        {
+          "name": "test_no_size_slot_eight_directions_passes",
+          "line": 66,
+          "isDefault": false
+        },
+        {
+          "name": "test_scene_floor_three",
+          "line": 70,
+          "isDefault": false
+        },
+        {
+          "name": "test_spec_type_retired",
+          "line": 75,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_cannot_emit_size",
+          "line": 81,
+          "isDefault": false
+        },
+        {
+          "name": "test_scene_cards_one_to_two",
+          "line": 87,
+          "isDefault": false
+        },
+        {
+          "name": "test_ensure_intro_fallback",
+          "line": 93,
+          "isDefault": false
+        },
+        {
+          "name": "test_icon_number_traceable",
+          "line": 102,
+          "isDefault": false
+        },
+        {
+          "name": "test_number_substring_not_traceable",
+          "line": 108,
+          "isDefault": false
+        },
+        {
+          "name": "test_size_numbers_traceable",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_adds_size_slot",
+          "line": 120,
+          "isDefault": false
+        },
+        {
+          "name": "test_apply_mechanical_no_dims_no_size_slot",
+          "line": 129,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_feeds_intro_and_reserved",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "test_scene_template_chinese_physics",
+          "line": 166,
+          "isDefault": false
+        },
+        {
+          "name": "test_size_template_labels_once_no_russian_words",
+          "line": 175,
+          "isDefault": false
+        },
+        {
+          "name": "test_other_type_clauses",
+          "line": 186,
+          "isDefault": false
+        },
+        {
+          "name": "test_legacy_direction_keeps_english_lock",
+          "line": 192,
+          "isDefault": false
+        },
+        {
+          "name": "test_qwen_negative_prompt",
+          "line": 198,
+          "isDefault": false
+        },
+        {
+          "name": "test_large_ozon_variant",
+          "line": 224,
+          "isDefault": false
+        },
+        {
+          "name": "test_generate_slots_competitor_reference",
+          "line": 230,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_parse_dims",
+          "callee": "CA.parse_dims",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_dir",
+          "callee": "d.update",
+          "lineNumber": 36
+        },
+        {
+          "caller": "_spec",
+          "callee": "_dir",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_spec",
+          "callee": "enumerate",
+          "lineNumber": 50
+        },
+        {
+          "caller": "_spec",
+          "callee": "slots.append",
+          "lineNumber": 52
+        },
+        {
+          "caller": "test_valid_dynamic_spec_passes",
+          "callee": "CA.validate",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_valid_dynamic_spec_passes",
+          "callee": "_spec",
+          "lineNumber": 63
+        },
+        {
+          "caller": "test_no_size_slot_eight_directions_passes",
+          "callee": "CA.validate",
+          "lineNumber": 67
+        },
+        {
+          "caller": "test_no_size_slot_eight_directions_passes",
+          "callee": "_spec",
+          "lineNumber": 67
+        },
+        {
+          "caller": "test_scene_floor_three",
+          "callee": "CA.validate",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_scene_floor_three",
+          "callee": "_spec",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_scene_floor_three",
+          "callee": "any",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_spec_type_retired",
+          "callee": "_spec",
+          "lineNumber": 76
+        },
+        {
+          "caller": "test_spec_type_retired",
+          "callee": "any",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_spec_type_retired",
+          "callee": "CA.validate",
+          "lineNumber": 78
+        },
+        {
+          "caller": "test_llm_cannot_emit_size",
+          "callee": "_spec",
+          "lineNumber": 82
+        },
+        {
+          "caller": "test_llm_cannot_emit_size",
+          "callee": "any",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_llm_cannot_emit_size",
+          "callee": "CA.validate",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_scene_cards_one_to_two",
+          "callee": "_spec",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_scene_cards_one_to_two",
+          "callee": "any",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_scene_cards_one_to_two",
+          "callee": "CA.validate",
+          "lineNumber": 90
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 95
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "CA.ensure_intro",
+          "lineNumber": 97
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "CA.ensure_intro",
+          "lineNumber": 98
+        },
+        {
+          "caller": "test_ensure_intro_fallback",
+          "callee": "CA.ensure_intro",
+          "lineNumber": 99
+        },
+        {
+          "caller": "test_icon_number_traceable",
+          "callee": "_spec",
+          "lineNumber": 103
+        },
+        {
+          "caller": "test_icon_number_traceable",
+          "callee": "any",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_icon_number_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 105
+        },
+        {
+          "caller": "test_number_substring_not_traceable",
+          "callee": "_spec",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_number_substring_not_traceable",
+          "callee": "any",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_number_substring_not_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 111
+        },
+        {
+          "caller": "test_size_numbers_traceable",
+          "callee": "_spec",
+          "lineNumber": 115
+        },
+        {
+          "caller": "test_size_numbers_traceable",
+          "callee": "any",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_size_numbers_traceable",
+          "callee": "CA.validate",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_apply_mechanical_adds_size_slot",
+          "callee": "_spec",
+          "lineNumber": 121
+        },
+        {
+          "caller": "test_apply_mechanical_adds_size_slot",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 123
+        },
+        {
+          "caller": "test_apply_mechanical_adds_size_slot",
+          "callee": "next",
+          "lineNumber": 125
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "_spec",
+          "lineNumber": 130
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "CA.apply_mechanical",
+          "lineNumber": 131
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "any",
+          "lineNumber": 132
+        },
+        {
+          "caller": "test_apply_mechanical_no_dims_no_size_slot",
+          "callee": "s.get",
+          "lineNumber": 132
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"choices\": [{\"message\": {\n                \"content\": json.dumps(_spec(), ensure_ascii=False)}}]}).encode",
+          "lineNumber": 146
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 146
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 147
+        },
+        {
+          "caller": "read",
+          "callee": "_spec",
+          "lineNumber": 147
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 150
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 151
+        },
+        {
+          "caller": "test_llm_spec_feeds_intro_and_reserved",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 153
+        },
+        {
+          "caller": "test_llm_spec_feeds_intro_and_reserved",
+          "callee": "CA.llm_spec",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_llm_spec_feeds_intro_and_reserved",
+          "callee": "json.loads",
+          "lineNumber": 156
+        },
+        {
+          "caller": "test_scene_template_chinese_physics",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_scene_template_chinese_physics",
+          "callee": "_dir",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_size_template_labels_once_no_russian_words",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 177
+        },
+        {
+          "caller": "test_size_template_labels_once_no_russian_words",
+          "callee": "p.count",
+          "lineNumber": 179
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "_dir",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 188
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "_dir",
+          "lineNumber": 188
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 189
+        },
+        {
+          "caller": "test_other_type_clauses",
+          "callee": "_dir",
+          "lineNumber": 189
+        },
+        {
+          "caller": "test_legacy_direction_keeps_english_lock",
+          "callee": "IW.build_direction_prompt",
+          "lineNumber": 195
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 199
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"data\": [{\"b64_json\": \"\"}]}).encode",
+          "lineNumber": 210
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 210
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "calls.append",
+          "lineNumber": 213
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 213
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 214
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 216
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "src.write_bytes",
+          "lineNumber": 218
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "IW.call_api",
+          "lineNumber": 219
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "str",
+          "lineNumber": 219
+        },
+        {
+          "caller": "test_qwen_negative_prompt",
+          "callee": "len",
+          "lineNumber": 221
+        },
+        {
+          "caller": "test_large_ozon_variant",
+          "callee": "IW._large_ozon",
+          "lineNumber": 225
+        },
+        {
+          "caller": "test_large_ozon_variant",
+          "callee": "IW._large_ozon",
+          "lineNumber": 227
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "_spec",
+          "lineNumber": 231
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "spec_path.write_text",
+          "lineNumber": 233
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "json.dumps",
+          "lineNumber": 233
+        },
+        {
+          "caller": "fake_api",
+          "callee": "out.write_bytes",
+          "lineNumber": 238
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 241
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "IW.generate_slots",
+          "lineNumber": 243
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "str",
+          "lineNumber": 243
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "comp.replace",
+          "lineNumber": 246
+        },
+        {
+          "caller": "test_generate_slots_competitor_reference",
+          "callee": "comp.replace",
+          "lineNumber": 247
+        }
+      ],
+      "metrics": {
+        "importCount": 2,
+        "exportCount": 23,
+        "functionCount": 23,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_review_copy_model.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 236,
+      "nonEmptyLines": 183,
+      "functions": [
+        {
+          "name": "_intercept",
+          "startLine": 38,
+          "endLine": 49,
+          "params": [
+            "monkeypatch",
+            "reply",
+            "fail"
+          ]
+        },
+        {
+          "name": "_png",
+          "startLine": 52,
+          "endLine": 54,
+          "params": [
+            "path",
+            "size"
+          ]
+        },
+        {
+          "name": "test_tags_single_call_sends_context",
+          "startLine": 66,
+          "endLine": 80,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_tags_insufficient_valid_raises_no_leak",
+          "startLine": 83,
+          "endLine": 88,
+          "params": [
+            "monkeypatch",
+            "bad"
+          ]
+        },
+        {
+          "name": "test_tags_http_failure_wrapped_no_echo",
+          "startLine": 91,
+          "endLine": 96,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_description_requires_image",
+          "startLine": 101,
+          "endLine": 104,
+          "params": []
+        },
+        {
+          "name": "test_description_missing_image_file",
+          "startLine": 107,
+          "endLine": 111,
+          "params": [
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_description_real_pixels_and_context",
+          "startLine": 114,
+          "endLine": 132,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_description_rejects_bad_output",
+          "startLine": 143,
+          "endLine": 150,
+          "params": [
+            "monkeypatch",
+            "tmp_path",
+            "bad",
+            "why"
+          ]
+        },
+        {
+          "name": "test_description_fabricated_number_rejected",
+          "startLine": 153,
+          "endLine": 160,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_description_http_failure_no_fake_copy",
+          "startLine": 163,
+          "endLine": 169,
+          "params": [
+            "monkeypatch",
+            "tmp_path"
+          ]
+        },
+        {
+          "name": "test_unknown_kind_rejected",
+          "startLine": 172,
+          "endLine": 175,
+          "params": []
+        },
+        {
+          "name": "_canned",
+          "startLine": 183,
+          "endLine": 188,
+          "params": [
+            "**over"
+          ]
+        },
+        {
+          "name": "test_llm_spec_hashtags_same_single_call",
+          "startLine": 191,
+          "endLine": 197,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_llm_spec_without_hashtags_backward_compatible",
+          "startLine": 200,
+          "endLine": 204,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_llm_spec_garbage_hashtags_removed",
+          "startLine": 207,
+          "endLine": 211,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_rich_copy_uses_flash_and_only_product_text",
+          "startLine": 214,
+          "endLine": 224,
+          "params": [
+            "monkeypatch"
+          ]
+        },
+        {
+          "name": "test_rich_copy_rejects_invalid_or_invented_information",
+          "startLine": 232,
+          "endLine": 236,
+          "params": [
+            "monkeypatch",
+            "reply"
+          ]
+        }
+      ],
+      "classes": [
+        {
+          "name": "Resp",
+          "startLine": 24,
+          "endLine": 35,
+          "methods": [
+            "__init__",
+            "__enter__",
+            "__exit__",
+            "read"
+          ],
+          "properties": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "Resp",
+          "line": 24,
+          "isDefault": false
+        },
+        {
+          "name": "_intercept",
+          "line": 38,
+          "isDefault": false
+        },
+        {
+          "name": "_png",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "test_tags_single_call_sends_context",
+          "line": 66,
+          "isDefault": false
+        },
+        {
+          "name": "test_tags_insufficient_valid_raises_no_leak",
+          "line": 82,
+          "isDefault": false
+        },
+        {
+          "name": "test_tags_http_failure_wrapped_no_echo",
+          "line": 91,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_requires_image",
+          "line": 101,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_missing_image_file",
+          "line": 107,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_real_pixels_and_context",
+          "line": 114,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_rejects_bad_output",
+          "line": 135,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_fabricated_number_rejected",
+          "line": 153,
+          "isDefault": false
+        },
+        {
+          "name": "test_description_http_failure_no_fake_copy",
+          "line": 163,
+          "isDefault": false
+        },
+        {
+          "name": "test_unknown_kind_rejected",
+          "line": 172,
+          "isDefault": false
+        },
+        {
+          "name": "_canned",
+          "line": 183,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_hashtags_same_single_call",
+          "line": 191,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_without_hashtags_backward_compatible",
+          "line": 200,
+          "isDefault": false
+        },
+        {
+          "name": "test_llm_spec_garbage_hashtags_removed",
+          "line": 207,
+          "isDefault": false
+        },
+        {
+          "name": "test_rich_copy_uses_flash_and_only_product_text",
+          "line": 214,
+          "isDefault": false
+        },
+        {
+          "name": "test_rich_copy_rejects_invalid_or_invented_information",
+          "line": 227,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "read",
+          "callee": "json.dumps({\"choices\": [{\"message\": {\"content\": self._content}}]}).encode",
+          "lineNumber": 35
+        },
+        {
+          "caller": "read",
+          "callee": "json.dumps",
+          "lineNumber": 35
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "calls.append",
+          "lineNumber": 43
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "json.loads",
+          "lineNumber": 43
+        },
+        {
+          "caller": "fake_urlopen",
+          "callee": "Resp",
+          "lineNumber": 46
+        },
+        {
+          "caller": "_intercept",
+          "callee": "monkeypatch.setattr",
+          "lineNumber": 48
+        },
+        {
+          "caller": "_png",
+          "callee": "Image.new(\"RGB\", size, (200, 30, 30)).save",
+          "lineNumber": 53
+        },
+        {
+          "caller": "_png",
+          "callee": "Image.new",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_tags_single_call_sends_context",
+          "callee": "json.dumps",
+          "lineNumber": 67
+        },
+        {
+          "caller": "test_tags_single_call_sends_context",
+          "callee": "_intercept",
+          "lineNumber": 70
+        },
+        {
+          "caller": "test_tags_single_call_sends_context",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_tags_single_call_sends_context",
+          "callee": "len",
+          "lineNumber": 74
+        },
+        {
+          "caller": "test_tags_single_call_sends_context",
+          "callee": "calls[0][\"url\"].endswith",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_tags_insufficient_valid_raises_no_leak",
+          "callee": "_intercept",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_tags_insufficient_valid_raises_no_leak",
+          "callee": "json.dumps",
+          "lineNumber": 84
+        },
+        {
+          "caller": "test_tags_insufficient_valid_raises_no_leak",
+          "callee": "pytest.raises",
+          "lineNumber": 85
+        },
+        {
+          "caller": "test_tags_insufficient_valid_raises_no_leak",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 86
+        },
+        {
+          "caller": "test_tags_insufficient_valid_raises_no_leak",
+          "callee": "str",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_tags_insufficient_valid_raises_no_leak",
+          "callee": "str",
+          "lineNumber": 88
+        },
+        {
+          "caller": "test_tags_http_failure_wrapped_no_echo",
+          "callee": "_intercept",
+          "lineNumber": 92
+        },
+        {
+          "caller": "test_tags_http_failure_wrapped_no_echo",
+          "callee": "urllib.error.URLError",
+          "lineNumber": 92
+        },
+        {
+          "caller": "test_tags_http_failure_wrapped_no_echo",
+          "callee": "pytest.raises",
+          "lineNumber": 93
+        },
+        {
+          "caller": "test_tags_http_failure_wrapped_no_echo",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 94
+        },
+        {
+          "caller": "test_tags_http_failure_wrapped_no_echo",
+          "callee": "str",
+          "lineNumber": 96
+        },
+        {
+          "caller": "test_description_requires_image",
+          "callee": "pytest.raises",
+          "lineNumber": 102
+        },
+        {
+          "caller": "test_description_requires_image",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 103
+        },
+        {
+          "caller": "test_description_missing_image_file",
+          "callee": "pytest.raises",
+          "lineNumber": 108
+        },
+        {
+          "caller": "test_description_missing_image_file",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 109
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "_png",
+          "lineNumber": 115
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "_intercept",
+          "lineNumber": 116
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 117
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "GOOD_DESC.replace",
+          "lineNumber": 120
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "len",
+          "lineNumber": 120
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "len",
+          "lineNumber": 121
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "url.startswith",
+          "lineNumber": 127
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "Image.open",
+          "lineNumber": 128
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "io.BytesIO",
+          "lineNumber": 128
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "base64.b64decode",
+          "lineNumber": 128
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "url.split",
+          "lineNumber": 128
+        },
+        {
+          "caller": "test_description_real_pixels_and_context",
+          "callee": "max",
+          "lineNumber": 129
+        },
+        {
+          "caller": "test_description_rejects_bad_output",
+          "callee": "_png",
+          "lineNumber": 144
+        },
+        {
+          "caller": "test_description_rejects_bad_output",
+          "callee": "_intercept",
+          "lineNumber": 145
+        },
+        {
+          "caller": "test_description_rejects_bad_output",
+          "callee": "pytest.raises",
+          "lineNumber": 146
+        },
+        {
+          "caller": "test_description_rejects_bad_output",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 147
+        },
+        {
+          "caller": "test_description_rejects_bad_output",
+          "callee": "str",
+          "lineNumber": 150
+        },
+        {
+          "caller": "test_description_fabricated_number_rejected",
+          "callee": "_png",
+          "lineNumber": 154
+        },
+        {
+          "caller": "test_description_fabricated_number_rejected",
+          "callee": "_intercept",
+          "lineNumber": 156
+        },
+        {
+          "caller": "test_description_fabricated_number_rejected",
+          "callee": "pytest.raises",
+          "lineNumber": 157
+        },
+        {
+          "caller": "test_description_fabricated_number_rejected",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 158
+        },
+        {
+          "caller": "test_description_http_failure_no_fake_copy",
+          "callee": "_png",
+          "lineNumber": 164
+        },
+        {
+          "caller": "test_description_http_failure_no_fake_copy",
+          "callee": "_intercept",
+          "lineNumber": 165
+        },
+        {
+          "caller": "test_description_http_failure_no_fake_copy",
+          "callee": "urllib.error.URLError",
+          "lineNumber": 165
+        },
+        {
+          "caller": "test_description_http_failure_no_fake_copy",
+          "callee": "pytest.raises",
+          "lineNumber": 166
+        },
+        {
+          "caller": "test_description_http_failure_no_fake_copy",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 167
+        },
+        {
+          "caller": "test_unknown_kind_rejected",
+          "callee": "pytest.raises",
+          "lineNumber": 173
+        },
+        {
+          "caller": "test_unknown_kind_rejected",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 174
+        },
+        {
+          "caller": "_canned",
+          "callee": "spec.update",
+          "lineNumber": 187
+        },
+        {
+          "caller": "test_llm_spec_hashtags_same_single_call",
+          "callee": "_intercept",
+          "lineNumber": 192
+        },
+        {
+          "caller": "test_llm_spec_hashtags_same_single_call",
+          "callee": "json.dumps",
+          "lineNumber": 192
+        },
+        {
+          "caller": "test_llm_spec_hashtags_same_single_call",
+          "callee": "_canned",
+          "lineNumber": 193
+        },
+        {
+          "caller": "test_llm_spec_hashtags_same_single_call",
+          "callee": "CA.llm_spec",
+          "lineNumber": 195
+        },
+        {
+          "caller": "test_llm_spec_hashtags_same_single_call",
+          "callee": "len",
+          "lineNumber": 197
+        },
+        {
+          "caller": "test_llm_spec_without_hashtags_backward_compatible",
+          "callee": "_intercept",
+          "lineNumber": 201
+        },
+        {
+          "caller": "test_llm_spec_without_hashtags_backward_compatible",
+          "callee": "json.dumps",
+          "lineNumber": 201
+        },
+        {
+          "caller": "test_llm_spec_without_hashtags_backward_compatible",
+          "callee": "_canned",
+          "lineNumber": 201
+        },
+        {
+          "caller": "test_llm_spec_without_hashtags_backward_compatible",
+          "callee": "CA.llm_spec",
+          "lineNumber": 202
+        },
+        {
+          "caller": "test_llm_spec_garbage_hashtags_removed",
+          "callee": "_intercept",
+          "lineNumber": 208
+        },
+        {
+          "caller": "test_llm_spec_garbage_hashtags_removed",
+          "callee": "json.dumps",
+          "lineNumber": 208
+        },
+        {
+          "caller": "test_llm_spec_garbage_hashtags_removed",
+          "callee": "_canned",
+          "lineNumber": 209
+        },
+        {
+          "caller": "test_llm_spec_garbage_hashtags_removed",
+          "callee": "CA.llm_spec",
+          "lineNumber": 210
+        },
+        {
+          "caller": "test_rich_copy_uses_flash_and_only_product_text",
+          "callee": "_intercept",
+          "lineNumber": 217
+        },
+        {
+          "caller": "test_rich_copy_uses_flash_and_only_product_text",
+          "callee": "json.dumps",
+          "lineNumber": 217
+        },
+        {
+          "caller": "test_rich_copy_uses_flash_and_only_product_text",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 218
+        },
+        {
+          "caller": "test_rich_copy_uses_flash_and_only_product_text",
+          "callee": "json.loads",
+          "lineNumber": 223
+        },
+        {
+          "caller": "test_rich_copy_rejects_invalid_or_invented_information",
+          "callee": "_intercept",
+          "lineNumber": 233
+        },
+        {
+          "caller": "test_rich_copy_rejects_invalid_or_invented_information",
+          "callee": "json.dumps",
+          "lineNumber": 233
+        },
+        {
+          "caller": "test_rich_copy_rejects_invalid_or_invented_information",
+          "callee": "pytest.raises",
+          "lineNumber": 234
+        },
+        {
+          "caller": "test_rich_copy_rejects_invalid_or_invented_information",
+          "callee": "CA.suggest_listing_copy",
+          "lineNumber": 235
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 19,
+        "functionCount": 18,
+        "classCount": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,1227 @@
+{
+ "nodes": [
+  {
+   "id": "file:imaging_queue.py",
+   "type": "file",
+   "name": "imaging_queue.py",
+   "filePath": "imaging_queue.py",
+   "summary": "生图队列模块：将 sourced 状态商品串行自动推进「文案→套图→审图」（review_pending），整品失败留 imaging_error 可重试、部分 slot 失败照常进审图；提供单品生图 imagine_product、队列调度 run_queue 及进程重启后的 progress/batch_progress 进度恢复查询。",
+   "tags": [
+    "service",
+    "imaging-pipeline",
+    "state-machine",
+    "queue",
+    "progress-tracking"
+   ],
+   "complexity": "complex",
+   "languageNotes": "使用 SQLite CAS（UPDATE ... WHERE state=?）防止并发双跑与状态回拽，配合 threading.Lock 管理 _IN_FLIGHT 在途集合。"
+  },
+  {
+   "id": "function:imaging_queue.py:imagine_product",
+   "type": "function",
+   "name": "imagine_product",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    43,
+    85
+   ],
+   "summary": "单品生图入口：将 sourced/imaging（重试）商品推进到 review_pending；未知类目等数据性错误经 PermanentError 置 dead，可重试失败留 imaging_error 供结果页重试。",
+   "tags": [
+    "imaging",
+    "state-machine",
+    "error-handling"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:imaging_queue.py:_work",
+   "type": "function",
+   "name": "_work",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    88,
+    170
+   ],
+   "summary": "队列工作核心：串行执行文案生成与九宫格套图，逐 slot 回调持久化进度（content/images 两阶段），整品失败停 imaging 留痕、部分失败继续进审图。",
+   "tags": [
+    "imaging",
+    "worker",
+    "progress-tracking"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:imaging_queue.py:run_queue",
+   "type": "function",
+   "name": "run_queue",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    173,
+    186
+   ],
+   "summary": "队列调度入口：拉取本进程 Run 内 sourced 状态商品逐个执行 imagine_product，跳过非本 Run 或 metrics 损坏的数据行。",
+   "tags": [
+    "queue",
+    "scheduler",
+    "batch"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:imaging_queue.py:_save_progress",
+   "type": "function",
+   "name": "_save_progress",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    189,
+    202
+   ],
+   "summary": "将 imaging_progress（阶段/完成数/失败数）写入 products.metrics_json，使进度在进程重启后仍可由 HTTP 接口恢复。",
+   "tags": [
+    "progress-tracking",
+    "persistence",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:imaging_queue.py:progress",
+   "type": "function",
+   "name": "progress",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    216,
+    270
+   ],
+   "summary": "单品生图进度查询：优先读内存批次，缺失时回退 products 表持久化进度并推导 stage/completed/failed，保证页面刷新后的进度契约。",
+   "tags": [
+    "progress-tracking",
+    "recovery",
+    "query"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:imaging_queue.py:batch_progress",
+   "type": "function",
+   "name": "batch_progress",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    273,
+    317
+   ],
+   "summary": "批次进度聚合：合并内存批次与 DB 行，对丢失内存批次的商品从持久化进度恢复 partial 完成/失败计数，供审图页顶栏展示。",
+   "tags": [
+    "progress-tracking",
+    "aggregation",
+    "recovery"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "class:imaging_queue.py:PermanentError",
+   "type": "class",
+   "name": "PermanentError",
+   "filePath": "imaging_queue.py",
+   "lineRange": [
+    24,
+    25
+   ],
+   "summary": "数据性永久失败异常：重试无意义的错误（如未知类目）抛出后商品直接置 dead，区别于可重试的 transient 失败。",
+   "tags": [
+    "exception",
+    "error-handling",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:pipeline.py",
+   "type": "file",
+   "name": "pipeline.py",
+   "filePath": "pipeline.py",
+   "summary": "全流程状态机与 SQLite 唯一事实源：定义 discovered→scored→sourced→…→done（任何阶段可 dead）的 TRANSITIONS 合法流转表与 products 表 SCHEMA，并提供 init/add/advance/kill/list CLI 命令及 record_review 人工审核写入接口。",
+   "tags": [
+    "state-machine",
+    "sqlite",
+    "cli",
+    "entry-point",
+    "data-model"
+   ],
+   "complexity": "complex",
+   "languageNotes": "模块级 DB 路径便于测试 monkeypatch 隔离；conn() 上下文管理器统一提交/关闭，是全项目数据访问入口。"
+  },
+  {
+   "id": "function:pipeline.py:conn",
+   "type": "function",
+   "name": "conn",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    105,
+    109
+   ],
+   "summary": "SQLite 连接上下文管理器：row_factory 设为 sqlite3.Row，退出时自动提交/回滚并关闭，是全项目数据访问的统一入口。",
+   "tags": [
+    "database",
+    "context-manager",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pipeline.py:_migrate",
+   "type": "function",
+   "name": "_migrate",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    111,
+    137
+   ],
+   "summary": "建库与增量迁移：执行 SCHEMA 并为历史库补充缺失的列/表，保证旧 pipeline.db 平滑升级。",
+   "tags": [
+    "database",
+    "migration",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:pipeline.py:cmd_init",
+   "type": "function",
+   "name": "cmd_init",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    144,
+    148
+   ],
+   "summary": "CLI 子命令 init：初始化数据库（建表 + 增量迁移）。",
+   "tags": [
+    "cli",
+    "entry-point",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pipeline.py:cmd_add",
+   "type": "function",
+   "name": "cmd_add",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    156,
+    163
+   ],
+   "summary": "CLI 子命令 add：将候选商品录入为 discovered 状态并写入初始 metrics。",
+   "tags": [
+    "cli",
+    "entry-point",
+    "data-model"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pipeline.py:cmd_advance",
+   "type": "function",
+   "name": "cmd_advance",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    166,
+    177
+   ],
+   "summary": "CLI 子命令 advance：按 TRANSITIONS 校验并推进商品状态，非法流转直接报错并附事件备注。",
+   "tags": [
+    "cli",
+    "state-machine",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:pipeline.py:cmd_kill",
+   "type": "function",
+   "name": "cmd_kill",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    180,
+    188
+   ],
+   "summary": "CLI 子命令 kill：将商品置 dead 并记录 death_reason，任何阶段均可执行。",
+   "tags": [
+    "cli",
+    "state-machine",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pipeline.py:cmd_list",
+   "type": "function",
+   "name": "cmd_list",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    191,
+    199
+   ],
+   "summary": "CLI 子命令 list：按状态筛选列出商品及其备注信息。",
+   "tags": [
+    "cli",
+    "query",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:pipeline.py:record_review",
+   "type": "function",
+   "name": "record_review",
+   "filePath": "pipeline.py",
+   "lineRange": [
+    202,
+    218
+   ],
+   "summary": "人工审核结果写入：将审图/审核结论落库并按结论推进状态，是人工审核服务器与状态机的正式对接点。",
+   "tags": [
+    "review",
+    "state-machine",
+    "api-handler"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:seerfar_client.py",
+   "type": "file",
+   "name": "seerfar_client.py",
+   "filePath": "seerfar_client.py",
+   "summary": "Seerfar Open API 薄封装：统一 call() 入口带积分台账、独立日熔断（DAILY_CREDIT_CAP=500）、单 Run 硬上限（10 次）、24h 参数缓存、付费调用 2s 串行限速与 429 有界退避；quota() 免费对账 creditUsed 差值。",
+   "tags": [
+    "api-client",
+    "rate-limiting",
+    "caching",
+    "cost-control",
+    "service"
+   ],
+   "complexity": "complex",
+   "languageNotes": "按一手文档建模计费语义：HTTP 200 且 code!=200 业务失败仍扣 1 积分禁止重试；HTTP 非 200/异常退预扣积分可安全重试一次。"
+  },
+  {
+   "id": "function:seerfar_client.py:spent_today",
+   "type": "function",
+   "name": "spent_today",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    47,
+    53
+   ],
+   "summary": "汇总当日已消耗积分台账记录，供日熔断阈值判断。",
+   "tags": [
+    "cost-control",
+    "query",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:seerfar_client.py:_request",
+   "type": "function",
+   "name": "_request",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    93,
+    103
+   ],
+   "summary": "底层 HTTP 请求封装：带 API Key 发起 POST 并解析 JSON 响应。",
+   "tags": [
+    "api-client",
+    "http",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:seerfar_client.py:_request_with_429_backoff",
+   "type": "function",
+   "name": "_request_with_429_backoff",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    116,
+    127
+   ],
+   "summary": "429 限流退避：按 3s→跨分钟递增等待，最多 3 次有界重试，超限抛出。",
+   "tags": [
+    "rate-limiting",
+    "retry",
+    "backoff"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:seerfar_client.py:_post_with_retry",
+   "type": "function",
+   "name": "_post_with_retry",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    130,
+    139
+   ],
+   "summary": "网络层重试：HTTP 非 200/异常时退还预扣积分后安全重试一次。",
+   "tags": [
+    "retry",
+    "error-handling",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:seerfar_client.py:call",
+   "type": "function",
+   "name": "call",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    142,
+    165
+   ],
+   "summary": "统一调用入口：熔断/Run 配额检查→参数缓存命中→预扣积分→限速调用→计费台账记录与 quota 对账，是所有 Seerfar 数据获取的咽喉。",
+   "tags": [
+    "api-client",
+    "cost-control",
+    "caching"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:seerfar_client.py:quota",
+   "type": "function",
+   "name": "quota",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    168,
+    170
+   ],
+   "summary": "免费查询 creditUsed 配额，用于调用前后差值对账（不记账、不熔断）。",
+   "tags": [
+    "api-client",
+    "cost-control",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:seerfar_client.py:product_report",
+   "type": "function",
+   "name": "product_report",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    173,
+    175
+   ],
+   "summary": "商品池报表查询便捷封装（productReport/search/ozon，10 积分/次），带 run_id 供 Run 级配额计数。",
+   "tags": [
+    "api-client",
+    "utility",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "class:seerfar_client.py:CreditFuseError",
+   "type": "class",
+   "name": "CreditFuseError",
+   "filePath": "seerfar_client.py",
+   "lineRange": [
+    43,
+    44
+   ],
+   "summary": "积分熔断异常：日消耗超 DAILY_CREDIT_CAP 或单 Run 调用超 max_run_calls 时抛出。",
+   "tags": [
+    "exception",
+    "cost-control",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:select_from_pool.py",
+   "type": "file",
+   "name": "select_from_pool.py",
+   "filePath": "select_from_pool.py",
+   "summary": "品级选品模块：对目标叶子类目切片调用 Seerfar 商品池（weight/price/reviewCount 硬约束下推服务端）→ check_record 兜底硬过滤 → run 内 + products 表 sku 去重 → LLM 之外的确定性评分 → data/runs/<run_id>/ 落盘 candidates.json 等产物；approve 将人工确认候选入库推进为 scored 并生成 sourcing 任务。",
+   "tags": [
+    "data-pipeline",
+    "selection",
+    "filtering",
+    "deduplication",
+    "service"
+   ],
+   "complexity": "complex",
+   "languageNotes": "Run 目录隔离替代全局日期文件；本模块使用已购响应做确定性评分，LLM 不参与数值计算。"
+  },
+  {
+   "id": "function:select_from_pool.py:build_body",
+   "type": "function",
+   "name": "build_body",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    32,
+    49
+   ],
+   "summary": "组装 Seerfar 请求体：weight/price/reviewCount/categoryIds 全部下推服务端（过滤不额外计费），支持可选毛利润率与退货率下推过滤。",
+   "tags": [
+    "request-building",
+    "filtering",
+    "api-client"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:select_from_pool.py:batches",
+   "type": "function",
+   "name": "batches",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    52,
+    54
+   ],
+   "summary": "将叶子类目 id 列表按 BATCH=50 切片的生成器，控制单次调用批量。",
+   "tags": [
+    "utility",
+    "batching",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:select_from_pool.py:to_candidate",
+   "type": "function",
+   "name": "to_candidate",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    57,
+    75
+   ],
+   "summary": "将 Seerfar record 归一化为候选 dict 契约（ozonId/title/价格/销量/评论/类目路径/图片等），供评分、去重与落盘统一使用。",
+   "tags": [
+    "data-model",
+    "normalization",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:select_from_pool.py:_check_with_filters",
+   "type": "function",
+   "name": "_check_with_filters",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    78,
+    93
+   ],
+   "summary": "携带用户自定义过滤参数调用 check_record，返回是否通过及全部失败原因，供硬过滤与拒绝留痕。",
+   "tags": [
+    "filtering",
+    "validation",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:select_from_pool.py:evaluate_records",
+   "type": "function",
+   "name": "evaluate_records",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    96,
+    114
+   ],
+   "summary": "对一批 records 逐条硬过滤并转候选，返回通过/拒绝两组结果，拒绝记录附带原因供 trace 留痕。",
+   "tags": [
+    "filtering",
+    "selection",
+    "implementation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:select_from_pool.py:filter_records",
+   "type": "function",
+   "name": "filter_records",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    117,
+    118
+   ],
+   "summary": "按用户过滤参数筛选 records 的薄封装。",
+   "tags": [
+    "filtering",
+    "utility",
+    "implementation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:select_from_pool.py:run",
+   "type": "function",
+   "name": "run",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    128,
+    175
+   ],
+   "summary": "选品主流程：分批调用 product_report → evaluate_records 硬过滤 → run 内与 DB 已有 ozon_id 去重 → ranking.rank_candidates 评分 → 截断 limit → 写 Run 目录产物与候选 trace。",
+   "tags": [
+    "data-pipeline",
+    "selection",
+    "deduplication"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:select_from_pool.py:approve",
+   "type": "function",
+   "name": "approve",
+   "filePath": "select_from_pool.py",
+   "lineRange": [
+    178,
+    218
+   ],
+   "summary": "人工确认入选：跳过已存在活跃/死亡品后入库为 scored，仅推进人工勾选的 checked 子集，并为新入库品生成 sourcing 任务。",
+   "tags": [
+    "review",
+    "state-machine",
+    "task-generation"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "file:selection_policy.py",
+   "type": "file",
+   "name": "selection_policy.py",
+   "filePath": "selection_policy.py",
+   "summary": "选品硬约束边界：定义 weight≤500g、300–5000₽、upDays≥30、reviewCount≥10、必须 crossBorderSellable 等阈值常量，以及 docs/m.docx 八大禁售组转中文类目路径关键词黑名单；check_record 逐条校验并输出 Decision(ok, reasons)。",
+   "tags": [
+    "validation",
+    "business-rules",
+    "filtering",
+    "config"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "阈值全部来自 user-decided 决议并注释溯源；一级类目禁售用前缀匹配自动覆盖全部子类目，美容组因过宽未纳入待裁决。"
+  },
+  {
+   "id": "function:selection_policy.py:check_record",
+   "type": "function",
+   "name": "check_record",
+   "filePath": "selection_policy.py",
+   "lineRange": [
+    53,
+    84
+   ],
+   "summary": "单条商品硬过滤：校验重量/价格/上架天数/评论数/跨境可售/退货率缺失按通过，及禁售类目黑名单匹配，返回携带全部拒绝原因的 Decision。",
+   "tags": [
+    "validation",
+    "business-rules",
+    "filtering"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:selection_policy.py:Decision",
+   "type": "class",
+   "name": "Decision",
+   "filePath": "selection_policy.py",
+   "lineRange": [
+    48,
+    50
+   ],
+   "summary": "check_record 的返回契约 dataclass：ok 表示是否通过，reasons 汇总全部拒绝原因（通过时为空）。",
+   "tags": [
+    "data-model",
+    "contract",
+    "implementation"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:imagine_product",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:_work",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:run_queue",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:_save_progress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:progress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:batch_progress",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "class:imaging_queue.py:PermanentError",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:conn",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:_migrate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_init",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_add",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_advance",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_kill",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_list",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:record_review",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:spent_today",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:_request",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:_request_with_429_backoff",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:_post_with_retry",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:call",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:quota",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:product_report",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "class:seerfar_client.py:CreditFuseError",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:build_body",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:batches",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:to_candidate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:_check_with_filters",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:evaluate_records",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:filter_records",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:approve",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_policy.py",
+   "target": "function:selection_policy.py:check_record",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:selection_policy.py",
+   "target": "class:selection_policy.py:Decision",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:imagine_product",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:run_queue",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:progress",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "function:imaging_queue.py:batch_progress",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "class:imaging_queue.py:PermanentError",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:conn",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_init",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_add",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_advance",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_kill",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:cmd_list",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "function:pipeline.py:record_review",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:spent_today",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:call",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:quota",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "function:seerfar_client.py:product_report",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "class:seerfar_client.py:CreditFuseError",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:build_body",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:batches",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:to_candidate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:evaluate_records",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:filter_records",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:run",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "function:select_from_pool.py:approve",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_policy.py",
+   "target": "function:selection_policy.py:check_record",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:selection_policy.py",
+   "target": "class:selection_policy.py:Decision",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "file:image_worker.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "file:config.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "file:ranking.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "file:seerfar_client.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "file:selection_policy.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "file:tests/test_image_progress_http.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "file:tests/test_imaging_queue.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "file:tests/test_source_research.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "file:tests/test_image_progress_http.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "file:tests/test_imaging_queue.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "file:tests/test_seerfar_client.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "file:tests/test_select_from_pool.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "file:tests/test_selection_flow.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:pipeline.py",
+   "target": "file:tests/test_source_research.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "file:tests/test_seerfar_client.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "file:tests/test_select_from_pool.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:select_from_pool.py",
+   "target": "file:tests/test_selection_flow.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:selection_policy.py",
+   "target": "file:tests/test_selection_policy.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:imaging_queue.py:_work",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:select_from_pool.py:run",
+   "target": "function:seerfar_client.py:product_report",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:select_from_pool.py:run",
+   "target": "function:ranking.py:rank_candidates",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  }
+ ]
+}

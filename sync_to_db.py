@@ -18,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import pipeline as P
 import source_selection as SS
 
-ROOT = Path(__file__).parent
+from runtime import ROOT
 DATA = ROOT / "data"
 
 
@@ -61,7 +61,11 @@ def sync_run(run_id: str) -> int:
         selections = []
         for result in report:
             ozon_id = str(result.get("ozonId"))
-            if not result.get("ok"):
+            status = result.get("status")
+            if status in ("identity_error", "no_source_review"):
+                message = "同款核验失败，请重试" if status == "identity_error" else "同款证据不足，需要人工复核"
+                selection = {"status": "need_confirm", "issues": [{"code": status, "message": message}]}
+            elif not result.get("ok"):
                 selection = {"status": "query_failed", "issues": [{
                     "code": "sourcing_query_failed",
                     "message": str(result.get("error") or "找货查询失败"),
@@ -83,6 +87,19 @@ def sync_run(run_id: str) -> int:
             if selection is None:
                 raise SystemExit(f"选源快照与找货结果不一致: ozonId={ozon_id}")
             if selection["status"] != "selected":
+                if selection["status"] == "no_source":
+                    # user-decided 2026-11-16：sim 不达标/无单件货源 → dead，不进审图队列
+                    reason = next((i.get("message") for i in selection.get("issues") or []
+                                   if i.get("message")), "无合格货源")
+                    dead_rows = c.execute(
+                        "SELECT id,metrics_json FROM products WHERE ozon_id=? AND state='scored'",
+                        (ozon_id,)).fetchall()
+                    for row in dead_rows:
+                        if json.loads(row["metrics_json"] or "{}").get("run_id") != run_id:
+                            continue
+                        c.execute("UPDATE products SET state='dead', death_reason=?,"
+                                  " updated_at=? WHERE id=?", (reason, P.now(), row["id"]))
+                        P._event(c, row["id"], "scored", "dead", reason)
                 continue
             sup = next((s for s in result["suppliers"]
                         if s.get("url") == selection["offer_url"]), None)
@@ -254,7 +271,7 @@ def sync() -> None:
                 to("checked", "sync 跳过：trend worker 未实现（任务3）")
                 to("profitable", "sync 跳过：econ worker 未实现（任务4）")
             if "assets_dir" in metrics:
-                to("imaging", "套图已生成（含 text_overlay）")
+                to("imaging", "套图已生成（packy 直渲）")
                 to("review_pending", "sync：素材齐备，进图审队列")
 
     print(f"新增 {n_new}，候选总数 {len(candidates)} -> {P.DB}")

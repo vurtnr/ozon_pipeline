@@ -1,0 +1,500 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "PRODUCT.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "README.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "ROADMAP.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "build_whitelist.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "category_tree.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "config.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "content_agent.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "data/categories-leaf.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/category-tree-ru.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/ozon-commission.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/ozon-logistics.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "data/selection-whitelist.json",
+      "language": "json",
+      "fileCategory": "config"
+    },
+    {
+      "path": "dimensions.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "docs/ozon-user-driven-selection-workflow-plan.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "image_worker.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "imaging_queue.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_edit.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_worker.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "offer_detail.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "ozon_client.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "pipeline.html",
+      "language": "html",
+      "fileCategory": "markup"
+    },
+    {
+      "path": "pipeline.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "pricing.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "prompts/card1_cover_vivid.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card2_scene.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card3_structure.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card4_specs.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card5_detail_triplet.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card6_closing_collage.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card7_multi_angle.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card8_colors.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/card9_kit.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/main_cover_packy_v1.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot1_cover_hook_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot1_payoff_v4.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot2_white_bg_v1.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot3_arguments_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot4_usage_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot5_scene_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot6_detail_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot7_size_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot8_scenarios_v3.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_other_qwen_v1.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_scene_qwen_v1.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "prompts/slot_size_qwen_v1.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "ranking.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "review_server.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_view.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "seeds.txt",
+      "language": "txt",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "seerfar_client.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "seerfar_response_stats.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "select_from_pool.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_input.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_policy.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_runner.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_view.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "source_selection.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "sourcing_agent.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "spec_normalization.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "style_optimizer.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "sync_to_db.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_login.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_missing.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_mixed.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "language": "markdown",
+      "fileCategory": "docs"
+    },
+    {
+      "path": "tests/test_candidate_trace.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_identity_gate.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_imaging_queue.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_edit.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_listing_worker.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_offer_detail.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ozon_client.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_content.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_packy_image.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_qwen_v2.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ranking.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_run_view.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_client.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_response_stats.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_select_from_pool.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_flow.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_input.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_observability.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_policy.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_runner.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_web.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_source_selection.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_sourcing_run.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_spec_normalization.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_whitelist.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "text_overlay.py",
+      "language": "python",
+      "fileCategory": "code"
+    },
+    {
+      "path": "ui-sketch.html",
+      "language": "html",
+      "fileCategory": "markup"
+    }
+  ]
+}

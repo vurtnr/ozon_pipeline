@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ozon 运营助手</title>
+    <link rel="icon" type="image/svg+xml" href="/src-tauri/icons/icon.svg" />
+  </head>
+  <body>
+    <main class="launcher" aria-labelledby="launcher-title">
+      <section class="launcher-panel">
+        <img class="brand" src="/src-tauri/icons/icon.svg" alt="" width="52" height="52" />
+        <h1 id="launcher-title">Ozon 运营助手</h1>
+        <p id="status" role="status" aria-live="polite">正在启动本地服务…</p>
+        <div class="loading-track" id="loading" aria-hidden="true"><span></span></div>
+        <button id="retry" type="button" hidden>重新启动</button>
+        <details id="error-details" hidden>
+          <summary>查看启动详情</summary>
+          <pre id="error-message"></pre>
+        </details>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

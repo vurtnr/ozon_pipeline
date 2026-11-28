@@ -23,7 +23,7 @@ import seerfar_client as SF
 import ranking as R
 from selection_policy import check_record, WEIGHT_MAX_G, PRICE_MIN_RUB, PRICE_MAX_RUB, MIN_REVIEW_COUNT
 
-ROOT = Path(__file__).parent
+from runtime import ROOT
 BATCH = 50          # categoryIds 每批叶子数（数组上限未实测，保守 50，可下调）
 PAGE_SIZE = 100
 SOURCE_ENDPOINT = "productReport/search/ozon"
@@ -32,7 +32,7 @@ SOURCE_ENDPOINT = "productReport/search/ozon"
 def build_body(leaf_ids: list[str], page_number: int = 1, *, filters: dict | None = None) -> dict:
     """组装请求体：全部硬约束尽量下推服务端（过滤不额外计费）。"""
     filters = filters or {}
-    return {
+    body = {
         "weight": {"max": filters.get("weight_max_g", WEIGHT_MAX_G)},
         "price": {"min": filters.get("price_min_rub", PRICE_MIN_RUB),
                   "max": filters.get("price_max_rub", PRICE_MAX_RUB)},
@@ -42,6 +42,20 @@ def build_body(leaf_ids: list[str], page_number: int = 1, *, filters: dict | Non
         "page": {"pageNumber": page_number, "pageSize": PAGE_SIZE,
                  "orders": [{"field": "revenue", "direction": "DESC"}]},
     }
+    if filters.get("gross_margin_min") is not None:
+        body["grossMargin"] = {"min": filters["gross_margin_min"]}
+    if filters.get("return_rate_max") is not None:
+        body["returnCancellationRate"] = {"max": filters["return_rate_max"]}
+    if filters.get("listing_months") is not None:
+        body["creationDate"] = filters["listing_months"]
+    if filters.get("sales_growth_min") is not None or filters.get("sales_growth_max") is not None:
+        body["monthlySalesRate"] = {
+            "min": filters.get("sales_growth_min"),
+            "max": filters.get("sales_growth_max"),
+        }
+    if filters.get("fulfillment"):
+        body["fulfillment"] = [filters["fulfillment"]]
+    return body
 
 
 def batches(items: list, n: int):
@@ -83,6 +97,12 @@ def _check_with_filters(rec: dict, filters: dict | None):
     price = rec.get("price")
     if price is None or not filters["price_min_rub"] <= price <= filters["price_max_rub"]:
         custom_reasons.append(f"价格出界或缺失: {price}")
+    seller_type = filters.get("seller_type")
+    if seller_type is not None and rec.get("sellerType") != seller_type:
+        custom_reasons.append("卖家类型不符合条件")
+    fulfillment = filters.get("fulfillment")
+    if fulfillment and fulfillment not in (rec.get("fulfillment") or []):
+        custom_reasons.append("发货方式不符合条件")
     decision.reasons[:0] = custom_reasons
     decision.ok = not decision.reasons
     return decision
@@ -131,16 +151,30 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10, *,
     candidates: list[dict] = []
     rejected: list[dict] = []
     calls = 0
+    fill_target = (candidate_limit is not None and filters
+                   and filters.get("seller_type") is not None)
     for batch in batches(list(leaf_ids), BATCH):
         if calls >= max_calls:
             break
-        data = SF.product_report(build_body(batch, filters=filters), run_id=run_id)
-        calls += 1
-        kept, rejected_batch = evaluate_records(data.get("records") or [],
-                                                fetched_at=fetched_at, filters=filters)
-        candidates.extend(kept)
-        rejected.extend(rejected_batch)
-
+        page_number = 1
+        while calls < max_calls:
+            data = SF.product_report(build_body(batch, page_number=page_number,
+                                                 filters=filters), run_id=run_id)
+            calls += 1
+            records = data.get("records") or []
+            kept, rejected_batch = evaluate_records(records,
+                                                    fetched_at=fetched_at, filters=filters)
+            candidates.extend(kept)
+            rejected.extend(rejected_batch)
+            unique_count = len({c["ozonId"] for c in candidates})
+            if not fill_target or unique_count >= candidate_limit:
+                break
+            total = data.get("total")
+            if not records or not isinstance(total, int) or page_number * PAGE_SIZE >= total:
+                break
+            page_number += 1
+        if fill_target and len({c["ozonId"] for c in candidates}) >= candidate_limit:
+            break
     existing = _existing_ozon_ids()
     unique_candidates = list({c["ozonId"]: c for c in candidates}.values())
     fresh = R.rank_candidates([c for c in unique_candidates if c["ozonId"] not in existing])
@@ -170,14 +204,18 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10, *,
             "run_dir": str(run_dir)}
 
 
-def approve(run_id: str) -> dict:
-    """人工确认短名单后：去重闸录入 products 并推进到 scored，生成正式图搜任务。
+def approve(run_id: str, ozon_ids: list[str] | None = None) -> dict:
+    """人工确认热销榜单后：按勾选去重入库 products 并推进到 scored，生成正式图搜任务。
 
+    ozon_ids=None（CLI）确认全部；Web 传入勾选子集。
     复用 sync_to_db 去重语义：① 同 ozon_id 活跃行已存在→跳过；② 毙过不复活。
     品级无「来源关键词」，products.query 用 title（UNIQUE(query,ozon_id) 不冲突）。
     """
     run_dir = ROOT / "data/runs" / run_id
     cands = json.loads((run_dir / "candidates.json").read_text(encoding="utf-8"))["candidates"]
+    if ozon_ids is not None:
+        wanted = {str(i) for i in ozon_ids}
+        cands = [c for c in cands if c["ozonId"] in wanted]
     inserted: list[dict] = []
     with P.conn() as c:
         P._migrate(c)

@@ -1,0 +1,1039 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 4,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 4,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "results": [
+    {
+      "path": "ranking.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 145,
+      "nonEmptyLines": 124,
+      "functions": [
+        {
+          "name": "_metric",
+          "startLine": 13,
+          "endLine": 17,
+          "params": [
+            "candidate",
+            "field"
+          ]
+        },
+        {
+          "name": "_number",
+          "startLine": 20,
+          "endLine": 23,
+          "params": [
+            "value"
+          ]
+        },
+        {
+          "name": "_quantile",
+          "startLine": 26,
+          "endLine": 33,
+          "params": [
+            "values",
+            "q"
+          ]
+        },
+        {
+          "name": "_scale",
+          "startLine": 36,
+          "endLine": 45,
+          "params": [
+            "value",
+            "values",
+            "default"
+          ]
+        },
+        {
+          "name": "_category",
+          "startLine": 48,
+          "endLine": 53,
+          "params": [
+            "candidate"
+          ]
+        },
+        {
+          "name": "_numbers",
+          "startLine": 56,
+          "endLine": 57,
+          "params": [
+            "candidates",
+            "field"
+          ]
+        },
+        {
+          "name": "_category_evidence",
+          "startLine": 60,
+          "endLine": 80,
+          "params": [
+            "candidates"
+          ]
+        },
+        {
+          "name": "rank_candidates",
+          "startLine": 83,
+          "endLine": 145,
+          "params": [
+            "candidates"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_metric",
+          "line": 13,
+          "isDefault": false
+        },
+        {
+          "name": "_number",
+          "line": 20,
+          "isDefault": false
+        },
+        {
+          "name": "_quantile",
+          "line": 26,
+          "isDefault": false
+        },
+        {
+          "name": "_scale",
+          "line": 36,
+          "isDefault": false
+        },
+        {
+          "name": "_category",
+          "line": 48,
+          "isDefault": false
+        },
+        {
+          "name": "_numbers",
+          "line": 56,
+          "isDefault": false
+        },
+        {
+          "name": "_category_evidence",
+          "line": 60,
+          "isDefault": false
+        },
+        {
+          "name": "rank_candidates",
+          "line": 83,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_metric",
+          "callee": "candidate.get",
+          "lineNumber": 14
+        },
+        {
+          "caller": "_metric",
+          "callee": "(candidate.get(\"source_metrics\") or {}).get",
+          "lineNumber": 17
+        },
+        {
+          "caller": "_metric",
+          "callee": "candidate.get",
+          "lineNumber": 17
+        },
+        {
+          "caller": "_number",
+          "callee": "isinstance",
+          "lineNumber": 21
+        },
+        {
+          "caller": "_number",
+          "callee": "isinstance",
+          "lineNumber": 21
+        },
+        {
+          "caller": "_number",
+          "callee": "math.isfinite",
+          "lineNumber": 21
+        },
+        {
+          "caller": "_number",
+          "callee": "float",
+          "lineNumber": 22
+        },
+        {
+          "caller": "_quantile",
+          "callee": "sorted",
+          "lineNumber": 27
+        },
+        {
+          "caller": "_quantile",
+          "callee": "len",
+          "lineNumber": 28
+        },
+        {
+          "caller": "_quantile",
+          "callee": "math.floor",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_quantile",
+          "callee": "math.ceil",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_scale",
+          "callee": "_number",
+          "lineNumber": 38
+        },
+        {
+          "caller": "_scale",
+          "callee": "_quantile",
+          "lineNumber": 41
+        },
+        {
+          "caller": "_scale",
+          "callee": "_quantile",
+          "lineNumber": 42
+        },
+        {
+          "caller": "_scale",
+          "callee": "min",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_scale",
+          "callee": "max",
+          "lineNumber": 45
+        },
+        {
+          "caller": "_category",
+          "callee": "candidate.get",
+          "lineNumber": 49
+        },
+        {
+          "caller": "_category",
+          "callee": "candidate.get",
+          "lineNumber": 52
+        },
+        {
+          "caller": "_category",
+          "callee": "(source.get(\"categoryInfo\") or {}).get",
+          "lineNumber": 53
+        },
+        {
+          "caller": "_category",
+          "callee": "source.get",
+          "lineNumber": 53
+        },
+        {
+          "caller": "_numbers",
+          "callee": "_number",
+          "lineNumber": 57
+        },
+        {
+          "caller": "_numbers",
+          "callee": "_metric",
+          "lineNumber": 57
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "grouped.setdefault(_category(candidate), []).append",
+          "lineNumber": 63
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "grouped.setdefault",
+          "lineNumber": 63
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_category",
+          "lineNumber": 63
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "grouped.items",
+          "lineNumber": 65
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_number",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_metric",
+          "lineNumber": 66
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "sum",
+          "lineNumber": 67
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "sum",
+          "lineNumber": 68
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "sorted",
+          "lineNumber": 68
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_metric",
+          "lineNumber": 69
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_number",
+          "lineNumber": 70
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_number",
+          "lineNumber": 70
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_number",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "_metric",
+          "lineNumber": 71
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "len",
+          "lineNumber": 73
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "sum",
+          "lineNumber": 76
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "len",
+          "lineNumber": 76
+        },
+        {
+          "caller": "_category_evidence",
+          "callee": "statistics.median",
+          "lineNumber": 78
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_numbers",
+          "lineNumber": 85
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_numbers",
+          "lineNumber": 86
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "math.log1p",
+          "lineNumber": 87
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_numbers",
+          "lineNumber": 87
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_numbers",
+          "lineNumber": 88
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_numbers",
+          "lineNumber": 89
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_numbers",
+          "lineNumber": 90
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_category_evidence",
+          "lineNumber": 91
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 95
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 96
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 97
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 98
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_category",
+          "lineNumber": 99
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 101
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 101
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "min",
+          "lineNumber": 103
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "max",
+          "lineNumber": 103
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_scale",
+          "lineNumber": 105
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 105
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 109
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 109
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_scale",
+          "lineNumber": 111
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_scale",
+          "lineNumber": 112
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "math.log1p",
+          "lineNumber": 112
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_scale",
+          "lineNumber": 116
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 116
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_scale",
+          "lineNumber": 117
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 117
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "round",
+          "lineNumber": 119
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "components.items",
+          "lineNumber": 119
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "round",
+          "lineNumber": 120
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "sum",
+          "lineNumber": 120
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "components.items",
+          "lineNumber": 120
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 124
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "flags.append",
+          "lineNumber": 125
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 126
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 126
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "flags.append",
+          "lineNumber": 127
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_number",
+          "lineNumber": 128
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 128
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "flags.append",
+          "lineNumber": 129
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "_metric",
+          "lineNumber": 131
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "evidence.update",
+          "lineNumber": 137
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "dict",
+          "lineNumber": 138
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "item.update",
+          "lineNumber": 139
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "scored.append",
+          "lineNumber": 143
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "sorted",
+          "lineNumber": 145
+        },
+        {
+          "caller": "rank_candidates",
+          "callee": "c.get",
+          "lineNumber": 145
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 8,
+        "functionCount": 8,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "seerfar_response_stats.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 77,
+      "nonEmptyLines": 67,
+      "functions": [
+        {
+          "name": "_field_stats",
+          "startLine": 22,
+          "endLine": 42,
+          "params": [
+            "records",
+            "field"
+          ]
+        },
+        {
+          "name": "summarize_records",
+          "startLine": 45,
+          "endLine": 53,
+          "params": [
+            "records",
+            "fields"
+          ]
+        },
+        {
+          "name": "read_backup_records",
+          "startLine": 56,
+          "endLine": 69,
+          "params": [
+            "db_path"
+          ]
+        }
+      ],
+      "exports": [
+        {
+          "name": "_field_stats",
+          "line": 22,
+          "isDefault": false
+        },
+        {
+          "name": "summarize_records",
+          "line": 45,
+          "isDefault": false
+        },
+        {
+          "name": "read_backup_records",
+          "line": 56,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "_field_stats",
+          "callee": "r.get",
+          "lineNumber": 23
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "float",
+          "lineNumber": 24
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "isinstance",
+          "lineNumber": 25
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "isinstance",
+          "lineNumber": 25
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "math.isfinite",
+          "lineNumber": 25
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "numeric.sort",
+          "lineNumber": 26
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 28
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 29
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "round",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 30
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 32
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "len",
+          "lineNumber": 33
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "sum",
+          "lineNumber": 34
+        },
+        {
+          "caller": "_field_stats",
+          "callee": "_quantile",
+          "lineNumber": 37
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "str",
+          "lineNumber": 47
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "r.get",
+          "lineNumber": 47
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "len",
+          "lineNumber": 49
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "len",
+          "lineNumber": 50
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "set",
+          "lineNumber": 50
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "len",
+          "lineNumber": 51
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "len",
+          "lineNumber": 51
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "set",
+          "lineNumber": 51
+        },
+        {
+          "caller": "summarize_records",
+          "callee": "_field_stats",
+          "lineNumber": 52
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "sqlite3.connect",
+          "lineNumber": 58
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "db_path.resolve().as_uri",
+          "lineNumber": 58
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "db_path.resolve",
+          "lineNumber": 58
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "con.execute(\n            \"SELECT response_json FROM seerfar_cache WHERE endpoint LIKE '%productReport%'\"\n        ).fetchall",
+          "lineNumber": 60
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "con.execute",
+          "lineNumber": 60
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "con.close",
+          "lineNumber": 64
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "json.loads(raw).get",
+          "lineNumber": 67
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "json.loads",
+          "lineNumber": 67
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "records.extend",
+          "lineNumber": 68
+        },
+        {
+          "caller": "read_backup_records",
+          "callee": "data.get",
+          "lineNumber": 68
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 3,
+        "functionCount": 3,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_ranking.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 80,
+      "nonEmptyLines": 65,
+      "functions": [
+        {
+          "name": "candidate",
+          "startLine": 10,
+          "endLine": 18,
+          "params": [
+            "sku",
+            "**kw"
+          ]
+        },
+        {
+          "name": "test_rank_candidates_single_candidate_worked_example",
+          "startLine": 21,
+          "endLine": 39,
+          "params": []
+        },
+        {
+          "name": "test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged",
+          "startLine": 42,
+          "endLine": 49,
+          "params": []
+        },
+        {
+          "name": "test_rank_candidates_stable_order_and_tie_break",
+          "startLine": 52,
+          "endLine": 64,
+          "params": []
+        },
+        {
+          "name": "test_rank_candidates_derives_category_competition_evidence",
+          "startLine": 67,
+          "endLine": 80,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "candidate",
+          "line": 10,
+          "isDefault": false
+        },
+        {
+          "name": "test_rank_candidates_single_candidate_worked_example",
+          "line": 21,
+          "isDefault": false
+        },
+        {
+          "name": "test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged",
+          "line": 42,
+          "isDefault": false
+        },
+        {
+          "name": "test_rank_candidates_stable_order_and_tie_break",
+          "line": 52,
+          "isDefault": false
+        },
+        {
+          "name": "test_rank_candidates_derives_category_competition_evidence",
+          "line": 67,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "candidate",
+          "callee": "str",
+          "lineNumber": 12
+        },
+        {
+          "caller": "candidate",
+          "callee": "base.update",
+          "lineNumber": 17
+        },
+        {
+          "caller": "test_rank_candidates_single_candidate_worked_example",
+          "callee": "R.rank_candidates",
+          "lineNumber": 22
+        },
+        {
+          "caller": "test_rank_candidates_single_candidate_worked_example",
+          "callee": "candidate",
+          "lineNumber": 22
+        },
+        {
+          "caller": "test_rank_candidates_single_candidate_worked_example",
+          "callee": "len",
+          "lineNumber": 24
+        },
+        {
+          "caller": "test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged",
+          "callee": "R.rank_candidates",
+          "lineNumber": 43
+        },
+        {
+          "caller": "test_rank_candidates_missing_growth_and_return_are_neutral_and_flagged",
+          "callee": "candidate",
+          "lineNumber": 43
+        },
+        {
+          "caller": "test_rank_candidates_stable_order_and_tie_break",
+          "callee": "candidate",
+          "lineNumber": 53
+        },
+        {
+          "caller": "test_rank_candidates_stable_order_and_tie_break",
+          "callee": "candidate",
+          "lineNumber": 56
+        },
+        {
+          "caller": "test_rank_candidates_stable_order_and_tie_break",
+          "callee": "R.rank_candidates",
+          "lineNumber": 60
+        },
+        {
+          "caller": "test_rank_candidates_stable_order_and_tie_break",
+          "callee": "R.rank_candidates",
+          "lineNumber": 61
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "candidate",
+          "lineNumber": 69
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "candidate",
+          "lineNumber": 70
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "candidate",
+          "lineNumber": 71
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "candidate",
+          "lineNumber": 72
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "R.rank_candidates",
+          "lineNumber": 75
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "round",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "round",
+          "lineNumber": 79
+        },
+        {
+          "caller": "test_rank_candidates_derives_category_competition_evidence",
+          "callee": "next",
+          "lineNumber": 80
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 5,
+        "functionCount": 5,
+        "classCount": 0
+      }
+    },
+    {
+      "path": "tests/test_seerfar_response_stats.py",
+      "language": "python",
+      "fileCategory": "code",
+      "totalLines": 35,
+      "nonEmptyLines": 31,
+      "functions": [
+        {
+          "name": "test_summarize_records_reports_missing_quantiles_and_anomalies",
+          "startLine": 10,
+          "endLine": 35,
+          "params": []
+        }
+      ],
+      "exports": [
+        {
+          "name": "test_summarize_records_reports_missing_quantiles_and_anomalies",
+          "line": 10,
+          "isDefault": false
+        }
+      ],
+      "callGraph": [
+        {
+          "caller": "test_summarize_records_reports_missing_quantiles_and_anomalies",
+          "callee": "SRS.summarize_records",
+          "lineNumber": 11
+        }
+      ],
+      "metrics": {
+        "importCount": 1,
+        "exportCount": 1,
+        "functionCount": 1,
+        "classCount": 0
+      }
+    }
+  ]
+}

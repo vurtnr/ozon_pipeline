@@ -1,0 +1,309 @@
+{
+  "scriptCompleted": true,
+  "filesAnalyzed": 5,
+  "filesSkipped": [],
+  "filesUnreadable": [],
+  "analysisOutcomes": {
+    "structure": {
+      "succeeded": 5,
+      "failed": 0
+    },
+    "callGraph": {
+      "succeeded": 0,
+      "failed": 0,
+      "skipped": 5
+    }
+  },
+  "results": [
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 30,
+      "nonEmptyLines": 23,
+      "sections": [
+        {
+          "heading": "Handoff：生图 calm 转向 + seerfar 规格机械落卡（取代 style-v1 电影感）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "Current State（2026-11-16 17:40，易过期）",
+          "level": 2,
+          "line": 7
+        },
+        {
+          "heading": "稳定事实",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "Next Steps",
+          "level": 2,
+          "line": 26
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 4
+      }
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 73,
+      "nonEmptyLines": 57,
+      "sections": [
+        {
+          "heading": "Handoff: top-1 货源收窄 + 展示隐藏 + 规格链根因诊断",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 一句话现状",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "1. 本轮确认决策",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. 代码落点（详见 diff，不重复实现）",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "3. 稳定事实 / 坑（一个月后仍值得读）",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "诊断结论",
+          "level": 3,
+          "line": 33
+        },
+        {
+          "heading": "机制坑",
+          "level": 3,
+          "line": 41
+        },
+        {
+          "heading": "4. 下一步（按优先级）",
+          "level": 2,
+          "line": 47
+        },
+        {
+          "heading": "5. 参考产物（不重复内容）",
+          "level": 2,
+          "line": 57
+        },
+        {
+          "heading": "6. Suggested skills",
+          "level": 2,
+          "line": 64
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 10
+      }
+    },
+    {
+      "path": "docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 71,
+      "nonEmptyLines": 56,
+      "sections": [
+        {
+          "heading": "Handoff: v1 规格闸废除 + 降级放行 + 审图编辑器规格参考（切片 1+2 完成）",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "0. 一句话现状",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "1. 本轮确认决策（v1 契约，grilling 两轮 + 用户「按推荐」×2）",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "2. 代码落点（diff 为准，不重复实现）",
+          "level": 2,
+          "line": 25
+        },
+        {
+          "heading": "3. 稳定事实 / 坑（一个月后仍值得读）",
+          "level": 2,
+          "line": 35
+        },
+        {
+          "heading": "4. 下一步（按优先级）",
+          "level": 2,
+          "line": 45
+        },
+        {
+          "heading": "5. 参考产物（不重复内容）",
+          "level": 2,
+          "line": 53
+        },
+        {
+          "heading": "6. Suggested skills",
+          "level": 2,
+          "line": 61
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 8
+      }
+    },
+    {
+      "path": "docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 57,
+      "nonEmptyLines": 44,
+      "sections": [
+        {
+          "heading": "Handoff：qwen-v2 试点验收失败 → 参考物体根因 → 浏览器选源可行性裁决",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "决策账增量（2026-11-16 夜 – 11-17）",
+          "level": 2,
+          "line": 11
+        },
+        {
+          "heading": "稳定事实与坑",
+          "level": 2,
+          "line": 19
+        },
+        {
+          "heading": "Current State（2026-11-17，易过期）",
+          "level": 2,
+          "line": 31
+        },
+        {
+          "heading": "Next Steps",
+          "level": 2,
+          "line": 38
+        },
+        {
+          "heading": "Suggested Skills",
+          "level": 2,
+          "line": 45
+        },
+        {
+          "heading": "敏感信息",
+          "level": 2,
+          "line": 55
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 7
+      }
+    },
+    {
+      "path": "docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "language": "markdown",
+      "fileCategory": "docs",
+      "totalLines": 55,
+      "nonEmptyLines": 41,
+      "sections": [
+        {
+          "heading": "2026-11-20 Ozon 选品「暂时未完成」报障：缺配置被吞进通用文案",
+          "level": 1,
+          "line": 1
+        },
+        {
+          "heading": "报障",
+          "level": 2,
+          "line": 5
+        },
+        {
+          "heading": "根因（两层，均已证实）",
+          "level": 2,
+          "line": 8
+        },
+        {
+          "heading": "修复",
+          "level": 2,
+          "line": 12
+        },
+        {
+          "heading": "验证（零选品积分）",
+          "level": 2,
+          "line": 16
+        },
+        {
+          "heading": "稳定事实",
+          "level": 2,
+          "line": 22
+        },
+        {
+          "heading": "状态",
+          "level": 2,
+          "line": 27
+        },
+        {
+          "heading": "报障 2：选品成功后点「找货」秒报 failed（Ozon 图片 CDN 直连 DNS 失败）",
+          "level": 1,
+          "line": 32
+        },
+        {
+          "heading": "报障",
+          "level": 2,
+          "line": 34
+        },
+        {
+          "heading": "根因（已证实，非代码缺陷而是出网环境）",
+          "level": 2,
+          "line": 37
+        },
+        {
+          "heading": "修复（仅配置，零代码改动）",
+          "level": 2,
+          "line": 42
+        },
+        {
+          "heading": "验证",
+          "level": 2,
+          "line": 45
+        },
+        {
+          "heading": "稳定事实",
+          "level": 2,
+          "line": 51
+        }
+      ],
+      "metrics": {
+        "importCount": 0,
+        "exportCount": 0,
+        "functionCount": 0,
+        "classCount": 0,
+        "sectionCount": 13
+      }
+    }
+  ]
+}

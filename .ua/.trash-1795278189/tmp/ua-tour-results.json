@@ -1,0 +1,2013 @@
+{
+  "scriptCompleted": true,
+  "entryPointCandidates": [
+    {
+      "id": "document:README.md",
+      "score": 5,
+      "name": "README.md",
+      "summary": "项目 README，仅含 ozon_pipeline 标题占位，标记项目名称；项目实际说明分散在 GLOSSARY、PRODUCT、ROADMAP 与 pipeline.html 中。"
+    },
+    {
+      "id": "document:AGENTS.md",
+      "score": 2,
+      "name": "AGENTS.md",
+      "summary": "单行 agent 行为约定文件，要求所有回答必须使用中文，作为 AI 协作时的语言约束说明。"
+    },
+    {
+      "id": "document:GLOSSARY.md",
+      "score": 2,
+      "name": "GLOSSARY.md",
+      "summary": "项目领域术语表，定义选品条件、选品任务、候选（Candidate）、选源（source selection）、同款可采购最低价、备用货源、目标款、最低价未决等核心业务概念，并为每个术语列出应避免的误用表述，统一全项目的业务语言。"
+    },
+    {
+      "id": "document:PRODUCT.md",
+      "score": 2,
+      "name": "PRODUCT.md",
+      "summary": "产品定位文档，按 Platform / Users / Product Purpose / Positioning / Operating Context / Capabilities and Constraints / Brand Commitments / Product Principles 十个小节说明面向中国卖家（Ozon Global realFBS 跨境店）的产品定位、能力边界与品牌承诺。"
+    },
+    {
+      "id": "document:ROADMAP.md",
+      "score": 2,
+      "name": "ROADMAP.md",
+      "summary": "产品框架迭代路线图：盘点 V0 现状，规划 V1（流程跑通，含任务分解、三个必须关闭的红色缺口、明确不做项与节奏）、V2（无人值守）、V3（自优化与规模化），并附跨版本风险登记与本周行动清单。"
+    }
+  ],
+  "fanInRanking": [
+    {
+      "id": "file:image_worker.py",
+      "fanIn": 52,
+      "name": "image_worker.py"
+    },
+    {
+      "id": "file:pipeline.py",
+      "fanIn": 44,
+      "name": "pipeline.py"
+    },
+    {
+      "id": "file:review_server.py",
+      "fanIn": 41,
+      "name": "review_server.py"
+    },
+    {
+      "id": "file:sourcing_agent.py",
+      "fanIn": 32,
+      "name": "sourcing_agent.py"
+    },
+    {
+      "id": "file:content_agent.py",
+      "fanIn": 26,
+      "name": "content_agent.py"
+    },
+    {
+      "id": "file:listing_worker.py",
+      "fanIn": 23,
+      "name": "listing_worker.py"
+    },
+    {
+      "id": "file:imaging_queue.py",
+      "fanIn": 16,
+      "name": "imaging_queue.py"
+    },
+    {
+      "id": "file:selection_runner.py",
+      "fanIn": 16,
+      "name": "selection_runner.py"
+    },
+    {
+      "id": "file:source_selection.py",
+      "fanIn": 16,
+      "name": "source_selection.py"
+    },
+    {
+      "id": "file:text_overlay.py",
+      "fanIn": 16,
+      "name": "text_overlay.py"
+    },
+    {
+      "id": "file:sync_to_db.py",
+      "fanIn": 15,
+      "name": "sync_to_db.py"
+    },
+    {
+      "id": "file:listing_edit.py",
+      "fanIn": 13,
+      "name": "listing_edit.py"
+    },
+    {
+      "id": "file:tests/test_listing_edit.py",
+      "fanIn": 13,
+      "name": "test_listing_edit.py"
+    },
+    {
+      "id": "file:run_view.py",
+      "fanIn": 12,
+      "name": "run_view.py"
+    },
+    {
+      "id": "file:config.py",
+      "fanIn": 11,
+      "name": "config.py"
+    },
+    {
+      "id": "file:offer_detail.py",
+      "fanIn": 11,
+      "name": "offer_detail.py"
+    },
+    {
+      "id": "file:select_from_pool.py",
+      "fanIn": 11,
+      "name": "select_from_pool.py"
+    },
+    {
+      "id": "file:ozon_client.py",
+      "fanIn": 10,
+      "name": "ozon_client.py"
+    },
+    {
+      "id": "file:pricing.py",
+      "fanIn": 10,
+      "name": "pricing.py"
+    },
+    {
+      "id": "file:seerfar_client.py",
+      "fanIn": 9,
+      "name": "seerfar_client.py"
+    }
+  ],
+  "fanOutRanking": [
+    {
+      "id": "file:review_server.py",
+      "fanOut": 31,
+      "name": "review_server.py"
+    },
+    {
+      "id": "file:pipeline.py",
+      "fanOut": 15,
+      "name": "pipeline.py"
+    },
+    {
+      "id": "file:listing_edit.py",
+      "fanOut": 13,
+      "name": "listing_edit.py"
+    },
+    {
+      "id": "document:docs/research/2026-11-17-ozon-ux-unification-audit.md",
+      "fanOut": 12,
+      "name": "2026-11-17-ozon-ux-unification-audit.md"
+    },
+    {
+      "id": "file:listing_worker.py",
+      "fanOut": 12,
+      "name": "listing_worker.py"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md",
+      "fanOut": 9,
+      "name": "2026-11-16-ozon-manual-selection-imaging-handoff.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "fanOut": 9,
+      "name": "2026-11-16-ozon-v1-specs-nonblocking-flow.md"
+    },
+    {
+      "id": "document:docs/research/v1-selection-to-listing-facts.md",
+      "fanOut": 9,
+      "name": "v1-selection-to-listing-facts.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-manual-hot-selection-flow.md",
+      "fanOut": 8,
+      "name": "2026-11-16-ozon-manual-hot-selection-flow.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md",
+      "fanOut": 8,
+      "name": "2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+      "fanOut": 8,
+      "name": "2026-11-20-ozon-missing-seerfar-config.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-manual-test-calm-pivot-umbrella.md",
+      "fanOut": 7,
+      "name": "2026-11-16-ozon-manual-test-calm-pivot-umbrella.md"
+    },
+    {
+      "id": "document:docs/research/ozon-agent-architecture-assessment.md",
+      "fanOut": 7,
+      "name": "ozon-agent-architecture-assessment.md"
+    },
+    {
+      "id": "file:pipeline.html",
+      "fanOut": 7,
+      "name": "pipeline.html"
+    },
+    {
+      "id": "file:select_from_pool.py",
+      "fanOut": 7,
+      "name": "select_from_pool.py"
+    },
+    {
+      "id": "file:tests/test_review_rich_content.py",
+      "fanOut": 7,
+      "name": "test_review_rich_content.py"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-11-ozon-listing-editor.md",
+      "fanOut": 6,
+      "name": "2026-11-11-ozon-listing-editor.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-15-ozon-simple-selection-entry.md",
+      "fanOut": 6,
+      "name": "2026-11-15-ozon-simple-selection-entry.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md",
+      "fanOut": 6,
+      "name": "2026-11-15-ozon-specs-and-sourcing-performance.md"
+    },
+    {
+      "id": "document:docs/handoffs/2026-11-16-ozon-9card-vivid-replacement.md",
+      "fanOut": 6,
+      "name": "2026-11-16-ozon-9card-vivid-replacement.md"
+    }
+  ],
+  "bfsTraversal": {
+    "startNode": "file:content_agent.py",
+    "order": [
+      "file:content_agent.py",
+      "file:config.py"
+    ],
+    "depthMap": {
+      "file:content_agent.py": 0,
+      "file:config.py": 1
+    },
+    "byDepth": {
+      "0": [
+        "file:content_agent.py"
+      ],
+      "1": [
+        "file:config.py"
+      ]
+    }
+  },
+  "nonCodeFiles": {
+    "documentation": [
+      {
+        "id": "document:AGENTS.md",
+        "name": "AGENTS.md",
+        "type": "document",
+        "summary": "单行 agent 行为约定文件，要求所有回答必须使用中文，作为 AI 协作时的语言约束说明。"
+      },
+      {
+        "id": "document:GLOSSARY.md",
+        "name": "GLOSSARY.md",
+        "type": "document",
+        "summary": "项目领域术语表，定义选品条件、选品任务、候选（Candidate）、选源（source selection）、同款可采购最低价、备用货源、目标款、最低价未决等核心业务概念，并为每个术语列出应避免的误用表述，统一全项目的业务语言。"
+      },
+      {
+        "id": "document:PRODUCT.md",
+        "name": "PRODUCT.md",
+        "type": "document",
+        "summary": "产品定位文档，按 Platform / Users / Product Purpose / Positioning / Operating Context / Capabilities and Constraints / Brand Commitments / Product Principles 十个小节说明面向中国卖家（Ozon Global realFBS 跨境店）的产品定位、能力边界与品牌承诺。"
+      },
+      {
+        "id": "document:README.md",
+        "name": "README.md",
+        "type": "document",
+        "summary": "项目 README，仅含 ozon_pipeline 标题占位，标记项目名称；项目实际说明分散在 GLOSSARY、PRODUCT、ROADMAP 与 pipeline.html 中。"
+      },
+      {
+        "id": "document:ROADMAP.md",
+        "name": "ROADMAP.md",
+        "type": "document",
+        "summary": "产品框架迭代路线图：盘点 V0 现状，规划 V1（流程跑通，含任务分解、三个必须关闭的红色缺口、明确不做项与节奏）、V2（无人值守）、V3（自优化与规模化），并附跨版本风险登记与本周行动清单。"
+      },
+      {
+        "id": "document:seeds.txt",
+        "name": "seeds.txt",
+        "type": "document",
+        "summary": "Ozon 选品 PoC 的俄语种子词列表，首批 5 个常见跟卖类目关键词（厨房收纳架、水龙头喷头、洗手液按压瓶、小夜灯、车载手机支架），每行一个，供脚本拉取相关词并统一过滤。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-11-ozon-listing-editor.md",
+        "name": "2026-11-11-ozon-listing-editor.md",
+        "type": "document",
+        "summary": "上架链路会话交接文档：记录 OSS 图床接入、定价数据库与毛子ERP 定价公式逆向（含 ITO 0.33% + 尾程 2% 扣点）、slot1 v4 封面模板收敛，以及审核台编辑器 v1（四区模态）的端到端实测结论与 Next Steps。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-14-ozon-slice-c4-c5-run-view.md",
+        "name": "2026-11-14-ozon-slice-c4-c5-run-view.md",
+        "type": "document",
+        "summary": "Slice C4–C5 交接文档：记录候选证据保留（rejected_candidates）、1688 货源 offer_checks/identity_status 持久化与只读 Run 页展示的实现、审查修复与 93/92 测试基线。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-c6-offer-detail.md",
+        "name": "2026-11-15-ozon-c6-offer-detail.md",
+        "type": "document",
+        "summary": "Slice C6 交接文档：记录 1688 详情快照模块（load_offer_detail → OfferDetailSnapshot）的本地 fixture 实现、登录墙/混卖冲突等边界决定（need_confirm/query_failed 语义）与 113 测试回归结果。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-c7-run-wiring.md",
+        "name": "2026-11-15-ozon-c7-run-wiring.md",
+        "type": "document",
+        "summary": "C7 Run 接线交接文档：记录 sync_run 不再取搜索 top1、ozon-specs.json 显式规格输入、不可变 source-selection.json 快照复用与 Run 页选源展示的边界决定和 145 测试回归。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-c7-source-selection.md",
+        "name": "2026-11-15-ozon-c7-source-selection.md",
+        "type": "document",
+        "summary": "Slice C7 确定性自动选源交接文档：记录 select_source 的严格规格匹配、(price, offer_id) 确定性排序、need_confirm/no_source 语义与 top1 无特权等用户决定，以及 141 测试回归。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-selection-observability.md",
+        "name": "2026-11-15-ozon-selection-observability.md",
+        "type": "document",
+        "summary": "简单选品可观测性交接文档：记录删除类目选择、真实阶段进度条、/runs 选品记录与用户日志、汇率 UA 被 Cloudflare 拦截及 1688 AppKeyExpired 根因诊断与授权恢复过程。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-simple-selection-entry.md",
+        "name": "2026-11-15-ozon-simple-selection-entry.md",
+        "type": "document",
+        "summary": "简单中文选品入口交接文档：记录中文表单默认入口、selection_runner 后台编排与失败续跑、汇率获取约束、只执行到选源的人工停点设计及 165 测试回归与 UI 审查结论。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-simple-selection-manual-test.md",
+        "name": "2026-11-15-ozon-simple-selection-manual-test.md",
+        "type": "document",
+        "summary": "简单选品真实服务人工测试交接文档：记录已启动的本地 8080 服务与 ego-browser 交接状态、真实外部调用（汇率/Seerfar/1688）会消耗额度的提醒及等待用户反馈的 Next Steps。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md",
+        "name": "2026-11-15-ozon-specs-and-sourcing-performance.md",
+        "type": "document",
+        "summary": "找货性能与规格链交接文档：记录 4 路并发找货与限流/图片缓存优化、Ozon 变体规格接入（seerfar variations 接口、确定性中俄归一化、60 积分独立预算）及 1688 缩略图防盗链修复，含 3 积分真实 PoC 事实。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-15-ozon-status-and-c6-next.md",
+        "name": "2026-11-15-ozon-status-and-c6-next.md",
+        "type": "document",
+        "summary": "项目状态与 C6 续作入口交接文档：确认 C1–C5 已完成且无外部硬卡点，指出旧词级 sync() 未核验推进 checked/profitable 的真实遗留风险，并给出 C6 详情快照的实施边界清单。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-429-rate-limit-backoff.md",
+        "name": "2026-11-16-ozon-429-rate-limit-backoff.md",
+        "type": "document",
+        "summary": "Seerfar 429 限流修复交接文档：记录秒级限流根因（无 pace 同秒撞窗）、_pace ≥2s 间隔与有界退避修复、429 可行动中文文案，以及并发探针逼出限流形状的诊断方法沉淀。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-9card-vivid-replacement.md",
+        "name": "2026-11-16-ozon-9card-vivid-replacement.md",
+        "type": "document",
+        "summary": "9 卡 vivid 套图系统替换交接文档：记录 8-slot → 9card-v1 替换决定（卡1 按 Ozon 官方封面推荐、单侧 vivid、条件闸跳过留痕）、Seerfar 日积分 330/330 熔断现状与零积分缓存重跑路径及操作级坑清单。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-credit-fuse-and-actionable-errors.md",
+        "name": "2026-11-16-ozon-credit-fuse-and-actionable-errors.md",
+        "type": "document",
+        "summary": "积分日熔断报障修复交接文档：记录熔断（DAILY_CREDIT_CAP=330 耗尽）非 bug 的根因认定、_failure_message 可行动中文文案修复，以及熔断重置为北京时间 08:00 的窗口偏移事实。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-manual-hot-selection-flow.md",
+        "name": "2026-11-16-ozon-manual-hot-selection-flow.md",
+        "type": "document",
+        "summary": "人工挑选热销品流程改造决定文档（三轮 grilling Q1–Q14）：记录表单毛利率/退货率下推、awaiting_selection 人工挑选暂停点、sim 阈值选源（0.80→0.70）、自动串行生图队列与单图重生、P1 状态机 CAS 等修复及操作级坑清单。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md",
+        "name": "2026-11-16-ozon-manual-selection-imaging-handoff.md",
+        "type": "document",
+        "summary": "选品→生图会话交接伞文档：汇总人工挑选流程全貌（表单→热销榜单→人工挑选→图搜选源→自动生图队列→审图停）、pytest 244 门禁与关键文件地图，决定细节委托给决定文档。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-manual-test-calm-pivot-umbrella.md",
+        "name": "2026-11-16-ozon-manual-test-calm-pivot-umbrella.md",
+        "type": "document",
+        "summary": "会话伞文档：索引手测重置、429 修复、calm 转向与姿态锁等子文档，记录 8080 需重启加载内存模块、积分账 280/500、决策账（含被 calm 转向取代的 Q1–Q5）与四项待拍板事项。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-manual-test-reset-cap500.md",
+        "name": "2026-11-16-ozon-manual-test-reset-cap500.md",
+        "type": "document",
+        "summary": "人工手测前数据重置交接文档：记录 DAILY_CREDIT_CAP 330→500 的用户决定、7 表全清与 runs/gen 删除（无备份）、保留的静态参考数据清单及 MAX_RUN_CALLS=10 次数闸仍生效的事实。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-packy-image-pivot-grilling.md",
+        "name": "2026-11-16-ozon-packy-image-pivot-grilling.md",
+        "type": "document",
+        "summary": "packy gpt-image-2 生图转向决策账（三轮 grilling 全 user-decided）：确定卖点分析驱动 content_agent、俄语模型直渲退役 PIL 贴字、9 张套图结构、姿态锁豁免规则与俄语文案禁词契约等 13 项决定。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md",
+        "name": "2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md",
+        "type": "document",
+        "summary": "packy-v1 实现落地与三后端生图对决交接文档：记录 packy/seedream/qwen 同 spec 各 9 张的对比结果（packy 文字零错误被选为默认后端）、b64/url 双形态等 gpt-image-2 契约事实与费用记录缺口。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-qwen-v2-prompts-implementation.md",
+        "name": "2026-11-16-ozon-qwen-v2-prompts-implementation.md",
+        "type": "document",
+        "summary": "qwen-v2 生图提示词重设计交接文档（Q1–Q13 决策账）：记录成本切回 qwen-image-3.0、9 张动态套图分配、尺寸图 мм 标注绑定、外形绝对锁与功能不虚构三件套及单品试点（¥3.42/19 张次）的目验结论。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md",
+        "name": "2026-11-16-ozon-style-optimizer-v1.md",
+        "type": "document",
+        "summary": "2026-11-16 生图风格交接文档：记录从 style-v1 电影感转向 linkpix calm 规则的决策与落地——移除 style_optimizer 的 VL optimize/inject 全链路、9 卡模板改 calm 风格句、seerfar 规格（weight→г、dimension→мм）经 content_agent.apply_seerfar_specs 机械落卡至卡4 并由 imaging_queue --seerfar 自动带入真实队列；另含姿态不变量修复（DESIGNER_PREAMBLE 朝向/姿态锁）、pilot-5980454127 7/9 结果、pytest 277 全绿验证与烟草禁售等待拍板事项。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+        "name": "2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+        "type": "document",
+        "summary": "2026-11-16 选源与规格链交接文档（handoff 06）：确认 top-1 货源契约（同一性闸中相似度最高且首个过闸即停）、run_view 隐藏被拒/淘汰候选区块、source_selection 选源判定顺序修复（无货源先报 no_source）与 ozon-specs-report.json 规格失败留痕；诊断结论锁定规格 null 为 Seerfar 上游缺值、1688 网关 HTTP 400 不在可重试集（vendor _http.py）等机制坑，并列出详情接口核查、offer_detail_not_ready 诊断等下一步优先级。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+        "name": "2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+        "type": "document",
+        "summary": "2026-11-16 v1 契约交接文档：废除全部商品的规格自动校验闸（source_selection 删除 missing_ozon_specs/ozon_spec_conflict/no_matching_sku 等六闸），offer_detail 降为可选增强并按列表级值降级放行，过同一性闸即进入审图；人工补规格复用 review_server 的 #editmodal（Seerfar characteristics 只读参考、缺值红色标注），记录 196→197 测试全绿、UI 颜色断言须用 computed style 裁决等坑，以及切片 3 端到端（真实 Run → dry-run → 人工确认 → 上架）待办与提交策略未决项。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+        "name": "2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+        "type": "document",
+        "summary": "2026-11-17 生图参考与选源交接文档：qwen-v2 九卡试点验收全废（约束全丢）后裁决「参考物体正确性 = 第一可修杠杆」，实证图搜病根为 SKU 粒度 + 价格升序 + 纯图搜无主体闸，1688 offer 主图可能是配件/包装而非产品本体；记录零成本模板修复（配色条款限版面、数字闸边界匹配、ensure_intro 补 VL 描述，pytest 300 绿）、Lightpanda 无图形渲染不作主路、未登录 1688 详情页实测可访问等结论，并列出浏览器选源立项、主体闸恢复（覆盖旧决定）、尺寸口径仲裁等挂起决策清单。"
+      },
+      {
+        "id": "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md",
+        "name": "2026-11-20-ozon-missing-seerfar-config.md",
+        "type": "document",
+        "summary": "2026-11-20 两起线上报障交接文档：其一为 .env 中 SEERFAR_API_KEY 被注释导致缺配置 RuntimeError 被 selection_runner._failure_message 吞进通用「稍后重试」文案，修复为恢复密钥并新增可行动错误分支；其二为 Ozon 图片 CDN（ir.ozone.ru）本机 DNS 解析失败致找货秒失败，根因是企业网 DNS + Clash 未对 getaddrinfo 生效，经 .env 增加 HTTP_PROXY/HTTPS_PROXY=http://127.0.0.1:7897 零代码修复；两起均附回归测试与零积分验证步骤。"
+      },
+      {
+        "id": "document:docs/research/1688-moli-6021811600-detail-review.md",
+        "name": "1688-moli-6021811600-detail-review.md",
+        "type": "document",
+        "summary": "记录 Ozon 商品 6021811600（TECHFORT TURBO 160 五档款）的 1688 图搜报价与 Moli 详情页复核：10 个图搜结果中仅 2 款可免登录取到含规格与包装表的 Markdown，其余只返回登录/滑块页，且可读的两款均不能确认为目标商品的单件采购 SKU。"
+      },
+      {
+        "id": "document:docs/research/1688-real-dimensions.md",
+        "name": "1688-real-dimensions.md",
+        "type": "document",
+        "summary": "调研 1688 商品真实包装尺寸/重量数据的获取路径：现有已集成的 find.product 接口只返回 SKU 标题不含尺寸，需改用官方 queryProductDetail 的 productShippingInfo 块（含 SKU 级 skuShippingDetails 与官方测量标记），并按成本排出三条最优接入路径供 slot7 溯源闸使用。"
+      },
+      {
+        "id": "document:docs/research/1688-vl-qps-limits.md",
+        "name": "1688-vl-qps-limits.md",
+        "type": "document",
+        "summary": "针对 1688 Ocean Gateway 商品搜索 API 与阿里云百炼 qwen3-vl-plus 的官方 QPS/并发限流、429 行为与重试策略的取证调研：全部结论按官方数字/官方规则/未公开/第三方四级标注，仅采信 open.1688.com、help.aliyun.com 等官方页面。"
+      },
+      {
+        "id": "document:docs/research/2026-11-17-ozon-ux-unification-audit.md",
+        "name": "2026-11-17-ozon-ux-unification-audit.md",
+        "type": "document",
+        "summary": "只读的 Ozon Pipeline UX 统一性审计：梳理 review_server.py 的全部 GET/POST 路由与选品、审核、运行视图页面的模板来源与交互差异，引用一律以 file:line 锚定 11 个核心源文件，未修改任何代码。"
+      },
+      {
+        "id": "document:docs/research/nexscope-free-alternatives.md",
+        "name": "nexscope-free-alternatives.md",
+        "type": "document",
+        "summary": "评估 Nexscope 余额耗尽后 Ozon 热词/选品数据的免费替代方案：结论是 Seerfar Open API 返回字段与现有 Nexscope marketKeywordSearch 完全同名、近乎 drop-in，网页端导出 Excel 可作过渡方案，MPStats/Moneyplace/Маяк 因无免费关键词量级数据层被排除。"
+      },
+      {
+        "id": "document:docs/research/no-source-specs-and-next-step-wiring.md",
+        "name": "no-source-specs-and-next-step-wiring.md",
+        "type": "document",
+        "summary": "对品级 Run run-20261115-235549-927514（20 品）的只读调查：逐品定位 no_source（无过闸候选）的 identity_gate/图搜降级根因与 missing_ozon_specs 规格链路断点，结论按已实现/部分实现/仅文档规划三级标注并给出下一步接线建议。"
+      },
+      {
+        "id": "document:docs/research/ozon-1688-browser-sourcing-feasibility.md",
+        "name": "ozon-1688-browser-sourcing-feasibility.md",
+        "type": "document",
+        "summary": "评估用 LLM 控制 lightpanda/browser 模拟人工操作 1688 网页图搜、点最低价详情并抓取画廊/规格入库接生图的可行性：逐文件核对 lightpanda 源码（锚定 main 分支 commit）并与现有 sourcing_agent 的图搜/详情采集路径对比，全程只读。"
+      },
+      {
+        "id": "document:docs/research/ozon-agent-architecture-assessment.md",
+        "name": "ozon-agent-architecture-assessment.md",
+        "type": "document",
+        "summary": "判断本仓库是否已是 AI Agent 产品的架构评估：结论是当前为脚本式确定性流水线 + 局部模型调用（SQLite 状态机、人工审核台、多处 VL/生图能力），尚非产品级 Agent 编排系统，并给出最小可行演进（MVA）路线，关键论断均锚定源码路径与行号。"
+      },
+      {
+        "id": "document:docs/research/ozon-agent-github-frameworks.md",
+        "name": "ozon-agent-github-frameworks.md",
+        "type": "document",
+        "summary": "调研 GitHub 开源 Agent/编排框架在 ozon-pipeline MVA 演进中的取舍：建议保留 SQLite 状态机与 Python worker 并在外层加 tasks/tool_calls/human_tasks/artifacts 薄编排层，优先考虑 PydanticAI、谨慎参考 LangGraph 的 checkpoint + interrupt 模式，Temporal/Prefect/Dify 等仅作后期选型。"
+      },
+      {
+        "id": "document:docs/research/ozon-agent-harness-deep-research.md",
+        "name": "ozon-agent-harness-deep-research.md",
+        "type": "document",
+        "summary": "Agent Harness 持续运行架构深度研究：先读前两篇架构/框架调研再回源码逐文件核验现状，推荐自建 SQLite task runner + APScheduler 触发 + 渐进引入 PydanticAI 的组合，不引入 LangGraph/Temporal/Prefect/Dify 作为运行时，事件总线用 SQLite 表 + 轮询实现。"
+      },
+      {
+        "id": "document:docs/research/ozon-agent-memory-architecture.md",
+        "name": "ozon-agent-memory-architecture.md",
+        "type": "document",
+        "summary": "Harness 记忆层设计与开源方案调研：以 pipeline.py 现有六张 SQLite 表为事实源边界（确认 agent_runner.py 不存在、七张新表仍是设计稿），评估 mem0/LangGraph Memory/pgvector/Qdrant 等官方一手资料，给出与 harness 表设计衔接的记忆层方案。"
+      },
+      {
+        "id": "document:docs/research/ozon-api-key-switch-403-analysis.md",
+        "name": "ozon-api-key-switch-403-analysis.md",
+        "type": "document",
+        "summary": "复盘更换 Ozon API Key 后出现 HTTP 403/code 7（Api access disabled）的排查笔记：对照官方规则与本地历史导入证据梳理时间线（旧 key 曾真实导入 2 件商品后全部接口 403），并记录经用户授权更换 Client ID 与 Key 后的实测验证结论。"
+      },
+      {
+        "id": "document:docs/research/ozon-category-product-discovery.md",
+        "name": "ozon-category-product-discovery.md",
+        "type": "document",
+        "summary": "论证用 Nexscope 类目级接口 categoryProducts 拉取真实热销商品池接入现有选品流程的可行性：对照 Nexscope 官方文档与本地 marketKeywordSearch 实测 artifact，给出与 sourcing_agent/pipeline 衔接的方案、风险与证据分级。"
+      },
+      {
+        "id": "document:docs/research/ozon-category-top-level-mapping.md",
+        "name": "ozon-category-top-level-mapping.md",
+        "type": "document",
+        "summary": "核查 Seerfar 数据源的 Ozon 一级类目中文名与用户禁售黑名单前缀的匹配关系：实测名单实为 11 个名字（任务写 9 个），逐项给出可否直接用作 cnTitlePath 首段前缀的判定，证据按直证/转述/推断分级。"
+      },
+      {
+        "id": "document:docs/research/ozon-comfyui-image-integration.md",
+        "name": "ozon-comfyui-image-integration.md",
+        "type": "document",
+        "summary": "评估将 ComfyUI 作为专业生图 Worker 接入 ozon-pipeline 的适配性：通读 image_worker/text_overlay/dimensions/review_server 源码并以 ComfyUI 官方仓库、文档与模型 LICENSE 核验外部事实，结论是值得接入但只做最小面（局部替换生图后端，不引入重型编排）。"
+      },
+      {
+        "id": "document:docs/research/ozon-commission-rules.md",
+        "name": "ozon-commission-rules.md",
+        "type": "document",
+        "summary": "梳理 Ozon 跨境中国卖家的佣金档位规则：费率由叶子类目 × 全类目统一价格档（≤1500₽ / 1500–5000₽ / >5000₽，2026-07 起六档缩三档）决定并按折后实际售价计佣，本地 data/ozon-commission.json 即此模型，结论直接用于 pricing.py 佣金迭代与审核台定价计算器。"
+      },
+      {
+        "id": "document:docs/research/ozon-cover-emotion-v4.md",
+        "name": "ozon-cover-emotion-v4.md",
+        "type": "document",
+        "summary": "Ozon 封面\"情绪价值\"slot1 v4 优化方案稿：援引 Ozon 官方排序技术文论证曝光/点击/加购等行为因子已进入排序模型，评审 v3 提示词与两张待审卡成品并提出 v4 改法，明确为方案稿、未动任何代码或提示词文件。"
+      },
+      {
+        "id": "document:docs/research/ozon-deepseek-harness-migration-feasibility-plan.md",
+        "name": "ozon-deepseek-harness-migration-feasibility-plan.md",
+        "type": "document",
+        "summary": "项目向 deepseek-harness 工作台迁移并实现全自动 Ozon Agent robot 的可行性计划书：按证据分级列出选品、1688 浏览器图搜与最低价详情采集、商品级动态提示词生图、卖家后台浏览器上架各环节的实施步骤、工期与验收口径；实施修订决定功能全部迁入 harness 原生 TypeScript，Python 代码仅作行为参考。"
+      },
+      {
+        "id": "document:docs/research/ozon-first-principles-review.md",
+        "name": "ozon-first-principles-review.md",
+        "type": "document",
+        "summary": "以 Agent Harness 架构师、UI/UX 设计总监、跨境电商运营专家三视角对 pipeline 做第一性原理评审：指出 trend/econ 未实现仍推进到 profitable、import 成功即写 listed 等真实性缺陷，总结论是优先恢复业务链路真实性而非继续增加 Agent 基础设施。"
+      },
+      {
+        "id": "document:docs/research/ozon-image-9card-style-replacement.md",
+        "name": "ozon-image-9card-style-replacement.md",
+        "type": "document",
+        "summary": "用 9 卡 Ozon 套图规范替换现有 8-slot 生图系统的官方规范调研与代码差距分析：确认 3:4 竖版是官方规范、纯白底无文字首图是比官方更严的自主选择，代码改动集中在 SLOT_TEMPLATES、content_agent schema、审图页 SLOT_NAMES 网格与 slot7 溯源闸泛化，文件名 slot[0-9].png 与 listing glob 天然兼容。"
+      },
+      {
+        "id": "document:docs/research/ozon-image-set-hot-logic.md",
+        "name": "ozon-image-set-hot-logic.md",
+        "type": "document",
+        "summary": "研究 Ozon 热卖商品卡套图的 8 张漏斗结构（每张各担一职）与 qwen-image I2I 提示词实践，给出官方平台硬约束、PIL 文字渲染决策及生图提示词重构结论。"
+      },
+      {
+        "id": "document:docs/research/ozon-linkpix-skills-techniques.md",
+        "name": "ozon-linkpix-skills-techniques.md",
+        "type": "document",
+        "summary": "对公开仓库 autoagc/linkpix-skills 中 Ozon 相关及可迁移电商技法的一手提取（29 个 ozon 技能、逐项 T1–T5 价值排序），为 ozon-pipeline 提供反馈提案，含 9 图套图职责表与积分预算纪律等外部印证。"
+      },
+      {
+        "id": "document:docs/research/ozon-listing-api.md",
+        "name": "ozon-listing-api.md",
+        "type": "document",
+        "summary": "Ozon Seller API 上架链路的一手来源调研：POST /v3/product/import 商品创建、类目属性发现、价格库存、配额限流与上架后状态查询，作为 listing_worker 设计输入并按踩坑概率列出坑点。"
+      },
+      {
+        "id": "document:docs/research/ozon-next-step-priority.md",
+        "name": "ozon-next-step-priority.md",
+        "type": "document",
+        "summary": "对 ozon-pipeline 下一步优先级的只读事实核查：定位价值链路断点（品级候选卡在 state=scored、sourcing_agent.py 硬编码全局任务文件、scored→sourced 无代码推进），并确认下游三个 worker 已就绪。"
+      },
+      {
+        "id": "document:docs/research/ozon-official-image-rules.md",
+        "name": "ozon-official-image-rules.md",
+        "type": "document",
+        "summary": "经真实浏览器抓取的 Ozon Global 官方图片规则核实：文件参数、主图背景要求与禁止内容清单（可直接作为生图 prompt 禁词契约），并给出对本项目的结论。"
+      },
+      {
+        "id": "document:docs/research/ozon-packy-vs-seedream-pilot.md",
+        "name": "ozon-packy-vs-seedream-pilot.md",
+        "type": "document",
+        "summary": "同 spec 同品（pilot SKU 5980454127）下 packy、seedream、qwen 三个生图后端的对比实验记录：packy 西里尔文字准确度胜出、seedream 复现字母级错误，含 seedream API 契约验证与决策状态。"
+      },
+      {
+        "id": "document:docs/research/ozon-postgres-langmem-harness.md",
+        "name": "ozon-postgres-langmem-harness.md",
+        "type": "document",
+        "summary": "Agent Harness「SQLite→PostgreSQL + LangMem 记忆管理」架构影响评估：核验 PydanticAI 官方 Harness 架构、PG 队列/事件语义、pgvector 边界与 LangMem 职责划分，给出七张表在 PG 上的逐项落地影响、迁移回滚与分阶段验收方案。"
+      },
+      {
+        "id": "document:docs/research/ozon-pricing-formula.md",
+        "name": "ozon-pricing-formula.md",
+        "type": "document",
+        "summary": "逆向自毛子ERP 定价工具的 Ozon 跨境定价公式（已验证到分）：本店币种定 CNY、佣金按售价分档迭代、物流尺寸档匹配，及其与 ROADMAP 任务 4（unit_econ）的关系，配套本地佣金与物流费率数据。"
+      },
+      {
+        "id": "document:docs/research/ozon-product-import-field-spec.md",
+        "name": "ozon-product-import-field-spec.md",
+        "type": "document",
+        "summary": "Ozon 新商品导入（POST /v3/product/import）图审时必须核对的字段清单与类目核对说明，强调「本地入队、Ozon 导入成功、商品在售」是三个不同结果，并记录 2026-11 真实故障事件（成功误报、批量发布报错、富内容消失）。"
+      },
+      {
+        "id": "document:docs/research/ozon-qwen-constraint-loss-diagnosis.md",
+        "name": "ozon-qwen-constraint-loss-diagnosis.md",
+        "type": "document",
+        "summary": "qwen-image-3.0 生图「约束全丢」根因诊断（pilot 5980454127）：逐 slot 目验 9 张图分类失败，裁决主因为模型 I2I 保真/指令遵循固有局限（~50%）叠加 prompt 约束自相矛盾（~40%），并给出 seedream 对照评估与最小修复建议排序。"
+      },
+      {
+        "id": "document:docs/research/ozon-qwen-size-scene-prompt-redesign.md",
+        "name": "ozon-qwen-size-scene-prompt-redesign.md",
+        "type": "document",
+        "summary": "qwen 生图后端「尺寸图 + 场景图」提示词与流程重设计研究：从代码缺陷与 pilot 图片证据出发，借鉴 linkpix-skills 技法，提出尺寸图/场景图专用模板（direction_type=size/scene）、最小流程改动与俄语字母错误风险缓解方案，并附阿里云百炼官方文档核实。"
+      },
+      {
+        "id": "document:docs/research/ozon-qwen-vl-style-prompt-optimization.md",
+        "name": "ozon-qwen-vl-style-prompt-optimization.md",
+        "type": "document",
+        "summary": "调研 qwen3-vl-plus 多图输入契约（Aliyun Model Studio / DashScope 一手文档），为「每商品图像 prompt 优化器」提供约 3 张参考图 + 文本输入、输出约 2K token JSON 生成提示词的接口事实，含官方价格、结构化 JSON 输出与本地调用形态对照。"
+      },
+      {
+        "id": "document:docs/research/ozon-seerfar-agent-architecture-research.md",
+        "name": "ozon-seerfar-agent-architecture-research.md",
+        "type": "document",
+        "summary": "选品逻辑切换 Seerfar Open API 与架构向 AI Agent 形态调整的研究：一手抓取 api.seerfar.cn 鉴权/计费/限速与 productReport/search/ozon 端点规格，结合本地代码架构扫描，给出切换决策关键事实。"
+      },
+      {
+        "id": "document:docs/research/ozon-seerfar-browser-agent.md",
+        "name": "ozon-seerfar-browser-agent.md",
+        "type": "document",
+        "summary": "评估用浏览器 Agent 采集 Seerfar 市场页热销 Top200 并接入 ozon-pipeline 的可行性与架构：对比浏览器 Agent 与普通爬虫边界、按 Open API 路径回答 200 条拉取细节、分析与 Seerfar CSV/Nexscope 角色分工、合法性风险及最小 PoC 验收。"
+      },
+      {
+        "id": "document:docs/research/ozon-seerfar-hot-product-analysis.md",
+        "name": "ozon-seerfar-hot-product-analysis.md",
+        "type": "document",
+        "summary": "盘点 Seerfar 热销商品接口（productReport/search/ozon）在当前代码中的实际过滤逻辑（服务端下推 + selection_policy.py 客户端兜底硬过滤），对照官方 API 能力做 Gap 分析并提出潜力爆款分析方案。"
+      },
+      {
+        "id": "document:docs/research/ozon-seerfar-market-20261113-analysis.md",
+        "name": "ozon-seerfar-market-20261113-analysis.md",
+        "type": "document",
+        "summary": "对 Seerfar Market 2026-11-13 近 30 天热销 CSV（50 行 24 列）的数据质量与结构分析，给出专业卖家四层初筛顺序（经营可行性硬过滤→需求质量→商品级补全→1688 与经济硬闸）及当前候选分层。"
+      },
+      {
+        "id": "document:docs/research/ozon-seerfar-response-distribution.md",
+        "name": "ozon-seerfar-response-distribution.md",
+        "type": "document",
+        "summary": "对 3 份已缓存 Seerfar 热销响应（200 行记录、189 个唯一 SKU）的字段分布统计（Slice C2），基于 SQLite 只读备份用 seerfar_response_stats.py 复现，并给出对后续 Slice C3 的约束。"
+      },
+      {
+        "id": "document:docs/research/ozon-seller-form-alignment.md",
+        "name": "ozon-seller-form-alignment.md",
+        "type": "document",
+        "summary": "经 ego-browser 登录 CH 店铺实测的 Ozon 后台上架表单字段对齐记录（seller.ozon.ru 四步流程：商品信息→特征→媒体→预览），含 listing_worker 必填字段映射、该类目 21 个实测属性、审核台编辑器对齐实现与内容评级。"
+      },
+      {
+        "id": "document:docs/research/ozon-simple-selection-input.md",
+        "name": "ozon-simple-selection-input.md",
+        "type": "document",
+        "summary": "「取消推荐选品计划→用户填条件直接选品 + 界面中文化」redesign 的事实核查：梳理当前推荐选品入口与启动流程、pipeline 实际支持的类目/价格/重量过滤、Ozon 官方 API 能力边界、智能默认与 UI 术语映射建议及人民币汇率来源。"
+      },
+      {
+        "id": "document:docs/research/ozon-sourcing-alternatives.md",
+        "name": "ozon-sourcing-alternatives.md",
+        "type": "document",
+        "summary": "评估 Ozon 货源是否只能依赖 1688 的多渠道货源研究：分析 1688 当前在代码中解决的问题与换平台解决不了的供应链固有风险，按「有网页≠有 API」逐一核对渠道并给出 A/B/C/D 分类、多货源策略与 V1 最小渠道组合优先级。"
+      },
+      {
+        "id": "document:docs/research/ozon-user-driven-selection-plan-review.md",
+        "name": "ozon-user-driven-selection-plan-review.md",
+        "type": "document",
+        "summary": "对 docs/ozon-user-driven-selection-workflow-plan.md 的架构、实现与成本审核笔记（2026-11-13）：结论为方向合理但需修正后实施，列出 8 项架构问题（Run 级状态、artifacts 隔离、后台执行进程、Worker 返回值、单活动 Run、真实闸门等）、修订后的最小模块接口、现有代码改造面，以及 Nexscope 数据、生图与其他模型服务的成本核算。"
+      },
+      {
+        "id": "document:docs/research/sourcing-match-and-post-selection-flow.md",
+        "name": "sourcing-match-and-post-selection-flow.md",
+        "type": "document",
+        "summary": "1688 货源匹配链路与选品后流程的只读调查笔记：梳理 similarity_score 来源与阈值（SIM_AUTO=0.90/SIM_REVIEW=0.80）、候选排序截断与同一性闸、匹配结果落盘文件、run_view.py 与 review_server.py 的人工入口，并记录 2026-11-15 top-1 契约落地与 2026-11-20 错误货源重新图搜的现行操作契约（POST /api/products/{pid}/source-search）。"
+      },
+      {
+        "id": "document:docs/research/specs-nonblocking-fallback-feasibility.md",
+        "name": "specs-nonblocking-fallback-feasibility.md",
+        "type": "document",
+        "summary": "「规格失败不阻塞 + 兜底流程」的只读可行性研究笔记（2026-11-16），总结论为有条件可行：逐环节核实 source_selection.py 规格闸的最小改法、Seerfar characteristics 转中文与现行不猜测决策的冲突、1688 详情页抓取（offer_detail_not_ready 卡顿）及人工入口现状，并列出与现行决策的冲突清单与最小实现切片建议。"
+      },
+      {
+        "id": "document:docs/research/v1-selection-to-listing-facts.md",
+        "name": "v1-selection-to-listing-facts.md",
+        "type": "document",
+        "summary": "v1 选品→图搜放行→审图补规格→API 上架全链路的只读事实清单（2026-11-16，零付费调用）：逐条带 file:line 记录同一性闸与 1688 图搜调用链、去除规格闸后 source_selection 的剩余逻辑、listing_worker 的真实 Ozon API 上架流程（/v3/product/import）、ozon_client 凭证与缓存、中间态步骤链与最小步骤序列，以及缺口清单。"
+      },
+      {
+        "id": "document:prompts/card1_cover_vivid.txt",
+        "name": "card1_cover_vivid.txt",
+        "type": "document",
+        "summary": "9card-v1 卡1封面钩子图 I2I 提示词模板：要求产品与参考图像素级一致并置于 {{SCENE}} 场景右侧，强制顶部 25%、左中带与底部 15% 留白，供 text_overlay 的 overlay_title/overlay_chips 贴字，画面本身禁止任何文字。"
+      },
+      {
+        "id": "document:prompts/card2_scene.txt",
+        "name": "card2_scene.txt",
+        "type": "document",
+        "summary": "9card-v1 卡2使用场景图模板：产品在 {{SCENE}}（须与卡1不同）中真实使用，占画面 60–70% 高度，顶部 22% 与底部 18% 留白供 overlay_badge 贴短贴片。"
+      },
+      {
+        "id": "document:prompts/card3_structure.txt",
+        "name": "card3_structure.txt",
+        "type": "document",
+        "summary": "9card-v1 卡3结构特写模板：对 {{DETAIL_EN}} 指定部位做浅景深微距特写，底部 18% 留白由 overlay_badge 贴短卖点，明令禁止百分比符号与材质声明等文字。"
+      },
+      {
+        "id": "document:prompts/card4_specs.txt",
+        "name": "card4_specs.txt",
+        "type": "document",
+        "summary": "9card-v1 卡4规格图模板：右侧产品影棚照、左侧 45% 完全留白给 overlay_spec_rows 排版真实规格表；条件生成（spec_rows 非空且数字可溯源，否则跳过留痕），AI 画面零数字。"
+      },
+      {
+        "id": "document:prompts/card5_detail_triplet.txt",
+        "name": "card5_detail_triplet.txt",
+        "type": "document",
+        "summary": "9card-v1 卡5细节三联模板：全套装唯一允许拼版的卡片，生成竖向三联微距面板并在每格绘制高亮圆圈/箭头（纯图形无文字），{{DETAILS_EN}} 逗号分隔提供三个细节描述。"
+      },
+      {
+        "id": "document:prompts/card6_closing_collage.txt",
+        "name": "card6_closing_collage.txt",
+        "type": "document",
+        "summary": "9card-v1 卡6收束双场景模板：上 55% 为 {{SCENE_A}}、中 25% 为 {{SCENE_B}} 的双联拼版（同一产品同一配色），底部 20% 留白留作促销排版，价格未知则不填。"
+      },
+      {
+        "id": "document:prompts/card7_multi_angle.txt",
+        "name": "card7_multi_angle.txt",
+        "type": "document",
+        "summary": "9card-v1 卡7多角度模板：同一影棚画面内并排呈现同一产品的 45° 斜侧视图与俯视全貌（含手柄等完整结构），无占位符、无文字，禁止出现分离部件或双配色。"
+      },
+      {
+        "id": "document:prompts/card8_colors.txt",
+        "name": "card8_colors.txt",
+        "type": "document",
+        "summary": "9card-v1 卡8配色并排模板：仅当存在 ≥2 个真实色号参考图（colors[].image_url）时生成，多色号按参考图一排并排、严格保色，配 overlay_badge 贴 \"N ЦВЕТА\"，禁止 AI 猜色。"
+      },
+      {
+        "id": "document:prompts/card9_kit.txt",
+        "name": "card9_kit.txt",
+        "type": "document",
+        "summary": "9card-v1 卡9组合套装模板：条件生成（kit_items 非空且 kit_confirmed=true，否则跳过留痕），平铺展示产品与 {{KIT_EN}} 已确认配件并配 КОМПЛЕКТ 贴片，禁止新增配件或材质数字。"
+      },
+      {
+        "id": "document:prompts/main_cover_packy_v1.txt",
+        "name": "main_cover_packy_v1.txt",
+        "type": "document",
+        "summary": "packy-v1 信息图主图模板：竖版 3:4，顶部超大俄文品类词 {{CATEGORY_WORD}} + 色条用途短句，中部产品主体，左侧注入 {{CARDS_BLOCK}}/{{BADGE_BLOCK}}/{{ICON_STRIP_BLOCK}} 条块，整体限定 {{MAIN_COLOR}}+{{ACCENT_COLOR}} 两色系；由 image_worker.py 直接加载填充。"
+      },
+      {
+        "id": "document:prompts/slot1_cover_hook_v3.txt",
+        "name": "slot1_cover_hook_v3.txt",
+        "type": "document",
+        "summary": "Ozon 漏斗第一张封面钩子图 v3 提示词：争取点击的高对比 hero 照，文字全走 PIL、左下角留空平台折扣角标区、先不变量后变更，并内置留白区杂物/商品形变的失败模式与重试策略；设计依据 docs/research/ozon-image-set-hot-logic.md。"
+      },
+      {
+        "id": "document:prompts/slot1_payoff_v4.txt",
+        "name": "slot1_payoff_v4.txt",
+        "type": "document",
+        "summary": "封面钩子图 v4「兑现时刻」提示词：捕捉产品交付核心价值的瞬间 {{ACTION}}（如掌心接住泡沫），至多允许一只解剖正确的手且不得进入左中留白带，禁止拼贴/分屏与包装物；依据 docs/research/ozon-cover-emotion-v4.md，与 slot4 按\"情绪钩子 vs 使用过程\"分工。"
+      },
+      {
+        "id": "document:prompts/slot2_white_bg_v1.txt",
+        "name": "slot2_white_bg_v1.txt",
+        "type": "document",
+        "summary": "Ozon 白底主图合规轨提示词：去除图片中全部文字、水印与 logo，商品本体形状颜色结构完全不变，居中占画面约 80%，纯白摄影棚背景配柔和自然阴影。"
+      },
+      {
+        "id": "document:prompts/slot3_arguments_v3.txt",
+        "name": "slot3_arguments_v3.txt",
+        "type": "document",
+        "summary": "Ozon 漏斗 #3 核心卖点图 v3 提示词：2026-11-10 重构后废掉\"AI 图标+徽章\"混合轨，AI 只出低机位高对比产品英雄照，顶部 22% 与底部 30% 留白，3 条论据芯片全部由 text_overlay 粘贴。"
+      },
+      {
+        "id": "document:prompts/slot4_usage_v3.txt",
+        "name": "slot4_usage_v3.txt",
+        "type": "document",
+        "summary": "Ozon 漏斗 #2 使用演示图 v3 提示词：以 {{ACTION}} 展示真实使用过程与尺度感，一张连续生活照（禁拼贴/信息图/分屏），禁止包装物与文字；手部畸形翻车时改用无手的悬浮使用状态重试。"
+      },
+      {
+        "id": "document:prompts/slot5_scene_v3.txt",
+        "name": "slot5_scene_v3.txt",
+        "type": "document",
+        "summary": "Ozon 漏斗场景延伸图 v3 提示词：呈现与 slot1 不同的第二使用场景 {{SCENE}}，candid 生活化视角配暖色自然光，产品占约 55% 画幅且四边各留 8% 空白边距。"
+      },
+      {
+        "id": "document:prompts/slot6_detail_v3.txt",
+        "name": "slot6_detail_v3.txt",
+        "type": "document",
+        "summary": "Ozon 漏斗 #4 细节/材质特写 v3 提示词：对 {{DETAIL}} 做定向布光微距特写以传达质量信任，底部 12% 虚化留白由 text_overlay 贴材质关键词（西里尔文不走 AI 渲染）。"
+      },
+      {
+        "id": "document:prompts/slot7_size_v3.txt",
+        "name": "slot7_size_v3.txt",
+        "type": "document",
+        "summary": "Ozon 规格/尺寸标注图 v3 提示词：白底居中正面照上加 blueprint 式细标注线，精确渲染 {{MEASUREMENTS}} 俄语尺寸标签（如 \"Высота 20 см · Объём 300 мл\"）且别无其他文字；数字溯源闸在 image_worker（manual > OCR > 拦截），AI 渲染数字不可靠、图审必须核对。"
+      },
+      {
+        "id": "document:prompts/slot8_scenarios_v3.txt",
+        "name": "slot8_scenarios_v3.txt",
+        "type": "document",
+        "summary": "Ozon 漏斗 #8 适用场景图 v3 提示词：2026-11-10 重构后改为固定三列无字圆角场景格网格（按 {{SCENARIO_SCENES}} 顺序），顶部 30% 产品主体、每列与底部留空由 PIL 贴俄语标签，废除实测排不下的单行说明带。"
+      },
+      {
+        "id": "document:prompts/slot_other_qwen_v1.txt",
+        "name": "slot_other_qwen_v1.txt",
+        "type": "document",
+        "summary": "qwen 方向图通用模板（detail/structure/angle/compare 等类型共用）：竖版 3:4 单张连续照片、禁拼贴分屏，经 {{TYPE_CLAUSE}}/{{POSE_CLAUSE}}/{{APPEARANCE_LOCK}} 等占位符注入类型约束，顶部渲染俄语标题 {{TITLE_RU}} 与小字 {{BULLETS_BLOCK}}，文字逐字母正确且只渲染一次；由 image_worker.py 直接加载填充。"
+      },
+      {
+        "id": "document:tests/fixtures/1688_offer_detail.md",
+        "name": "1688_offer_detail.md",
+        "type": "document",
+        "summary": "1688 商品详情解析测试的基准 fixture：包含两个 SKU（sku-red-m、sku-blue-l）的 SKU 信息表及包装信息/商品件重尺章节，模拟 Moli API 正常返回的商品详情页 markdown，用于验证 SKU 提取与字段归一化。"
+      },
+      {
+        "id": "document:tests/fixtures/1688_offer_detail_login.md",
+        "name": "1688_offer_detail_login.md",
+        "type": "document",
+        "summary": "模拟 1688 登录墙页面的测试 fixture（仅 3 行）：内容为要求登录与验证码验证的提示文本，用于验证 load_offer_detail 能标记 login wall 状态并保留原始内容。"
+      },
+      {
+        "id": "document:tests/fixtures/1688_offer_detail_missing.md",
+        "name": "1688_offer_detail_missing.md",
+        "type": "document",
+        "summary": "缺字段场景的测试 fixture：SKU 表缺少尺码/销售规格列且其中一个 SKU 价格为「未设置」、包装信息缺少尺寸字段，用于验证解析器将缺失字段标记为 missing 而不丢弃 SKU 行。"
+      },
+      {
+        "id": "document:tests/fixtures/1688_offer_detail_mixed.md",
+        "name": "1688_offer_detail_mixed.md",
+        "type": "document",
+        "summary": "混卖商品场景的测试 fixture：同一 SKU 表中同时存在「单只装」与「十只装」两种销售规格，用于验证解析器检测混卖冲突并保留全部 SKU。"
+      },
+      {
+        "id": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+        "name": "1688_offer_detail_multi_table.md",
+        "type": "document",
+        "summary": "多 SKU 表场景的测试 fixture：同一详情页内含「SKU 信息」与「其他规格」两张 SKU 表（各一个 SKU），用于验证解析器合并多张表中的全部 SKU。"
+      },
+      {
+        "id": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+        "name": "1688_offer_detail_no_skus.md",
+        "type": "document",
+        "summary": "无 SKU 场景的测试 fixture：页面正常返回但不含可识别的 SKU 表，仅保留包装信息章节，用于验证解析器将结果标记为 SKU 列表不可解析且不误报。"
+      },
+      {
+        "id": "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+        "name": "0001-packy-gpt-image-2-direct-text.md",
+        "type": "document",
+        "summary": "ADR-0001（accepted，2026-11-16）：生图后端切换 packy gpt-image-2（/v1/images/edits，俄语文案由模型直接渲染）并退役 PIL 本地贴字双轨制；记录根因（qwen 西里尔字母级错误）、成本（约 $0.5/张、9 张 ≈ $4.5/品）、接口限制与打回重跑等后续策略。"
+      },
+      {
+        "id": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+        "name": "0002-qwen-v2-dynamic-set-competitor-reference.md",
+        "type": "document",
+        "summary": "ADR-0002（accepted，2026-11-16）：因成本从 packy gpt-image-2 切回 qwen-image-3.0（¥0.18/张），套图改为动态构成 + 竞品主图参考 + 中文专用模板，确立外形绝对锁、功能不虚构、场景姿态豁免等硬约束，并修复 slot2–9 极简英文模板与 1688 脏参考图的根因。"
+      },
+      {
+        "id": "document:docs/m.docx",
+        "name": "m.docx",
+        "type": "document",
+        "summary": "Word 文档《Ozon 跨境禁售及限制销售商品类目清单》：按七组（武器军事、烟草电子烟、药品保健、酒精危化、隐蔽监控、特殊商品、需资质类目）罗列禁售与限售类目，是选品白名单构建（烟草一级）与运行时 selection_policy 中文禁售词兜底的数据来源。"
+      },
+      {
+        "id": "document:docs/ozon-harness-execution-plan.md",
+        "name": "ozon-harness-execution-plan.md",
+        "type": "document",
+        "summary": "Ozon robot 向 deepseek-harness 原生 TypeScript 迁移的执行切片计划：S1 原生只读/定价工具（ozon_pipeline_status、ozon_calculate_price，公共接口 evaluateSourcing）、1688 浏览器采集约束的逐轮确认记录与后续切片依赖；明确 Python 代码只作行为参考、不使用 bridge/SDK 主控。"
+      },
+      {
+        "id": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+        "name": "ozon-user-driven-selection-workflow-plan.md",
+        "type": "document",
+        "summary": "用户驱动的选品、过程可视化与可售控制功能规划：默认入口简化（单选中文大类 + 可改默认参数即启动）、已确认产品决策与目标/非目标、核心用户旅程及 F1 选品计划页等功能切片；以 [user-decided]/[planned] 标记区分事实与规划建议。"
+      },
+      {
+        "id": "document:prompts/slot_scene_qwen_v1.txt",
+        "name": "slot_scene_qwen_v1.txt",
+        "type": "document",
+        "summary": "场景槽 qwen-v1 中文生图提示词模板：约束竖版 3:4 单张连续商业摄影、产品就地真实交互、唯一主光源与全画面影子同向，通过 {{SCENE}}/{{TITLE_RU}}/{{CARDS_BLOCK}}/{{APPEARANCE_LOCK}} 等占位符供运行时填充，图上文字限定俄语标题与卡片短句。"
+      },
+      {
+        "id": "document:prompts/slot_size_qwen_v1.txt",
+        "name": "slot_size_qwen_v1.txt",
+        "type": "document",
+        "summary": "尺寸槽 qwen-v1 中文生图提示词模板：纯色无缝暖白背景影棚摄影、产品正面立姿占高约 60%、外形绝对锁，通过 {{DIM_COUNT}}/{{DIMS_BLOCK}} 占位符渲染标注线与俄语绑定标签，禁止出现模板之外的任何文字或图标。"
+      },
+      {
+        "id": "document:prompts/style_ref/detail_strips_v1.webp",
+        "name": "detail_strips_v1.webp",
+        "type": "document",
+        "summary": "风格参考图（v1 存档）：细节条版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+      },
+      {
+        "id": "document:prompts/style_ref/main_headline_v1.webp",
+        "name": "main_headline_v1.webp",
+        "type": "document",
+        "summary": "风格参考图（v1 存档）：主图大标题版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+      },
+      {
+        "id": "document:prompts/style_ref/scenarios_circle_v1.webp",
+        "name": "scenarios_circle_v1.webp",
+        "type": "document",
+        "summary": "风格参考图（v1 存档）：圆形场景格版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+      },
+      {
+        "id": "document:prompts/style_ref/selling_point_v1.webp",
+        "name": "selling_point_v1.webp",
+        "type": "document",
+        "summary": "风格参考图（v1 存档）：卖点卡版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+      },
+      {
+        "id": "document:prompts/style_ref/size_arrows_v1.webp",
+        "name": "size_arrows_v1.webp",
+        "type": "document",
+        "summary": "风格参考图（v1 存档）：尺寸标注线版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+      },
+      {
+        "id": "document:prompts/style_ref/usage_grid_v1.webp",
+        "name": "usage_grid_v1.webp",
+        "type": "document",
+        "summary": "风格参考图（v1 存档）：使用场景网格版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+      }
+    ],
+    "infrastructure": [],
+    "data": [],
+    "config": [
+      {
+        "id": "config:data/ozon-commission.json",
+        "name": "ozon-commission.json",
+        "type": "config",
+        "summary": "Ozon 平台类目佣金率数据文件，包含 542 个类目按售价三档（≤1500₽、1500–5000₽、>5000₽）的佣金费率，_meta 记录数据来源（毛子ERP 利润计算器接口）、抓取日期与档位含义；供 pricing.py 计算商品毛利与建议售价时按类目查询。"
+      },
+      {
+        "id": "config:data/ozon-logistics.json",
+        "name": "ozon-logistics.json",
+        "type": "config",
+        "summary": "Ozon 跨境物流运费报价数据文件，按三个尺寸档（extra_small、small、premium_small）组织各物流商（ABT、ATC、CEL、ZTO、Ural 等）的运费参数：基础运费与每克单价（含 _home 后缀的送上门价）、空运/陆空/陆运三种模式及时效、是否支持电池/液体；_meta 记录运费公式与尺寸档选择警告，供 pricing.py 估算物流成本。"
+      },
+      {
+        "id": "config:data/selection-whitelist.json",
+        "name": "selection-whitelist.json",
+        "type": "config",
+        "summary": "选品白名单数据文件，由 build_whitelist.py 从 categories-leaf.json 生成，包含 6144 个允许选品的 Ozon 叶子类目 ID（leaf_ids）、9 个被人工排除的俄语热门类目（excluded_top_ru）、来源与生成时间戳；供 select_from_pool.py 过滤候选类目。"
+      }
+    ]
+  },
+  "clusters": [],
+  "layers": {
+    "count": 9,
+    "list": [
+      {
+        "id": "layer:foundation",
+        "name": "核心状态机与集成层",
+        "description": "全项目共同依赖的基础：pipeline.py 以 SQLite 为唯一事实源定义商品全流程状态机（TRANSITIONS 与 products 表 SCHEMA），config.py 统一加载外部凭证与端点，ozon_client / seerfar_client 封装 Ozon Seller API 与 Seerfar Open API 两类外部服务调用。"
+      },
+      {
+        "id": "layer:selection",
+        "name": "选品与货源服务层",
+        "description": "选品到找货的业务服务链：selection_runner 编排中文选品任务状态机，select_from_pool 按硬约束从 Seerfar 商品池筛选候选，ranking / seerfar_response_stats 提供确定性评分与校准统计，sourcing_agent 图搜找货、source_selection 确定性选源、source_research 支持单品重搜，并含 offer_detail 解析、selection_input 表单与汇率校验、selection_policy 禁售规则，以及 category_tree / build_whitelist / sync_to_db 等类目白名单与数据回填支撑。"
+      },
+      {
+        "id": "layer:content-imaging",
+        "name": "内容与图像生成层",
+        "description": "AI 文案与套图生成服务：content_agent 调用百炼 LLM 产出俄语商品卡内容规格，image_worker 按 9 槽位生成 Ozon 套图，imaging_queue 串行推进「文案→套图→审图」队列，dimensions 以视觉模型 OCR 溯源真实尺寸，text_overlay 用 PIL 本地叠加俄语文字，style_optimizer 提供单品重测 pilot 入口。"
+      },
+      {
+        "id": "layer:listing",
+        "name": "上架发布与定价层",
+        "description": "approved → listed 的上架链路及配套计算：listing_edit 作为编辑写入的唯一持久化通道，listing_worker 批量构建 import item 并发布到 Ozon，rich_content 负责 Rich Content JSON 构建与校验，pricing 按 Ozon 佣金三档与物流尺寸档反推定价，spec_normalization 归一化 Ozon 与 1688 商品规格。"
+      },
+      {
+        "id": "layer:review-ui",
+        "name": "审核工作台与视图层",
+        "description": "以 review_server（stdlib http.server）为总入口的人工审核 Web 工作台：提供选品表单、流水线看板、图审工作台、商品列表与上架队列页面及配套 JSON API，selection_view / run_view / listing_view / listing_form 渲染各中文业务视图，ui-sketch.html 为审核台交互设计线框蓝本。"
+      },
+      {
+        "id": "layer:prompts",
+        "name": "提示词与样式资产层",
+        "description": "驱动 AI 套图的提示词模板与视觉资产：prompts/ 下覆盖 9 卡与 slot1–slot9 各槽位的生图提示词（packy-v1、qwen 等模板版本），以及 style_ref/ 六张风格参考图，保证生成套图的版式与风格一致性。"
+      },
+      {
+        "id": "layer:data",
+        "name": "数据资产层",
+        "description": "定价与选品的参考数据：Ozon 类目佣金费率表（ozon-commission.json）、跨境物流运费报价（ozon-logistics.json）、由 build_whitelist 生成的选品类目白名单（selection-whitelist.json），以及选品 PoC 的俄语种子词列表 seeds.txt。"
+      },
+      {
+        "id": "layer:documentation",
+        "name": "文档层",
+        "description": "项目产品与工程文档：docs/ 下的 ADR、交接记录（handoffs）、调研笔记（research）与计划（plans），根目录的产品定位 PRODUCT.md、领域术语表 GLOSSARY.md、路线图 ROADMAP.md、README 与 AGENTS 约定，以及可视化十层自动化流程规范的 pipeline.html。"
+      },
+      {
+        "id": "layer:test",
+        "name": "测试层",
+        "description": "覆盖上架发布、审核台 HTTP 契约、选品与找货、生图队列、定价与白名单等模块的 pytest 单元/集成/HTTP 契约测试（tests/test_*.py），以及 tests/fixtures/ 下 1688 商品详情解析的基准 fixture。"
+      }
+    ]
+  },
+  "nodeSummaryIndex": {
+    "file:listing_edit.py": {
+      "name": "listing_edit.py",
+      "type": "file",
+      "summary": "上架编辑持久化模块，是审核台编辑器写入商品数据的唯一通道：校验编辑草稿、映射类目属性与富内容，并在事务中保存 spec 与审核记录。"
+    },
+    "file:listing_worker.py": {
+      "name": "listing_worker.py",
+      "type": "file",
+      "summary": "approved → listed 的最小上架链路执行器：批量认领商品、构建 Ozon import item、上传图片到 OSS、提交发布并核对回执，含并发锁与批次状态管理。"
+    },
+    "file:ozon_client.py": {
+      "name": "ozon_client.py",
+      "type": "file",
+      "summary": "Ozon Seller API 薄封装：获取类目上架属性定义与字典属性值，带磁盘缓存、分页拉取与颜色字典核验逻辑。"
+    },
+    "file:rich_content.py": {
+      "name": "rich_content.py",
+      "type": "file",
+      "summary": "Ozon Rich Content v0.3 富内容的构建与解析模块：生成确定性图文布局 JSON，并提供保存与导入共用的一致性校验。"
+    },
+    "file:tests/test_listing_batch.py": {
+      "name": "test_listing_batch.py",
+      "type": "file",
+      "summary": "批量上架核心测试：覆盖串行推进、并发冲突、all-or-nothing、失败与不确定态恢复、重启中断以及锁认领/释放等批次生命周期场景。"
+    },
+    "file:tests/test_listing_batch_http.py": {
+      "name": "test_listing_batch_http.py",
+      "type": "file",
+      "summary": "通过 HTTP 层验证批次接口的守卫逻辑（并发/重复请求防护），并确保进度查询不会触发重复 import。"
+    },
+    "file:tests/test_listing_edit.py": {
+      "name": "test_listing_edit.py",
+      "type": "file",
+      "summary": "编辑保存测试：字段校验（标题、重量）、原子写入与回滚、颜色与品牌字典默认值、包装自动填充优先级（1688 > seerfar > 手动）及富内容字段保留。"
+    },
+    "file:tests/test_listing_publish.py": {
+      "name": "test_listing_publish.py",
+      "type": "file",
+      "summary": "发布流程测试：确认后的发布仅上传一次并暴露任务结果，不确定任务只能查询不能重复提交。"
+    },
+    "file:tests/test_listing_receipt_errors.py": {
+      "name": "test_listing_receipt_errors.py",
+      "type": "file",
+      "summary": "上架回执错误处理测试：回执含错误不算成功、仅显式 warning 可伴随成功、offer 冲突前置拦截、卖家权限失败不执行上传。"
+    },
+    "file:tests/test_listing_status.py": {
+      "name": "test_listing_status.py",
+      "type": "file",
+      "summary": "上架状态持久化测试：排队商品的已保存记录仍可达、状态检索结合本地 offer 与平台标识、worker 进度在商品记录中重启后仍可读。"
+    },
+    "file:tests/test_listing_worker.py": {
+      "name": "test_listing_worker.py",
+      "type": "file",
+      "summary": "build_item 单元测试：核心字段、尺寸 cm→mm 换算、必填品牌不编造且不被覆盖、首图为主图、富内容作为单一属性提交并保留简介。"
+    },
+    "file:tests/test_ozon_client.py": {
+      "name": "test_ozon_client.py",
+      "type": "file",
+      "summary": "Ozon API 封装测试：属性定义含可选与集合型、离线时不用过期要求、字典检索与列表请求区分、颜色值分页/按 ID 合并/缓存截断拒绝等边界。"
+    },
+    "file:tests/test_review_attribute_failure.py": {
+      "name": "test_review_attribute_failure.py",
+      "type": "file",
+      "summary": "审核台属性定义缺失场景测试：编辑器给出可操作的拒绝提示且无法审批，未知类目下功能区块保持可见但禁用。"
+    },
+    "file:tests/test_review_copy_http.py": {
+      "name": "test_review_copy_http.py",
+      "type": "file",
+      "summary": "文案生成 HTTP 错误处理测试：供应商错误时返回可操作的提示且不泄露内部细节。"
+    },
+    "file:tests/test_review_pricing.py": {
+      "name": "test_review_pricing.py",
+      "type": "file",
+      "summary": "价格计算 HTTP 测试：验证含可选折扣的价格接口返回。"
+    },
+    "file:tests/test_review_rich_content.py": {
+      "name": "test_review_rich_content.py",
+      "type": "file",
+      "summary": "审核台富内容端到端测试：非法富内容绝不持久化，生成—编辑—保存—清除—入队全流程，前置条件失败时不调用模型。"
+    },
+    "file:offer_detail.py": {
+      "name": "offer_detail.py",
+      "type": "file",
+      "summary": "1688 offer 详情抓取与解析模块：通过 Moli 未登录只读接口抓取商品页 Markdown 快照，解析出 SKU 表、重量、尺寸、包装信息等结构化字段并留痕 issues，供确定性选源（source_selection）使用。"
+    },
+    "file:selection_input.py": {
+      "name": "selection_input.py",
+      "type": "file",
+      "summary": "简单选品入口：解析用户提交的中文表单条件（类目叶子、价格下限、利润率、退货率等），把人民币过滤条件按 CNY→RUB 汇率换算为卢布区间，并抓取校验汇率，汇率不可用时阻止选品启动。"
+    },
+    "file:selection_runner.py": {
+      "name": "selection_runner.py",
+      "type": "file",
+      "summary": "中文选品任务的后台编排器：串起表单解析、热销榜单选品（select_from_pool）、1688 找货（sourcing_agent）与 DB 回填（sync_to_db），提供 start/confirm/retry/status 入口，用 run 目录的 status.json 维护可恢复状态机。"
+    },
+    "file:source_selection.py": {
+      "name": "source_selection.py",
+      "type": "file",
+      "summary": "确定性选源模块：在图搜结果中筛选 sim≥0.70 且支持单件起订的 1688 offer，抓取详情后取最低价 offer 再取其最低价 SKU，输出带完整证据链与失败码的 SourceSelectionResult。"
+    },
+    "file:sourcing_agent.py": {
+      "name": "sourcing_agent.py",
+      "type": "file",
+      "summary": "1688 找货 agent（流水线 Layer 3.5）：把 Ozon 爆款主图批量喂给 vendor/1688-product-find skill 做图搜/文字搜，经 1 QPS 限速、供应商筛选、Bailian VL 同一性闸与图片本地化后输出货源报告 JSON。"
+    },
+    "file:sync_to_db.py": {
+      "name": "sync_to_db.py",
+      "type": "file",
+      "summary": "把现有 artifacts（candidates / sourcing / specs / 生成图片）幂等回填进 pipeline.db 的桥接脚本；品级 Run 执行确定性选源并写入不可变 source-selection.json，重复运行复用快照，状态只前进不回退。"
+    },
+    "file:tests/test_candidate_trace.py": {
+      "name": "test_candidate_trace.py",
+      "type": "file",
+      "summary": "验证候选商品在 pipeline.db 与 sourcing 报告中的留痕行为：硬过滤拒绝不打分、文字搜保留身份审计且合格供应商不被误杀、图搜缺失主图与 VL offer 核验记录。"
+    },
+    "file:tests/test_identity_gate.py": {
+      "name": "test_identity_gate.py",
+      "type": "file",
+      "summary": "针对 sourcing_agent 身份闸（identity_gate）的单元测试：相似度降序核验、最多查 5 个供应商、成人/儿童标题冲突拒绝、外部文本防注入清洗与 1688 限速等行为。"
+    },
+    "file:tests/test_image_search_query.py": {
+      "name": "test_image_search_query.py",
+      "type": "file",
+      "summary": "图搜请求体构造的小型回归测试：验证 query 参数与原图都进入网关请求体，无 query 时保持旧版请求形状。"
+    },
+    "file:tests/test_offer_detail.py": {
+      "name": "test_offer_detail.py",
+      "type": "file",
+      "summary": "offer_detail.load_offer_detail 的测试套件：覆盖 SKU 表合并、字段缺失标记、混合销售冲突、登录墙、超时/Moli 不可用等失败路径与证据归一化。"
+    },
+    "file:tests/test_selection_input.py": {
+      "name": "test_selection_input.py",
+      "type": "file",
+      "summary": "selection_input 的测试：类目叶子默认启用、汇率接口 CNY 基准与时间戳新鲜度校验、利润率/退货率边界值校验与卢布过滤透传。"
+    },
+    "file:tests/test_selection_runner.py": {
+      "name": "test_selection_runner.py",
+      "type": "file",
+      "summary": "selection_runner 的集成风格测试：启动暂停在热销榜单等待人工挑选、confirm/retry 状态机流转、重复启动拒绝、中断恢复，以及熔断/限流/缺配置时的可操作中文报错。"
+    },
+    "file:tests/test_source_selection.py": {
+      "name": "test_source_selection.py",
+      "type": "file",
+      "summary": "确定性选源算法的穷举测试：相似度与 MOQ 过滤、最低价 offer/SKU 选择、ID 破平、无效价格跳过、列表级降级与 incomparable 区分等边界。"
+    },
+    "file:tests/test_sourcing_run.py": {
+      "name": "test_sourcing_run.py",
+      "type": "file",
+      "summary": "找货 run 端到端行为测试：AK 过期可操作报错、1688 限速、图片本地化复用、并发隔离临时目录、sync_run 选源推进与快照复用/校验、低相似度与 bulk MOQ 毙单等。"
+    },
+    "file:imaging_queue.py": {
+      "name": "imaging_queue.py",
+      "type": "file",
+      "summary": "生图队列模块：将 sourced 状态商品串行自动推进「文案→套图→审图」（review_pending），整品失败留 imaging_error 可重试、部分 slot 失败照常进审图；提供单品生图 imagine_product、队列调度 run_queue 及进程重启后的 progress/batch_progress 进度恢复查询。"
+    },
+    "file:pipeline.py": {
+      "name": "pipeline.py",
+      "type": "file",
+      "summary": "全流程状态机与 SQLite 唯一事实源：定义 discovered→scored→sourced→…→done（任何阶段可 dead）的 TRANSITIONS 合法流转表与 products 表 SCHEMA，并提供 init/add/advance/kill/list CLI 命令及 record_review 人工审核写入接口。"
+    },
+    "file:seerfar_client.py": {
+      "name": "seerfar_client.py",
+      "type": "file",
+      "summary": "Seerfar Open API 薄封装：统一 call() 入口带积分台账、独立日熔断（DAILY_CREDIT_CAP=500）、单 Run 硬上限（10 次）、24h 参数缓存、付费调用 2s 串行限速与 429 有界退避；quota() 免费对账 creditUsed 差值。"
+    },
+    "file:select_from_pool.py": {
+      "name": "select_from_pool.py",
+      "type": "file",
+      "summary": "品级选品模块：对目标叶子类目切片调用 Seerfar 商品池（weight/price/reviewCount 硬约束下推服务端）→ check_record 兜底硬过滤 → run 内 + products 表 sku 去重 → LLM 之外的确定性评分 → data/runs/<run_id>/ 落盘 candidates.json 等产物；approve 将人工确认候选入库推进为 scored 并生成 sourcing 任务。"
+    },
+    "file:selection_policy.py": {
+      "name": "selection_policy.py",
+      "type": "file",
+      "summary": "选品硬约束边界：定义 weight≤500g、300–5000₽、upDays≥30、reviewCount≥10、必须 crossBorderSellable 等阈值常量，以及 docs/m.docx 八大禁售组转中文类目路径关键词黑名单；check_record 逐条校验并输出 Decision(ok, reasons)。"
+    },
+    "file:source_research.py": {
+      "name": "source_research.py",
+      "type": "file",
+      "summary": "用户确认后的单品图文重搜模块：仅允许 scored/sourced 商品重新找货，跨进程判定 running 残留（owner_pid 存活检测），搜索期间 _ACTIVE 占用防并发；失败保留原选源写错误留痕，成功原子落盘结果等待用户重新选源。"
+    },
+    "file:tests/test_image_progress_http.py": {
+      "name": "test_image_progress_http.py",
+      "type": "file",
+      "summary": "契约测试：验证进程重启与页面刷新（内存批次丢失）后，队列与单品生图进度仍能从 HTTP 接口正确恢复，完成/失败计数不丢失。"
+    },
+    "file:tests/test_imaging_queue.py": {
+      "name": "test_imaging_queue.py",
+      "type": "file",
+      "summary": "生图队列契约测试：覆盖 sourced→文案→套图→review_pending 串行推进、0 图可重试、未知类目永久死亡、CAS 并发保护与状态回拽防护、在途双提交拒绝、内容/套图阶段进度持久化、部分 slot 失败继续与重试不复用上次失败。"
+    },
+    "file:tests/test_seerfar_client.py": {
+      "name": "test_seerfar_client.py",
+      "type": "file",
+      "summary": "seerfar_client 契约测试：mock urlopen 零积分消耗，对齐一手文档验证计费/退积分语义、缓存命中、日/Run 熔断、业务失败扣 1 积分不重试、HTTP 错误重试一次、quota 免费不记账、429 有界退避与付费调用 2s 限速。"
+    },
+    "file:tests/test_select_from_pool.py": {
+      "name": "test_select_from_pool.py",
+      "type": "file",
+      "summary": "select_from_pool 契约测试：mock seerfar_client 零积分，验证过滤条件下推请求体、类目批次切分、策略过滤与去重、候选契约形状、Run 目录落盘、max_calls 上限，以及 approve 入库推进 scored/生成 sourcing 任务/跳过已有与死亡品/只处理勾选子集。"
+    },
+    "file:tests/test_selection_flow.py": {
+      "name": "test_selection_flow.py",
+      "type": "file",
+      "summary": "端到端选品流程契约测试（Seerfar Mock）：验证用户自定义过滤条件进入现有 run 流程并生效候选上限，以及同一商品跨类目批次去重。"
+    },
+    "file:tests/test_selection_policy.py": {
+      "name": "test_selection_policy.py",
+      "type": "file",
+      "summary": "selection_policy 边界契约测试：fixture 对齐 Seerfar productReport/search/ozon 实测形状，覆盖重量/价格/上架天数/评论数/跨境必选/退货率缺失按通过等边界，以及八大禁售组逐项断言（含服装子类目、运动营养、活体与数字商品）与美容白名单。"
+    },
+    "file:tests/test_source_research.py": {
+      "name": "test_source_research.py",
+      "type": "file",
+      "summary": "单品重搜用户边界测试：覆盖确认后保留兄弟节点并要求重新选源、失败保留原选源并报告、禁止回拽下游/生图占用品、中断搜索刷新不重复外呼、已完成图搜批次不遮蔽新选品、终态结果在 worker 释放前不能重复启动。"
+    },
+    "file:listing_form.py": {
+      "name": "listing_form.py",
+      "type": "file",
+      "summary": "图审工作台内的 Ozon 上架表单渲染模块：render() 生成含俄语标题、简介、主题标签、富内容与包装尺寸/重量等字段的 HTML 表单，类目属性与字典项由前端异步加载。"
+    },
+    "file:listing_view.py": {
+      "name": "listing_view.py",
+      "type": "file",
+      "summary": "商品上架工作台展示层：把商品状态与发布记录映射为用户可读的中文状态/提示，渲染商品列表页与单品已保存资料页。"
+    },
+    "file:pricing.py": {
+      "name": "pricing.py",
+      "type": "file",
+      "summary": "Ozon 跨境定价计算器（毛子ERP 公式）：物流费按重量计费、售价按 (成本+国内运费+物流费)/(1−各费率) 反推，佣金按售价₽三档迭代收敛，输出划线价与逐项费用明细；费率库存于 data/ 下的 JSON 文件。"
+    },
+    "file:review_server.py": {
+      "name": "review_server.py",
+      "type": "file",
+      "summary": "本地人工审核服务器（Ozon 运营助手总入口）：以 stdlib http.server 零依赖实现 Web UI，以 pipeline.db 为唯一事实源，提供选品表单、流水线看板、图审工作台、商品列表与上架队列等页面及配套 JSON API；内置尺寸图/套装卡人工确认、单图重生与图片灯箱。"
+    },
+    "file:run_view.py": {
+      "name": "run_view.py",
+      "type": "file",
+      "summary": "选品任务结果页的中文只读渲染：把选品评分、图搜找货、货源 offer、一致性与生图进度等内部数据转成普通运营可理解的业务信息（失败原因中文化、真实进度计数），内部字段与原始响应不进页面。"
+    },
+    "file:selection_view.py": {
+      "name": "selection_view.py",
+      "type": "file",
+      "summary": "面向普通运营用户的简化中文选品页视图：/select 简单表单、热销榜单页（前端筛选、类目列、图片灯箱与人工确认入口）、选品记录列表与执行日志的渲染。"
+    },
+    "file:tests/test_pricing.py": {
+      "name": "test_pricing.py",
+      "type": "file",
+      "summary": "pricing 定价计算器的单元测试：毛子ERP 实测案例对拍到分、佣金档自动迭代与人工指定、物流尺寸档阈值以及无效类目/负分母等异常路径，另覆盖编辑器属性白名单与佣金下拉真实费率。"
+    },
+    "file:tests/test_run_view.py": {
+      "name": "test_run_view.py",
+      "type": "file",
+      "summary": "run_view 选品结果页的渲染与 HTTP 契约测试（30+ 用例）：中文业务信息展示、内部字段不泄漏、货源选择守卫与价格复核、批量生图队列串行隔离、进度可见性、metrics 损坏容错等。"
+    },
+    "file:tests/test_selection_observability.py": {
+      "name": "test_selection_observability.py",
+      "type": "file",
+      "summary": "选品阶段可观测性的契约测试：状态时间线与找货错误信息对用户安全（不泄漏内部细节）、无日志遗留任务回退公开状态、history/log 路由与结果页互链。"
+    },
+    "file:tests/test_selection_web.py": {
+      "name": "test_selection_web.py",
+      "type": "file",
+      "summary": "中文选品页与 HTTP 接口的契约测试（26 用例）：/select 表单与中文进度、用户错误映射不泄漏内部细节、热榜页筛选/灯箱/转义、批准与批量生图端点守卫、单图重生的状态校验与路径穿越拒绝。"
+    },
+    "file:config.py": {
+      "name": "config.py",
+      "type": "file",
+      "summary": "统一配置模块：启动时从项目根目录的 .env 读取全部外部凭证与端点（阿里百炼、Ozon API、SeerFar、阿里云 OSS、packy/seedream 生图服务），以模块级常量暴露给全项目，.env 不进 git。"
+    },
+    "file:content_agent.py": {
+      "name": "content_agent.py",
+      "type": "file",
+      "summary": "内容 agent：单次调用阿里百炼 LLM（qwen-plus）将商品信息分析为 Ozon 商品卡内容规格（content spec JSON），含四段分析链、俄语标题/描述/hashtag 与 8 个出图方向；配禁忌词与数字溯源机械校验闸（validate），品类词与徽章数字机械填充不经 LLM 想象。"
+    },
+    "file:dimensions.py": {
+      "name": "dimensions.py",
+      "type": "file",
+      "summary": "从 1688 供应商营销图 OCR 提取真实尺寸标注（qwen3-vl-plus 视觉模型），作为 slot7 尺寸图数字溯源闸的采信来源（商家自填级别）；失败或无标注返回空串供调用方降级。"
+    },
+    "file:image_worker.py": {
+      "name": "image_worker.py",
+      "type": "file",
+      "summary": "AI 生图 worker：以 1688 货源主图为参考，按 content spec 生成 9 张 Ozon 套图（slot1 信息图主图 + slot2–9 方向图），支持 packy(gpt-image-2 edits)/seedream/qwen 三后端与 qwen-v2 中文硬约束模板，含 600s 超时、瞬时错误重试与 slots-report 成本报告。"
+    },
+    "file:tests/test_imaging_progress.py": {
+      "name": "test_imaging_progress.py",
+      "type": "file",
+      "summary": "imaging_queue 进度与批次恢复的单元测试：验证 progress/batch_progress 对旧格式、损坏 JSON、零分母、中断批次的容错，以及 generate_slots 回调计数（含失败 slot、回调异常不被吞成模型错误）。"
+    },
+    "file:tests/test_packy_content.py": {
+      "name": "test_packy_content.py",
+      "type": "file",
+      "summary": "content_agent（packy-v1 规格）的单元测试：validate 的禁忌词/数字溯源/八方向/主图卡数/十六进制颜色/描述长度等机械闸，apply_mechanical 的品类词与徽章填充，及 llm_spec 单次调用结构化输出。"
+    },
+    "file:tests/test_packy_image.py": {
+      "name": "test_packy_image.py",
+      "type": "file",
+      "summary": "image_worker HTTP 层与提示词构建的单元测试：拦截 urllib 验证 packy edits multipart、seedream 与 qwen JSON 载荷、b64 解码、瞬时错误重试一次而 4xx 永久错误不重试，及 generate_slots 部分失败、--only 合并报告与旧版 spec 拒绝。"
+    },
+    "file:tests/test_qwen_v2.py": {
+      "name": "test_qwen_v2.py",
+      "type": "file",
+      "summary": "qwen-v2 新模板路径的单元测试：parse_dims 解析、动态方向 spec 校验（size_slot_reserved 时产 8 方向、场景≥3）、数字溯源闸、apply_mechanical 自动补尺寸槽、ensure_intro 回退及中文姿态锁/负向提示词等生图约束。"
+    },
+    "file:tests/test_review_copy_model.py": {
+      "name": "test_review_copy_model.py",
+      "type": "file",
+      "summary": "content_agent 文案链路的模型行为测试：拦截 HTTP 验证 tags/description/rich copy 各自的单次调用、真实像素输入与来源上下文注入，确保 LLM 输出无效或编造数字时抛错且不泄漏原始响应、不伪造文案。"
+    },
+    "file:ranking.py": {
+      "name": "ranking.py",
+      "type": "file",
+      "summary": "为 Seerfar 已购候选商品提供免费、确定性的加权评分与排序（RANK_VERSION=seerfar-free-v1），只排序不硬淘汰。基于分位数的稳健归一化计算 growth、demand、price_headroom、competition_health、return_health、review_quality 六个维度的加权总分，并补充 flags 与类目竞争证据。"
+    },
+    "file:seerfar_response_stats.py": {
+      "name": "seerfar_response_stats.py",
+      "type": "file",
+      "summary": "只读统计 Seerfar 已购响应数据的分布：默认从本地 SQLite 备份库读取 productReport 端点缓存，输出 sales、revenue、reviewRating 等 DEFAULT_FIELDS 字段的缺失率、分位数与异常值，为 ranking.py 的评分校准提供依据。"
+    },
+    "file:tests/test_ranking.py": {
+      "name": "test_ranking.py",
+      "type": "file",
+      "summary": "ranking.py 的单元测试：以固定输入验证单候选 worked example 的各维度得分、缺失 growth/return 时的中性处理与 flags、排序稳定性与 tie-break，以及类目竞争证据的正确推导。"
+    },
+    "file:tests/test_seerfar_response_stats.py": {
+      "name": "test_seerfar_response_stats.py",
+      "type": "file",
+      "summary": "seerfar_response_stats.py 的单元测试：验证 summarize_records 对含缺失值与异常值的记录正确报告缺失率、分位数与异常标记。"
+    },
+    "document:AGENTS.md": {
+      "name": "AGENTS.md",
+      "type": "document",
+      "summary": "单行 agent 行为约定文件，要求所有回答必须使用中文，作为 AI 协作时的语言约束说明。"
+    },
+    "document:GLOSSARY.md": {
+      "name": "GLOSSARY.md",
+      "type": "document",
+      "summary": "项目领域术语表，定义选品条件、选品任务、候选（Candidate）、选源（source selection）、同款可采购最低价、备用货源、目标款、最低价未决等核心业务概念，并为每个术语列出应避免的误用表述，统一全项目的业务语言。"
+    },
+    "document:PRODUCT.md": {
+      "name": "PRODUCT.md",
+      "type": "document",
+      "summary": "产品定位文档，按 Platform / Users / Product Purpose / Positioning / Operating Context / Capabilities and Constraints / Brand Commitments / Product Principles 十个小节说明面向中国卖家（Ozon Global realFBS 跨境店）的产品定位、能力边界与品牌承诺。"
+    },
+    "document:README.md": {
+      "name": "README.md",
+      "type": "document",
+      "summary": "项目 README，仅含 ozon_pipeline 标题占位，标记项目名称；项目实际说明分散在 GLOSSARY、PRODUCT、ROADMAP 与 pipeline.html 中。"
+    },
+    "document:ROADMAP.md": {
+      "name": "ROADMAP.md",
+      "type": "document",
+      "summary": "产品框架迭代路线图：盘点 V0 现状，规划 V1（流程跑通，含任务分解、三个必须关闭的红色缺口、明确不做项与节奏）、V2（无人值守）、V3（自优化与规模化），并附跨版本风险登记与本周行动清单。"
+    },
+    "file:pipeline.html": {
+      "name": "pipeline.html",
+      "type": "file",
+      "summary": "独立的静态 HTML 流程规范页（深色主题，v1.0），可视化呈现选品到上架的十层自动化流程：类目剪枝、热销类目四维评分、关键词漏斗、商品体检、单位经济闸门、1688 图搜找货、AI 主图套图、Ozon 上架、AI 视频与数据反哺，并逐环节给出接口、阈值、成本与已实测/待验证/人工/红线标注。"
+    },
+    "document:seeds.txt": {
+      "name": "seeds.txt",
+      "type": "document",
+      "summary": "Ozon 选品 PoC 的俄语种子词列表，首批 5 个常见跟卖类目关键词（厨房收纳架、水龙头喷头、洗手液按压瓶、小夜灯、车载手机支架），每行一个，供脚本拉取相关词并统一过滤。"
+    },
+    "file:ui-sketch.html": {
+      "name": "ui-sketch.html",
+      "type": "file",
+      "summary": "操作界面设计草图 v1（静态 HTML 线框），描绘人工审核台（图片槽位、通过/重做/放弃按钮、驳回原因）、自动/人工状态机条与七列流水线看板，用紫色高亮突出人工确认点，是审核台 Web 界面的交互设计蓝本。"
+    },
+    "config:data/ozon-commission.json": {
+      "name": "ozon-commission.json",
+      "type": "config",
+      "summary": "Ozon 平台类目佣金率数据文件，包含 542 个类目按售价三档（≤1500₽、1500–5000₽、>5000₽）的佣金费率，_meta 记录数据来源（毛子ERP 利润计算器接口）、抓取日期与档位含义；供 pricing.py 计算商品毛利与建议售价时按类目查询。"
+    },
+    "config:data/ozon-logistics.json": {
+      "name": "ozon-logistics.json",
+      "type": "config",
+      "summary": "Ozon 跨境物流运费报价数据文件，按三个尺寸档（extra_small、small、premium_small）组织各物流商（ABT、ATC、CEL、ZTO、Ural 等）的运费参数：基础运费与每克单价（含 _home 后缀的送上门价）、空运/陆空/陆运三种模式及时效、是否支持电池/液体；_meta 记录运费公式与尺寸档选择警告，供 pricing.py 估算物流成本。"
+    },
+    "config:data/selection-whitelist.json": {
+      "name": "selection-whitelist.json",
+      "type": "config",
+      "summary": "选品白名单数据文件，由 build_whitelist.py 从 categories-leaf.json 生成，包含 6144 个允许选品的 Ozon 叶子类目 ID（leaf_ids）、9 个被人工排除的俄语热门类目（excluded_top_ru）、来源与生成时间戳；供 select_from_pool.py 过滤候选类目。"
+    },
+    "document:docs/handoffs/2026-11-11-ozon-listing-editor.md": {
+      "name": "2026-11-11-ozon-listing-editor.md",
+      "type": "document",
+      "summary": "上架链路会话交接文档：记录 OSS 图床接入、定价数据库与毛子ERP 定价公式逆向（含 ITO 0.33% + 尾程 2% 扣点）、slot1 v4 封面模板收敛，以及审核台编辑器 v1（四区模态）的端到端实测结论与 Next Steps。"
+    },
+    "document:docs/handoffs/2026-11-14-ozon-slice-c4-c5-run-view.md": {
+      "name": "2026-11-14-ozon-slice-c4-c5-run-view.md",
+      "type": "document",
+      "summary": "Slice C4–C5 交接文档：记录候选证据保留（rejected_candidates）、1688 货源 offer_checks/identity_status 持久化与只读 Run 页展示的实现、审查修复与 93/92 测试基线。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-c6-offer-detail.md": {
+      "name": "2026-11-15-ozon-c6-offer-detail.md",
+      "type": "document",
+      "summary": "Slice C6 交接文档：记录 1688 详情快照模块（load_offer_detail → OfferDetailSnapshot）的本地 fixture 实现、登录墙/混卖冲突等边界决定（need_confirm/query_failed 语义）与 113 测试回归结果。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-c7-run-wiring.md": {
+      "name": "2026-11-15-ozon-c7-run-wiring.md",
+      "type": "document",
+      "summary": "C7 Run 接线交接文档：记录 sync_run 不再取搜索 top1、ozon-specs.json 显式规格输入、不可变 source-selection.json 快照复用与 Run 页选源展示的边界决定和 145 测试回归。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-c7-source-selection.md": {
+      "name": "2026-11-15-ozon-c7-source-selection.md",
+      "type": "document",
+      "summary": "Slice C7 确定性自动选源交接文档：记录 select_source 的严格规格匹配、(price, offer_id) 确定性排序、need_confirm/no_source 语义与 top1 无特权等用户决定，以及 141 测试回归。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-selection-observability.md": {
+      "name": "2026-11-15-ozon-selection-observability.md",
+      "type": "document",
+      "summary": "简单选品可观测性交接文档：记录删除类目选择、真实阶段进度条、/runs 选品记录与用户日志、汇率 UA 被 Cloudflare 拦截及 1688 AppKeyExpired 根因诊断与授权恢复过程。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-simple-selection-entry.md": {
+      "name": "2026-11-15-ozon-simple-selection-entry.md",
+      "type": "document",
+      "summary": "简单中文选品入口交接文档：记录中文表单默认入口、selection_runner 后台编排与失败续跑、汇率获取约束、只执行到选源的人工停点设计及 165 测试回归与 UI 审查结论。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-simple-selection-manual-test.md": {
+      "name": "2026-11-15-ozon-simple-selection-manual-test.md",
+      "type": "document",
+      "summary": "简单选品真实服务人工测试交接文档：记录已启动的本地 8080 服务与 ego-browser 交接状态、真实外部调用（汇率/Seerfar/1688）会消耗额度的提醒及等待用户反馈的 Next Steps。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-specs-and-sourcing-performance.md": {
+      "name": "2026-11-15-ozon-specs-and-sourcing-performance.md",
+      "type": "document",
+      "summary": "找货性能与规格链交接文档：记录 4 路并发找货与限流/图片缓存优化、Ozon 变体规格接入（seerfar variations 接口、确定性中俄归一化、60 积分独立预算）及 1688 缩略图防盗链修复，含 3 积分真实 PoC 事实。"
+    },
+    "document:docs/handoffs/2026-11-15-ozon-status-and-c6-next.md": {
+      "name": "2026-11-15-ozon-status-and-c6-next.md",
+      "type": "document",
+      "summary": "项目状态与 C6 续作入口交接文档：确认 C1–C5 已完成且无外部硬卡点，指出旧词级 sync() 未核验推进 checked/profitable 的真实遗留风险，并给出 C6 详情快照的实施边界清单。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-429-rate-limit-backoff.md": {
+      "name": "2026-11-16-ozon-429-rate-limit-backoff.md",
+      "type": "document",
+      "summary": "Seerfar 429 限流修复交接文档：记录秒级限流根因（无 pace 同秒撞窗）、_pace ≥2s 间隔与有界退避修复、429 可行动中文文案，以及并发探针逼出限流形状的诊断方法沉淀。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-9card-vivid-replacement.md": {
+      "name": "2026-11-16-ozon-9card-vivid-replacement.md",
+      "type": "document",
+      "summary": "9 卡 vivid 套图系统替换交接文档：记录 8-slot → 9card-v1 替换决定（卡1 按 Ozon 官方封面推荐、单侧 vivid、条件闸跳过留痕）、Seerfar 日积分 330/330 熔断现状与零积分缓存重跑路径及操作级坑清单。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-credit-fuse-and-actionable-errors.md": {
+      "name": "2026-11-16-ozon-credit-fuse-and-actionable-errors.md",
+      "type": "document",
+      "summary": "积分日熔断报障修复交接文档：记录熔断（DAILY_CREDIT_CAP=330 耗尽）非 bug 的根因认定、_failure_message 可行动中文文案修复，以及熔断重置为北京时间 08:00 的窗口偏移事实。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-manual-hot-selection-flow.md": {
+      "name": "2026-11-16-ozon-manual-hot-selection-flow.md",
+      "type": "document",
+      "summary": "人工挑选热销品流程改造决定文档（三轮 grilling Q1–Q14）：记录表单毛利率/退货率下推、awaiting_selection 人工挑选暂停点、sim 阈值选源（0.80→0.70）、自动串行生图队列与单图重生、P1 状态机 CAS 等修复及操作级坑清单。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-manual-selection-imaging-handoff.md": {
+      "name": "2026-11-16-ozon-manual-selection-imaging-handoff.md",
+      "type": "document",
+      "summary": "选品→生图会话交接伞文档：汇总人工挑选流程全貌（表单→热销榜单→人工挑选→图搜选源→自动生图队列→审图停）、pytest 244 门禁与关键文件地图，决定细节委托给决定文档。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-manual-test-calm-pivot-umbrella.md": {
+      "name": "2026-11-16-ozon-manual-test-calm-pivot-umbrella.md",
+      "type": "document",
+      "summary": "会话伞文档：索引手测重置、429 修复、calm 转向与姿态锁等子文档，记录 8080 需重启加载内存模块、积分账 280/500、决策账（含被 calm 转向取代的 Q1–Q5）与四项待拍板事项。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-manual-test-reset-cap500.md": {
+      "name": "2026-11-16-ozon-manual-test-reset-cap500.md",
+      "type": "document",
+      "summary": "人工手测前数据重置交接文档：记录 DAILY_CREDIT_CAP 330→500 的用户决定、7 表全清与 runs/gen 删除（无备份）、保留的静态参考数据清单及 MAX_RUN_CALLS=10 次数闸仍生效的事实。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-packy-image-pivot-grilling.md": {
+      "name": "2026-11-16-ozon-packy-image-pivot-grilling.md",
+      "type": "document",
+      "summary": "packy gpt-image-2 生图转向决策账（三轮 grilling 全 user-decided）：确定卖点分析驱动 content_agent、俄语模型直渲退役 PIL 贴字、9 张套图结构、姿态锁豁免规则与俄语文案禁词契约等 13 项决定。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md": {
+      "name": "2026-11-16-ozon-packy-v1-implementation-and-model-bakeoff.md",
+      "type": "document",
+      "summary": "packy-v1 实现落地与三后端生图对决交接文档：记录 packy/seedream/qwen 同 spec 各 9 张的对比结果（packy 文字零错误被选为默认后端）、b64/url 双形态等 gpt-image-2 契约事实与费用记录缺口。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-qwen-v2-prompts-implementation.md": {
+      "name": "2026-11-16-ozon-qwen-v2-prompts-implementation.md",
+      "type": "document",
+      "summary": "qwen-v2 生图提示词重设计交接文档（Q1–Q13 决策账）：记录成本切回 qwen-image-3.0、9 张动态套图分配、尺寸图 мм 标注绑定、外形绝对锁与功能不虚构三件套及单品试点（¥3.42/19 张次）的目验结论。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-style-optimizer-v1.md": {
+      "name": "2026-11-16-ozon-style-optimizer-v1.md",
+      "type": "document",
+      "summary": "2026-11-16 生图风格交接文档：记录从 style-v1 电影感转向 linkpix calm 规则的决策与落地——移除 style_optimizer 的 VL optimize/inject 全链路、9 卡模板改 calm 风格句、seerfar 规格（weight→г、dimension→мм）经 content_agent.apply_seerfar_specs 机械落卡至卡4 并由 imaging_queue --seerfar 自动带入真实队列；另含姿态不变量修复（DESIGNER_PREAMBLE 朝向/姿态锁）、pilot-5980454127 7/9 结果、pytest 277 全绿验证与烟草禁售等待拍板事项。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md": {
+      "name": "2026-11-16-ozon-top1-sourcing-and-specs-diagnosis.md",
+      "type": "document",
+      "summary": "2026-11-16 选源与规格链交接文档（handoff 06）：确认 top-1 货源契约（同一性闸中相似度最高且首个过闸即停）、run_view 隐藏被拒/淘汰候选区块、source_selection 选源判定顺序修复（无货源先报 no_source）与 ozon-specs-report.json 规格失败留痕；诊断结论锁定规格 null 为 Seerfar 上游缺值、1688 网关 HTTP 400 不在可重试集（vendor _http.py）等机制坑，并列出详情接口核查、offer_detail_not_ready 诊断等下一步优先级。"
+    },
+    "document:docs/handoffs/2026-11-16-ozon-v1-specs-nonblocking-flow.md": {
+      "name": "2026-11-16-ozon-v1-specs-nonblocking-flow.md",
+      "type": "document",
+      "summary": "2026-11-16 v1 契约交接文档：废除全部商品的规格自动校验闸（source_selection 删除 missing_ozon_specs/ozon_spec_conflict/no_matching_sku 等六闸），offer_detail 降为可选增强并按列表级值降级放行，过同一性闸即进入审图；人工补规格复用 review_server 的 #editmodal（Seerfar characteristics 只读参考、缺值红色标注），记录 196→197 测试全绿、UI 颜色断言须用 computed style 裁决等坑，以及切片 3 端到端（真实 Run → dry-run → 人工确认 → 上架）待办与提交策略未决项。"
+    },
+    "document:docs/handoffs/2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md": {
+      "name": "2026-11-17-ozon-reference-rootcause-and-browser-sourcing.md",
+      "type": "document",
+      "summary": "2026-11-17 生图参考与选源交接文档：qwen-v2 九卡试点验收全废（约束全丢）后裁决「参考物体正确性 = 第一可修杠杆」，实证图搜病根为 SKU 粒度 + 价格升序 + 纯图搜无主体闸，1688 offer 主图可能是配件/包装而非产品本体；记录零成本模板修复（配色条款限版面、数字闸边界匹配、ensure_intro 补 VL 描述，pytest 300 绿）、Lightpanda 无图形渲染不作主路、未登录 1688 详情页实测可访问等结论，并列出浏览器选源立项、主体闸恢复（覆盖旧决定）、尺寸口径仲裁等挂起决策清单。"
+    },
+    "document:docs/handoffs/2026-11-20-ozon-missing-seerfar-config.md": {
+      "name": "2026-11-20-ozon-missing-seerfar-config.md",
+      "type": "document",
+      "summary": "2026-11-20 两起线上报障交接文档：其一为 .env 中 SEERFAR_API_KEY 被注释导致缺配置 RuntimeError 被 selection_runner._failure_message 吞进通用「稍后重试」文案，修复为恢复密钥并新增可行动错误分支；其二为 Ozon 图片 CDN（ir.ozone.ru）本机 DNS 解析失败致找货秒失败，根因是企业网 DNS + Clash 未对 getaddrinfo 生效，经 .env 增加 HTTP_PROXY/HTTPS_PROXY=http://127.0.0.1:7897 零代码修复；两起均附回归测试与零积分验证步骤。"
+    },
+    "document:docs/research/1688-moli-6021811600-detail-review.md": {
+      "name": "1688-moli-6021811600-detail-review.md",
+      "type": "document",
+      "summary": "记录 Ozon 商品 6021811600（TECHFORT TURBO 160 五档款）的 1688 图搜报价与 Moli 详情页复核：10 个图搜结果中仅 2 款可免登录取到含规格与包装表的 Markdown，其余只返回登录/滑块页，且可读的两款均不能确认为目标商品的单件采购 SKU。"
+    },
+    "document:docs/research/1688-real-dimensions.md": {
+      "name": "1688-real-dimensions.md",
+      "type": "document",
+      "summary": "调研 1688 商品真实包装尺寸/重量数据的获取路径：现有已集成的 find.product 接口只返回 SKU 标题不含尺寸，需改用官方 queryProductDetail 的 productShippingInfo 块（含 SKU 级 skuShippingDetails 与官方测量标记），并按成本排出三条最优接入路径供 slot7 溯源闸使用。"
+    },
+    "document:docs/research/1688-vl-qps-limits.md": {
+      "name": "1688-vl-qps-limits.md",
+      "type": "document",
+      "summary": "针对 1688 Ocean Gateway 商品搜索 API 与阿里云百炼 qwen3-vl-plus 的官方 QPS/并发限流、429 行为与重试策略的取证调研：全部结论按官方数字/官方规则/未公开/第三方四级标注，仅采信 open.1688.com、help.aliyun.com 等官方页面。"
+    },
+    "document:docs/research/2026-11-17-ozon-ux-unification-audit.md": {
+      "name": "2026-11-17-ozon-ux-unification-audit.md",
+      "type": "document",
+      "summary": "只读的 Ozon Pipeline UX 统一性审计：梳理 review_server.py 的全部 GET/POST 路由与选品、审核、运行视图页面的模板来源与交互差异，引用一律以 file:line 锚定 11 个核心源文件，未修改任何代码。"
+    },
+    "document:docs/research/nexscope-free-alternatives.md": {
+      "name": "nexscope-free-alternatives.md",
+      "type": "document",
+      "summary": "评估 Nexscope 余额耗尽后 Ozon 热词/选品数据的免费替代方案：结论是 Seerfar Open API 返回字段与现有 Nexscope marketKeywordSearch 完全同名、近乎 drop-in，网页端导出 Excel 可作过渡方案，MPStats/Moneyplace/Маяк 因无免费关键词量级数据层被排除。"
+    },
+    "document:docs/research/no-source-specs-and-next-step-wiring.md": {
+      "name": "no-source-specs-and-next-step-wiring.md",
+      "type": "document",
+      "summary": "对品级 Run run-20261115-235549-927514（20 品）的只读调查：逐品定位 no_source（无过闸候选）的 identity_gate/图搜降级根因与 missing_ozon_specs 规格链路断点，结论按已实现/部分实现/仅文档规划三级标注并给出下一步接线建议。"
+    },
+    "document:docs/research/ozon-1688-browser-sourcing-feasibility.md": {
+      "name": "ozon-1688-browser-sourcing-feasibility.md",
+      "type": "document",
+      "summary": "评估用 LLM 控制 lightpanda/browser 模拟人工操作 1688 网页图搜、点最低价详情并抓取画廊/规格入库接生图的可行性：逐文件核对 lightpanda 源码（锚定 main 分支 commit）并与现有 sourcing_agent 的图搜/详情采集路径对比，全程只读。"
+    },
+    "document:docs/research/ozon-agent-architecture-assessment.md": {
+      "name": "ozon-agent-architecture-assessment.md",
+      "type": "document",
+      "summary": "判断本仓库是否已是 AI Agent 产品的架构评估：结论是当前为脚本式确定性流水线 + 局部模型调用（SQLite 状态机、人工审核台、多处 VL/生图能力），尚非产品级 Agent 编排系统，并给出最小可行演进（MVA）路线，关键论断均锚定源码路径与行号。"
+    },
+    "document:docs/research/ozon-agent-github-frameworks.md": {
+      "name": "ozon-agent-github-frameworks.md",
+      "type": "document",
+      "summary": "调研 GitHub 开源 Agent/编排框架在 ozon-pipeline MVA 演进中的取舍：建议保留 SQLite 状态机与 Python worker 并在外层加 tasks/tool_calls/human_tasks/artifacts 薄编排层，优先考虑 PydanticAI、谨慎参考 LangGraph 的 checkpoint + interrupt 模式，Temporal/Prefect/Dify 等仅作后期选型。"
+    },
+    "document:docs/research/ozon-agent-harness-deep-research.md": {
+      "name": "ozon-agent-harness-deep-research.md",
+      "type": "document",
+      "summary": "Agent Harness 持续运行架构深度研究：先读前两篇架构/框架调研再回源码逐文件核验现状，推荐自建 SQLite task runner + APScheduler 触发 + 渐进引入 PydanticAI 的组合，不引入 LangGraph/Temporal/Prefect/Dify 作为运行时，事件总线用 SQLite 表 + 轮询实现。"
+    },
+    "document:docs/research/ozon-agent-memory-architecture.md": {
+      "name": "ozon-agent-memory-architecture.md",
+      "type": "document",
+      "summary": "Harness 记忆层设计与开源方案调研：以 pipeline.py 现有六张 SQLite 表为事实源边界（确认 agent_runner.py 不存在、七张新表仍是设计稿），评估 mem0/LangGraph Memory/pgvector/Qdrant 等官方一手资料，给出与 harness 表设计衔接的记忆层方案。"
+    },
+    "document:docs/research/ozon-api-key-switch-403-analysis.md": {
+      "name": "ozon-api-key-switch-403-analysis.md",
+      "type": "document",
+      "summary": "复盘更换 Ozon API Key 后出现 HTTP 403/code 7（Api access disabled）的排查笔记：对照官方规则与本地历史导入证据梳理时间线（旧 key 曾真实导入 2 件商品后全部接口 403），并记录经用户授权更换 Client ID 与 Key 后的实测验证结论。"
+    },
+    "document:docs/research/ozon-category-product-discovery.md": {
+      "name": "ozon-category-product-discovery.md",
+      "type": "document",
+      "summary": "论证用 Nexscope 类目级接口 categoryProducts 拉取真实热销商品池接入现有选品流程的可行性：对照 Nexscope 官方文档与本地 marketKeywordSearch 实测 artifact，给出与 sourcing_agent/pipeline 衔接的方案、风险与证据分级。"
+    },
+    "document:docs/research/ozon-category-top-level-mapping.md": {
+      "name": "ozon-category-top-level-mapping.md",
+      "type": "document",
+      "summary": "核查 Seerfar 数据源的 Ozon 一级类目中文名与用户禁售黑名单前缀的匹配关系：实测名单实为 11 个名字（任务写 9 个），逐项给出可否直接用作 cnTitlePath 首段前缀的判定，证据按直证/转述/推断分级。"
+    },
+    "document:docs/research/ozon-comfyui-image-integration.md": {
+      "name": "ozon-comfyui-image-integration.md",
+      "type": "document",
+      "summary": "评估将 ComfyUI 作为专业生图 Worker 接入 ozon-pipeline 的适配性：通读 image_worker/text_overlay/dimensions/review_server 源码并以 ComfyUI 官方仓库、文档与模型 LICENSE 核验外部事实，结论是值得接入但只做最小面（局部替换生图后端，不引入重型编排）。"
+    },
+    "document:docs/research/ozon-commission-rules.md": {
+      "name": "ozon-commission-rules.md",
+      "type": "document",
+      "summary": "梳理 Ozon 跨境中国卖家的佣金档位规则：费率由叶子类目 × 全类目统一价格档（≤1500₽ / 1500–5000₽ / >5000₽，2026-07 起六档缩三档）决定并按折后实际售价计佣，本地 data/ozon-commission.json 即此模型，结论直接用于 pricing.py 佣金迭代与审核台定价计算器。"
+    },
+    "document:docs/research/ozon-cover-emotion-v4.md": {
+      "name": "ozon-cover-emotion-v4.md",
+      "type": "document",
+      "summary": "Ozon 封面\"情绪价值\"slot1 v4 优化方案稿：援引 Ozon 官方排序技术文论证曝光/点击/加购等行为因子已进入排序模型，评审 v3 提示词与两张待审卡成品并提出 v4 改法，明确为方案稿、未动任何代码或提示词文件。"
+    },
+    "document:docs/research/ozon-deepseek-harness-migration-feasibility-plan.md": {
+      "name": "ozon-deepseek-harness-migration-feasibility-plan.md",
+      "type": "document",
+      "summary": "项目向 deepseek-harness 工作台迁移并实现全自动 Ozon Agent robot 的可行性计划书：按证据分级列出选品、1688 浏览器图搜与最低价详情采集、商品级动态提示词生图、卖家后台浏览器上架各环节的实施步骤、工期与验收口径；实施修订决定功能全部迁入 harness 原生 TypeScript，Python 代码仅作行为参考。"
+    },
+    "document:docs/research/ozon-first-principles-review.md": {
+      "name": "ozon-first-principles-review.md",
+      "type": "document",
+      "summary": "以 Agent Harness 架构师、UI/UX 设计总监、跨境电商运营专家三视角对 pipeline 做第一性原理评审：指出 trend/econ 未实现仍推进到 profitable、import 成功即写 listed 等真实性缺陷，总结论是优先恢复业务链路真实性而非继续增加 Agent 基础设施。"
+    },
+    "document:docs/research/ozon-image-9card-style-replacement.md": {
+      "name": "ozon-image-9card-style-replacement.md",
+      "type": "document",
+      "summary": "用 9 卡 Ozon 套图规范替换现有 8-slot 生图系统的官方规范调研与代码差距分析：确认 3:4 竖版是官方规范、纯白底无文字首图是比官方更严的自主选择，代码改动集中在 SLOT_TEMPLATES、content_agent schema、审图页 SLOT_NAMES 网格与 slot7 溯源闸泛化，文件名 slot[0-9].png 与 listing glob 天然兼容。"
+    },
+    "document:docs/research/ozon-image-set-hot-logic.md": {
+      "name": "ozon-image-set-hot-logic.md",
+      "type": "document",
+      "summary": "研究 Ozon 热卖商品卡套图的 8 张漏斗结构（每张各担一职）与 qwen-image I2I 提示词实践，给出官方平台硬约束、PIL 文字渲染决策及生图提示词重构结论。"
+    },
+    "document:docs/research/ozon-linkpix-skills-techniques.md": {
+      "name": "ozon-linkpix-skills-techniques.md",
+      "type": "document",
+      "summary": "对公开仓库 autoagc/linkpix-skills 中 Ozon 相关及可迁移电商技法的一手提取（29 个 ozon 技能、逐项 T1–T5 价值排序），为 ozon-pipeline 提供反馈提案，含 9 图套图职责表与积分预算纪律等外部印证。"
+    },
+    "document:docs/research/ozon-listing-api.md": {
+      "name": "ozon-listing-api.md",
+      "type": "document",
+      "summary": "Ozon Seller API 上架链路的一手来源调研：POST /v3/product/import 商品创建、类目属性发现、价格库存、配额限流与上架后状态查询，作为 listing_worker 设计输入并按踩坑概率列出坑点。"
+    },
+    "document:docs/research/ozon-next-step-priority.md": {
+      "name": "ozon-next-step-priority.md",
+      "type": "document",
+      "summary": "对 ozon-pipeline 下一步优先级的只读事实核查：定位价值链路断点（品级候选卡在 state=scored、sourcing_agent.py 硬编码全局任务文件、scored→sourced 无代码推进），并确认下游三个 worker 已就绪。"
+    },
+    "document:docs/research/ozon-official-image-rules.md": {
+      "name": "ozon-official-image-rules.md",
+      "type": "document",
+      "summary": "经真实浏览器抓取的 Ozon Global 官方图片规则核实：文件参数、主图背景要求与禁止内容清单（可直接作为生图 prompt 禁词契约），并给出对本项目的结论。"
+    },
+    "document:docs/research/ozon-packy-vs-seedream-pilot.md": {
+      "name": "ozon-packy-vs-seedream-pilot.md",
+      "type": "document",
+      "summary": "同 spec 同品（pilot SKU 5980454127）下 packy、seedream、qwen 三个生图后端的对比实验记录：packy 西里尔文字准确度胜出、seedream 复现字母级错误，含 seedream API 契约验证与决策状态。"
+    },
+    "document:docs/research/ozon-postgres-langmem-harness.md": {
+      "name": "ozon-postgres-langmem-harness.md",
+      "type": "document",
+      "summary": "Agent Harness「SQLite→PostgreSQL + LangMem 记忆管理」架构影响评估：核验 PydanticAI 官方 Harness 架构、PG 队列/事件语义、pgvector 边界与 LangMem 职责划分，给出七张表在 PG 上的逐项落地影响、迁移回滚与分阶段验收方案。"
+    },
+    "document:docs/research/ozon-pricing-formula.md": {
+      "name": "ozon-pricing-formula.md",
+      "type": "document",
+      "summary": "逆向自毛子ERP 定价工具的 Ozon 跨境定价公式（已验证到分）：本店币种定 CNY、佣金按售价分档迭代、物流尺寸档匹配，及其与 ROADMAP 任务 4（unit_econ）的关系，配套本地佣金与物流费率数据。"
+    },
+    "document:docs/research/ozon-product-import-field-spec.md": {
+      "name": "ozon-product-import-field-spec.md",
+      "type": "document",
+      "summary": "Ozon 新商品导入（POST /v3/product/import）图审时必须核对的字段清单与类目核对说明，强调「本地入队、Ozon 导入成功、商品在售」是三个不同结果，并记录 2026-11 真实故障事件（成功误报、批量发布报错、富内容消失）。"
+    },
+    "document:docs/research/ozon-qwen-constraint-loss-diagnosis.md": {
+      "name": "ozon-qwen-constraint-loss-diagnosis.md",
+      "type": "document",
+      "summary": "qwen-image-3.0 生图「约束全丢」根因诊断（pilot 5980454127）：逐 slot 目验 9 张图分类失败，裁决主因为模型 I2I 保真/指令遵循固有局限（~50%）叠加 prompt 约束自相矛盾（~40%），并给出 seedream 对照评估与最小修复建议排序。"
+    },
+    "document:docs/research/ozon-qwen-size-scene-prompt-redesign.md": {
+      "name": "ozon-qwen-size-scene-prompt-redesign.md",
+      "type": "document",
+      "summary": "qwen 生图后端「尺寸图 + 场景图」提示词与流程重设计研究：从代码缺陷与 pilot 图片证据出发，借鉴 linkpix-skills 技法，提出尺寸图/场景图专用模板（direction_type=size/scene）、最小流程改动与俄语字母错误风险缓解方案，并附阿里云百炼官方文档核实。"
+    },
+    "document:docs/research/ozon-qwen-vl-style-prompt-optimization.md": {
+      "name": "ozon-qwen-vl-style-prompt-optimization.md",
+      "type": "document",
+      "summary": "调研 qwen3-vl-plus 多图输入契约（Aliyun Model Studio / DashScope 一手文档），为「每商品图像 prompt 优化器」提供约 3 张参考图 + 文本输入、输出约 2K token JSON 生成提示词的接口事实，含官方价格、结构化 JSON 输出与本地调用形态对照。"
+    },
+    "document:docs/research/ozon-seerfar-agent-architecture-research.md": {
+      "name": "ozon-seerfar-agent-architecture-research.md",
+      "type": "document",
+      "summary": "选品逻辑切换 Seerfar Open API 与架构向 AI Agent 形态调整的研究：一手抓取 api.seerfar.cn 鉴权/计费/限速与 productReport/search/ozon 端点规格，结合本地代码架构扫描，给出切换决策关键事实。"
+    },
+    "document:docs/research/ozon-seerfar-browser-agent.md": {
+      "name": "ozon-seerfar-browser-agent.md",
+      "type": "document",
+      "summary": "评估用浏览器 Agent 采集 Seerfar 市场页热销 Top200 并接入 ozon-pipeline 的可行性与架构：对比浏览器 Agent 与普通爬虫边界、按 Open API 路径回答 200 条拉取细节、分析与 Seerfar CSV/Nexscope 角色分工、合法性风险及最小 PoC 验收。"
+    },
+    "document:docs/research/ozon-seerfar-hot-product-analysis.md": {
+      "name": "ozon-seerfar-hot-product-analysis.md",
+      "type": "document",
+      "summary": "盘点 Seerfar 热销商品接口（productReport/search/ozon）在当前代码中的实际过滤逻辑（服务端下推 + selection_policy.py 客户端兜底硬过滤），对照官方 API 能力做 Gap 分析并提出潜力爆款分析方案。"
+    },
+    "document:docs/research/ozon-seerfar-market-20261113-analysis.md": {
+      "name": "ozon-seerfar-market-20261113-analysis.md",
+      "type": "document",
+      "summary": "对 Seerfar Market 2026-11-13 近 30 天热销 CSV（50 行 24 列）的数据质量与结构分析，给出专业卖家四层初筛顺序（经营可行性硬过滤→需求质量→商品级补全→1688 与经济硬闸）及当前候选分层。"
+    },
+    "document:docs/research/ozon-seerfar-response-distribution.md": {
+      "name": "ozon-seerfar-response-distribution.md",
+      "type": "document",
+      "summary": "对 3 份已缓存 Seerfar 热销响应（200 行记录、189 个唯一 SKU）的字段分布统计（Slice C2），基于 SQLite 只读备份用 seerfar_response_stats.py 复现，并给出对后续 Slice C3 的约束。"
+    },
+    "document:docs/research/ozon-seller-form-alignment.md": {
+      "name": "ozon-seller-form-alignment.md",
+      "type": "document",
+      "summary": "经 ego-browser 登录 CH 店铺实测的 Ozon 后台上架表单字段对齐记录（seller.ozon.ru 四步流程：商品信息→特征→媒体→预览），含 listing_worker 必填字段映射、该类目 21 个实测属性、审核台编辑器对齐实现与内容评级。"
+    },
+    "document:docs/research/ozon-simple-selection-input.md": {
+      "name": "ozon-simple-selection-input.md",
+      "type": "document",
+      "summary": "「取消推荐选品计划→用户填条件直接选品 + 界面中文化」redesign 的事实核查：梳理当前推荐选品入口与启动流程、pipeline 实际支持的类目/价格/重量过滤、Ozon 官方 API 能力边界、智能默认与 UI 术语映射建议及人民币汇率来源。"
+    },
+    "document:docs/research/ozon-sourcing-alternatives.md": {
+      "name": "ozon-sourcing-alternatives.md",
+      "type": "document",
+      "summary": "评估 Ozon 货源是否只能依赖 1688 的多渠道货源研究：分析 1688 当前在代码中解决的问题与换平台解决不了的供应链固有风险，按「有网页≠有 API」逐一核对渠道并给出 A/B/C/D 分类、多货源策略与 V1 最小渠道组合优先级。"
+    },
+    "document:docs/research/ozon-user-driven-selection-plan-review.md": {
+      "name": "ozon-user-driven-selection-plan-review.md",
+      "type": "document",
+      "summary": "对 docs/ozon-user-driven-selection-workflow-plan.md 的架构、实现与成本审核笔记（2026-11-13）：结论为方向合理但需修正后实施，列出 8 项架构问题（Run 级状态、artifacts 隔离、后台执行进程、Worker 返回值、单活动 Run、真实闸门等）、修订后的最小模块接口、现有代码改造面，以及 Nexscope 数据、生图与其他模型服务的成本核算。"
+    },
+    "document:docs/research/sourcing-match-and-post-selection-flow.md": {
+      "name": "sourcing-match-and-post-selection-flow.md",
+      "type": "document",
+      "summary": "1688 货源匹配链路与选品后流程的只读调查笔记：梳理 similarity_score 来源与阈值（SIM_AUTO=0.90/SIM_REVIEW=0.80）、候选排序截断与同一性闸、匹配结果落盘文件、run_view.py 与 review_server.py 的人工入口，并记录 2026-11-15 top-1 契约落地与 2026-11-20 错误货源重新图搜的现行操作契约（POST /api/products/{pid}/source-search）。"
+    },
+    "document:docs/research/specs-nonblocking-fallback-feasibility.md": {
+      "name": "specs-nonblocking-fallback-feasibility.md",
+      "type": "document",
+      "summary": "「规格失败不阻塞 + 兜底流程」的只读可行性研究笔记（2026-11-16），总结论为有条件可行：逐环节核实 source_selection.py 规格闸的最小改法、Seerfar characteristics 转中文与现行不猜测决策的冲突、1688 详情页抓取（offer_detail_not_ready 卡顿）及人工入口现状，并列出与现行决策的冲突清单与最小实现切片建议。"
+    },
+    "document:docs/research/v1-selection-to-listing-facts.md": {
+      "name": "v1-selection-to-listing-facts.md",
+      "type": "document",
+      "summary": "v1 选品→图搜放行→审图补规格→API 上架全链路的只读事实清单（2026-11-16，零付费调用）：逐条带 file:line 记录同一性闸与 1688 图搜调用链、去除规格闸后 source_selection 的剩余逻辑、listing_worker 的真实 Ozon API 上架流程（/v3/product/import）、ozon_client 凭证与缓存、中间态步骤链与最小步骤序列，以及缺口清单。"
+    },
+    "document:prompts/card1_cover_vivid.txt": {
+      "name": "card1_cover_vivid.txt",
+      "type": "document",
+      "summary": "9card-v1 卡1封面钩子图 I2I 提示词模板：要求产品与参考图像素级一致并置于 {{SCENE}} 场景右侧，强制顶部 25%、左中带与底部 15% 留白，供 text_overlay 的 overlay_title/overlay_chips 贴字，画面本身禁止任何文字。"
+    },
+    "document:prompts/card2_scene.txt": {
+      "name": "card2_scene.txt",
+      "type": "document",
+      "summary": "9card-v1 卡2使用场景图模板：产品在 {{SCENE}}（须与卡1不同）中真实使用，占画面 60–70% 高度，顶部 22% 与底部 18% 留白供 overlay_badge 贴短贴片。"
+    },
+    "document:prompts/card3_structure.txt": {
+      "name": "card3_structure.txt",
+      "type": "document",
+      "summary": "9card-v1 卡3结构特写模板：对 {{DETAIL_EN}} 指定部位做浅景深微距特写，底部 18% 留白由 overlay_badge 贴短卖点，明令禁止百分比符号与材质声明等文字。"
+    },
+    "document:prompts/card4_specs.txt": {
+      "name": "card4_specs.txt",
+      "type": "document",
+      "summary": "9card-v1 卡4规格图模板：右侧产品影棚照、左侧 45% 完全留白给 overlay_spec_rows 排版真实规格表；条件生成（spec_rows 非空且数字可溯源，否则跳过留痕），AI 画面零数字。"
+    },
+    "document:prompts/card5_detail_triplet.txt": {
+      "name": "card5_detail_triplet.txt",
+      "type": "document",
+      "summary": "9card-v1 卡5细节三联模板：全套装唯一允许拼版的卡片，生成竖向三联微距面板并在每格绘制高亮圆圈/箭头（纯图形无文字），{{DETAILS_EN}} 逗号分隔提供三个细节描述。"
+    },
+    "document:prompts/card6_closing_collage.txt": {
+      "name": "card6_closing_collage.txt",
+      "type": "document",
+      "summary": "9card-v1 卡6收束双场景模板：上 55% 为 {{SCENE_A}}、中 25% 为 {{SCENE_B}} 的双联拼版（同一产品同一配色），底部 20% 留白留作促销排版，价格未知则不填。"
+    },
+    "document:prompts/card7_multi_angle.txt": {
+      "name": "card7_multi_angle.txt",
+      "type": "document",
+      "summary": "9card-v1 卡7多角度模板：同一影棚画面内并排呈现同一产品的 45° 斜侧视图与俯视全貌（含手柄等完整结构），无占位符、无文字，禁止出现分离部件或双配色。"
+    },
+    "document:prompts/card8_colors.txt": {
+      "name": "card8_colors.txt",
+      "type": "document",
+      "summary": "9card-v1 卡8配色并排模板：仅当存在 ≥2 个真实色号参考图（colors[].image_url）时生成，多色号按参考图一排并排、严格保色，配 overlay_badge 贴 \"N ЦВЕТА\"，禁止 AI 猜色。"
+    },
+    "document:prompts/card9_kit.txt": {
+      "name": "card9_kit.txt",
+      "type": "document",
+      "summary": "9card-v1 卡9组合套装模板：条件生成（kit_items 非空且 kit_confirmed=true，否则跳过留痕），平铺展示产品与 {{KIT_EN}} 已确认配件并配 КОМПЛЕКТ 贴片，禁止新增配件或材质数字。"
+    },
+    "document:prompts/main_cover_packy_v1.txt": {
+      "name": "main_cover_packy_v1.txt",
+      "type": "document",
+      "summary": "packy-v1 信息图主图模板：竖版 3:4，顶部超大俄文品类词 {{CATEGORY_WORD}} + 色条用途短句，中部产品主体，左侧注入 {{CARDS_BLOCK}}/{{BADGE_BLOCK}}/{{ICON_STRIP_BLOCK}} 条块，整体限定 {{MAIN_COLOR}}+{{ACCENT_COLOR}} 两色系；由 image_worker.py 直接加载填充。"
+    },
+    "document:prompts/slot1_cover_hook_v3.txt": {
+      "name": "slot1_cover_hook_v3.txt",
+      "type": "document",
+      "summary": "Ozon 漏斗第一张封面钩子图 v3 提示词：争取点击的高对比 hero 照，文字全走 PIL、左下角留空平台折扣角标区、先不变量后变更，并内置留白区杂物/商品形变的失败模式与重试策略；设计依据 docs/research/ozon-image-set-hot-logic.md。"
+    },
+    "document:prompts/slot1_payoff_v4.txt": {
+      "name": "slot1_payoff_v4.txt",
+      "type": "document",
+      "summary": "封面钩子图 v4「兑现时刻」提示词：捕捉产品交付核心价值的瞬间 {{ACTION}}（如掌心接住泡沫），至多允许一只解剖正确的手且不得进入左中留白带，禁止拼贴/分屏与包装物；依据 docs/research/ozon-cover-emotion-v4.md，与 slot4 按\"情绪钩子 vs 使用过程\"分工。"
+    },
+    "document:prompts/slot2_white_bg_v1.txt": {
+      "name": "slot2_white_bg_v1.txt",
+      "type": "document",
+      "summary": "Ozon 白底主图合规轨提示词：去除图片中全部文字、水印与 logo，商品本体形状颜色结构完全不变，居中占画面约 80%，纯白摄影棚背景配柔和自然阴影。"
+    },
+    "document:prompts/slot3_arguments_v3.txt": {
+      "name": "slot3_arguments_v3.txt",
+      "type": "document",
+      "summary": "Ozon 漏斗 #3 核心卖点图 v3 提示词：2026-11-10 重构后废掉\"AI 图标+徽章\"混合轨，AI 只出低机位高对比产品英雄照，顶部 22% 与底部 30% 留白，3 条论据芯片全部由 text_overlay 粘贴。"
+    },
+    "document:prompts/slot4_usage_v3.txt": {
+      "name": "slot4_usage_v3.txt",
+      "type": "document",
+      "summary": "Ozon 漏斗 #2 使用演示图 v3 提示词：以 {{ACTION}} 展示真实使用过程与尺度感，一张连续生活照（禁拼贴/信息图/分屏），禁止包装物与文字；手部畸形翻车时改用无手的悬浮使用状态重试。"
+    },
+    "document:prompts/slot5_scene_v3.txt": {
+      "name": "slot5_scene_v3.txt",
+      "type": "document",
+      "summary": "Ozon 漏斗场景延伸图 v3 提示词：呈现与 slot1 不同的第二使用场景 {{SCENE}}，candid 生活化视角配暖色自然光，产品占约 55% 画幅且四边各留 8% 空白边距。"
+    },
+    "document:prompts/slot6_detail_v3.txt": {
+      "name": "slot6_detail_v3.txt",
+      "type": "document",
+      "summary": "Ozon 漏斗 #4 细节/材质特写 v3 提示词：对 {{DETAIL}} 做定向布光微距特写以传达质量信任，底部 12% 虚化留白由 text_overlay 贴材质关键词（西里尔文不走 AI 渲染）。"
+    },
+    "document:prompts/slot7_size_v3.txt": {
+      "name": "slot7_size_v3.txt",
+      "type": "document",
+      "summary": "Ozon 规格/尺寸标注图 v3 提示词：白底居中正面照上加 blueprint 式细标注线，精确渲染 {{MEASUREMENTS}} 俄语尺寸标签（如 \"Высота 20 см · Объём 300 мл\"）且别无其他文字；数字溯源闸在 image_worker（manual > OCR > 拦截），AI 渲染数字不可靠、图审必须核对。"
+    },
+    "document:prompts/slot8_scenarios_v3.txt": {
+      "name": "slot8_scenarios_v3.txt",
+      "type": "document",
+      "summary": "Ozon 漏斗 #8 适用场景图 v3 提示词：2026-11-10 重构后改为固定三列无字圆角场景格网格（按 {{SCENARIO_SCENES}} 顺序），顶部 30% 产品主体、每列与底部留空由 PIL 贴俄语标签，废除实测排不下的单行说明带。"
+    },
+    "document:prompts/slot_other_qwen_v1.txt": {
+      "name": "slot_other_qwen_v1.txt",
+      "type": "document",
+      "summary": "qwen 方向图通用模板（detail/structure/angle/compare 等类型共用）：竖版 3:4 单张连续照片、禁拼贴分屏，经 {{TYPE_CLAUSE}}/{{POSE_CLAUSE}}/{{APPEARANCE_LOCK}} 等占位符注入类型约束，顶部渲染俄语标题 {{TITLE_RU}} 与小字 {{BULLETS_BLOCK}}，文字逐字母正确且只渲染一次；由 image_worker.py 直接加载填充。"
+    },
+    "document:tests/fixtures/1688_offer_detail.md": {
+      "name": "1688_offer_detail.md",
+      "type": "document",
+      "summary": "1688 商品详情解析测试的基准 fixture：包含两个 SKU（sku-red-m、sku-blue-l）的 SKU 信息表及包装信息/商品件重尺章节，模拟 Moli API 正常返回的商品详情页 markdown，用于验证 SKU 提取与字段归一化。"
+    },
+    "document:tests/fixtures/1688_offer_detail_login.md": {
+      "name": "1688_offer_detail_login.md",
+      "type": "document",
+      "summary": "模拟 1688 登录墙页面的测试 fixture（仅 3 行）：内容为要求登录与验证码验证的提示文本，用于验证 load_offer_detail 能标记 login wall 状态并保留原始内容。"
+    },
+    "document:tests/fixtures/1688_offer_detail_missing.md": {
+      "name": "1688_offer_detail_missing.md",
+      "type": "document",
+      "summary": "缺字段场景的测试 fixture：SKU 表缺少尺码/销售规格列且其中一个 SKU 价格为「未设置」、包装信息缺少尺寸字段，用于验证解析器将缺失字段标记为 missing 而不丢弃 SKU 行。"
+    },
+    "document:tests/fixtures/1688_offer_detail_mixed.md": {
+      "name": "1688_offer_detail_mixed.md",
+      "type": "document",
+      "summary": "混卖商品场景的测试 fixture：同一 SKU 表中同时存在「单只装」与「十只装」两种销售规格，用于验证解析器检测混卖冲突并保留全部 SKU。"
+    },
+    "document:tests/fixtures/1688_offer_detail_multi_table.md": {
+      "name": "1688_offer_detail_multi_table.md",
+      "type": "document",
+      "summary": "多 SKU 表场景的测试 fixture：同一详情页内含「SKU 信息」与「其他规格」两张 SKU 表（各一个 SKU），用于验证解析器合并多张表中的全部 SKU。"
+    },
+    "document:tests/fixtures/1688_offer_detail_no_skus.md": {
+      "name": "1688_offer_detail_no_skus.md",
+      "type": "document",
+      "summary": "无 SKU 场景的测试 fixture：页面正常返回但不含可识别的 SKU 表，仅保留包装信息章节，用于验证解析器将结果标记为 SKU 列表不可解析且不误报。"
+    },
+    "file:build_whitelist.py": {
+      "name": "build_whitelist.py",
+      "type": "file",
+      "summary": "离线构建选品白名单：从 data/categories-leaf.json（Ozon 官方类目树 7363 个叶子）剔除用户禁售一级类目、烟草一级与 disabled 项，零积分输出 data/selection-whitelist.json，供 Seerfar productReport/search/ozon 的 categoryIds 下推使用。"
+    },
+    "file:category_tree.py": {
+      "name": "category_tree.py",
+      "type": "file",
+      "summary": "调用 Ozon seller API /v1/description-category/tree 拉取俄语类目树并递归展开为末级类目表，输出 data/category-tree-ru.json（原始树）与 data/categories-leaf.json（叶子表），供 Nexscope 热销接口与选品白名单构建使用。"
+    },
+    "document:docs/adr/0001-packy-gpt-image-2-direct-text.md": {
+      "name": "0001-packy-gpt-image-2-direct-text.md",
+      "type": "document",
+      "summary": "ADR-0001（accepted，2026-11-16）：生图后端切换 packy gpt-image-2（/v1/images/edits，俄语文案由模型直接渲染）并退役 PIL 本地贴字双轨制；记录根因（qwen 西里尔字母级错误）、成本（约 $0.5/张、9 张 ≈ $4.5/品）、接口限制与打回重跑等后续策略。"
+    },
+    "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md": {
+      "name": "0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "type": "document",
+      "summary": "ADR-0002（accepted，2026-11-16）：因成本从 packy gpt-image-2 切回 qwen-image-3.0（¥0.18/张），套图改为动态构成 + 竞品主图参考 + 中文专用模板，确立外形绝对锁、功能不虚构、场景姿态豁免等硬约束，并修复 slot2–9 极简英文模板与 1688 脏参考图的根因。"
+    },
+    "document:docs/m.docx": {
+      "name": "m.docx",
+      "type": "document",
+      "summary": "Word 文档《Ozon 跨境禁售及限制销售商品类目清单》：按七组（武器军事、烟草电子烟、药品保健、酒精危化、隐蔽监控、特殊商品、需资质类目）罗列禁售与限售类目，是选品白名单构建（烟草一级）与运行时 selection_policy 中文禁售词兜底的数据来源。"
+    },
+    "document:docs/ozon-harness-execution-plan.md": {
+      "name": "ozon-harness-execution-plan.md",
+      "type": "document",
+      "summary": "Ozon robot 向 deepseek-harness 原生 TypeScript 迁移的执行切片计划：S1 原生只读/定价工具（ozon_pipeline_status、ozon_calculate_price，公共接口 evaluateSourcing）、1688 浏览器采集约束的逐轮确认记录与后续切片依赖；明确 Python 代码只作行为参考、不使用 bridge/SDK 主控。"
+    },
+    "document:docs/ozon-user-driven-selection-workflow-plan.md": {
+      "name": "ozon-user-driven-selection-workflow-plan.md",
+      "type": "document",
+      "summary": "用户驱动的选品、过程可视化与可售控制功能规划：默认入口简化（单选中文大类 + 可改默认参数即启动）、已确认产品决策与目标/非目标、核心用户旅程及 F1 选品计划页等功能切片；以 [user-decided]/[planned] 标记区分事实与规划建议。"
+    },
+    "document:prompts/slot_scene_qwen_v1.txt": {
+      "name": "slot_scene_qwen_v1.txt",
+      "type": "document",
+      "summary": "场景槽 qwen-v1 中文生图提示词模板：约束竖版 3:4 单张连续商业摄影、产品就地真实交互、唯一主光源与全画面影子同向，通过 {{SCENE}}/{{TITLE_RU}}/{{CARDS_BLOCK}}/{{APPEARANCE_LOCK}} 等占位符供运行时填充，图上文字限定俄语标题与卡片短句。"
+    },
+    "document:prompts/slot_size_qwen_v1.txt": {
+      "name": "slot_size_qwen_v1.txt",
+      "type": "document",
+      "summary": "尺寸槽 qwen-v1 中文生图提示词模板：纯色无缝暖白背景影棚摄影、产品正面立姿占高约 60%、外形绝对锁，通过 {{DIM_COUNT}}/{{DIMS_BLOCK}} 占位符渲染标注线与俄语绑定标签，禁止出现模板之外的任何文字或图标。"
+    },
+    "document:prompts/style_ref/detail_strips_v1.webp": {
+      "name": "detail_strips_v1.webp",
+      "type": "document",
+      "summary": "风格参考图（v1 存档）：细节条版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+    },
+    "document:prompts/style_ref/main_headline_v1.webp": {
+      "name": "main_headline_v1.webp",
+      "type": "document",
+      "summary": "风格参考图（v1 存档）：主图大标题版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+    },
+    "document:prompts/style_ref/scenarios_circle_v1.webp": {
+      "name": "scenarios_circle_v1.webp",
+      "type": "document",
+      "summary": "风格参考图（v1 存档）：圆形场景格版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+    },
+    "document:prompts/style_ref/selling_point_v1.webp": {
+      "name": "selling_point_v1.webp",
+      "type": "document",
+      "summary": "风格参考图（v1 存档）：卖点卡版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+    },
+    "document:prompts/style_ref/size_arrows_v1.webp": {
+      "name": "size_arrows_v1.webp",
+      "type": "document",
+      "summary": "风格参考图（v1 存档）：尺寸标注线版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+    },
+    "document:prompts/style_ref/usage_grid_v1.webp": {
+      "name": "usage_grid_v1.webp",
+      "type": "document",
+      "summary": "风格参考图（v1 存档）：使用场景网格版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。"
+    },
+    "file:spec_normalization.py": {
+      "name": "spec_normalization.py",
+      "type": "file",
+      "summary": "Ozon 与 1688 商品规格的确定性归一化模块：属性名与常见颜色词的俄/英/中映射表、尺寸单位统一（см→cm）、包装数量文本抽取（如“2个装”）；未知值只做 casefold 与空白清洗，不翻译、不猜测。"
+    },
+    "file:style_optimizer.py": {
+      "name": "style_optimizer.py",
+      "type": "file",
+      "summary": "单品重测 pilot 工具：从 seerfar 缓存中选取首个通过闸门（evaluate_records）的候选，经 content_agent 卖点分析链生成 spec 并机械填充品类词/徽章，再调用 image_worker.generate_slots 按 packy-v1 规则全槽生图，支持指定候选序号与 I2I 源图覆盖。"
+    },
+    "file:tests/test_config_startup.py": {
+      "name": "test_config_startup.py",
+      "type": "file",
+      "summary": "审核台启动配置测试：在子进程内伪造最小必需环境变量、屏蔽真实 .env 读取与 urlopen，断言未配置的集成（Seerfar/Packy）不阻止 config/review_server/image_worker/seerfar_client 导入，且其调用在访问网络前即以含“未配置”的 RuntimeError 拒绝。"
+    },
+    "file:tests/test_spec_normalization.py": {
+      "name": "test_spec_normalization.py",
+      "type": "file",
+      "summary": "spec_normalization 的归一化契约测试：覆盖颜色词与尺寸单位归一、俄语变体拼写、seerfar/供应商包装数量文本、未知值不翻译不猜测、冲突归一键拒绝五种行为契约。"
+    },
+    "file:tests/test_whitelist.py": {
+      "name": "test_whitelist.py",
+      "type": "file",
+      "summary": "build_whitelist 的离线白名单测试：用构造的叶子类目数据验证禁售一级类目排除、disabled 排除、禁售集合完整覆盖与允许类目（美容/个人护理）保留，全程零积分。"
+    },
+    "file:text_overlay.py": {
+      "name": "text_overlay.py",
+      "type": "file",
+      "summary": "PIL 本地贴字模块（文字双轨制的本地轨，根因是 qwen 渲染西里尔字母有字母级错误）：在商品图上叠加俄语大标题、数字徽章、利益点芯片、场景标签、说明带与规格表，使用 Manrope/Inter 字体保证西里尔零错误，并提供 --selftest 渲染自检。"
+    },
+    "file:prompts/card1_cover_vivid.txt": {
+      "name": "card1_cover_vivid.txt",
+      "type": "file",
+      "summary": "卡1 封面钩子图提示词（9card-v1 calm）：遵循 Ozon 官方安全区布局（文字居左、左下留平台角标区），文字全部经 PIL overlay 渲染、AI 只画产品与场景，含 {{SCENE}} 场景占位符。"
+    },
+    "file:prompts/card4_specs.txt": {
+      "name": "card4_specs.txt",
+      "type": "file",
+      "summary": "卡4 规格图提示词（9card-v1）：真实规格表经 PIL overlay_spec_rows 外部排版、AI 零数字生成，spec_rows 非空且数字可溯源才生成，否则跳过留痕。"
+    },
+    "file:prompts/slot4_usage_v3.txt": {
+      "name": "slot4_usage_v3.txt",
+      "type": "file",
+      "summary": "slot4 使用演示图提示词 v3（Ozon 漏斗 #2）：通过使用剧本营造尺度感，含 {{ACTION}} 动作占位符，并内置手部畸形失败模式的改写重试策略。"
+    },
+    "file:prompts/slot1_cover_hook_v3.txt": {
+      "name": "slot1_cover_hook_v3.txt",
+      "type": "file",
+      "summary": "slot1 封面钩子图提示词 v3（Ozon 漏斗 #1 争取点击）：基于 ozon-image-set-hot-logic 研究，文字全走 PIL、左下留空平台折扣角标区、先不变量后变更。"
+    },
+    "file:data/ozon-commission.json": {
+      "name": "ozon-commission.json",
+      "type": "file",
+      "summary": "Ozon 类目佣金率数据导出：按售价三档（≤1500₽ / 1500–5000₽ / >5000₽）的类目佣金百分比表，来自毛子ERP 数据源抓取，供 pricing 与定价计算器使用。"
+    }
+  },
+  "totalNodes": 198,
+  "totalEdges": 1410
+}

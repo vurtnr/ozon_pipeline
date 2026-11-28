@@ -1,0 +1,4 @@
+# 卡7 多角度（9card-v1）｜同一画面内 45°斜侧 + 俯视并排｜无文字｜无占位符
+The product in reference image 1 must stay pixel-identical in both views: same shape, color, proportions, materials and finish — one single product shown from two angles, never two different products or colorways. Remove any text, labels, stickers or logos from its surface.
+One clean studio frame on a smooth light background showing the same complete product twice, side by side: on the left a 45-degree three-quarter view, on the right a top-down view looking straight down at the complete assembled product — the whole device including its handle must be visible from above, never a detached part, accessory or dust cup alone. Both views the same scale, soft even commercial lighting, gentle natural shadows, high color fidelity to the reference photo, crisp edges.
+Absolutely no text, letters, numbers, dimension lines, icons or logos anywhere in the image.

@@ -1,0 +1,1598 @@
+{
+ "nodes": [
+  {
+   "id": "file:config.py",
+   "type": "file",
+   "name": "config.py",
+   "filePath": "config.py",
+   "summary": "统一配置模块：启动时从项目根目录的 .env 读取全部外部凭证与端点（阿里百炼、Ozon API、SeerFar、阿里云 OSS、packy/seedream 生图服务），以模块级常量暴露给全项目，.env 不进 git。",
+   "tags": [
+    "configuration",
+    "credentials",
+    "environment",
+    "utility"
+   ],
+   "complexity": "simple",
+   "languageNotes": "用 os.environ.setdefault 保证真实环境变量优先于 .env 文件，可选键以 .get 提供默认值。"
+  },
+  {
+   "id": "file:content_agent.py",
+   "type": "file",
+   "name": "content_agent.py",
+   "filePath": "content_agent.py",
+   "summary": "内容 agent：单次调用阿里百炼 LLM（qwen-plus）将商品信息分析为 Ozon 商品卡内容规格（content spec JSON），含四段分析链、俄语标题/描述/hashtag 与 8 个出图方向；配禁忌词与数字溯源机械校验闸（validate），品类词与徽章数字机械填充不经 LLM 想象。",
+   "tags": [
+    "service",
+    "llm",
+    "content-generation",
+    "validation",
+    "pipeline"
+   ],
+   "complexity": "complex",
+   "languageNotes": "系统提示词以长字符串内嵌领域规则并强制严格 JSON 输出；禁忌词用词边界正则做机械校验，不依赖 LLM 自觉。"
+  },
+  {
+   "id": "file:dimensions.py",
+   "type": "file",
+   "name": "dimensions.py",
+   "filePath": "dimensions.py",
+   "summary": "从 1688 供应商营销图 OCR 提取真实尺寸标注（qwen3-vl-plus 视觉模型），作为 slot7 尺寸图数字溯源闸的采信来源（商家自填级别）；失败或无标注返回空串供调用方降级。",
+   "tags": [
+    "utility",
+    "ocr",
+    "vision-llm",
+    "data-extraction"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:image_worker.py",
+   "type": "file",
+   "name": "image_worker.py",
+   "filePath": "image_worker.py",
+   "summary": "AI 生图 worker：以 1688 货源主图为参考，按 content spec 生成 9 张 Ozon 套图（slot1 信息图主图 + slot2–9 方向图），支持 packy(gpt-image-2 edits)/seedream/qwen 三后端与 qwen-v2 中文硬约束模板，含 600s 超时、瞬时错误重试与 slots-report 成本报告。",
+   "tags": [
+    "service",
+    "image-generation",
+    "api-client",
+    "retry-logic",
+    "worker"
+   ],
+   "complexity": "complex",
+   "languageNotes": "姿态锁（IDENTITY_LOCK/POSE_LOCK）保证产品外形与姿态跟随参考图；文字直渲规则要求只渲染给定俄语文案并清除参考图上的水印文字。"
+  },
+  {
+   "id": "file:tests/test_imaging_progress.py",
+   "type": "file",
+   "name": "test_imaging_progress.py",
+   "filePath": "tests/test_imaging_progress.py",
+   "summary": "imaging_queue 进度与批次恢复的单元测试：验证 progress/batch_progress 对旧格式、损坏 JSON、零分母、中断批次的容错，以及 generate_slots 回调计数（含失败 slot、回调异常不被吞成模型错误）。",
+   "tags": [
+    "test",
+    "progress-tracking",
+    "fault-tolerance"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_packy_content.py",
+   "type": "file",
+   "name": "test_packy_content.py",
+   "filePath": "tests/test_packy_content.py",
+   "summary": "content_agent（packy-v1 规格）的单元测试：validate 的禁忌词/数字溯源/八方向/主图卡数/十六进制颜色/描述长度等机械闸，apply_mechanical 的品类词与徽章填充，及 llm_spec 单次调用结构化输出。",
+   "tags": [
+    "test",
+    "validation",
+    "llm",
+    "content-spec"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_packy_image.py",
+   "type": "file",
+   "name": "test_packy_image.py",
+   "filePath": "tests/test_packy_image.py",
+   "summary": "image_worker HTTP 层与提示词构建的单元测试：拦截 urllib 验证 packy edits multipart、seedream 与 qwen JSON 载荷、b64 解码、瞬时错误重试一次而 4xx 永久错误不重试，及 generate_slots 部分失败、--only 合并报告与旧版 spec 拒绝。",
+   "tags": [
+    "test",
+    "api-client",
+    "retry-logic",
+    "http-mock"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_qwen_v2.py",
+   "type": "file",
+   "name": "test_qwen_v2.py",
+   "filePath": "tests/test_qwen_v2.py",
+   "summary": "qwen-v2 新模板路径的单元测试：parse_dims 解析、动态方向 spec 校验（size_slot_reserved 时产 8 方向、场景≥3）、数字溯源闸、apply_mechanical 自动补尺寸槽、ensure_intro 回退及中文姿态锁/负向提示词等生图约束。",
+   "tags": [
+    "test",
+    "prompt-template",
+    "validation",
+    "image-generation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_review_copy_model.py",
+   "type": "file",
+   "name": "test_review_copy_model.py",
+   "filePath": "tests/test_review_copy_model.py",
+   "summary": "content_agent 文案链路的模型行为测试：拦截 HTTP 验证 tags/description/rich copy 各自的单次调用、真实像素输入与来源上下文注入，确保 LLM 输出无效或编造数字时抛错且不泄漏原始响应、不伪造文案。",
+   "tags": [
+    "test",
+    "llm",
+    "anti-hallucination",
+    "http-mock"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:config.py:_load",
+   "type": "function",
+   "name": "_load",
+   "filePath": "config.py",
+   "lineRange": [
+    5,
+    11
+   ],
+   "summary": "逐行解析项目根目录 .env（跳过注释与空行），用 setdefault 注入环境变量，真实环境变量优先于文件值。",
+   "tags": [
+    "configuration",
+    "parser"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:content_agent.py:banned_in",
+   "type": "function",
+   "name": "banned_in",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    35,
+    43
+   ],
+   "summary": "扫描俄语文本中的 Ozon 过审禁忌词（绝对化/价格/折扣/联系方式等），топ 按词边界匹配避免误伤 Автоподача 等词；命中返回该词，无则 None。",
+   "tags": [
+    "validation",
+    "banned-words",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:content_agent.py:_bailian_chat",
+   "type": "function",
+   "name": "_bailian_chat",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    84,
+    106
+   ],
+   "summary": "调用阿里百炼 chat completions 接口发送消息并解析严格 JSON 输出，是内容 agent 所有 LLM 调用的统一入口。",
+   "tags": [
+    "llm",
+    "api-client",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:content_agent.py:_norm_hashtags",
+   "type": "function",
+   "name": "_norm_hashtags",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    109,
+    126
+   ],
+   "summary": "清洗 LLM 产出的俄语 hashtag：补 # 前缀、小写化、空格转下划线、去重并限制 3–5 个，不符合规则的垃圾标签直接剔除。",
+   "tags": [
+    "normalization",
+    "hashtags",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:content_agent.py:llm_spec",
+   "type": "function",
+   "name": "llm_spec",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    129,
+    153
+   ],
+   "summary": "单次调用 LLM 产出完整 content spec（分析链 + 标题/描述/hashtag + slots），失败时抛出带上下文的异常，不做多次重试。",
+   "tags": [
+    "llm",
+    "content-spec",
+    "api-client"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:content_agent.py:_jpeg_b64",
+   "type": "function",
+   "name": "_jpeg_b64",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    176,
+    189
+   ],
+   "summary": "把任意来源图片统一转为 JPEG base64（Pillow 缩放限边、转 RGB），供多模态 LLM 调用复用。",
+   "tags": [
+    "image-processing",
+    "encoding",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:content_agent.py:suggest_listing_copy",
+   "type": "function",
+   "name": "suggest_listing_copy",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    192,
+    276
+   ],
+   "summary": "文案总入口：按 kind（tags/description/rich copy 等）组装系统与用户消息，注入真实商品上下文与参考图真实像素，校验 LLM 输出并拦截编造数字，HTTP 失败包装为可操作异常而不回显原始响应。",
+   "tags": [
+    "llm",
+    "copywriting",
+    "anti-hallucination",
+    "api-client"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:content_agent.py:parse_dims",
+   "type": "function",
+   "name": "parse_dims",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    289,
+    299
+   ],
+   "summary": "解析 OCR 尺寸标注原文（如 36-60cm、300ml）为结构化数字数组，供尺寸槽机械填充与数字溯源。",
+   "tags": [
+    "parsing",
+    "dimensions",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:content_agent.py:ensure_intro",
+   "type": "function",
+   "name": "ensure_intro",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    302,
+    309
+   ],
+   "summary": "确保产品介绍非空：为空时调用视觉模型（sourcing_agent.vl_describe）从货源图生成中文介绍，仍失败则留空降级。",
+   "tags": [
+    "fallback",
+    "vision-llm",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:content_agent.py:apply_mechanical",
+   "type": "function",
+   "name": "apply_mechanical",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    312,
+    334
+   ],
+   "summary": "对 LLM spec 做机械后处理：填官方类目末级词、徽章数字与 seerfar 规格尺寸（size_slot_reserved 时机械补 slot9 尺寸图），不经 LLM 想象。",
+   "tags": [
+    "post-processing",
+    "data-model",
+    "validation"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:content_agent.py:validate",
+   "type": "function",
+   "name": "validate",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    337,
+    441
+   ],
+   "summary": "spec 机械校验闸：禁忌词、数字溯源（所有数字必须出自真实来源）、方向类型/数量、主图卡数、颜色格式、标题/描述长度等，违规即抛错，是上架内容质量的最后防线。",
+   "tags": [
+    "validation",
+    "traceability",
+    "banned-words"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:content_agent.py:main",
+   "type": "function",
+   "name": "main",
+   "filePath": "content_agent.py",
+   "lineRange": [
+    444,
+    490
+   ],
+   "summary": "命令行入口：解析 --query/--title1688/--category-id/--out 参数，跑通 商品信息 → llm_spec → apply_mechanical → validate → 写 spec JSON 全流程。",
+   "tags": [
+    "entry-point",
+    "cli",
+    "pipeline"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:dimensions.py:extract_dimensions",
+   "type": "function",
+   "name": "extract_dimensions",
+   "filePath": "dimensions.py",
+   "lineRange": [
+    27,
+    57
+   ],
+   "summary": "将图片（URL 或本地路径）交给 qwen3-vl-plus 做尺寸标注 OCR，原样返回标注行文本；无标注返回 NONE 语义、异常返回空串，调用方按无数据降级。",
+   "tags": [
+    "ocr",
+    "vision-llm",
+    "data-extraction"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:_multipart",
+   "type": "function",
+   "name": "_multipart",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    86,
+    97
+   ],
+   "summary": "构造 packy Images/edits 所需的 multipart/form-data 请求体（图与掩码字节 + 参数字段）。",
+   "tags": [
+    "http",
+    "multipart",
+    "encoding"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:_post_with_retry",
+   "type": "function",
+   "name": "_post_with_retry",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    100,
+    121
+   ],
+   "summary": "统一 HTTP POST：600s 超时，瞬时错误（超时/5xx/429）延迟重试 1 次，4xx 视为永久错误并把响应体带入异常信息。",
+   "tags": [
+    "retry-logic",
+    "http",
+    "error-handling"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:_save_result",
+   "type": "function",
+   "name": "_save_result",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    124,
+    135
+   ],
+   "summary": "把单张生成结果（url 或 b64_json 双形态）落盘为 slotN.png 并登记到 slots-report，记录成本与失败原因。",
+   "tags": [
+    "persistence",
+    "reporting",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:_call_packy",
+   "type": "function",
+   "name": "_call_packy",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    138,
+    153
+   ],
+   "summary": "调用 packy gpt-image-2 edits 接口生成单图（n=1、无 negative_prompt、禁 input_fidelity），默认后端。",
+   "tags": [
+    "image-generation",
+    "api-client"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:_call_seedream",
+   "type": "function",
+   "name": "_call_seedream",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    156,
+    174
+   ],
+   "summary": "调用豆包 seedream 模型 JSON 接口生成单图，作为可选对比后端（IMAGE_BACKEND=seedream）。",
+   "tags": [
+    "image-generation",
+    "api-client"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:_call_qwen",
+   "type": "function",
+   "name": "_call_qwen",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    177,
+    194
+   ],
+   "summary": "调用通义万相 qwen-image JSON 接口生成单图，支持负向提示词，旧轨对比后端。",
+   "tags": [
+    "image-generation",
+    "api-client"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:call_api",
+   "type": "function",
+   "name": "call_api",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    197,
+    202
+   ],
+   "summary": "按 IMAGE_BACKEND 环境变量在 packy/seedream/qwen 三个后端间分发的单图生成入口。",
+   "tags": [
+    "dispatcher",
+    "backend-selection",
+    "facade"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:image_worker.py:build_main_prompt",
+   "type": "function",
+   "name": "build_main_prompt",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    214,
+    245
+   ],
+   "summary": "用 spec 喂料（用途短句/场景/卖点卡/icon 条）渲染 slot1 信息图主图提示词，主图豁免姿态锁但保留外形锁定与俄语文字直渲规则。",
+   "tags": [
+    "prompt-template",
+    "infographic"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:build_direction_prompt",
+   "type": "function",
+   "name": "build_direction_prompt",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    255,
+    306
+   ],
+   "summary": "为 slot2–9 各方向构建生图提示词：按 direction_type 选模板，套姿态锁或 qwen-v2 中文硬约束、负面提示词与俄语文字规则，并支持 spec 覆盖项。",
+   "tags": [
+    "prompt-template",
+    "pose-lock"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:image_worker.py:generate_slots",
+   "type": "function",
+   "name": "generate_slots",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    309,
+    366
+   ],
+   "summary": "整套生成编排：逐 slot 调 call_api，经 on_slot 回调上报进度，单 slot 失败不中断并记入报告；--only 时只重生指定 slot 且合并既有报告。",
+   "tags": [
+    "orchestration",
+    "fault-tolerance",
+    "batch"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:image_worker.py:main",
+   "type": "function",
+   "name": "main",
+   "filePath": "image_worker.py",
+   "lineRange": [
+    369,
+    378
+   ],
+   "summary": "命令行入口：解析 --spec/--image/--out-dir/--only 参数，读取 spec 后调用 generate_slots 出整套 9 图。",
+   "tags": [
+    "entry-point",
+    "cli"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_progress.py:test_progress_legacy_and_interrupted",
+   "type": "function",
+   "name": "test_progress_legacy_and_interrupted",
+   "filePath": "tests/test_imaging_progress.py",
+   "lineRange": [
+    20,
+    43
+   ],
+   "summary": "验证 progress 兼容旧进度格式并能正确标记中断批次。",
+   "tags": [
+    "test",
+    "progress"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_imaging_progress.py:test_progress_safe_on_corrupt_and_zero_denominator",
+   "type": "function",
+   "name": "test_progress_safe_on_corrupt_and_zero_denominator",
+   "filePath": "tests/test_imaging_progress.py",
+   "lineRange": [
+    46,
+    57
+   ],
+   "summary": "验证 progress 对损坏 JSON 与零分母的安全降级，不抛异常。",
+   "tags": [
+    "test",
+    "fault-tolerance"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_imaging_progress.py:test_batch_progress_recovery_mix",
+   "type": "function",
+   "name": "test_batch_progress_recovery_mix",
+   "filePath": "tests/test_imaging_progress.py",
+   "lineRange": [
+    60,
+    73
+   ],
+   "summary": "验证 batch_progress 对混合恢复状态（成功/失败/排队）的统计正确性。",
+   "tags": [
+    "test",
+    "progress"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_progress.py:test_batch_progress_empty_failed_and_queued",
+   "type": "function",
+   "name": "test_batch_progress_empty_failed_and_queued",
+   "filePath": "tests/test_imaging_progress.py",
+   "lineRange": [
+    76,
+    91
+   ],
+   "summary": "验证 batch_progress 对空批次、失败与排队项的边界处理。",
+   "tags": [
+    "test",
+    "edge-cases"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_progress.py:gen_env",
+   "type": "function",
+   "name": "gen_env",
+   "filePath": "tests/test_imaging_progress.py",
+   "lineRange": [
+    103,
+    117
+   ],
+   "summary": "构造临时 data 目录与环境的测试夹具，隔离进度文件读写。",
+   "tags": [
+    "fixture",
+    "test-setup"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_imaging_progress.py:test_callback_only_and_missing_slot",
+   "type": "function",
+   "name": "test_callback_only_and_missing_slot",
+   "filePath": "tests/test_imaging_progress.py",
+   "lineRange": [
+    128,
+    141
+   ],
+   "summary": "验证 generate_slots 在 --only 模式与缺失 slot 时的回调计数正确。",
+   "tags": [
+    "test",
+    "callbacks"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_content.py:_spec",
+   "type": "function",
+   "name": "_spec",
+   "filePath": "tests/test_packy_content.py",
+   "lineRange": [
+    13,
+    41
+   ],
+   "summary": "构造合规 packy-v1 content spec 的测试工厂函数，各用例在其上做变异。",
+   "tags": [
+    "fixture",
+    "test-data"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_content.py:test_llm_spec_single_call_structured",
+   "type": "function",
+   "name": "test_llm_spec_single_call_structured",
+   "filePath": "tests/test_packy_content.py",
+   "lineRange": [
+    127,
+    155
+   ],
+   "summary": "验证 llm_spec 只发一次 LLM 调用且返回严格结构化 spec。",
+   "tags": [
+    "test",
+    "llm"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:tests/test_packy_image.py:Resp",
+   "type": "class",
+   "name": "Resp",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    24,
+    35
+   ],
+   "summary": "可上下文管理的假 HTTP 响应对象（read/status/headers），用于拦截并模拟生图 API 应答。",
+   "tags": [
+    "test-double",
+    "http-mock"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:_capture",
+   "type": "function",
+   "name": "_capture",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    53,
+    65
+   ],
+   "summary": "捕获发往生图 API 的请求（URL/头/体）并按预设响应回放的测试工具函数。",
+   "tags": [
+    "http-mock",
+    "test"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:test_edits_multipart_payload",
+   "type": "function",
+   "name": "test_edits_multipart_payload",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    68,
+    84
+   ],
+   "summary": "验证 packy edits 路径发送的 multipart 载荷字段正确。",
+   "tags": [
+    "test",
+    "http"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:test_seedream_json_payload",
+   "type": "function",
+   "name": "test_seedream_json_payload",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    87,
+    103
+   ],
+   "summary": "验证 seedream 后端的 JSON 请求载荷正确。",
+   "tags": [
+    "test",
+    "http"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:test_qwen_json_payload",
+   "type": "function",
+   "name": "test_qwen_json_payload",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    106,
+    118
+   ],
+   "summary": "验证 qwen 后端的 JSON 请求载荷（含负向提示词）正确。",
+   "tags": [
+    "test",
+    "http"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:_spec",
+   "type": "function",
+   "name": "_spec",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    154,
+    172
+   ],
+   "summary": "构造生图测试用 content spec 的工厂函数。",
+   "tags": [
+    "fixture",
+    "test-data"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:test_generate_slots_partial_failure",
+   "type": "function",
+   "name": "test_generate_slots_partial_failure",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    194,
+    212
+   ],
+   "summary": "验证单 slot 失败不中断整套生成且失败原因写入报告。",
+   "tags": [
+    "test",
+    "fault-tolerance"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:test_only_merges_report",
+   "type": "function",
+   "name": "test_only_merges_report",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    215,
+    226
+   ],
+   "summary": "验证 --only 重生指定 slot 时仅合并更新报告而非覆盖。",
+   "tags": [
+    "test",
+    "reporting"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_packy_image.py:test_extra_prompt_appended",
+   "type": "function",
+   "name": "test_extra_prompt_appended",
+   "filePath": "tests/test_packy_image.py",
+   "lineRange": [
+    229,
+    239
+   ],
+   "summary": "验证 extra prompt 被正确追加到方向提示词。",
+   "tags": [
+    "test",
+    "prompt-template"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_qwen_v2.py:_spec",
+   "type": "function",
+   "name": "_spec",
+   "filePath": "tests/test_qwen_v2.py",
+   "lineRange": [
+    40,
+    59
+   ],
+   "summary": "构造 qwen-v2 动态方向 spec 的测试工厂函数。",
+   "tags": [
+    "fixture",
+    "test-data"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_qwen_v2.py:test_llm_spec_feeds_intro_and_reserved",
+   "type": "function",
+   "name": "test_llm_spec_feeds_intro_and_reserved",
+   "filePath": "tests/test_qwen_v2.py",
+   "lineRange": [
+    135,
+    160
+   ],
+   "summary": "验证 llm_spec 消费 intro_cn 上下文并遵守 size_slot_reserved 的槽位约束。",
+   "tags": [
+    "test",
+    "llm"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_qwen_v2.py:test_qwen_negative_prompt",
+   "type": "function",
+   "name": "test_qwen_negative_prompt",
+   "filePath": "tests/test_qwen_v2.py",
+   "lineRange": [
+    198,
+    221
+   ],
+   "summary": "验证 qwen 路径注入的中文负向提示词内容完整（坐标纸/拼贴/乱码等约束）。",
+   "tags": [
+    "test",
+    "negative-prompt"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_qwen_v2.py:test_generate_slots_competitor_reference",
+   "type": "function",
+   "name": "test_generate_slots_competitor_reference",
+   "filePath": "tests/test_qwen_v2.py",
+   "lineRange": [
+    230,
+    247
+   ],
+   "summary": "验证竞品参考图在 generate_slots 中的传递与使用。",
+   "tags": [
+    "test",
+    "orchestration"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "class:tests/test_review_copy_model.py:Resp",
+   "type": "class",
+   "name": "Resp",
+   "filePath": "tests/test_review_copy_model.py",
+   "lineRange": [
+    24,
+    35
+   ],
+   "summary": "模拟 HTTP 响应的测试替身（read/status），支撑文案链路的拦截测试。",
+   "tags": [
+    "test-double",
+    "http-mock"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_review_copy_model.py:_intercept",
+   "type": "function",
+   "name": "_intercept",
+   "filePath": "tests/test_review_copy_model.py",
+   "lineRange": [
+    38,
+    49
+   ],
+   "summary": "拦截 urllib 请求并按调用序回放预设响应的测试工具。",
+   "tags": [
+    "http-mock",
+    "test"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_review_copy_model.py:test_tags_single_call_sends_context",
+   "type": "function",
+   "name": "test_tags_single_call_sends_context",
+   "filePath": "tests/test_review_copy_model.py",
+   "lineRange": [
+    66,
+    80
+   ],
+   "summary": "验证 tags 文案单次调用即发送完整商品上下文。",
+   "tags": [
+    "test",
+    "llm"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_review_copy_model.py:test_description_real_pixels_and_context",
+   "type": "function",
+   "name": "test_description_real_pixels_and_context",
+   "filePath": "tests/test_review_copy_model.py",
+   "lineRange": [
+    114,
+    132
+   ],
+   "summary": "验证 description 路径发送真实图片像素与来源上下文，而非占位数据。",
+   "tags": [
+    "test",
+    "anti-hallucination"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_review_copy_model.py:test_rich_copy_uses_flash_and_only_product_text",
+   "type": "function",
+   "name": "test_rich_copy_uses_flash_and_only_product_text",
+   "filePath": "tests/test_review_copy_model.py",
+   "lineRange": [
+    214,
+    224
+   ],
+   "summary": "验证 rich copy 使用指定 flash 模型且只注入商品自有文本。",
+   "tags": [
+    "test",
+    "llm"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:config.py",
+   "target": "function:config.py:_load",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:banned_in",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:banned_in",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:_bailian_chat",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:_norm_hashtags",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:llm_spec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:llm_spec",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:_jpeg_b64",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:suggest_listing_copy",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:suggest_listing_copy",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:parse_dims",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:parse_dims",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:ensure_intro",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:ensure_intro",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:apply_mechanical",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:apply_mechanical",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:validate",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:validate",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:main",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "function:content_agent.py:main",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:dimensions.py",
+   "target": "function:dimensions.py:extract_dimensions",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:dimensions.py",
+   "target": "function:dimensions.py:extract_dimensions",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:_multipart",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:_post_with_retry",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:_save_result",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:_call_packy",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:_call_seedream",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:_call_qwen",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:call_api",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:call_api",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:build_main_prompt",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:build_main_prompt",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:build_direction_prompt",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:build_direction_prompt",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:main",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "function:image_worker.py:main",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "function:tests/test_imaging_progress.py:test_progress_legacy_and_interrupted",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "function:tests/test_imaging_progress.py:test_progress_safe_on_corrupt_and_zero_denominator",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "function:tests/test_imaging_progress.py:test_batch_progress_recovery_mix",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "function:tests/test_imaging_progress.py:test_batch_progress_empty_failed_and_queued",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "function:tests/test_imaging_progress.py:gen_env",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "function:tests/test_imaging_progress.py:test_callback_only_and_missing_slot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_content.py",
+   "target": "function:tests/test_packy_content.py:_spec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_content.py",
+   "target": "function:tests/test_packy_content.py:test_llm_spec_single_call_structured",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "class:tests/test_packy_image.py:Resp",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:_capture",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:test_edits_multipart_payload",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:test_seedream_json_payload",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:test_qwen_json_payload",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:_spec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:test_generate_slots_partial_failure",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:test_only_merges_report",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "function:tests/test_packy_image.py:test_extra_prompt_appended",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "function:tests/test_qwen_v2.py:_spec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "function:tests/test_qwen_v2.py:test_llm_spec_feeds_intro_and_reserved",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "function:tests/test_qwen_v2.py:test_qwen_negative_prompt",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "function:tests/test_qwen_v2.py:test_generate_slots_competitor_reference",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_review_copy_model.py",
+   "target": "class:tests/test_review_copy_model.py:Resp",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_review_copy_model.py",
+   "target": "function:tests/test_review_copy_model.py:_intercept",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_review_copy_model.py",
+   "target": "function:tests/test_review_copy_model.py:test_tags_single_call_sends_context",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_review_copy_model.py",
+   "target": "function:tests/test_review_copy_model.py:test_description_real_pixels_and_context",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_review_copy_model.py",
+   "target": "function:tests/test_review_copy_model.py:test_rich_copy_uses_flash_and_only_product_text",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "file:config.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:dimensions.py",
+   "target": "file:config.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "file:config.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "file:image_worker.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_imaging_progress.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_packy_content.py",
+   "target": "file:content_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_packy_image.py",
+   "target": "file:image_worker.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "file:content_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "file:image_worker.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_review_copy_model.py",
+   "target": "file:content_agent.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "file:tests/test_packy_content.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "file:tests/test_qwen_v2.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:content_agent.py",
+   "target": "file:tests/test_review_copy_model.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "file:tests/test_packy_image.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "file:tests/test_qwen_v2.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "file:tests/test_imaging_progress.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:imaging_queue.py",
+   "target": "file:tests/test_imaging_progress.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "function:tests/test_imaging_progress.py:test_progress_legacy_and_interrupted",
+   "target": "function:imaging_queue.py:progress",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_imaging_progress.py:test_batch_progress_recovery_mix",
+   "target": "function:imaging_queue.py:batch_progress",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_imaging_progress.py:test_callback_only_and_missing_slot",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_packy_content.py:test_llm_spec_single_call_structured",
+   "target": "function:content_agent.py:llm_spec",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_packy_image.py:test_generate_slots_partial_failure",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_qwen_v2.py:test_llm_spec_feeds_intro_and_reserved",
+   "target": "function:content_agent.py:llm_spec",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_qwen_v2.py:test_generate_slots_competitor_reference",
+   "target": "function:image_worker.py:generate_slots",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_review_copy_model.py:test_tags_single_call_sends_context",
+   "target": "function:content_agent.py:suggest_listing_copy",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_review_copy_model.py:test_description_real_pixels_and_context",
+   "target": "function:content_agent.py:suggest_listing_copy",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_review_copy_model.py:test_rich_copy_uses_flash_and_only_product_text",
+   "target": "function:content_agent.py:suggest_listing_copy",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_qwen_v2.py",
+   "target": "file:sourcing_agent.py",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  }
+ ]
+}

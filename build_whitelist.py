@@ -5,7 +5,7 @@
 一级 id 返回 0）。白名单把「明确禁售的一级类目」在服务端就排除，节省积分。
 
 数据来源：data/categories-leaf.json（Ozon 官方树，7363 叶子，id 与 Seerfar 同源，已实测 5/5）。
-排除：9 个用户禁售一级类目（俄语）+ 烟草一级（m.docx 组二）+ disabled。
+排除：10 个用户禁售一级类目（俄语，含服装）+ 烟草一级（m.docx 组二）+ disabled。
 细粒度中文禁售词（m.docx 各组）由运行时 selection_policy.check_record 用
 Seerfar cnTitlePath 兜底——本离线树只有俄语 pathRu，无法做中文关键词匹配。
 
@@ -17,13 +17,14 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-ROOT = Path(__file__).parent
+from runtime import ROOT
 SRC = ROOT / "data/categories-leaf.json"
 OUT = ROOT / "data/selection-whitelist.json"
 
 # 禁售一级类目（俄语精确名，取自 Ozon 官方树 26 个一级）
-# 用户 9 个一级 [user-decided 2026-11-14] + 烟草（m.docx 组二）。慈善/珠宝无一级，运行时关键词兜底。
+# 用户 10 个一级 [user-decided 2026-11-14] + 烟草（m.docx 组二）。慈善/珠宝无一级，运行时关键词兜底。
 BANNED_TOP_RU: frozenset[str] = frozenset({
+    "Одежда",                           # 服装
     "Электроника",                      # 电子产品
     "Обувь",                            # 鞋类
     "Продукты питания",                 # 食品

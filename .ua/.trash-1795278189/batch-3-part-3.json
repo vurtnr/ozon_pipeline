@@ -1,0 +1,817 @@
+{
+ "nodes": [
+  {
+   "id": "file:tests/test_selection_flow.py",
+   "type": "file",
+   "name": "test_selection_flow.py",
+   "filePath": "tests/test_selection_flow.py",
+   "summary": "端到端选品流程契约测试（Seerfar Mock）：验证用户自定义过滤条件进入现有 run 流程并生效候选上限，以及同一商品跨类目批次去重。",
+   "tags": [
+    "test",
+    "selection",
+    "e2e",
+    "deduplication"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_flow.py:test_run_applies_custom_filters_and_candidate_limit",
+   "type": "function",
+   "name": "test_run_applies_custom_filters_and_candidate_limit",
+   "filePath": "tests/test_selection_flow.py",
+   "lineRange": [
+    22,
+    50
+   ],
+   "summary": "断言自定义价格/重量过滤与候选上限在完整 run 流程中生效。",
+   "tags": [
+    "test",
+    "filtering",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_flow.py:test_run_deduplicates_same_product_across_category_batches",
+   "type": "function",
+   "name": "test_run_deduplicates_same_product_across_category_batches",
+   "filePath": "tests/test_selection_flow.py",
+   "lineRange": [
+    53,
+    66
+   ],
+   "summary": "断言同一商品出现在多个类目批次时只保留一条候选。",
+   "tags": [
+    "test",
+    "deduplication",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "file:tests/test_selection_policy.py",
+   "type": "file",
+   "name": "test_selection_policy.py",
+   "filePath": "tests/test_selection_policy.py",
+   "summary": "selection_policy 边界契约测试：fixture 对齐 Seerfar productReport/search/ozon 实测形状，覆盖重量/价格/上架天数/评论数/跨境必选/退货率缺失按通过等边界，以及八大禁售组逐项断言（含服装子类目、运动营养、活体与数字商品）与美容白名单。",
+   "tags": [
+    "test",
+    "validation",
+    "business-rules",
+    "filtering"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:rec",
+   "type": "function",
+   "name": "rec",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    13,
+    22
+   ],
+   "summary": "夹具辅助：构造轻件、跨境可售、价格/上架天数/评论数全部达标的合法基线 record。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:cat",
+   "type": "function",
+   "name": "cat",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    25,
+    27
+   ],
+   "summary": "夹具辅助：按中文类目路径构造 categoryInfo。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_weight_boundary",
+   "type": "function",
+   "name": "test_weight_boundary",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    32,
+    35
+   ],
+   "summary": "断言重量 500g 边界（≤ 通过、> 拒绝）。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_price_boundary",
+   "type": "function",
+   "name": "test_price_boundary",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    38,
+    43
+   ],
+   "summary": "断言 300–5000₽ 价格边界。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_updays_and_reviewcount",
+   "type": "function",
+   "name": "test_updays_and_reviewcount",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    46,
+    50
+   ],
+   "summary": "断言上架天数≥30 与评论数≥10 边界。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_cross_border_required",
+   "type": "function",
+   "name": "test_cross_border_required",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    53,
+    58
+   ],
+   "summary": "断言 crossBorderSellable 必须为 True。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_return_rate_missing_passes",
+   "type": "function",
+   "name": "test_return_rate_missing_passes",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    61,
+    62
+   ],
+   "summary": "断言 returnCancellationRate 缺失按通过（user-decided Q11）。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_supplements",
+   "type": "function",
+   "name": "test_banned_supplements",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    67,
+    69
+   ],
+   "summary": "断言膳食补充剂禁售。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_sports_nutrition",
+   "type": "function",
+   "name": "test_banned_sports_nutrition",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    72,
+    73
+   ],
+   "summary": "断言运动营养/补剂禁售（组七）。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_tobacco",
+   "type": "function",
+   "name": "test_banned_tobacco",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    76,
+    77
+   ],
+   "summary": "断言烟草/电子烟禁售。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_weapon",
+   "type": "function",
+   "name": "test_banned_weapon",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    80,
+    81
+   ],
+   "summary": "断言武器/刀具类禁售。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_battery",
+   "type": "function",
+   "name": "test_banned_battery",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    84,
+    85
+   ],
+   "summary": "断言锂电池/电池类禁售（物流高风险）。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_liquid_perfume",
+   "type": "function",
+   "name": "test_banned_liquid_perfume",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    88,
+    89
+   ],
+   "summary": "断言液体/香水类禁售。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_infant_food",
+   "type": "function",
+   "name": "test_banned_infant_food",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    92,
+    93
+   ],
+   "summary": "断言婴幼儿食品禁售（需资质）。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_fireworks",
+   "type": "function",
+   "name": "test_banned_fireworks",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    96,
+    97
+   ],
+   "summary": "断言烟花/烟火禁售。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_live_and_digital",
+   "type": "function",
+   "name": "test_banned_live_and_digital",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    100,
+    102
+   ],
+   "summary": "断言活体动植物与数字商品禁售。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_apparel_with_subcategories",
+   "type": "function",
+   "name": "test_banned_apparel_with_subcategories",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    107,
+    111
+   ],
+   "summary": "断言服装一级类目全禁且前缀匹配覆盖全部子类目。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_allowed_beauty",
+   "type": "function",
+   "name": "test_allowed_beauty",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    114,
+    116
+   ],
+   "summary": "断言美容卫生保健类（如面膜）未被误杀，允许通过。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_banned_top_level_with_subcategories",
+   "type": "function",
+   "name": "test_banned_top_level_with_subcategories",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    119,
+    135
+   ],
+   "summary": "断言各一级禁售类目（电子产品/食品/药店等）连同深层子类目路径一并拒绝。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_selection_policy.py:test_reasons_empty_on_pass_nonempty_on_fail",
+   "type": "function",
+   "name": "test_reasons_empty_on_pass_nonempty_on_fail",
+   "filePath": "tests/test_selection_policy.py",
+   "lineRange": [
+    138,
+    140
+   ],
+   "summary": "断言 Decision.reasons 通过时为空、拒绝时非空。",
+   "tags": [
+    "test",
+    "contract",
+    "verification"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:tests/test_source_research.py",
+   "type": "file",
+   "name": "test_source_research.py",
+   "filePath": "tests/test_source_research.py",
+   "summary": "单品重搜用户边界测试：覆盖确认后保留兄弟节点并要求重新选源、失败保留原选源并报告、禁止回拽下游/生图占用品、中断搜索刷新不重复外呼、已完成图搜批次不遮蔽新选品、终态结果在 worker 释放前不能重复启动。",
+   "tags": [
+    "test",
+    "search",
+    "concurrency",
+    "state-machine"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_source_research.py:source_run",
+   "type": "function",
+   "name": "source_run",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    16,
+    41
+   ],
+   "summary": "夹具：隔离 DB/data 目录并搭起 review_server 环境，构造带选源结果的 scored 商品。",
+   "tags": [
+    "test",
+    "fixture",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_source_research.py:request",
+   "type": "function",
+   "name": "request",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    44,
+    55
+   ],
+   "summary": "夹具辅助：向 review_server Handler 发起编码后的 POST 请求并返回响应。",
+   "tags": [
+    "test",
+    "fixture",
+    "http"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_source_research.py:test_confirmed_research_keeps_siblings_and_requires_new_source_choice",
+   "type": "function",
+   "name": "test_confirmed_research_keeps_siblings_and_requires_new_source_choice",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    58,
+    108
+   ],
+   "summary": "断言确认重搜后兄弟节点保留、原选源被清空且必须重新选源才能继续下游。",
+   "tags": [
+    "test",
+    "search",
+    "contract"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "function:tests/test_source_research.py:test_failed_research_preserves_original_choices_and_reports_failure",
+   "type": "function",
+   "name": "test_failed_research_preserves_original_choices_and_reports_failure",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    111,
+    132
+   ],
+   "summary": "断言重搜失败保留原选源记录并向用户报告失败原因。",
+   "tags": [
+    "test",
+    "error-handling",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_source_research.py:test_research_cannot_rewind_downstream_or_imaging_reserved_product",
+   "type": "function",
+   "name": "test_research_cannot_rewind_downstream_or_imaging_reserved_product",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    135,
+    146
+   ],
+   "summary": "断言下游已推进或生图占用（IQ._IN_FLIGHT）的商品拒绝重搜。",
+   "tags": [
+    "test",
+    "concurrency",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_source_research.py:test_refresh_reports_interrupted_search_without_repeating_external_requests",
+   "type": "function",
+   "name": "test_refresh_reports_interrupted_search_without_repeating_external_requests",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    149,
+    161
+   ],
+   "summary": "断言搜索中断后刷新页面如实报告状态且不重复发起外部请求。",
+   "tags": [
+    "test",
+    "recovery",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_source_research.py:test_completed_image_batch_does_not_hide_newly_reselected_product",
+   "type": "function",
+   "name": "test_completed_image_batch_does_not_hide_newly_reselected_product",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    165,
+    175
+   ],
+   "summary": "断言已完成图搜批次不会遮蔽重新选源后的商品状态。",
+   "tags": [
+    "test",
+    "state-machine",
+    "contract"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_source_research.py:test_terminal_result_cannot_start_again_before_previous_worker_releases",
+   "type": "function",
+   "name": "test_terminal_result_cannot_start_again_before_previous_worker_releases",
+   "filePath": "tests/test_source_research.py",
+   "lineRange": [
+    178,
+    189
+   ],
+   "summary": "断言上一 worker 未释放 _ACTIVE 前，终态结果不能再次启动重搜。",
+   "tags": [
+    "test",
+    "concurrency",
+    "contract"
+   ],
+   "complexity": "moderate"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:tests/test_selection_flow.py",
+   "target": "function:tests/test_selection_flow.py:test_run_applies_custom_filters_and_candidate_limit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_flow.py",
+   "target": "function:tests/test_selection_flow.py:test_run_deduplicates_same_product_across_category_batches",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:rec",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:cat",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_weight_boundary",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_price_boundary",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_updays_and_reviewcount",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_cross_border_required",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_return_rate_missing_passes",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_supplements",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_sports_nutrition",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_tobacco",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_weapon",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_battery",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_liquid_perfume",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_infant_food",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_fireworks",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_live_and_digital",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_apparel_with_subcategories",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_allowed_beauty",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_banned_top_level_with_subcategories",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "function:tests/test_selection_policy.py:test_reasons_empty_on_pass_nonempty_on_fail",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:source_run",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:request",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:test_confirmed_research_keeps_siblings_and_requires_new_source_choice",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:test_failed_research_preserves_original_choices_and_reports_failure",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:test_research_cannot_rewind_downstream_or_imaging_reserved_product",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:test_refresh_reports_interrupted_search_without_repeating_external_requests",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:test_completed_image_batch_does_not_hide_newly_reselected_product",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "function:tests/test_source_research.py:test_terminal_result_cannot_start_again_before_previous_worker_releases",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_selection_flow.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_selection_flow.py",
+   "target": "file:select_from_pool.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_selection_policy.py",
+   "target": "file:selection_policy.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "file:imaging_queue.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "file:pipeline.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "file:review_server.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_source_research.py",
+   "target": "file:source_research.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  }
+ ]
+}

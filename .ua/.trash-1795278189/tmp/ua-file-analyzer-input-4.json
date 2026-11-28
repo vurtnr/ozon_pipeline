@@ -1,0 +1,110 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "listing_form.py",
+      "language": "python",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_view.py",
+      "language": "python",
+      "sizeLines": 490,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pricing.py",
+      "language": "python",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "review_server.py",
+      "language": "python",
+      "sizeLines": 1636,
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_view.py",
+      "language": "python",
+      "sizeLines": 656,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_view.py",
+      "language": "python",
+      "sizeLines": 348,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_run_view.py",
+      "language": "python",
+      "sizeLines": 774,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_observability.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_web.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "listing_form.py": [],
+    "listing_view.py": [],
+    "pricing.py": [],
+    "review_server.py": [
+      "content_agent.py",
+      "image_worker.py",
+      "imaging_queue.py",
+      "listing_edit.py",
+      "listing_form.py",
+      "listing_view.py",
+      "listing_worker.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "pricing.py",
+      "rich_content.py",
+      "run_view.py",
+      "selection_input.py",
+      "selection_runner.py",
+      "selection_view.py",
+      "source_research.py",
+      "source_selection.py"
+    ],
+    "run_view.py": [
+      "imaging_queue.py",
+      "pipeline.py",
+      "source_selection.py"
+    ],
+    "selection_view.py": [],
+    "tests/test_pricing.py": [
+      "pricing.py"
+    ],
+    "tests/test_run_view.py": [
+      "review_server.py",
+      "run_view.py"
+    ],
+    "tests/test_selection_observability.py": [
+      "review_server.py",
+      "selection_runner.py",
+      "selection_view.py"
+    ],
+    "tests/test_selection_web.py": [
+      "review_server.py"
+    ]
+  }
+}

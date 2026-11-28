@@ -1,0 +1,173 @@
+"""已入队商品必须有可达的资料与状态入口；只使用临时 SQLite 和 spec。"""
+import http.client
+import json
+import sqlite3
+from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
+from http.server import ThreadingHTTPServer
+from threading import Thread
+from urllib.parse import urlencode
+
+
+import pytest
+import listing_edit as LE
+import listing_worker as LW
+import pipeline as P
+import review_server as RS
+from test_listing_edit import env, _edits
+
+
+def test_offer_survives_catalog_rebuild(env, monkeypatch, tmp_path):
+    monkeypatch.setattr(LW.OC, '_post', lambda path, body: {
+        'result': {'items': [], 'last_id': '', 'total_items': 0}})
+    assert LE.save(1, _edits(), approve=True) is None
+    first = LW.prepare_offers([1])['items'][0]['offer_id']
+    assert first == 'OZP1-000000000001'
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == first
+    assert first in RS.products(first).decode()
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        same = list(pool.map(lambda _: LW.prepare_offers([1])['items'][0]['offer_id'], range(8)))
+    assert same == [first] * 8
+
+    monkeypatch.setattr(P, 'DB', tmp_path / 'new-catalog.db')
+    P.cmd_init()
+    LW.activate_offer_ledger()
+    with P.conn() as c:
+        c.execute("INSERT INTO products(query,state,created_at,updated_at) VALUES('new','approved',?,?)",
+                  (P.now(), P.now()))
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP1-000000000002'
+
+
+def test_older_ledger_snapshot_cannot_issue_again(env, tmp_path):
+    path = tmp_path / 'offers.sqlite3'
+    snapshot = tmp_path / 'snapshot.sqlite3'
+    with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
+        fresh.backup(old)
+    assert LE.save(1, _edits(), approve=True) is None
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP1-000000000001'
+    with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
+        old.backup(fresh)
+    with pytest.raises(LW.ListingConflict):
+        LW.prepare_offers([1])
+
+
+def test_shop_change_cannot_publish_prepared_offer(env, monkeypatch):
+    assert LE.save(1, _edits(), approve=True) is None
+    offer = LW.prepare_offers([1])['items'][0]['offer_id']
+    monkeypatch.setenv('OZON_CLIENT_ID', '456')
+    with pytest.raises(LW.ListingConflict, match='目标店铺'):
+        LW.start_listing(1, expected_offer=offer)
+    status = LW.publication_status(1)
+    assert status['offer_id'] == offer and status['offer_shop'] == '123'
+
+
+def test_upgrade_moves_unconfirmed_offer_to_publication_record(env):
+    with P.conn() as c:
+        c.execute('PRAGMA user_version = 0')
+        failed = {'listing': {'stage': 'failed', 'task_id': 4321, 'confirmed_rejection': True}}
+        c.execute("UPDATE products SET state='approved',offer_id='OZP1-000000000001',offer_shop='123',"
+                  'metrics_json=? WHERE id=1', (json.dumps(failed),))
+        c.execute("INSERT INTO products(query,state,offer_id,offer_shop,metrics_json,created_at,updated_at) "
+                  "VALUES('imported','listed','OZP1-000000000002','123',?,?,?)",
+                  (json.dumps({'ozon_product_id': 7654321}), P.now(), P.now()))
+    P.cmd_init()
+    with P.conn() as c:
+        rows = c.execute('SELECT offer_id,offer_shop FROM products ORDER BY id').fetchall()
+    assert [tuple(row) for row in rows] == [(None, None), ('OZP1-000000000002', '123')]
+    status = LW.publication_status(1)
+    assert (status['offer_id'], status['offer_shop'], status['task_id'], status['can_publish']) == (
+        'OZP1-000000000001', '123', 4321, True)
+
+
+def test_queued_product_keeps_reachable_saved_record(env):
+    edits = _edits()
+    form = {'pid': '1', 'intent': 'approve', 'ozon_title': 'Последняя версия',
+            'description_ru': 'Описание после проверки.', 'length': '20', 'width': '15',
+            'height': '8', 'weight_g': '500', 'pricing': json.dumps(edits['pricing']),
+            'attributes': json.dumps(edits['attributes'])}
+    with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
+        Thread(target=server.serve_forever, daemon=True).start()
+        client = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
+        try:
+            client.request('POST', '/edit', body=urlencode(form),
+                           headers={'Content-Type': 'application/x-www-form-urlencoded'})
+            response = client.getresponse()
+            assert response.status == 200 and json.loads(response.read()) == {'ok': True}
+            client.request('GET', '/product/1?queued=1')
+            response = client.getresponse()
+            html = response.read().decode()
+            assert response.status == 200
+            assert 'href="/product/1"' in html, '入队后回到空图审页，没有已入队商品资料入口'
+            client.request('GET', '/product/1')
+            response = client.getresponse()
+            detail = response.read().decode()
+            assert response.status == 200
+            assert 'Последняя версия' in detail and 'Описание после проверки.' in detail
+            assert '83.31' in detail and '待分配' in detail
+            assert '尚未提交到 Ozon' in detail
+        finally:
+            client.close()
+            server.shutdown()
+
+
+def test_product_status_search_uses_local_offer_and_platform_identifiers(env):
+    assert LE.save(1, _edits(), approve=True) is None
+    offer = LW.prepare_offers([1])['items'][0]['offer_id']
+    for query in (offer, '#1', 'Новый титул'):
+        html = RS.products(query, 'approved').decode()
+        assert 'data-product-id="1"' in html and 'href="/product/1"' in html
+    assert 'data-product-id="1"' not in RS.products('不存在', '').decode()
+    assert 'data-product-id="1"' not in RS.products('', 'listed').decode()
+    with P.conn() as c:
+        row = c.execute('SELECT metrics_json FROM products WHERE id=1').fetchone()
+        metrics = json.loads(row[0])
+        metrics['ozon_product_id'] = 7654321
+        c.execute("UPDATE products SET state='listed',metrics_json=? WHERE id=1", (json.dumps(metrics),))
+    html = RS.products('7654321', 'listed').decode()
+    assert 'data-product-id="1"' in html and '在售未核实' in html
+    assert '平台在售状态' in RS.trace(1).decode()
+
+
+@pytest.mark.parametrize('outcome', ['imported', 'failed', 'timeout', 'upload_failure', 'lost_submission'])
+def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
+    assert LE.save(1, _edits(), approve=True) is None
+    offer = LW.prepare_offers([1])['items'][0]['offer_id']
+    with P.conn() as c:
+        assert tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone()) == (None, None)
+    monkeypatch.setattr(LW.time, 'sleep', lambda _: None)
+    def upload(*_):
+        if outcome == 'upload_failure':
+            raise OSError('private upstream detail')
+        return ['https://image.example/slot2.png']
+    def api(path, body):
+        if path == '/v3/product/list':
+            return {'result': {'items': []}}
+        if path == '/v3/product/import':
+            if outcome == 'lost_submission':
+                raise TimeoutError('private upstream detail')
+            return {'result': {'task_id': 123456}}
+        assert path == '/v1/product/import/info'
+        with P.conn() as c:
+            assert tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone()) == (None, None)
+        items = [] if outcome == 'timeout' else [{'offer_id': 'OZP1-000000000001', 'status': outcome, 'product_id': 7654321,
+                                                'errors': [{'code': 'attribute_invalid', 'message': 'private upstream detail'}] if outcome == 'failed' else []}]
+        return {'result': {'items': items}}
+    monkeypatch.setattr(LW, 'upload_images', upload)
+    monkeypatch.setattr(LW.OC, '_post', api)
+    if outcome == 'imported':
+        assert LW.list_product(1) == {'product_id': 7654321}
+    else:
+        with pytest.raises((RuntimeError, TimeoutError, OSError)):
+            LW.list_product(1)
+    with P.conn() as c:
+        stored = tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone())
+    assert stored == ((offer, '123') if outcome == 'imported' else (None, None))
+    assert LW.publication_status(1)['offer_id'] == offer
+    page = RS.trace(1).decode()
+    expected = {'imported': '已导入 Ozon · 在售未核实', 'failed': '导入失败',
+                'timeout': '导入结果待确认', 'upload_failure': '导入失败', 'lost_submission': '导入结果待确认'}
+    assert expected[outcome] in page
+    assert 'private upstream detail' not in page
+    if outcome not in ('upload_failure', 'lost_submission'):
+        assert '123456' in page
+    assert '83.31' in page and 'Новый титул' in page

@@ -1,0 +1,1633 @@
+{
+ "nodes": [
+  {
+   "id": "file:build_whitelist.py",
+   "type": "file",
+   "name": "build_whitelist.py",
+   "filePath": "build_whitelist.py",
+   "summary": "离线构建选品白名单：从 data/categories-leaf.json（Ozon 官方类目树 7363 个叶子）剔除用户禁售一级类目、烟草一级与 disabled 项，零积分输出 data/selection-whitelist.json，供 Seerfar productReport/search/ozon 的 categoryIds 下推使用。",
+   "tags": [
+    "选品",
+    "白名单",
+    "类目过滤",
+    "离线脚本",
+    "utility"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "禁售一级类目用 frozenset 存放俄语官方名，运行期不可变；细粒度中文禁售词因离线树只有俄语 pathRu 而留给运行时 selection_policy 兜底。"
+  },
+  {
+   "id": "file:category_tree.py",
+   "type": "file",
+   "name": "category_tree.py",
+   "filePath": "category_tree.py",
+   "summary": "调用 Ozon seller API /v1/description-category/tree 拉取俄语类目树并递归展开为末级类目表，输出 data/category-tree-ru.json（原始树）与 data/categories-leaf.json（叶子表），供 Nexscope 热销接口与选品白名单构建使用。",
+   "tags": [
+    "ozon-api",
+    "类目树",
+    "数据采集",
+    "utility"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "仅用标准库 urllib 发起请求，依赖 OZON_CLIENT_ID/OZON_API_KEY 环境变量注入凭据。"
+  },
+  {
+   "id": "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+   "type": "document",
+   "name": "0001-packy-gpt-image-2-direct-text.md",
+   "filePath": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+   "summary": "ADR-0001（accepted，2026-11-16）：生图后端切换 packy gpt-image-2（/v1/images/edits，俄语文案由模型直接渲染）并退役 PIL 本地贴字双轨制；记录根因（qwen 西里尔字母级错误）、成本（约 $0.5/张、9 张 ≈ $4.5/品）、接口限制与打回重跑等后续策略。",
+   "tags": [
+    "documentation",
+    "adr",
+    "生图",
+    "决策记录"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "type": "document",
+   "name": "0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "filePath": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "summary": "ADR-0002（accepted，2026-11-16）：因成本从 packy gpt-image-2 切回 qwen-image-3.0（¥0.18/张），套图改为动态构成 + 竞品主图参考 + 中文专用模板，确立外形绝对锁、功能不虚构、场景姿态豁免等硬约束，并修复 slot2–9 极简英文模板与 1688 脏参考图的根因。",
+   "tags": [
+    "documentation",
+    "adr",
+    "生图",
+    "qwen"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:docs/m.docx",
+   "type": "document",
+   "name": "m.docx",
+   "filePath": "docs/m.docx",
+   "summary": "Word 文档《Ozon 跨境禁售及限制销售商品类目清单》：按七组（武器军事、烟草电子烟、药品保健、酒精危化、隐蔽监控、特殊商品、需资质类目）罗列禁售与限售类目，是选品白名单构建（烟草一级）与运行时 selection_policy 中文禁售词兜底的数据来源。",
+   "tags": [
+    "documentation",
+    "禁售清单",
+    "选品",
+    "合规"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "document:docs/ozon-harness-execution-plan.md",
+   "type": "document",
+   "name": "ozon-harness-execution-plan.md",
+   "filePath": "docs/ozon-harness-execution-plan.md",
+   "summary": "Ozon robot 向 deepseek-harness 原生 TypeScript 迁移的执行切片计划：S1 原生只读/定价工具（ozon_pipeline_status、ozon_calculate_price，公共接口 evaluateSourcing）、1688 浏览器采集约束的逐轮确认记录与后续切片依赖；明确 Python 代码只作行为参考、不使用 bridge/SDK 主控。",
+   "tags": [
+    "documentation",
+    "迁移计划",
+    "执行切片",
+    "harness"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+   "type": "document",
+   "name": "ozon-user-driven-selection-workflow-plan.md",
+   "filePath": "docs/ozon-user-driven-selection-workflow-plan.md",
+   "summary": "用户驱动的选品、过程可视化与可售控制功能规划：默认入口简化（单选中文大类 + 可改默认参数即启动）、已确认产品决策与目标/非目标、核心用户旅程及 F1 选品计划页等功能切片；以 [user-decided]/[planned] 标记区分事实与规划建议。",
+   "tags": [
+    "documentation",
+    "产品规划",
+    "选品",
+    "workflow"
+   ],
+   "complexity": "complex"
+  },
+  {
+   "id": "document:prompts/slot_scene_qwen_v1.txt",
+   "type": "document",
+   "name": "slot_scene_qwen_v1.txt",
+   "filePath": "prompts/slot_scene_qwen_v1.txt",
+   "summary": "场景槽 qwen-v1 中文生图提示词模板：约束竖版 3:4 单张连续商业摄影、产品就地真实交互、唯一主光源与全画面影子同向，通过 {{SCENE}}/{{TITLE_RU}}/{{CARDS_BLOCK}}/{{APPEARANCE_LOCK}} 等占位符供运行时填充，图上文字限定俄语标题与卡片短句。",
+   "tags": [
+    "prompt-template",
+    "生图",
+    "qwen",
+    "场景图"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/slot_size_qwen_v1.txt",
+   "type": "document",
+   "name": "slot_size_qwen_v1.txt",
+   "filePath": "prompts/slot_size_qwen_v1.txt",
+   "summary": "尺寸槽 qwen-v1 中文生图提示词模板：纯色无缝暖白背景影棚摄影、产品正面立姿占高约 60%、外形绝对锁，通过 {{DIM_COUNT}}/{{DIMS_BLOCK}} 占位符渲染标注线与俄语绑定标签，禁止出现模板之外的任何文字或图标。",
+   "tags": [
+    "prompt-template",
+    "生图",
+    "qwen",
+    "尺寸图"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/style_ref/detail_strips_v1.webp",
+   "type": "document",
+   "name": "detail_strips_v1.webp",
+   "filePath": "prompts/style_ref/detail_strips_v1.webp",
+   "summary": "风格参考图（v1 存档）：细节条版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。",
+   "tags": [
+    "style-ref",
+    "参考图",
+    "生图",
+    "图像资产"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/style_ref/main_headline_v1.webp",
+   "type": "document",
+   "name": "main_headline_v1.webp",
+   "filePath": "prompts/style_ref/main_headline_v1.webp",
+   "summary": "风格参考图（v1 存档）：主图大标题版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。",
+   "tags": [
+    "style-ref",
+    "参考图",
+    "生图",
+    "图像资产"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/style_ref/scenarios_circle_v1.webp",
+   "type": "document",
+   "name": "scenarios_circle_v1.webp",
+   "filePath": "prompts/style_ref/scenarios_circle_v1.webp",
+   "summary": "风格参考图（v1 存档）：圆形场景格版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。",
+   "tags": [
+    "style-ref",
+    "参考图",
+    "生图",
+    "图像资产"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/style_ref/selling_point_v1.webp",
+   "type": "document",
+   "name": "selling_point_v1.webp",
+   "filePath": "prompts/style_ref/selling_point_v1.webp",
+   "summary": "风格参考图（v1 存档）：卖点卡版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。",
+   "tags": [
+    "style-ref",
+    "参考图",
+    "生图",
+    "图像资产"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/style_ref/size_arrows_v1.webp",
+   "type": "document",
+   "name": "size_arrows_v1.webp",
+   "filePath": "prompts/style_ref/size_arrows_v1.webp",
+   "summary": "风格参考图（v1 存档）：尺寸标注线版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。",
+   "tags": [
+    "style-ref",
+    "参考图",
+    "生图",
+    "图像资产"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "document:prompts/style_ref/usage_grid_v1.webp",
+   "type": "document",
+   "name": "usage_grid_v1.webp",
+   "filePath": "prompts/style_ref/usage_grid_v1.webp",
+   "summary": "风格参考图（v1 存档）：使用场景网格版式的成品样例，存于 prompts/style_ref/，供图片提示词工作流对齐对应槽位的版式与视觉风格（按 ADR 决策参考图不再直接进入提示词）。",
+   "tags": [
+    "style-ref",
+    "参考图",
+    "生图",
+    "图像资产"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:spec_normalization.py",
+   "type": "file",
+   "name": "spec_normalization.py",
+   "filePath": "spec_normalization.py",
+   "summary": "Ozon 与 1688 商品规格的确定性归一化模块：属性名与常见颜色词的俄/英/中映射表、尺寸单位统一（см→cm）、包装数量文本抽取（如“2个装”）；未知值只做 casefold 与空白清洗，不翻译、不猜测。",
+   "tags": [
+    "归一化",
+    "规格处理",
+    "数据清洗",
+    "utility"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "纯映射表 + 正则的确定性实现，无 LLM 参与；冲突归一键整体返回 None 以拒绝歧义数据。"
+  },
+  {
+   "id": "file:style_optimizer.py",
+   "type": "file",
+   "name": "style_optimizer.py",
+   "filePath": "style_optimizer.py",
+   "summary": "单品重测 pilot 工具：从 seerfar 缓存中选取首个通过闸门（evaluate_records）的候选，经 content_agent 卖点分析链生成 spec 并机械填充品类词/徽章，再调用 image_worker.generate_slots 按 packy-v1 规则全槽生图，支持指定候选序号与 I2I 源图覆盖。",
+   "tags": [
+    "pilot",
+    "生图",
+    "调试工具",
+    "cli"
+   ],
+   "complexity": "moderate",
+   "languageNotes": "content_agent/image_worker/select_from_pool 均在 _pilot 内延迟导入，避免脚本加载即触发重依赖。"
+  },
+  {
+   "id": "file:tests/test_config_startup.py",
+   "type": "file",
+   "name": "test_config_startup.py",
+   "filePath": "tests/test_config_startup.py",
+   "summary": "审核台启动配置测试：在子进程内伪造最小必需环境变量、屏蔽真实 .env 读取与 urlopen，断言未配置的集成（Seerfar/Packy）不阻止 config/review_server/image_worker/seerfar_client 导入，且其调用在访问网络前即以含“未配置”的 RuntimeError 拒绝。",
+   "tags": [
+    "test",
+    "启动配置",
+    "集成防护",
+    "subprocess"
+   ],
+   "complexity": "simple",
+   "languageNotes": "用 unittest.mock 的 patch.dict/patch.object 仅在子进程内生效，不触碰真实凭据与网络。"
+  },
+  {
+   "id": "file:tests/test_spec_normalization.py",
+   "type": "file",
+   "name": "test_spec_normalization.py",
+   "filePath": "tests/test_spec_normalization.py",
+   "summary": "spec_normalization 的归一化契约测试：覆盖颜色词与尺寸单位归一、俄语变体拼写、seerfar/供应商包装数量文本、未知值不翻译不猜测、冲突归一键拒绝五种行为契约。",
+   "tags": [
+    "test",
+    "契约",
+    "归一化"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:tests/test_whitelist.py",
+   "type": "file",
+   "name": "test_whitelist.py",
+   "filePath": "tests/test_whitelist.py",
+   "summary": "build_whitelist 的离线白名单测试：用构造的叶子类目数据验证禁售一级类目排除、disabled 排除、禁售集合完整覆盖与允许类目（美容/个人护理）保留，全程零积分。",
+   "tags": [
+    "test",
+    "白名单",
+    "选品"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "file:text_overlay.py",
+   "type": "file",
+   "name": "text_overlay.py",
+   "filePath": "text_overlay.py",
+   "summary": "PIL 本地贴字模块（文字双轨制的本地轨，根因是 qwen 渲染西里尔字母有字母级错误）：在商品图上叠加俄语大标题、数字徽章、利益点芯片、场景标签、说明带与规格表，使用 Manrope/Inter 字体保证西里尔零错误，并提供 --selftest 渲染自检。",
+   "tags": [
+    "PIL",
+    "图像处理",
+    "文字叠加",
+    "utility",
+    "selftest"
+   ],
+   "complexity": "complex",
+   "languageNotes": "全部绘制在独立 RGBA 图层完成后经 alpha_composite 合成，避免半透明芯片直接污染底图；字号统一从大到小自适应收缩直至排版放得下。"
+  },
+  {
+   "id": "function:build_whitelist.py:build",
+   "type": "function",
+   "name": "build",
+   "filePath": "build_whitelist.py",
+   "lineRange": [
+    39,
+    43
+   ],
+   "summary": "过滤叶子类目列表：剔除禁售一级类目（按 pathRu 一级名精确匹配）与 disabled 项，返回允许售卖的叶子 categoryId 列表。",
+   "tags": [
+    "过滤",
+    "选品",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:build_whitelist.py:main",
+   "type": "function",
+   "name": "main",
+   "filePath": "build_whitelist.py",
+   "lineRange": [
+    46,
+    61
+   ],
+   "summary": "读取 data/categories-leaf.json，调用 build 生成白名单并写入 data/selection-whitelist.json（含 built_at、excluded_top_ru、count 元数据）。",
+   "tags": [
+    "cli",
+    "entry-point",
+    "serialization"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:category_tree.py:fetch_tree",
+   "type": "function",
+   "name": "fetch_tree",
+   "filePath": "category_tree.py",
+   "lineRange": [
+    22,
+    26
+   ],
+   "summary": "向 Ozon seller API 发起 POST 请求（language=RU）并解析返回的类目树 JSON，凭据取自 OZON_CLIENT_ID/OZON_API_KEY 环境变量。",
+   "tags": [
+    "ozon-api",
+    "http-client",
+    "data-pipeline"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:category_tree.py:flatten",
+   "type": "function",
+   "name": "flatten",
+   "filePath": "category_tree.py",
+   "lineRange": [
+    29,
+    46
+   ],
+   "summary": "递归遍历类目树节点，拼接俄语路径 pathRu 并按深度收集末级类目（categoryId/pathRu/depth），展开为扁平叶子表。",
+   "tags": [
+    "递归",
+    "tree-walk",
+    "utility"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:category_tree.py:main",
+   "type": "function",
+   "name": "main",
+   "filePath": "category_tree.py",
+   "lineRange": [
+    49,
+    63
+   ],
+   "summary": "组装输出：写入 data/category-tree-ru.json（原始俄语树，Nexscope 需要）与 data/categories-leaf.json（末级类目表）。",
+   "tags": [
+    "cli",
+    "entry-point"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:spec_normalization.py:_pack_quantity",
+   "type": "function",
+   "name": "_pack_quantity",
+   "filePath": "spec_normalization.py",
+   "lineRange": [
+    35,
+    39
+   ],
+   "summary": "用正则 PACK_QUANTITY 从“2个装”“3шт”等文本中抽取包装数量，返回数字字符串或 None。",
+   "tags": [
+    "regex",
+    "数量抽取",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:spec_normalization.py:normalize_value",
+   "type": "function",
+   "name": "normalize_value",
+   "filePath": "spec_normalization.py",
+   "lineRange": [
+    42,
+    56
+   ],
+   "summary": "单值归一化：属性名映射到中文规范名，颜色词查表翻译（俄/英/中及俄语变体拼写），尺寸单位统一为 cm，未知值仅做 casefold 与空白规整。",
+   "tags": [
+    "归一化",
+    "映射表",
+    "数据清洗"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:spec_normalization.py:normalize_specs",
+   "type": "function",
+   "name": "normalize_specs",
+   "filePath": "spec_normalization.py",
+   "lineRange": [
+    59,
+    73
+   ],
+   "summary": "批量归一化规格字典：逐键调用 normalize_value，同一规范属性出现冲突值时整体返回 None（拒绝歧义数据）。",
+   "tags": [
+    "契约",
+    "validation",
+    "归一化"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:style_optimizer.py:_pilot",
+   "type": "function",
+   "name": "_pilot",
+   "filePath": "style_optimizer.py",
+   "lineRange": [
+    21,
+    58
+   ],
+   "summary": "单品全槽生图重测流程：从 seerfar_cache 按序号取首个过闸候选，经 CA.lookup_category/llm_spec/apply_mechanical/validate 生成并校验 spec，写 spec.json 后调用 IW.generate_slots 全槽生图。",
+   "tags": [
+    "pilot",
+    "orchestration",
+    "生图"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:text_overlay.py:_font",
+   "type": "function",
+   "name": "_font",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    23,
+    30
+   ],
+   "summary": "加载 Manrope 变量字体并尝试设为 Bold 命名实例，字体缺失时回退 Inter。",
+   "tags": [
+    "字体",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:_wrap",
+   "type": "function",
+   "name": "_wrap",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    33,
+    47
+   ],
+   "summary": "对标题词序列做贪心折行，超过 MAX_LINES 行数时返回 None，交给更小字号重试。",
+   "tags": [
+    "排版",
+    "text-wrap"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:_adaptive_color",
+   "type": "function",
+   "name": "_adaptive_color",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    50,
+    53
+   ],
+   "summary": "按标题区平均亮度自适应选字色：亮底用深字、暗底用浅字。",
+   "tags": [
+    "自适应",
+    "颜色"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_title",
+   "type": "function",
+   "name": "overlay_title",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    56,
+    91
+   ],
+   "summary": "在图片顶部 22% 区域居中叠加俄语大标题：字号从大到小自适应收缩，贪心折行且不超过 2 行，排不进时抛 ValueError。",
+   "tags": [
+    "文字叠加",
+    "主图",
+    "排版"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:text_overlay.py:_fit_single",
+   "type": "function",
+   "name": "_fit_single",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    94,
+    100
+   ],
+   "summary": "单行文本自适应缩小字号（从 start 递减），放不下 max_w 时返回 None。",
+   "tags": [
+    "排版",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_badge",
+   "type": "function",
+   "name": "overlay_badge",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    103,
+    121
+   ],
+   "summary": "在底部 18% 预留区内绘制圆角胶囊数字徽章（如“300 мл”）+ 白粗字，文字过长时抛 ValueError。",
+   "tags": [
+    "徽章",
+    "文字叠加"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:_uniform_fit",
+   "type": "function",
+   "name": "_uniform_fit",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    124,
+    130
+   ],
+   "summary": "多条文本统一字号：从起始字号向下收缩，直到所有文本都放得进给定宽度。",
+   "tags": [
+    "排版",
+    "utility"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:_draw_chip",
+   "type": "function",
+   "name": "_draw_chip",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    140,
+    149
+   ],
+   "summary": "以给定点为中心绘制圆角芯片（半透明深底或 vivid 亮色）+ 白粗字，返回芯片高度供竖排布局推进。",
+   "tags": [
+    "芯片",
+    "绘制"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:_composite",
+   "type": "function",
+   "name": "_composite",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    152,
+    155
+   ],
+   "summary": "在独立 RGBA 透明图层上执行绘制函数并与底图 alpha 合成，保持底图不被直接修改。",
+   "tags": [
+    "图层合成",
+    "PIL"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_chips",
+   "type": "function",
+   "name": "overlay_chips",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    158,
+    179
+   ],
+   "summary": "左中带竖排利益点芯片列：统一字号自适应，9card-v1 卡 1/卡 9 传入 vivid 亮色以高对比抓眼球。",
+   "tags": [
+    "芯片",
+    "文字叠加"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_chips_bottom",
+   "type": "function",
+   "name": "overlay_chips_bottom",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    182,
+    198
+   ],
+   "summary": "底部 30% 预留区内 n 枚论据芯片水平均分排布（与 slot3 v3 版式对齐）。",
+   "tags": [
+    "芯片",
+    "排版"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_icon_labels",
+   "type": "function",
+   "name": "overlay_icon_labels",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    201,
+    219
+   ],
+   "summary": "slot8 场景格：在每列中心正下方贴俄语场景标签（与 slot8 v3 的 3 列网格对齐）。",
+   "tags": [
+    "场景标签",
+    "排版"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_caption",
+   "type": "function",
+   "name": "overlay_caption",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    222,
+    235
+   ],
+   "summary": "底部说明带单行自适应字号叠加俄语适用场景说明（如“Подходит для: Кухня / Ванная / Офис”）。",
+   "tags": [
+    "说明文字",
+    "排版"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:text_overlay.py:overlay_spec_rows",
+   "type": "function",
+   "name": "overlay_spec_rows",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    238,
+    270
+   ],
+   "summary": "半透明白底圆角规格表：标签行深色左对齐、值用 vivid 蓝色，整体行高按内容自适应收缩。",
+   "tags": [
+    "规格表",
+    "文字叠加"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:text_overlay.py:_selftest",
+   "type": "function",
+   "name": "_selftest",
+   "filePath": "text_overlay.py",
+   "lineRange": [
+    273,
+    302
+   ],
+   "summary": "渲染含 й/ж/ю 的西里尔测试卡，逐一验证标题、徽章、说明、芯片（竖列/底行/vivid）、场景标签与规格表接口，并断言标题区像素确实被写入。",
+   "tags": [
+    "selftest",
+    "测试"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_config_startup.py:test_review_imports_without_unused_integrations_and_fails_before_network",
+   "type": "function",
+   "name": "test_review_imports_without_unused_integrations_and_fails_before_network",
+   "filePath": "tests/test_config_startup.py",
+   "lineRange": [
+    7,
+    51
+   ],
+   "summary": "子进程内以 mock 环境导入 config/review_server/image_worker/seerfar_client，断言审核台可无未配置集成启动，且 quota/call_api 在访问网络前抛出含“未配置”的 RuntimeError。",
+   "tags": [
+    "test",
+    "subprocess",
+    "mock",
+    "集成防护"
+   ],
+   "complexity": "moderate"
+  },
+  {
+   "id": "function:tests/test_spec_normalization.py:test_normalizes_known_color_and_dimension_units",
+   "type": "function",
+   "name": "test_normalizes_known_color_and_dimension_units",
+   "filePath": "tests/test_spec_normalization.py",
+   "lineRange": [
+    10,
+    14
+   ],
+   "summary": "断言 Ozon（Черный/см）与 1688（黑色/cm）两侧样本归一化后得到完全相同的结果。",
+   "tags": [
+    "test",
+    "归一化"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_spec_normalization.py:test_normalizes_common_russian_color_spellings",
+   "type": "function",
+   "name": "test_normalizes_common_russian_color_spellings",
+   "filePath": "tests/test_spec_normalization.py",
+   "lineRange": [
+    17,
+    21
+   ],
+   "summary": "断言 Чёрный/черные/серая/белые 等俄语变体拼写（含 ё 与词尾性数变化）均归一到中文颜色名。",
+   "tags": [
+    "test",
+    "颜色映射"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_spec_normalization.py:test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+   "type": "function",
+   "name": "test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+   "filePath": "tests/test_spec_normalization.py",
+   "lineRange": [
+    24,
+    28
+   ],
+   "summary": "断言 seerfar 数量字段与“2个装”“单只装”等供应商包装文本均正确抽取为规范数量值。",
+   "tags": [
+    "test",
+    "数量抽取"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_spec_normalization.py:test_unknown_values_are_not_translated_or_guessed",
+   "type": "function",
+   "name": "test_unknown_values_are_not_translated_or_guessed",
+   "filePath": "tests/test_spec_normalization.py",
+   "lineRange": [
+    31,
+    32
+   ],
+   "summary": "断言未知属性值只做空白与 casefold 清洗，不做翻译或猜测（保守策略契约）。",
+   "tags": [
+    "test",
+    "保守策略"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_spec_normalization.py:test_conflicting_normalized_keys_are_rejected",
+   "type": "function",
+   "name": "test_conflicting_normalized_keys_are_rejected",
+   "filePath": "tests/test_spec_normalization.py",
+   "lineRange": [
+    35,
+    36
+   ],
+   "summary": "断言同一规范属性（Цвет 与 颜色）出现冲突值时 normalize_specs 返回 None。",
+   "tags": [
+    "test",
+    "validation"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_whitelist.py:test_excludes_banned_top_level",
+   "type": "function",
+   "name": "test_excludes_banned_top_level",
+   "filePath": "tests/test_whitelist.py",
+   "lineRange": [
+    14,
+    22
+   ],
+   "summary": "断言服装/电子产品/鞋类/药店等禁售一级下的叶子被剔除，美容与个人护理叶子保留。",
+   "tags": [
+    "test",
+    "类目过滤"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_whitelist.py:test_excludes_all_user_banned_top_level",
+   "type": "function",
+   "name": "test_excludes_all_user_banned_top_level",
+   "filePath": "tests/test_whitelist.py",
+   "lineRange": [
+    25,
+    30
+   ],
+   "summary": "断言用户禁售的全部一级类目（含 Ozon Fresh、烟草相关）下的叶子全部被排除。",
+   "tags": [
+    "test",
+    "类目过滤"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_whitelist.py:test_excludes_disabled",
+   "type": "function",
+   "name": "test_excludes_disabled",
+   "filePath": "tests/test_whitelist.py",
+   "lineRange": [
+    33,
+    35
+   ],
+   "summary": "断言 disabled=True 的叶子类目即使路径合法也被排除。",
+   "tags": [
+    "test",
+    "类目过滤"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_whitelist.py:test_banned_set_covers_expected",
+   "type": "function",
+   "name": "test_banned_set_covers_expected",
+   "filePath": "tests/test_whitelist.py",
+   "lineRange": [
+    38,
+    41
+   ],
+   "summary": "断言 BANNED_TOP_RU 禁售集合覆盖服装、电子产品、鞋类等预期一级类目俄语官方名。",
+   "tags": [
+    "test",
+    "白名单"
+   ],
+   "complexity": "simple"
+  },
+  {
+   "id": "function:tests/test_whitelist.py:test_keeps_allowed_beauty",
+   "type": "function",
+   "name": "test_keeps_allowed_beauty",
+   "filePath": "tests/test_whitelist.py",
+   "lineRange": [
+    44,
+    47
+   ],
+   "summary": "断言美容与个人护理（Красота и гигиена）类目在禁售一级之外时被正确保留。",
+   "tags": [
+    "test",
+    "类目过滤"
+   ],
+   "complexity": "simple"
+  }
+ ],
+ "edges": [
+  {
+   "source": "file:build_whitelist.py",
+   "target": "function:build_whitelist.py:build",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:build_whitelist.py",
+   "target": "function:build_whitelist.py:build",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:build_whitelist.py",
+   "target": "function:build_whitelist.py:main",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:build_whitelist.py",
+   "target": "function:build_whitelist.py:main",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:category_tree.py",
+   "target": "function:category_tree.py:fetch_tree",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:category_tree.py",
+   "target": "function:category_tree.py:fetch_tree",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:category_tree.py",
+   "target": "function:category_tree.py:flatten",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:category_tree.py",
+   "target": "function:category_tree.py:flatten",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:category_tree.py",
+   "target": "function:category_tree.py:main",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:category_tree.py",
+   "target": "function:category_tree.py:main",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:spec_normalization.py",
+   "target": "function:spec_normalization.py:_pack_quantity",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:spec_normalization.py",
+   "target": "function:spec_normalization.py:normalize_value",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:spec_normalization.py",
+   "target": "function:spec_normalization.py:normalize_value",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:spec_normalization.py",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:spec_normalization.py",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:style_optimizer.py",
+   "target": "function:style_optimizer.py:_pilot",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:style_optimizer.py",
+   "target": "function:style_optimizer.py:_pilot",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_font",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_wrap",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_adaptive_color",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_title",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_title",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_fit_single",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_badge",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_badge",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_uniform_fit",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_draw_chip",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_composite",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_chips",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_chips",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_chips_bottom",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_chips_bottom",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_icon_labels",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_icon_labels",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_caption",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_caption",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_spec_rows",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:overlay_spec_rows",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:text_overlay.py",
+   "target": "function:text_overlay.py:_selftest",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_config_startup.py",
+   "target": "function:tests/test_config_startup.py:test_review_imports_without_unused_integrations_and_fails_before_network",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_config_startup.py",
+   "target": "function:tests/test_config_startup.py:test_review_imports_without_unused_integrations_and_fails_before_network",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_normalizes_known_color_and_dimension_units",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_normalizes_known_color_and_dimension_units",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_normalizes_common_russian_color_spellings",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_normalizes_common_russian_color_spellings",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_unknown_values_are_not_translated_or_guessed",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_unknown_values_are_not_translated_or_guessed",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_conflicting_normalized_keys_are_rejected",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "function:tests/test_spec_normalization.py:test_conflicting_normalized_keys_are_rejected",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_excludes_banned_top_level",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_excludes_banned_top_level",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_excludes_all_user_banned_top_level",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_excludes_all_user_banned_top_level",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_excludes_disabled",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_excludes_disabled",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_banned_set_covers_expected",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_banned_set_covers_expected",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_keeps_allowed_beauty",
+   "type": "contains",
+   "direction": "forward",
+   "weight": 1
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "function:tests/test_whitelist.py:test_keeps_allowed_beauty",
+   "type": "exports",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "file:tests/test_spec_normalization.py",
+   "target": "file:spec_normalization.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:tests/test_whitelist.py",
+   "target": "file:build_whitelist.py",
+   "type": "imports",
+   "direction": "forward",
+   "weight": 0.7
+  },
+  {
+   "source": "file:spec_normalization.py",
+   "target": "file:tests/test_spec_normalization.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:build_whitelist.py",
+   "target": "file:tests/test_whitelist.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:image_worker.py",
+   "target": "file:tests/test_config_startup.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:seerfar_client.py",
+   "target": "file:tests/test_config_startup.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:review_server.py",
+   "target": "file:tests/test_config_startup.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:config.py",
+   "target": "file:tests/test_config_startup.py",
+   "type": "tested_by",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "file:style_optimizer.py",
+   "target": "file:content_agent.py",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:style_optimizer.py",
+   "target": "file:image_worker.py",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "file:style_optimizer.py",
+   "target": "file:select_from_pool.py",
+   "type": "depends_on",
+   "direction": "forward",
+   "weight": 0.6
+  },
+  {
+   "source": "function:tests/test_spec_normalization.py:test_normalizes_known_color_and_dimension_units",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_spec_normalization.py:test_normalizes_common_russian_color_spellings",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_spec_normalization.py:test_normalizes_quantity_from_seerfar_and_supplier_pack_text",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_spec_normalization.py:test_unknown_values_are_not_translated_or_guessed",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_spec_normalization.py:test_conflicting_normalized_keys_are_rejected",
+   "target": "function:spec_normalization.py:normalize_specs",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_whitelist.py:test_excludes_banned_top_level",
+   "target": "function:build_whitelist.py:build",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_whitelist.py:test_excludes_all_user_banned_top_level",
+   "target": "function:build_whitelist.py:build",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_whitelist.py:test_excludes_disabled",
+   "target": "function:build_whitelist.py:build",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "function:tests/test_whitelist.py:test_keeps_allowed_beauty",
+   "target": "function:build_whitelist.py:build",
+   "type": "calls",
+   "direction": "forward",
+   "weight": 0.8
+  },
+  {
+   "source": "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+   "target": "file:text_overlay.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+   "target": "file:image_worker.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "target": "file:image_worker.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "target": "file:content_agent.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/m.docx",
+   "target": "file:build_whitelist.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/ozon-harness-execution-plan.md",
+   "target": "file:select_from_pool.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/ozon-harness-execution-plan.md",
+   "target": "file:content_agent.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/ozon-harness-execution-plan.md",
+   "target": "file:image_worker.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+   "target": "file:select_from_pool.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+   "target": "file:selection_policy.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+   "target": "file:image_worker.py",
+   "type": "documents",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/detail_strips_v1.webp",
+   "target": "file:image_worker.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/detail_strips_v1.webp",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/main_headline_v1.webp",
+   "target": "file:image_worker.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/main_headline_v1.webp",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/scenarios_circle_v1.webp",
+   "target": "file:image_worker.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/scenarios_circle_v1.webp",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/selling_point_v1.webp",
+   "target": "file:image_worker.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/selling_point_v1.webp",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/size_arrows_v1.webp",
+   "target": "file:image_worker.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/size_arrows_v1.webp",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/usage_grid_v1.webp",
+   "target": "file:image_worker.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/style_ref/usage_grid_v1.webp",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/slot_scene_qwen_v1.txt",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:prompts/slot_size_qwen_v1.txt",
+   "target": "file:content_agent.py",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "target": "document:prompts/slot_scene_qwen_v1.txt",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  },
+  {
+   "source": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+   "target": "document:prompts/slot_size_qwen_v1.txt",
+   "type": "related",
+   "direction": "forward",
+   "weight": 0.5
+  }
+ ]
+}

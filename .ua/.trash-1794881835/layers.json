@@ -1,0 +1,150 @@
+[
+  {
+    "id": "layer:sourcing",
+    "name": "选品与找货层",
+    "description": "Seerfar 热销榜单采集与积分熔断客户端、选品硬过滤策略与确定性评分、1688 图搜找货 agent、offer 详情解析、确定性选源与规格归一化，最终把货源候选幂等回填 pipeline.db。",
+    "nodeIds": [
+      "file:seerfar_client.py",
+      "file:select_from_pool.py",
+      "file:selection_policy.py",
+      "file:ranking.py",
+      "file:sourcing_agent.py",
+      "file:offer_detail.py",
+      "file:source_selection.py",
+      "file:spec_normalization.py",
+      "file:sync_to_db.py"
+    ]
+  },
+  {
+    "id": "layer:listing-generation",
+    "name": "内容与套图生成层",
+    "description": "qwen-plus 一次调用产出俄语 content spec、packy gpt-image-2 / qwen 生图 worker、VL 尺寸数字溯源与 PIL 贴字双轨，配合 22 个 slot/card 提示词模板与生图队列，自动产出 9 卡 Ozon 套图。",
+    "nodeIds": [
+      "file:content_agent.py",
+      "file:image_worker.py",
+      "file:dimensions.py",
+      "file:text_overlay.py",
+      "file:imaging_queue.py",
+      "file:style_optimizer.py",
+      "document:prompts/card1_cover_vivid.txt",
+      "document:prompts/card2_scene.txt",
+      "document:prompts/card3_structure.txt",
+      "document:prompts/card4_specs.txt",
+      "document:prompts/card5_detail_triplet.txt",
+      "document:prompts/card6_closing_collage.txt",
+      "document:prompts/card7_multi_angle.txt",
+      "document:prompts/card8_colors.txt",
+      "document:prompts/card9_kit.txt",
+      "document:prompts/main_cover_packy_v1.txt",
+      "document:prompts/slot1_cover_hook_v3.txt",
+      "document:prompts/slot1_payoff_v4.txt",
+      "document:prompts/slot2_white_bg_v1.txt",
+      "document:prompts/slot3_arguments_v3.txt",
+      "document:prompts/slot4_usage_v3.txt",
+      "document:prompts/slot5_scene_v3.txt",
+      "document:prompts/slot6_detail_v3.txt",
+      "document:prompts/slot7_size_v3.txt",
+      "document:prompts/slot8_scenarios_v3.txt",
+      "document:prompts/slot_other_qwen_v1.txt",
+      "document:prompts/slot_scene_qwen_v1.txt",
+      "document:prompts/slot_size_qwen_v1.txt"
+    ]
+  },
+  {
+    "id": "layer:data",
+    "name": "数据与定价层",
+    "description": "pipeline.py 状态机与 SQLite pipeline.db 全量建表构成唯一事实源，毛子 ERP 定价公式对拍到分，配套类目树/佣金/物流/白名单等静态数据资产、离线构建工具与响应字段统计校准。",
+    "nodeIds": [
+      "file:pipeline.py",
+      "file:pricing.py",
+      "file:category_tree.py",
+      "file:build_whitelist.py",
+      "file:seerfar_response_stats.py",
+      "config:data/categories-leaf.json",
+      "config:data/category-tree-ru.json",
+      "config:data/ozon-commission.json",
+      "config:data/ozon-logistics.json",
+      "config:data/selection-whitelist.json",
+      "document:seeds.txt"
+    ]
+  },
+  {
+    "id": "layer:review-publish",
+    "name": "审核台与发布层",
+    "description": "stdlib http.server 本地 Web 审台（中文选品入口、热销榜单人工挑选、流水线看板、图审过/打回/毙品）、上架编辑持久化与 Ozon 类目属性查询，最终经 listing_worker 把 approved 商品组装 payload 发布 listed。",
+    "nodeIds": [
+      "file:review_server.py",
+      "file:selection_input.py",
+      "file:selection_runner.py",
+      "file:selection_view.py",
+      "file:run_view.py",
+      "file:listing_edit.py",
+      "file:ozon_client.py",
+      "file:listing_worker.py"
+    ]
+  },
+  {
+    "id": "layer:config",
+    "name": "配置与项目支持层",
+    "description": "统一配置入口 config.py：导入时解析 .env 注入环境变量，导出百炼/Ozon/Seerfar/OSS/Packy/Seedream 全部外部凭证与端点常量，被所有模块共享依赖。",
+    "nodeIds": [
+      "file:config.py"
+    ]
+  },
+  {
+    "id": "layer:documentation",
+    "name": "文档与调研层",
+    "description": "产品定义、领域术语表、V0–V2 路线图、全流程单页说明与审台线框设计稿，以及 packy/qwen 生图架构决策 ADR 和 45 节用户驱动选品流程产品规划。",
+    "nodeIds": [
+      "document:AGENTS.md",
+      "document:GLOSSARY.md",
+      "document:PRODUCT.md",
+      "document:README.md",
+      "document:ROADMAP.md",
+      "file:pipeline.html",
+      "file:ui-sketch.html",
+      "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "document:docs/ozon-user-driven-selection-workflow-plan.md"
+    ]
+  },
+  {
+    "id": "layer:test",
+    "name": "测试层",
+    "description": "26 个 pytest 测试覆盖选品策略、找货同一性闸、定价对拍、生图内容契约与 Web 端到端链路，附 6 个 1688 详情页 Markdown fixtures 供抓取解析边界测试。",
+    "nodeIds": [
+      "file:tests/test_imaging_queue.py",
+      "file:tests/test_pricing.py",
+      "file:tests/test_run_view.py",
+      "file:tests/test_selection_input.py",
+      "file:tests/test_selection_observability.py",
+      "file:tests/test_selection_runner.py",
+      "file:tests/test_selection_web.py",
+      "file:tests/test_listing_edit.py",
+      "file:tests/test_listing_worker.py",
+      "file:tests/test_seerfar_client.py",
+      "file:tests/test_select_from_pool.py",
+      "file:tests/test_selection_flow.py",
+      "file:tests/test_selection_policy.py",
+      "file:tests/test_ozon_client.py",
+      "file:tests/test_packy_content.py",
+      "file:tests/test_packy_image.py",
+      "file:tests/test_qwen_v2.py",
+      "file:tests/test_candidate_trace.py",
+      "file:tests/test_identity_gate.py",
+      "file:tests/test_offer_detail.py",
+      "file:tests/test_source_selection.py",
+      "file:tests/test_sourcing_run.py",
+      "file:tests/test_ranking.py",
+      "file:tests/test_seerfar_response_stats.py",
+      "file:tests/test_spec_normalization.py",
+      "file:tests/test_whitelist.py",
+      "document:tests/fixtures/1688_offer_detail.md",
+      "document:tests/fixtures/1688_offer_detail_login.md",
+      "document:tests/fixtures/1688_offer_detail_missing.md",
+      "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "document:tests/fixtures/1688_offer_detail_no_skus.md"
+    ]
+  }
+]

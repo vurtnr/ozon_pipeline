@@ -1,0 +1,3124 @@
+{
+  "fileNodes": [
+    {
+      "id": "file:imaging_queue.py",
+      "type": "file",
+      "name": "imaging_queue.py",
+      "filePath": "imaging_queue.py",
+      "summary": "生图队列模块：找货（sourced）后的品串行自动推进 文案→9 卡套图→审图（review_pending）；整品失败停在 imaging 留痕可重试，部分 slot 失败照常进审图。",
+      "tags": [
+        "生图队列",
+        "状态机",
+        "并发控制",
+        "后台任务",
+        "pipeline",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:pricing.py",
+      "type": "file",
+      "name": "pricing.py",
+      "filePath": "pricing.py",
+      "summary": "Ozon 跨境定价计算器（毛子 ERP 公式，对拍验证到分）：按采购价/重量/汇率算 ₽ 售价与划线价，佣金三档迭代收敛 + 物流尺寸档匹配本地费率库。",
+      "tags": [
+        "定价",
+        "佣金",
+        "物流",
+        "汇率",
+        "计算器",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:review_server.py",
+      "type": "file",
+      "name": "review_server.py",
+      "filePath": "review_server.py",
+      "summary": "本地图审台 Web 服务（stdlib http.server 零依赖，pipeline.db 唯一事实源）：/select 中文选品、/board 流水线看板、/review 图审三动作（过/打回/毙品）、/product trace、/media 生成图服务，以及选品、定价、上架编辑等全部 JSON API。",
+      "tags": [
+        "entry-point",
+        "web-ui",
+        "图审台",
+        "api-handler",
+        "http-server",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:run_view.py",
+      "type": "file",
+      "name": "run_view.py",
+      "filePath": "run_view.py",
+      "summary": "选品任务结果的中文只读展示层：把 run 产物渲染成运营可读的证据卡片（选品/找货/报价），内部字段与原始 API 响应不进页面。",
+      "tags": [
+        "视图",
+        "只读展示",
+        "选品结果",
+        "html渲染",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:selection_input.py",
+      "type": "file",
+      "name": "selection_input.py",
+      "filePath": "selection_input.py",
+      "summary": "选品入口输入层：Web 表单解析与校验（Decimal 精度、可选百分比边界）+ CNY/RUB 汇率获取与时效校验，汇率不可用时禁止启动选品。",
+      "tags": [
+        "输入校验",
+        "表单解析",
+        "汇率",
+        "validation",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:selection_runner.py",
+      "type": "file",
+      "name": "selection_runner.py",
+      "filePath": "selection_runner.py",
+      "summary": "简单中文选品任务编排器：start/confirm/retry 三个入口 + 后台线程执行（选品→热销榜单暂停人工挑选→确认后找货→生图队列→同步 DB），状态持久化在 data/runs/<id>/ 可恢复。",
+      "tags": [
+        "后台编排",
+        "状态机",
+        "选品任务",
+        "threading",
+        "pipeline",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:selection_view.py",
+      "type": "file",
+      "name": "selection_view.py",
+      "filePath": "selection_view.py",
+      "summary": "普通运营用户的简单中文选品页：/select 极简启动表单、/selection/<id> 热销榜单（前端筛选 + 灯箱 + 人工挑选确认）、/runs 记录与日志页；不含审台术语与内部字段。",
+      "tags": [
+        "视图",
+        "选品表单",
+        "热销榜单",
+        "html渲染",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:tests/test_imaging_queue.py",
+      "type": "file",
+      "name": "test_imaging_queue.py",
+      "filePath": "tests/test_imaging_queue.py",
+      "summary": "imaging_queue 行为测试：状态 CAS 推进、0 图重试、未知类目永久失败、need_confirm 标记、串行队列只跑本 run 品、并发不被拽回、in-flight 双提交拒绝、脏数据行跳过。",
+      "tags": [
+        "test",
+        "生图队列",
+        "状态机",
+        "并发"
+      ]
+    },
+    {
+      "id": "file:tests/test_pricing.py",
+      "type": "file",
+      "name": "test_pricing.py",
+      "filePath": "tests/test_pricing.py",
+      "summary": "pricing 单元测试：毛子 ERP 对拍基准用例、默认物流最便宜、佣金档迭代/手动覆盖/非法抛错、编辑器属性白名单、物流档阈值与非法类目。",
+      "tags": [
+        "test",
+        "定价",
+        "单元测试"
+      ]
+    },
+    {
+      "id": "file:tests/test_run_view.py",
+      "type": "file",
+      "name": "test_run_view.py",
+      "filePath": "tests/test_run_view.py",
+      "summary": "run_view 展示层测试：业务证据展示且不泄漏内部字段、只显示过身份闸的报价、中文失败原因、隐藏被拒候选、选中品超出 top5 仍可见、找货前后候选集切换、/run 路由产出结果页。",
+      "tags": [
+        "test",
+        "视图",
+        "信息脱敏"
+      ]
+    },
+    {
+      "id": "file:tests/test_selection_input.py",
+      "type": "file",
+      "name": "test_selection_input.py",
+      "filePath": "tests/test_selection_input.py",
+      "summary": "selection_input 单元测试：启用叶子类目全量使用、汇率 CNY 基准与时间戳时效校验、过期/非法载荷拒绝、利润率/退货率字段边界、₽ 过滤透传。",
+      "tags": [
+        "test",
+        "输入校验",
+        "汇率"
+      ]
+    },
+    {
+      "id": "file:tests/test_selection_observability.py",
+      "type": "file",
+      "name": "test_selection_observability.py",
+      "filePath": "tests/test_selection_observability.py",
+      "summary": "选品可观测性测试：状态时间线与找货错误对用户安全（无内部细节）、旧 run 无日志回退公共状态、history/log 路由互通、审图页回链选品记录。",
+      "tags": [
+        "test",
+        "可观测性",
+        "信息脱敏"
+      ]
+    },
+    {
+      "id": "file:tests/test_selection_runner.py",
+      "type": "file",
+      "name": "test_selection_runner.py",
+      "filePath": "tests/test_selection_runner.py",
+      "summary": "selection_runner 编排测试：启动暂停在热销榜单等人工挑选、确认后找货到成功、空选/错状态拒绝、表单或汇率失败零外呼、防重入、失败中文状态、重试不重复选品、SystemExit 可重试、中断任务恢复、缺 candidates 文件用户错误、额度保险丝与限流给出可操作信息。",
+      "tags": [
+        "test",
+        "后台编排",
+        "状态机",
+        "选品任务"
+      ]
+    },
+    {
+      "id": "file:tests/test_selection_web.py",
+      "type": "file",
+      "name": "test_selection_web.py",
+      "filePath": "tests/test_selection_web.py",
+      "summary": "选品 Web 端 Handler 级端到端测试：中文表单页、启动/状态/重试路由、用户错误映射（无内部细节）、热销榜单筛选/类目列/灯箱/单引号转义、approve 传参与错误映射、stage/imagine 端点、slot 重生（提示词持久化、状态保持、并发写保护、路径穿越拒绝）。",
+      "tags": [
+        "test",
+        "web端到端",
+        "api-handler",
+        "选品"
+      ]
+    },
+    {
+      "id": "file:listing_edit.py",
+      "type": "file",
+      "name": "listing_edit.py",
+      "filePath": "listing_edit.py",
+      "summary": "上架编辑持久化模块：审核台编辑器的唯一写入通道。人工编辑写回 spec JSON 的 listing_edits 区块（spec 是资产之源，sync_to_db 重跑不丢），编辑即人工确认并清除 need_confirm，同时镜像回 DB metrics 并落 event。",
+      "tags": [
+        "上架编辑",
+        "持久化",
+        "表单校验",
+        "审核台",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:listing_worker.py",
+      "type": "file",
+      "name": "listing_worker.py",
+      "filePath": "listing_worker.py",
+      "summary": "最小上架链路（approved → listed）：读 spec 与 listing_edits 组装 /v3/product/import payload（尺寸 cm→mm、首图作主图、缺品牌注入「Нет бренда」），本地 slot 图上传阿里云 OSS 后提交 Ozon 并轮询 task，落 ozon_product_id 推进 listed。offer_id=ozp-{pid} 保证幂等重跑不重复建卡。",
+      "tags": [
+        "上架",
+        "ozon-api",
+        "oss-上传",
+        "cli",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:pipeline.py",
+      "type": "file",
+      "name": "pipeline.py",
+      "filePath": "pipeline.py",
+      "summary": "项目 CLI 入口与「选品→上架」全流程状态机：以 SQLite pipeline.db 为唯一事实源，定义 TRANSITIONS 合法状态流转白名单、SCHEMA 全量建表与增量迁移，并提供 conn/now/_event 等共享 DB 基础设施供全项目复用；__main__ 分发 init/add/advance/kill/list 子命令。",
+      "tags": [
+        "入口点",
+        "状态机",
+        "sqlite",
+        "cli",
+        "唯一事实源",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:seerfar_client.py",
+      "type": "file",
+      "name": "seerfar_client.py",
+      "filePath": "seerfar_client.py",
+      "summary": "Seerfar Open API 薄封装：统一 POST 入口带积分台账（credit_log）、独立日熔断（500 积分）与 Run 级硬上限（10 次）、参数哈希缓存（TTL 1 天，命中不扣费）、付费调用 ≥2s 串行限速与 429 有界退避。quota 免费查询不记账。",
+      "tags": [
+        "api-client",
+        "积分熔断",
+        "缓存",
+        "限流退避",
+        "seerfar",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:select_from_pool.py",
+      "type": "file",
+      "name": "select_from_pool.py",
+      "filePath": "select_from_pool.py",
+      "summary": "品级选品模块：叶子类目分批调用 Seerfar 热销榜单（硬约束尽量下推服务端，过滤不额外计费），check_record 兜底硬过滤 + DB 与 run 内两级去重后落 Run 目录 candidates.json；approve 人工确认后入库 products、推进到 scored 并生成正式图搜任务。",
+      "tags": [
+        "选品",
+        "seerfar",
+        "硬过滤",
+        "去重",
+        "run-目录",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:selection_policy.py",
+      "type": "file",
+      "name": "selection_policy.py",
+      "filePath": "selection_policy.py",
+      "summary": "选品约束边界（纯函数硬过滤）：重量≤500g、价格 300–5000₽、上架≥30 天、评论≥10、必须可跨境销售；八大禁售组中文类目关键词 + 一级类目全禁前缀匹配，命中即拒并返回全部原因供 LLM 排序解释。",
+      "tags": [
+        "选品策略",
+        "硬过滤",
+        "禁售黑名单",
+        "纯函数",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:tests/test_listing_edit.py",
+      "type": "file",
+      "name": "test_listing_edit.py",
+      "filePath": "tests/test_listing_edit.py",
+      "summary": "listing_edit 测试：临时 DB + 临时 spec 验证保存回写 spec、need_confirm 清除与 event 落库，以及标题/尺寸/重量的校验拒绝路径和 get_edits 往返一致性。",
+      "tags": [
+        "test",
+        "pytest",
+        "上架编辑"
+      ]
+    },
+    {
+      "id": "file:tests/test_listing_worker.py",
+      "type": "file",
+      "name": "test_listing_worker.py",
+      "filePath": "tests/test_listing_worker.py",
+      "summary": "listing_worker 纯函数测试：验证 build_item 组装 import payload 的核心字段、cm→mm 单位换算、无品牌默认注入「Нет бренда」、首图作主图与缺必填 ValueError，不触真实 Ozon/OSS。",
+      "tags": [
+        "test",
+        "pytest",
+        "payload-组装"
+      ]
+    },
+    {
+      "id": "file:tests/test_seerfar_client.py",
+      "type": "file",
+      "name": "test_seerfar_client.py",
+      "filePath": "tests/test_seerfar_client.py",
+      "summary": "seerfar_client 测试：mock urlopen 零积分验证成功记账、缓存命中免计费、日/Run 双熔断、业务失败不重试、HTTP 错误安全重试一次、429 有界退避与付费调用限速。",
+      "tags": [
+        "test",
+        "pytest",
+        "mock",
+        "积分熔断"
+      ]
+    },
+    {
+      "id": "file:tests/test_select_from_pool.py",
+      "type": "file",
+      "name": "test_select_from_pool.py",
+      "filePath": "tests/test_select_from_pool.py",
+      "summary": "select_from_pool 测试：mock seerfar_client 验证过滤条件服务端下推、check_record 兜底、DB+run 内两级去重、max_calls 上限、Run 目录落盘，以及 approve 入库推进 scored 与幂等跳过。",
+      "tags": [
+        "test",
+        "pytest",
+        "选品",
+        "mock"
+      ]
+    },
+    {
+      "id": "file:tests/test_selection_flow.py",
+      "type": "file",
+      "name": "test_selection_flow.py",
+      "filePath": "tests/test_selection_flow.py",
+      "summary": "选品流程端到端契约测试（Seerfar Mock）：验证用户自定义过滤条件与候选上限进入 run 全链路，以及同一商品跨类目批次的去重。",
+      "tags": [
+        "test",
+        "端到端",
+        "选品流程"
+      ]
+    },
+    {
+      "id": "file:tests/test_selection_policy.py",
+      "type": "file",
+      "name": "test_selection_policy.py",
+      "filePath": "tests/test_selection_policy.py",
+      "summary": "selection_policy 边界测试（契约先于实现）：逐条验证重量/价格/上架天数/评论数阈值、跨境必填、退货率缺失放行，以及八大禁售组与一级类目前缀匹配的命中/放行路径。",
+      "tags": [
+        "test",
+        "边界测试",
+        "选品策略"
+      ]
+    },
+    {
+      "id": "file:config.py",
+      "type": "file",
+      "name": "config.py",
+      "filePath": "config.py",
+      "summary": "统一配置模块：导入时执行 _load() 解析 .env 注入环境变量，再导出百炼/Ozon/Seerfar/OSS/Packy/Seedream 等全部外部凭证与端点常量，是各模块共享的配置入口（.env 不进 git）。",
+      "tags": [
+        "config",
+        "环境变量",
+        "凭证管理",
+        "常量"
+      ]
+    },
+    {
+      "id": "file:content_agent.py",
+      "type": "file",
+      "name": "content_agent.py",
+      "filePath": "content_agent.py",
+      "summary": "内容 agent：把商品信息（query/1688 标题/类目/竞品图）经一次 qwen-plus 调用产出四段卖点分析 + 8 个俄语图表达方向的 content spec JSON，再用机械填充（品类词/徽章/尺寸）与严格校验（禁词、数字溯源、slot 数量）保证可过审，供 image_worker 按 slot 消费。",
+      "tags": [
+        "llm-prompt",
+        "内容生成",
+        "校验",
+        "cli",
+        "listing-spec",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:dimensions.py",
+      "type": "file",
+      "name": "dimensions.py",
+      "filePath": "dimensions.py",
+      "summary": "尺寸提取过渡方案：调用 qwen3-vl-plus 对 1688 供应商营销图做视觉 OCR，原样提取图中尺寸/规格/容量标注文本，作为 slot7 数字溯源闸的出处来源（采信级别=商家自填，best-effort，无标注输出 NONE）。",
+      "tags": [
+        "vl-model",
+        "ocr",
+        "尺寸提取",
+        "utility"
+      ]
+    },
+    {
+      "id": "file:image_worker.py",
+      "type": "file",
+      "name": "image_worker.py",
+      "filePath": "image_worker.py",
+      "summary": "AI 生图 worker：读取 content spec，把 1688 货源主图经 packy gpt-image-2 edits（可切 seedream/qwen 对比后端）生成 slot1–9 Ozon 套图；处理 multipart 构造、url/b64 双形态返回、600s 超时与瞬时错误重试、姿态锁提示词模板及 slots-report.json 成本报告。",
+      "tags": [
+        "图片生成",
+        "llm-prompt",
+        "http-client",
+        "重试",
+        "worker",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:ozon_client.py",
+      "type": "file",
+      "name": "ozon_client.py",
+      "filePath": "ozon_client.py",
+      "summary": "Ozon Seller API 薄封装：为审核台编辑器提供类目属性定义与属性字典值两个查询方法，属性定义按类目磁盘缓存（data/attr-cache/），字典值按需实时拉取。",
+      "tags": [
+        "api-client",
+        "ozon",
+        "类目属性",
+        "磁盘缓存",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:tests/test_ozon_client.py",
+      "type": "file",
+      "name": "test_ozon_client.py",
+      "filePath": "tests/test_ozon_client.py",
+      "summary": "ozon_client 属性拉取测试：monkeypatch 假 API 响应，断言 get_attributes 返回包含可选（is_required=False）与多值（is_collection）属性，与 Ozon 后台「特征」页对齐。",
+      "tags": [
+        "test",
+        "ozon",
+        "monkeypatch"
+      ]
+    },
+    {
+      "id": "file:tests/test_packy_content.py",
+      "type": "file",
+      "name": "test_packy_content.py",
+      "filePath": "tests/test_packy_content.py",
+      "summary": "packy-v1 内容契约测试：覆盖禁词校验、徽章/方向数字溯源、8 方向齐全、主卡 2–4、颜色 HEX、描述长度上限、机械填充兜底与 llm_spec 单次调用的结构化输出。",
+      "tags": [
+        "test",
+        "内容契约",
+        "校验",
+        "pytest"
+      ]
+    },
+    {
+      "id": "file:tests/test_packy_image.py",
+      "type": "file",
+      "name": "test_packy_image.py",
+      "filePath": "tests/test_packy_image.py",
+      "summary": "packy gpt-image-2 edits 客户端契约测试：multipart 载荷、seedream/qwen JSON 载荷、b64 返回解码、瞬时错误重试一次、4xx 不重试、主图/方向图提示词模板与 slots-report 局部合并。",
+      "tags": [
+        "test",
+        "图片生成",
+        "http-mock",
+        "契约测试"
+      ]
+    },
+    {
+      "id": "file:tests/test_qwen_v2.py",
+      "type": "file",
+      "name": "test_qwen_v2.py",
+      "filePath": "tests/test_qwen_v2.py",
+      "summary": "qwen-v2 契约测试：动态构成 spec 校验、尺寸机械喂料（LLM 不得自行输出尺寸）、中文专用场景/尺寸模板、竞品参考图、negative_prompt 与 Ozon 大图变体。",
+      "tags": [
+        "test",
+        "内容契约",
+        "prompt-模板",
+        "pytest"
+      ]
+    },
+    {
+      "id": "file:offer_detail.py",
+      "type": "file",
+      "name": "offer_detail.py",
+      "filePath": "offer_detail.py",
+      "summary": "1688 offer 详情抓取与解析：经 Moli 未登录只读抓取 Markdown 快照，从“包装信息”区段和 SKU 表格提取件重、尺寸与各 SKU 采购价，产出带证据留痕的 OfferDetailSnapshot；登录墙、占位符等预期内失败写入快照状态而不抛错。",
+      "tags": [
+        "1688",
+        "详情解析",
+        "markdown",
+        "快照",
+        "选品",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:source_selection.py",
+      "type": "file",
+      "name": "source_selection.py",
+      "filePath": "source_selection.py",
+      "summary": "确定性选源规则（user-decided 2026-11-16）：在图搜相似度 ≥0.70 且单件起订（MOQ=1）的 offer 中取最低价，再用 offer 详情选最低价 SKU；无 VL 同一性闸、无文字搜降级，规格仅留痕不校验，失败用结构化 code 区分 sim 不足与无单件货源。",
+      "tags": [
+        "选源",
+        "定价规则",
+        "确定性",
+        "选品",
+        "验证",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:sourcing_agent.py",
+      "type": "file",
+      "name": "sourcing_agent.py",
+      "filePath": "sourcing_agent.py",
+      "summary": "找货编排 agent：把 Ozon 爆款图喂给 1688 图搜/文字搜 skill（vendor/1688-product-find CLI），带全进程 1 QPS 节流、qwen-vl 同一性闸与文字搜降级链路，按 Run 目录以线程池并发产出 sourcing.json 货源报告；供 CLI 与 Web 编排调用。",
+      "tags": [
+        "找货",
+        "1688",
+        "图搜",
+        "agent",
+        "并发",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:sync_to_db.py",
+      "type": "file",
+      "name": "sync_to_db.py",
+      "filePath": "sync_to_db.py",
+      "summary": "把找货 artifacts 幂等回填 pipeline.db：品级 Run 的 sync_run 用 source_selection 选源后仅推进 scored→sourced（no_source 记 dead），旧版 sync 将 candidates/specs/生图目录批量入库；选源快照不可变，且只处理同 run_id 商品。",
+      "tags": [
+        "入库",
+        "sqlite",
+        "选源",
+        "流水线",
+        "数据同步",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:tests/test_candidate_trace.py",
+      "type": "file",
+      "name": "test_candidate_trace.py",
+      "filePath": "tests/test_candidate_trace.py",
+      "summary": "候选链路端到端测试：验证硬过滤拒绝会落库留痕而不评分、文字搜保留同一性审计且供应商保持合格、缺图记录以及 VL 搜索返回 offer_checks 核查结构。",
+      "tags": [
+        "test",
+        "端到端",
+        "选品",
+        "留痕"
+      ]
+    },
+    {
+      "id": "file:tests/test_identity_gate.py",
+      "type": "file",
+      "name": "test_identity_gate.py",
+      "filePath": "tests/test_identity_gate.py",
+      "summary": "sourcing_agent 同一性闸单元测试：覆盖错误商品跳过、只留首个通过者、按相似度降序最多查 5 个、VL 图搜自动过闸、1688 节流、成人/儿童标题冲突拒绝与提示词注入清洗。",
+      "tags": [
+        "test",
+        "同一性闸",
+        "vl",
+        "安全"
+      ]
+    },
+    {
+      "id": "file:tests/test_offer_detail.py",
+      "type": "file",
+      "name": "test_offer_detail.py",
+      "filePath": "tests/test_offer_detail.py",
+      "summary": "offer_detail 解析测试：全 SKU 归一化证据、缺字段不丢 SKU、占位符/非法包装拒绝、多个 SKU 表合并、登录墙与抓取失败/超时/Moli 不可用的 query_failed 快照、非 1688 URL 拒绝。",
+      "tags": [
+        "test",
+        "详情解析",
+        "边界条件",
+        "1688"
+      ]
+    },
+    {
+      "id": "file:tests/test_source_selection.py",
+      "type": "file",
+      "name": "test_source_selection.py",
+      "filePath": "tests/test_source_selection.py",
+      "summary": "select_source 选源规则测试：低 sim 与批发 MOQ 过滤、低价优先于相似度、offer/SKU 平局按 id 决胜、详情未就绪降级列表级锚点、不回退次低价 offer 等边界穷举。",
+      "tags": [
+        "test",
+        "选源",
+        "定价规则",
+        "边界条件"
+      ]
+    },
+    {
+      "id": "file:tests/test_sourcing_run.py",
+      "type": "file",
+      "name": "test_sourcing_run.py",
+      "filePath": "tests/test_sourcing_run.py",
+      "summary": "找货运行与入库集成测试：app_key 过期报可操作错误、1688 限速 1 QPS、图片本地化复用、Run 目录并发隔离、sync_run 选最低价入库并推进状态、不可变选源快照校验、低 sim/批发 MOQ 记 dead。",
+      "tags": [
+        "test",
+        "集成测试",
+        "找货",
+        "入库"
+      ]
+    },
+    {
+      "id": "file:ranking.py",
+      "type": "file",
+      "name": "ranking.py",
+      "filePath": "ranking.py",
+      "summary": "Seerfar 已购候选的免费确定性评分模块：rank_candidates 从增长、需求、价格空间、竞争健康度、退货健康度、评价质量六个维度（WEIGHTS 加权）计算 0–100 总分并排序，只排序不硬淘汰，纯本地计算不调用外部服务。",
+      "tags": [
+        "选品评分",
+        "ranking",
+        "纯函数",
+        "加权评分",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:seerfar_response_stats.py",
+      "type": "file",
+      "name": "seerfar_response_stats.py",
+      "filePath": "seerfar_response_stats.py",
+      "summary": "只读统计 Seerfar 已购响应的校准工具：以 SQLite 只读模式从备份库读取 productReport 缓存，逐字段输出缺失率、数值率与 p25–p95 分位数，为评分权重校准提供数据依据；可直接 python seerfar_response_stats.py [db] 运行。",
+      "tags": [
+        "统计分析",
+        "选品评分",
+        "cli",
+        "只读",
+        "data-pipeline",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:tests/test_ranking.py",
+      "type": "file",
+      "name": "test_ranking.py",
+      "filePath": "tests/test_ranking.py",
+      "summary": "ranking 模块的 pytest 单测：覆盖单候选算分 worked example、缺失增长/退货字段时保持中性并打 flag、同分按 ozonId 稳定排序，以及类目竞争证据的自动推导。",
+      "tags": [
+        "test",
+        "pytest",
+        "选品评分"
+      ]
+    },
+    {
+      "id": "file:tests/test_seerfar_response_stats.py",
+      "type": "file",
+      "name": "test_seerfar_response_stats.py",
+      "filePath": "tests/test_seerfar_response_stats.py",
+      "summary": "summarize_records 的 pytest 单测：构造含缺失值、非数值与重复 SKU 的记录集，断言缺失率、分位数与重复计数统计正确。",
+      "tags": [
+        "test",
+        "pytest",
+        "统计分析"
+      ]
+    },
+    {
+      "id": "document:AGENTS.md",
+      "type": "document",
+      "name": "AGENTS.md",
+      "filePath": "AGENTS.md",
+      "summary": "仓库级协作约定：所有回答必须使用中文，约束 agent 与维护者的沟通语言。",
+      "tags": [
+        "文档",
+        "协作规范",
+        "agent"
+      ]
+    },
+    {
+      "id": "document:GLOSSARY.md",
+      "type": "document",
+      "name": "GLOSSARY.md",
+      "filePath": "GLOSSARY.md",
+      "summary": "领域术语表：统一选品条件、候选、选源、图搜轨迹、闸门、待审、打回、姿态锁等术语，避免实现层黑话泄漏到运营界面。",
+      "tags": [
+        "文档",
+        "术语表",
+        "领域语言",
+        "产品语言"
+      ]
+    },
+    {
+      "id": "document:PRODUCT.md",
+      "type": "document",
+      "name": "PRODUCT.md",
+      "filePath": "PRODUCT.md",
+      "summary": "产品定义：面向普通 Ozon 运营人员，默认入口只要求期望售价/重量上限/候选数量，明确自动化与人工确认边界。",
+      "tags": [
+        "文档",
+        "产品定义",
+        "用户旅程",
+        "约束"
+      ]
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "项目标题占位 README，仅一行项目名 ozon_pipeline。",
+      "tags": [
+        "文档",
+        "入口",
+        "占位"
+      ]
+    },
+    {
+      "id": "document:ROADMAP.md",
+      "type": "document",
+      "name": "ROADMAP.md",
+      "filePath": "ROADMAP.md",
+      "summary": "V0→V1→V2 路线图：当前迭代目标、必须关闭的三个红色缺口、明确不做项与节奏。",
+      "tags": [
+        "文档",
+        "路线图",
+        "迭代计划"
+      ]
+    },
+    {
+      "id": "file:pipeline.html",
+      "type": "file",
+      "name": "pipeline.html",
+      "filePath": "pipeline.html",
+      "summary": "全流程说明文档（单页 HTML）：总览、环节详解、AI 生图规则、三条数据纪律、成本预算、红线与架构决策。",
+      "tags": [
+        "文档",
+        "流程说明",
+        "html",
+        "架构决策"
+      ]
+    },
+    {
+      "id": "document:seeds.txt",
+      "type": "document",
+      "name": "seeds.txt",
+      "filePath": "seeds.txt",
+      "summary": "俄语种子词清单（5 个常见跟卖类目），供选品 PoC 拉取相关词。",
+      "tags": [
+        "数据",
+        "种子词",
+        "俄语",
+        "选品"
+      ]
+    },
+    {
+      "id": "file:ui-sketch.html",
+      "type": "file",
+      "name": "ui-sketch.html",
+      "filePath": "ui-sketch.html",
+      "summary": "审核台与流水线视图的线框设计稿：四 tab、单品 trace、每次点击=一条 eval 标签。",
+      "tags": [
+        "设计稿",
+        "ui",
+        "html",
+        "审核台"
+      ]
+    },
+    {
+      "id": "config:data/categories-leaf.json",
+      "type": "config",
+      "name": "categories-leaf.json",
+      "filePath": "data/categories-leaf.json",
+      "summary": "Ozon 全量叶子类目表（含 categoryId/typeId/俄语路径），选品、文案与套图的类目来源。",
+      "tags": [
+        "配置",
+        "类目数据",
+        "ozon",
+        "只读数据"
+      ]
+    },
+    {
+      "id": "config:data/category-tree-ru.json",
+      "type": "config",
+      "name": "category-tree-ru.json",
+      "filePath": "data/category-tree-ru.json",
+      "summary": "Ozon 俄语类目树原始 API 响应（result 根节点），由 category_tree.py 抓取并派生叶子表。",
+      "tags": [
+        "配置",
+        "类目树",
+        "原始响应",
+        "俄罗斯站"
+      ]
+    },
+    {
+      "id": "config:data/ozon-commission.json",
+      "type": "config",
+      "name": "ozon-commission.json",
+      "filePath": "data/ozon-commission.json",
+      "summary": "Ozon 类目佣金率三档表（≤1500₽ / 1500–5000₽ / >5000₽），定价与审核台佣金档读取。",
+      "tags": [
+        "配置",
+        "佣金",
+        "定价",
+        "ozon"
+      ]
+    },
+    {
+      "id": "config:data/ozon-logistics.json",
+      "type": "config",
+      "name": "ozon-logistics.json",
+      "filePath": "data/ozon-logistics.json",
+      "summary": "Ozon 物流运费档位表：按货值档位给出 base 运费 + 每克单价，区分取货点与送上门。",
+      "tags": [
+        "配置",
+        "物流",
+        "运费",
+        "定价"
+      ]
+    },
+    {
+      "id": "config:data/selection-whitelist.json",
+      "type": "config",
+      "name": "selection-whitelist.json",
+      "filePath": "data/selection-whitelist.json",
+      "summary": "选品白名单：从叶子类目剔除 9 个顶级类目后的 6144 个 leaf_ids，带构建时间与来源。",
+      "tags": [
+        "配置",
+        "选品",
+        "白名单",
+        "类目过滤"
+      ]
+    },
+    {
+      "id": "document:prompts/card1_cover_vivid.txt",
+      "type": "document",
+      "name": "card1_cover_vivid.txt",
+      "filePath": "prompts/card1_cover_vivid.txt",
+      "summary": "9 卡套图第 1 卡：封面钩子，产品置于场景、顶部/左侧/左下留白供 PIL 贴字，AI 禁字。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "封面",
+        "留白构图"
+      ]
+    },
+    {
+      "id": "document:prompts/card2_scene.txt",
+      "type": "document",
+      "name": "card2_scene.txt",
+      "filePath": "prompts/card2_scene.txt",
+      "summary": "9 卡套图第 2 卡：家居/户外/通勤使用场景，无文字。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "场景",
+        "使用情境"
+      ]
+    },
+    {
+      "id": "document:prompts/card3_structure.txt",
+      "type": "document",
+      "name": "card3_structure.txt",
+      "filePath": "prompts/card3_structure.txt",
+      "summary": "9 卡套图第 3 卡：结构特写，短卖点由 PIL 贴片，禁止百分比与材质声明。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "特写",
+        "卖点"
+      ]
+    },
+    {
+      "id": "document:prompts/card4_specs.txt",
+      "type": "document",
+      "name": "card4_specs.txt",
+      "filePath": "prompts/card4_specs.txt",
+      "summary": "9 卡套图第 4 卡：规格图，真实规格表由 PIL 排版，AI 零数字；无规格则跳过留痕。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "规格",
+        "零数字"
+      ]
+    },
+    {
+      "id": "document:prompts/card5_detail_triplet.txt",
+      "type": "document",
+      "name": "card5_detail_triplet.txt",
+      "filePath": "prompts/card5_detail_triplet.txt",
+      "summary": "9 卡套图第 5 卡：细节三联（本卡专属允许拼版），使用圆圈/箭头图形标注、无文字。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "细节",
+        "三联拼版"
+      ]
+    },
+    {
+      "id": "document:prompts/card6_closing_collage.txt",
+      "type": "document",
+      "name": "card6_closing_collage.txt",
+      "filePath": "prompts/card6_closing_collage.txt",
+      "summary": "9 卡套图第 6 卡：双场景拼接收束，底部 20% 留白供后期促销信息。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "双场景",
+        "促销留白"
+      ]
+    },
+    {
+      "id": "document:prompts/card7_multi_angle.txt",
+      "type": "document",
+      "name": "card7_multi_angle.txt",
+      "filePath": "prompts/card7_multi_angle.txt",
+      "summary": "9 卡套图第 7 卡：同一画面内 45° 斜侧 + 俯视并排，无文字。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "多角度",
+        "同框"
+      ]
+    },
+    {
+      "id": "document:prompts/card8_colors.txt",
+      "type": "document",
+      "name": "card8_colors.txt",
+      "filePath": "prompts/card8_colors.txt",
+      "summary": "9 卡套图第 8 卡：多色号并排，仅在≥2 个真实色号参考图时生成，禁止 AI 猜色。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "配色",
+        "条件生成"
+      ]
+    },
+    {
+      "id": "document:prompts/card9_kit.txt",
+      "type": "document",
+      "name": "card9_kit.txt",
+      "filePath": "prompts/card9_kit.txt",
+      "summary": "9 卡套图第 9 卡：组合套装平铺，需 kit_confirmed 且配件清单来自用户确认。",
+      "tags": [
+        "提示词",
+        "9卡",
+        "套装",
+        "条件生成"
+      ]
+    },
+    {
+      "id": "document:prompts/main_cover_packy_v1.txt",
+      "type": "document",
+      "name": "main_cover_packy_v1.txt",
+      "filePath": "prompts/main_cover_packy_v1.txt",
+      "summary": "packy 主图模板（俄文大字品类词 + 用途短句 + 卖点芯片 + 图标条），image_worker 直接读取。",
+      "tags": [
+        "提示词",
+        "主图",
+        "packy",
+        "俄语",
+        "image-worker"
+      ]
+    },
+    {
+      "id": "document:prompts/slot1_cover_hook_v3.txt",
+      "type": "document",
+      "name": "slot1_cover_hook_v3.txt",
+      "filePath": "prompts/slot1_cover_hook_v3.txt",
+      "summary": "旧 8-slot 封面钩子 v3：争取点击，文字全走 PIL，左下留空避开平台角标。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "封面",
+        "v3"
+      ]
+    },
+    {
+      "id": "document:prompts/slot1_payoff_v4.txt",
+      "type": "document",
+      "name": "slot1_payoff_v4.txt",
+      "filePath": "prompts/slot1_payoff_v4.txt",
+      "summary": "封面钩子 v4「兑现时刻」：产品交付核心价值的瞬间，并约束与 slot4 动作不同。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "封面",
+        "情绪钩子"
+      ]
+    },
+    {
+      "id": "document:prompts/slot2_white_bg_v1.txt",
+      "type": "document",
+      "name": "slot2_white_bg_v1.txt",
+      "filePath": "prompts/slot2_white_bg_v1.txt",
+      "summary": "Ozon 白底合规主图：中文指令、去文字水印、商品居中占 80%。",
+      "tags": [
+        "提示词",
+        "白底",
+        "合规",
+        "中文指令"
+      ]
+    },
+    {
+      "id": "document:prompts/slot3_arguments_v3.txt",
+      "type": "document",
+      "name": "slot3_arguments_v3.txt",
+      "filePath": "prompts/slot3_arguments_v3.txt",
+      "summary": "核心卖点图 v3：AI 只出产品英雄照，3 条数字化论据由 text_overlay 贴。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "卖点",
+        "text-overlay"
+      ]
+    },
+    {
+      "id": "document:prompts/slot4_usage_v3.txt",
+      "type": "document",
+      "name": "slot4_usage_v3.txt",
+      "filePath": "prompts/slot4_usage_v3.txt",
+      "summary": "使用演示图 v3：真实使用动作 + 尺度感，手部畸形换无手动作重试。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "使用演示",
+        "尺度"
+      ]
+    },
+    {
+      "id": "document:prompts/slot5_scene_v3.txt",
+      "type": "document",
+      "name": "slot5_scene_v3.txt",
+      "filePath": "prompts/slot5_scene_v3.txt",
+      "summary": "场景延伸图 v3：第二使用场景，必须与封面场景不同。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "场景",
+        "差异化"
+      ]
+    },
+    {
+      "id": "document:prompts/slot6_detail_v3.txt",
+      "type": "document",
+      "name": "slot6_detail_v3.txt",
+      "filePath": "prompts/slot6_detail_v3.txt",
+      "summary": "细节/材质特写 v3：质量信任，底部 12% 留白贴材质关键词。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "材质",
+        "特写"
+      ]
+    },
+    {
+      "id": "document:prompts/slot7_size_v3.txt",
+      "type": "document",
+      "name": "slot7_size_v3.txt",
+      "filePath": "prompts/slot7_size_v3.txt",
+      "summary": "规格/尺寸标注图 v3：AI 渲染俄语数字标注，数字溯源闸在 image_worker。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "尺寸",
+        "数字溯源"
+      ]
+    },
+    {
+      "id": "document:prompts/slot8_scenarios_v3.txt",
+      "type": "document",
+      "name": "slot8_scenarios_v3.txt",
+      "filePath": "prompts/slot8_scenarios_v3.txt",
+      "summary": "适用场景图 v3：3 列无字场景格 + PIL 正下方俄语标签。",
+      "tags": [
+        "提示词",
+        "8-slot",
+        "场景覆盖",
+        "网格"
+      ]
+    },
+    {
+      "id": "document:prompts/slot_other_qwen_v1.txt",
+      "type": "document",
+      "name": "slot_other_qwen_v1.txt",
+      "filePath": "prompts/slot_other_qwen_v1.txt",
+      "summary": "qwen-v2 通用模板：单张连续照片、禁止拼贴，中文硬约束（外观锁/姿态/文字规则）。",
+      "tags": [
+        "提示词",
+        "qwen-v2",
+        "通用模板",
+        "中文指令"
+      ]
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail.md",
+      "type": "document",
+      "name": "1688_offer_detail.md",
+      "filePath": "tests/fixtures/1688_offer_detail.md",
+      "summary": "1688 详情页夹具：完整 SKU 表（颜色/尺码/销售规格/价格/库存 双 SKU）。",
+      "tags": [
+        "测试夹具",
+        "完整 SKU 表",
+        "1688"
+      ]
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_login.md",
+      "type": "document",
+      "name": "1688_offer_detail_login.md",
+      "filePath": "tests/fixtures/1688_offer_detail_login.md",
+      "summary": "1688 详情页夹具：未登录提示页，用于测试抓取失败降级。",
+      "tags": [
+        "测试夹具",
+        "登录墙",
+        "1688"
+      ]
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "type": "document",
+      "name": "1688_offer_detail_missing.md",
+      "filePath": "tests/fixtures/1688_offer_detail_missing.md",
+      "summary": "1688 详情页夹具：SKU 表缺尺码与价格字段。",
+      "tags": [
+        "测试夹具",
+        "缺字段",
+        "1688"
+      ]
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "type": "document",
+      "name": "1688_offer_detail_mixed.md",
+      "filePath": "tests/fixtures/1688_offer_detail_mixed.md",
+      "summary": "1688 详情页夹具：单只装与十只装混卖，用于起订量与单价选择测试。",
+      "tags": [
+        "测试夹具",
+        "混卖装",
+        "1688"
+      ]
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "type": "document",
+      "name": "1688_offer_detail_multi_table.md",
+      "filePath": "tests/fixtures/1688_offer_detail_multi_table.md",
+      "summary": "1688 详情页夹具：多张表格混排，测试解析器只取目标 SKU 表。",
+      "tags": [
+        "测试夹具",
+        "多表",
+        "1688"
+      ]
+    },
+    {
+      "id": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "type": "document",
+      "name": "1688_offer_detail_no_skus.md",
+      "filePath": "tests/fixtures/1688_offer_detail_no_skus.md",
+      "summary": "1688 详情页夹具：无可识别 SKU 表，仅有包装/重量信息。",
+      "tags": [
+        "测试夹具",
+        "无 SKU",
+        "1688"
+      ]
+    },
+    {
+      "id": "file:build_whitelist.py",
+      "type": "file",
+      "name": "build_whitelist.py",
+      "filePath": "build_whitelist.py",
+      "summary": "离线构建选品白名单：从 data/categories-leaf.json（Ozon 官方类目树叶子）剔除 9 个俄语禁售一级类目与 disabled 叶子，输出 data/selection-whitelist.json 的 leaf_ids，供 Seerfar 检索下推 categoryIds 在服务端省积分；中文细粒度禁售词由运行时 selection_policy 兜底。",
+      "tags": [
+        "utility",
+        "data-pipeline",
+        "whitelist",
+        "category",
+        "cli",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:category_tree.py",
+      "type": "file",
+      "name": "category_tree.py",
+      "filePath": "category_tree.py",
+      "summary": "调用 Ozon Seller API description-category/tree 拉取俄语类目树，递归展开为末级类目表（categoryId 路径拼接、pathRu、depth、disabled），落盘 data/category-tree-ru.json 与 data/categories-leaf.json，供 Nexscope 热销接口与白名单构建使用。",
+      "tags": [
+        "data-pipeline",
+        "api-client",
+        "ozon-api",
+        "cli",
+        "category"
+      ]
+    },
+    {
+      "id": "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "type": "document",
+      "name": "0001-packy-gpt-image-2-direct-text.md",
+      "filePath": "docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "summary": "已采纳 ADR（2026-11-16）：生图切换 packy gpt-image-2（/v1/images/edits，1688 货源主图作参考），俄语文案改由模型直接渲染并退役「AI 画图 + PIL 贴字」双轨制（text_overlay.py 保留至验收）；记录约 $0.5/张成本、API 约束（无 negative_prompt、n 仅 1）与打回复用 spec 重跑等后果。",
+      "tags": [
+        "documentation",
+        "adr",
+        "decision-record",
+        "image-generation"
+      ]
+    },
+    {
+      "id": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "type": "document",
+      "name": "0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "filePath": "docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "summary": "已采纳 ADR（2026-11-16）：因成本从 gpt-image-2 切回 qwen-image-3.0（¥0.18/张），改为动态套图构成（主图+条件尺寸图+动态分配，场景≥3）、非主图参考图换 Seerfar 竞品主图、新模板中文书写，并定义外形绝对锁/场景姿态豁免、尺寸图机械喂料与 _call_qwen 启用 negative_prompt 等规则。",
+      "tags": [
+        "documentation",
+        "adr",
+        "decision-record",
+        "image-generation",
+        "cost-optimization"
+      ]
+    },
+    {
+      "id": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+      "type": "document",
+      "name": "ozon-user-driven-selection-workflow-plan.md",
+      "filePath": "docs/ozon-user-driven-selection-workflow-plan.md",
+      "summary": "选品流程产品规划（45 节，2026-11-13/15）：用户驱动的中文大类选品入口（默认售价 25–400 元/重量 500g/候选 20）、任务生命周期与断点续跑、潜力评分与过程可视化、1688 找货选源与经济检查、库存与 on_sale 独立开关；标注 Slice C1–C7 已实现（Mock 验收）、D/E 未实施，user-decided 与 planned 决策分级。",
+      "tags": [
+        "documentation",
+        "product-plan",
+        "selection",
+        "workflow",
+        "requirements"
+      ]
+    },
+    {
+      "id": "document:prompts/slot_scene_qwen_v1.txt",
+      "type": "document",
+      "name": "slot_scene_qwen_v1.txt",
+      "filePath": "prompts/slot_scene_qwen_v1.txt",
+      "summary": "qwen 场景卡生图提示词模板（v1）：竖版 3:4 单场景商业摄影，含 {{SCENE}}/{{MAIN_COLOR}}/{{APPEARANCE_LOCK}}/{{POSE_FREE}}/{{CARDS_BLOCK}} 等占位符，硬性约束唯一主光源、重力接触阴影、蒸汽只从真实出口发出与俄语大标题/图标卡逐字母正确渲染。",
+      "tags": [
+        "prompt-template",
+        "image-generation",
+        "qwen",
+        "documentation"
+      ]
+    },
+    {
+      "id": "document:prompts/slot_size_qwen_v1.txt",
+      "type": "document",
+      "name": "slot_size_qwen_v1.txt",
+      "filePath": "prompts/slot_size_qwen_v1.txt",
+      "summary": "qwen 尺寸卡生图提示词模板（v1）：影棚纯色暖白背景、正面立姿全锁（外形+姿态）产品图，{{DIMS_BLOCK}} 机械喂尺寸标注线与数字标签（图上仅数字+мм），禁止坐标纸/蓝图/比例尺及其他任何文字。",
+      "tags": [
+        "prompt-template",
+        "image-generation",
+        "qwen",
+        "documentation"
+      ]
+    },
+    {
+      "id": "file:spec_normalization.py",
+      "type": "file",
+      "name": "spec_normalization.py",
+      "filePath": "spec_normalization.py",
+      "summary": "Ozon 与 1688 规格的确定性归一化：ATTRIBUTE_NAMES 属性名与 COLORS 颜色俄/中/英映射、PACK_QUANTITY 正则提取包装数量、尺寸单位（мм/см/м→mm/cm/m）与乘号统一；未知值不翻译不猜测，同名属性归一化冲突时整体返回 None。",
+      "tags": [
+        "utility",
+        "normalization",
+        "validation",
+        "data-model",
+        "tested"
+      ]
+    },
+    {
+      "id": "file:style_optimizer.py",
+      "type": "file",
+      "name": "style_optimizer.py",
+      "filePath": "style_optimizer.py",
+      "summary": "单品重测（pilot）CLI：从 pipeline.db 的 seerfar_cache 选首个过闸候选，走 content_agent 的 llm_spec/apply_mechanical/validate 产 spec（「产品就是产品」转向：移除 VL 电影感方向），再调 image_worker.generate_slots 按 packy-v1 规则全槽生图，输出到 data/gen/pilot-<sku>/。",
+      "tags": [
+        "cli",
+        "pilot-tool",
+        "image-generation",
+        "debugging"
+      ]
+    },
+    {
+      "id": "file:tests/test_spec_normalization.py",
+      "type": "file",
+      "name": "test_spec_normalization.py",
+      "filePath": "tests/test_spec_normalization.py",
+      "summary": "spec_normalization 的契约测试：Ozon 俄语与 1688 中文规格归一后一致（颜色/尺寸单位）、俄语颜色拼写折叠、Seerfar 与供应商包装文本的数量提取、未知值不翻译不猜、同名归一冲突拒绝。",
+      "tags": [
+        "test",
+        "pytest",
+        "normalization",
+        "contract"
+      ]
+    },
+    {
+      "id": "file:tests/test_whitelist.py",
+      "type": "file",
+      "name": "test_whitelist.py",
+      "filePath": "tests/test_whitelist.py",
+      "summary": "build_whitelist 白名单构建测试：禁售一级类目（含全部用户禁售清单逐项枚举）与 disabled 叶子被排除、BANNED_TOP_RU 覆盖预期集合、允许的美妆类目保留。",
+      "tags": [
+        "test",
+        "pytest",
+        "whitelist",
+        "contract"
+      ]
+    },
+    {
+      "id": "file:text_overlay.py",
+      "type": "file",
+      "name": "text_overlay.py",
+      "filePath": "text_overlay.py",
+      "summary": "PIL 本地贴字模块（文字双轨制的本地轨，qwen 俄语大字有字母级错误）：AI 只画场景，俄语大标题/数字徽章/利益点芯片/场景标签/说明带/规格表由本模块用 Manrope Bold 变量字体叠加（西里尔零错误）；提供 --selftest 渲染西里尔测试卡自检。ADR 0001 退役双轨制后保留至验收通过。",
+      "tags": [
+        "utility",
+        "image-generation",
+        "text-rendering",
+        "pillow"
+      ]
+    }
+  ],
+  "importEdges": [
+    {
+      "source": "file:imaging_queue.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:imaging_queue.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:imaging_queue.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:pricing.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:run_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:selection_input.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:selection_runner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:selection_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:run_view.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:imaging_queue.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:seerfar_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:selection_input.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:sync_to_db.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_imaging_queue.py",
+      "target": "file:imaging_queue.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_imaging_queue.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_pricing.py",
+      "target": "file:pricing.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_run_view.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_run_view.py",
+      "target": "file:run_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_input.py",
+      "target": "file:selection_input.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_observability.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_observability.py",
+      "target": "file:selection_runner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_observability.py",
+      "target": "file:selection_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_runner.py",
+      "target": "file:selection_runner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_web.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:seerfar_client.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:seerfar_client.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:ranking.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:seerfar_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:selection_policy.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_edit.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_edit.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_worker.py",
+      "target": "file:listing_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_seerfar_client.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_seerfar_client.py",
+      "target": "file:seerfar_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_select_from_pool.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_select_from_pool.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_flow.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_flow.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_policy.py",
+      "target": "file:selection_policy.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:dimensions.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_ozon_client.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_packy_content.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:source_selection.py",
+      "target": "file:offer_detail.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:sourcing_agent.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:sync_to_db.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:sync_to_db.py",
+      "target": "file:source_selection.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_candidate_trace.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_candidate_trace.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_candidate_trace.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_identity_gate.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_offer_detail.py",
+      "target": "file:offer_detail.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_source_selection.py",
+      "target": "file:source_selection.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:source_selection.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:sync_to_db.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:seerfar_response_stats.py",
+      "target": "file:ranking.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_ranking.py",
+      "target": "file:ranking.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_seerfar_response_stats.py",
+      "target": "file:seerfar_response_stats.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_spec_normalization.py",
+      "target": "file:spec_normalization.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_whitelist.py",
+      "target": "file:build_whitelist.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    }
+  ],
+  "allEdges": [
+    {
+      "source": "file:imaging_queue.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:imaging_queue.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:imaging_queue.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:pricing.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:run_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:selection_input.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:selection_runner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:selection_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:run_view.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:imaging_queue.py",
+      "target": "file:tests/test_imaging_queue.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pricing.py",
+      "target": "file:tests/test_pricing.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_run_view.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_selection_observability.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:review_server.py",
+      "target": "file:tests/test_selection_web.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:run_view.py",
+      "target": "file:tests/test_run_view.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:selection_input.py",
+      "target": "file:tests/test_selection_input.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:imaging_queue.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:seerfar_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:selection_input.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:sync_to_db.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_imaging_queue.py",
+      "target": "file:imaging_queue.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_imaging_queue.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_pricing.py",
+      "target": "file:pricing.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_run_view.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_run_view.py",
+      "target": "file:run_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_imaging_queue.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:tests/test_selection_observability.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:selection_runner.py",
+      "target": "file:tests/test_selection_runner.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:selection_view.py",
+      "target": "file:tests/test_selection_observability.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_selection_input.py",
+      "target": "file:selection_input.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_observability.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_observability.py",
+      "target": "file:selection_runner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_observability.py",
+      "target": "file:selection_view.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_runner.py",
+      "target": "file:selection_runner.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_web.py",
+      "target": "file:review_server.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:seerfar_client.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:seerfar_client.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:ranking.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:seerfar_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:selection_policy.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_edit.py",
+      "target": "file:listing_edit.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_edit.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_listing_worker.py",
+      "target": "file:listing_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_seerfar_client.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_seerfar_client.py",
+      "target": "file:seerfar_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_select_from_pool.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_select_from_pool.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_flow.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_flow.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_selection_policy.py",
+      "target": "file:selection_policy.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:listing_edit.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:listing_worker.py",
+      "target": "file:tests/test_listing_worker.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:seerfar_client.py",
+      "target": "file:tests/test_seerfar_client.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:tests/test_select_from_pool.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:tests/test_selection_flow.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:selection_policy.py",
+      "target": "file:tests/test_selection_policy.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_listing_edit.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_seerfar_client.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_select_from_pool.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_selection_flow.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:dimensions.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_ozon_client.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_packy_content.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:tests/test_ozon_client.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:tests/test_packy_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:tests/test_packy_image.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:tests/test_qwen_v2.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:tests/test_qwen_v2.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:dimensions.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:source_selection.py",
+      "target": "file:offer_detail.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:sourcing_agent.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:sync_to_db.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:sync_to_db.py",
+      "target": "file:source_selection.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_candidate_trace.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_candidate_trace.py",
+      "target": "file:select_from_pool.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_candidate_trace.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:offer_detail.py",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:source_selection.py",
+      "target": "file:tests/test_source_selection.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:source_selection.py",
+      "target": "file:tests/test_sourcing_run.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:sourcing_agent.py",
+      "target": "file:tests/test_identity_gate.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:sourcing_agent.py",
+      "target": "file:tests/test_candidate_trace.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:sourcing_agent.py",
+      "target": "file:tests/test_sourcing_run.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:sync_to_db.py",
+      "target": "file:tests/test_sourcing_run.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_candidate_trace.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.py",
+      "target": "file:tests/test_sourcing_run.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:select_from_pool.py",
+      "target": "file:tests/test_candidate_trace.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_identity_gate.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_offer_detail.py",
+      "target": "file:offer_detail.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_source_selection.py",
+      "target": "file:source_selection.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:pipeline.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:source_selection.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:sourcing_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_sourcing_run.py",
+      "target": "file:sync_to_db.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ranking.py",
+      "target": "file:tests/test_ranking.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:seerfar_response_stats.py",
+      "target": "file:ranking.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:seerfar_response_stats.py",
+      "target": "file:tests/test_seerfar_response_stats.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_ranking.py",
+      "target": "file:ranking.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_seerfar_response_stats.py",
+      "target": "file:seerfar_response_stats.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:image_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:pipeline.html",
+      "target": "file:text_overlay.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:ui-sketch.html",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GLOSSARY.md",
+      "target": "file:selection_runner.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:GLOSSARY.md",
+      "target": "file:source_selection.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:selection_input.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:review_server.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:PRODUCT.md",
+      "target": "file:run_view.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:ROADMAP.md",
+      "target": "file:pipeline.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:PRODUCT.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:AGENTS.md",
+      "target": "document:README.md",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:seeds.txt",
+      "target": "file:sourcing_agent.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:content_agent.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:selection_input.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:imaging_queue.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:category_tree.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/categories-leaf.json",
+      "target": "file:build_whitelist.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/category-tree-ru.json",
+      "target": "file:category_tree.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-commission.json",
+      "target": "file:pricing.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-commission.json",
+      "target": "file:review_server.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-logistics.json",
+      "target": "file:pricing.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/selection-whitelist.json",
+      "target": "file:select_from_pool.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/selection-whitelist.json",
+      "target": "file:build_whitelist.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:prompts/card1_cover_vivid.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card2_scene.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card3_structure.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card4_specs.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card5_detail_triplet.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card6_closing_collage.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card7_multi_angle.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card8_colors.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/card9_kit.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/main_cover_packy_v1.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot1_cover_hook_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot1_payoff_v4.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot2_white_bg_v1.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot3_arguments_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot4_usage_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot5_scene_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot6_detail_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot7_size_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot8_scenarios_v3.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:prompts/slot_other_qwen_v1.txt",
+      "target": "file:image_worker.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_login.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_missing.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_mixed.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_multi_table.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:tests/fixtures/1688_offer_detail_no_skus.md",
+      "target": "file:tests/test_offer_detail.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:style_optimizer.py",
+      "target": "file:content_agent.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:style_optimizer.py",
+      "target": "file:image_worker.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:style_optimizer.py",
+      "target": "file:select_from_pool.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:tests/test_spec_normalization.py",
+      "target": "file:spec_normalization.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:spec_normalization.py",
+      "target": "file:tests/test_spec_normalization.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:tests/test_whitelist.py",
+      "target": "file:build_whitelist.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:build_whitelist.py",
+      "target": "file:tests/test_whitelist.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/0001-packy-gpt-image-2-direct-text.md",
+      "target": "file:text_overlay.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/adr/0002-qwen-v2-dynamic-set-competitor-reference.md",
+      "target": "file:image_worker.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+      "target": "document:PRODUCT.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/ozon-user-driven-selection-workflow-plan.md",
+      "target": "document:GLOSSARY.md",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "projectRoot": "/Users/jiaoyumin/ozon-workflow/ozon-pipeline",
+  "batchFiles": [
+    {
+      "path": "ranking.py",
+      "language": "python",
+      "sizeLines": 145,
+      "fileCategory": "code"
+    },
+    {
+      "path": "seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 77,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_ranking.py",
+      "language": "python",
+      "sizeLines": 80,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_seerfar_response_stats.py",
+      "language": "python",
+      "sizeLines": 35,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "ranking.py": [],
+    "seerfar_response_stats.py": [
+      "ranking.py"
+    ],
+    "tests/test_ranking.py": [
+      "ranking.py"
+    ],
+    "tests/test_seerfar_response_stats.py": [
+      "seerfar_response_stats.py"
+    ]
+  }
+}

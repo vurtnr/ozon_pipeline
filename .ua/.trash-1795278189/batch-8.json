@@ -1,0 +1,64 @@
+{
+  "nodes": [
+    {
+      "id": "config:data/ozon-commission.json",
+      "type": "config",
+      "name": "ozon-commission.json",
+      "filePath": "data/ozon-commission.json",
+      "summary": "Ozon 平台类目佣金率数据文件，包含 542 个类目按售价三档（≤1500₽、1500–5000₽、>5000₽）的佣金费率，_meta 记录数据来源（毛子ERP 利润计算器接口）、抓取日期与档位含义；供 pricing.py 计算商品毛利与建议售价时按类目查询。",
+      "tags": ["configuration", "ozon", "佣金费率", "定价", "reference-data"],
+      "complexity": "complex",
+      "languageNotes": "顶层仅有 _meta 与 commission 两个键；commission 为数组，每项含 cate_id、中文类目名（name_cn）、类目路径（path_cn）与 tiers 对象，tiers 以字符串 \"1\"/\"2\"/\"3\" 为键对应三档售价区间的费率。"
+    },
+    {
+      "id": "config:data/ozon-logistics.json",
+      "type": "config",
+      "name": "ozon-logistics.json",
+      "filePath": "data/ozon-logistics.json",
+      "summary": "Ozon 跨境物流运费报价数据文件，按三个尺寸档（extra_small、small、premium_small）组织各物流商（ABT、ATC、CEL、ZTO、Ural 等）的运费参数：基础运费与每克单价（含 _home 后缀的送上门价）、空运/陆空/陆运三种模式及时效、是否支持电池/液体；_meta 记录运费公式与尺寸档选择警告，供 pricing.py 估算物流成本。",
+      "tags": ["configuration", "ozon", "物流费用", "定价", "reference-data"],
+      "complexity": "complex",
+      "languageNotes": "运费公式为 base_price_cny + price_per_gm_cny × 包裹重量(g)；classes 顶层对象按尺寸档分三组，尺寸档由货值决定且选错档服务端会拒算，报价前须按货值选档。"
+    },
+    {
+      "id": "config:data/selection-whitelist.json",
+      "type": "config",
+      "name": "selection-whitelist.json",
+      "filePath": "data/selection-whitelist.json",
+      "summary": "选品白名单数据文件，由 build_whitelist.py 从 categories-leaf.json 生成，包含 6144 个允许选品的 Ozon 叶子类目 ID（leaf_ids）、9 个被人工排除的俄语热门类目（excluded_top_ru）、来源与生成时间戳；供 select_from_pool.py 过滤候选类目。",
+      "tags": ["configuration", "ozon", "选品白名单", "类目过滤", "generated-data"],
+      "complexity": "complex",
+      "languageNotes": "leaf_ids 以下划线连接的类目路径 ID 表示（如 17027486_17039634_93821），由数据脚本生成而非手工维护，更新需重新运行 build_whitelist.py。"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:data/ozon-commission.json",
+      "target": "file:pricing.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/ozon-logistics.json",
+      "target": "file:pricing.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/selection-whitelist.json",
+      "target": "file:select_from_pool.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:data/selection-whitelist.json",
+      "target": "file:build_whitelist.py",
+      "type": "related",
+      "direction": "forward",
+      "weight": 0.5
+    }
+  ]
+}

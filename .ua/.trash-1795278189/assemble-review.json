@@ -1,0 +1,18 @@
+{
+ "fixedSectionOk": true,
+ "nodesRecovered": 9,
+ "edgesRestored": 9,
+ "crossBatchEdgesAdded": 0,
+ "typesRemapped": 0,
+ "complexityRemapped": 0,
+ "notes": [
+  "Fixed 段仅 9 条 tested_by 边修正、无 ID/complexity 修正，说明各批次 LLM 输出格式规范，无上游系统性问题。",
+  "12 条被丢 dangling 边逐条核查：4 条 calls 边的目标函数（pipeline.py:now / pipeline.py:_event / selection_runner.py:_run_dir / source_selection.py:_similarity）在源码中真实存在，但 LLM 批次只写了边引用、漏产出节点——已按源码重建 4 个 function 节点（中文摘要，complexity: simple）并恢复这 4 条 calls 边（weight 0.8）。",
+  "8 条 documents 边中 5 条的目标文件（prompts/card1_cover_vivid.txt、prompts/card4_specs.txt、prompts/slot4_usage_v3.txt、prompts/slot1_cover_hook_v3.txt、data/ozon-commission.json）确实在 scan-result.files 中被扫描分析，但批次同样漏产出 file 节点——已按文件实际内容重建 5 个 file 节点并恢复 documents 边（weight 0.5，与图中惯例一致）。",
+  "另外 3 条 documents 边的目标（vendor/1688-product-find/scripts/_http.py、.env、data/categories-leaf.json）不在 scan-result 中，属 vendor/密钥/数据导出的刻意排除范围，节点不应存在，维持丢弃。",
+  "跨批次 imports 边核查：importMap 共 150 条有效 import 关系（193 文件中 57 个有依赖），全部已有对应 imports 边且两端 file 节点齐全，merge 脚本 'Recovered 0' 正确，无需补边。",
+  "额外为 4 个重建的 function 节点补充了 file→function 的 contains 结构边（weight 1），与图中所有函数节点的挂载惯例一致，避免节点悬空；此 4 条为结构补充，未计入 edgesRestored。",
+  "最终校验通过：732 节点 / 1410 边，节点 ID 唯一、无重复边、无 dangling 边、complexity 值全部合法。较合并脚本输出净增 9 节点 / 13 边。",
+  "残余风险：重建的 9 个节点摘要由审查者依据源码/文件内容人工撰写，未经批次 LLM 二次确认；recovered 节点未参与 path-convention tested_by 链接（其中无对应测试文件，属正确结果）。"
+ ]
+}

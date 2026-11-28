@@ -1,0 +1,488 @@
+{
+  "batchIndex": 4,
+  "files": [
+    {
+      "path": "listing_form.py",
+      "language": "python",
+      "sizeLines": 428,
+      "fileCategory": "code"
+    },
+    {
+      "path": "listing_view.py",
+      "language": "python",
+      "sizeLines": 490,
+      "fileCategory": "code"
+    },
+    {
+      "path": "pricing.py",
+      "language": "python",
+      "sizeLines": 114,
+      "fileCategory": "code"
+    },
+    {
+      "path": "review_server.py",
+      "language": "python",
+      "sizeLines": 1636,
+      "fileCategory": "code"
+    },
+    {
+      "path": "run_view.py",
+      "language": "python",
+      "sizeLines": 656,
+      "fileCategory": "code"
+    },
+    {
+      "path": "selection_view.py",
+      "language": "python",
+      "sizeLines": 348,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_pricing.py",
+      "language": "python",
+      "sizeLines": 97,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_run_view.py",
+      "language": "python",
+      "sizeLines": 774,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_observability.py",
+      "language": "python",
+      "sizeLines": 107,
+      "fileCategory": "code"
+    },
+    {
+      "path": "tests/test_selection_web.py",
+      "language": "python",
+      "sizeLines": 432,
+      "fileCategory": "code"
+    }
+  ],
+  "batchImportData": {
+    "listing_form.py": [],
+    "listing_view.py": [],
+    "pricing.py": [],
+    "review_server.py": [
+      "content_agent.py",
+      "image_worker.py",
+      "imaging_queue.py",
+      "listing_edit.py",
+      "listing_form.py",
+      "listing_view.py",
+      "listing_worker.py",
+      "ozon_client.py",
+      "pipeline.py",
+      "pricing.py",
+      "rich_content.py",
+      "run_view.py",
+      "selection_input.py",
+      "selection_runner.py",
+      "selection_view.py",
+      "source_research.py",
+      "source_selection.py"
+    ],
+    "run_view.py": [
+      "imaging_queue.py",
+      "pipeline.py",
+      "source_selection.py"
+    ],
+    "selection_view.py": [],
+    "tests/test_pricing.py": [
+      "pricing.py"
+    ],
+    "tests/test_run_view.py": [
+      "review_server.py",
+      "run_view.py"
+    ],
+    "tests/test_selection_observability.py": [
+      "review_server.py",
+      "selection_runner.py",
+      "selection_view.py"
+    ],
+    "tests/test_selection_web.py": [
+      "review_server.py"
+    ]
+  },
+  "neighborMap": {
+    "listing_form.py": [
+      {
+        "path": "tests/test_review_attribute_failure.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_editor_denial_is_actionable_and_cannot_approve_without_definitions",
+          "test_unknown_category_support_keeps_feature_sections_visible_but_disabled"
+        ]
+      }
+    ],
+    "review_server.py": [
+      {
+        "path": "content_agent.py",
+        "batchIndex": 5,
+        "symbols": [
+          "banned_in",
+          "lookup_category",
+          "_bailian_chat",
+          "_norm_hashtags",
+          "llm_spec",
+          "_jpeg_b64",
+          "suggest_listing_copy",
+          "seerfar_specs_text",
+          "parse_dims",
+          "ensure_intro",
+          "apply_mechanical",
+          "validate",
+          "main"
+        ]
+      },
+      {
+        "path": "image_worker.py",
+        "batchIndex": 5,
+        "symbols": [
+          "_image_bytes",
+          "_multipart",
+          "_post_with_retry",
+          "_save_result",
+          "_call_packy",
+          "_call_seedream",
+          "_call_qwen",
+          "call_api",
+          "_fill",
+          "build_main_prompt",
+          "_large_ozon",
+          "build_direction_prompt",
+          "generate_slots",
+          "main"
+        ]
+      },
+      {
+        "path": "imaging_queue.py",
+        "batchIndex": 3,
+        "symbols": [
+          "PermanentError",
+          "_advance",
+          "_leaf_ids",
+          "imagine_product",
+          "_work",
+          "run_queue",
+          "_save_progress",
+          "_pint",
+          "progress",
+          "batch_progress"
+        ]
+      },
+      {
+        "path": "listing_edit.py",
+        "batchIndex": 1,
+        "symbols": [
+          "validate",
+          "slot_images",
+          "listing_image_url",
+          "category_attributes",
+          "import_attributes",
+          "save"
+        ]
+      },
+      {
+        "path": "listing_worker.py",
+        "batchIndex": 1,
+        "symbols": [
+          "ListingConflict",
+          "_publish_flags",
+          "publication_status",
+          "publishable_ids",
+          "_claim",
+          "_release",
+          "start_listing",
+          "_batch_active",
+          "_batch_reserved",
+          "_interrupt_batch",
+          "_batch_result",
+          "start_batch",
+          "batch_status",
+          "build_item",
+          "upload_images",
+          "_listing_record",
+          "list_product",
+          "_check_import",
+          "_publish"
+        ]
+      },
+      {
+        "path": "ozon_client.py",
+        "batchIndex": 1,
+        "symbols": [
+          "OzonAPIError",
+          "_post",
+          "parse_category_ids",
+          "get_attributes",
+          "_list_attr_values_all",
+          "_read_color_cache",
+          "get_attr_values"
+        ]
+      },
+      {
+        "path": "pipeline.py",
+        "batchIndex": 3,
+        "symbols": [
+          "conn",
+          "_migrate",
+          "now",
+          "cmd_init",
+          "_event",
+          "cmd_add",
+          "cmd_advance",
+          "cmd_kill",
+          "cmd_list",
+          "record_review"
+        ]
+      },
+      {
+        "path": "rich_content.py",
+        "batchIndex": 1,
+        "symbols": [
+          "build",
+          "parse"
+        ]
+      },
+      {
+        "path": "selection_input.py",
+        "batchIndex": 2,
+        "symbols": [
+          "InputError",
+          "ExchangeRateUnavailable",
+          "_leaves",
+          "enabled_leaf_ids",
+          "_decimal",
+          "_optional_pct",
+          "parse_selection_form",
+          "rub_filters",
+          "fetch_cny_rub_rate"
+        ]
+      },
+      {
+        "path": "selection_runner.py",
+        "batchIndex": 2,
+        "symbols": [
+          "SelectionBusy",
+          "_run_dir",
+          "_write_status",
+          "_latest_by_states",
+          "_latest_running",
+          "get_selection_status",
+          "active_selection",
+          "list_selections",
+          "selection_log",
+          "selection_candidates",
+          "_sourcing_phase",
+          "_execute",
+          "_execute_sourcing",
+          "_failure_message",
+          "confirm_selection",
+          "start_selection",
+          "retry_selection"
+        ]
+      },
+      {
+        "path": "source_research.py",
+        "batchIndex": 3,
+        "symbols": [
+          "SourceSearchConflict",
+          "_atomic_write",
+          "_row",
+          "_running",
+          "status",
+          "start",
+          "_fail",
+          "_search"
+        ]
+      },
+      {
+        "path": "source_selection.py",
+        "batchIndex": 2,
+        "symbols": [
+          "SourceSelectionResult",
+          "_offer_id",
+          "_decimal",
+          "_moq",
+          "_number",
+          "_failure",
+          "_similarity",
+          "select_source"
+        ]
+      },
+      {
+        "path": "tests/test_image_progress_http.py",
+        "batchIndex": 3,
+        "symbols": [
+          "test_queue_and_product_progress_survive_missing_in_memory_batch"
+        ]
+      },
+      {
+        "path": "tests/test_listing_batch_http.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_batch_http_guards_and_progress_do_not_duplicate_import"
+        ]
+      },
+      {
+        "path": "tests/test_listing_edit.py",
+        "batchIndex": 1,
+        "symbols": [
+          "env",
+          "_edits",
+          "test_save_writes_spec_and_clears_need_confirm",
+          "test_title_required",
+          "test_title_too_long",
+          "test_negative_weight_rejected",
+          "test_last_edit_is_queued_once_and_consumed_by_worker",
+          "test_malformed_draft_not_saved",
+          "test_incomplete_approval_leaves_no_partial_write",
+          "test_spec_replace_failure_rolls_back_approval",
+          "test_color_dropdown_shows_chinese_and_saves_official_value",
+          "test_brand_defaults_from_dictionary_and_preserves_manual_selection",
+          "test_package_autofill_1688_priority_seerfar_fallback_manual_wins",
+          "test_form_keeps_description_tags_rich_fields"
+        ]
+      },
+      {
+        "path": "tests/test_listing_publish.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_confirmed_publish_uploads_once_and_exposes_task_result",
+          "test_uncertain_task_can_only_be_queried_not_resubmitted"
+        ]
+      },
+      {
+        "path": "tests/test_listing_status.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_queued_product_keeps_reachable_saved_record",
+          "test_product_status_search_uses_local_offer_and_platform_identifiers",
+          "test_worker_progress_survives_in_product_record"
+        ]
+      },
+      {
+        "path": "tests/test_review_attribute_failure.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_editor_denial_is_actionable_and_cannot_approve_without_definitions",
+          "test_unknown_category_support_keeps_feature_sections_visible_but_disabled"
+        ]
+      },
+      {
+        "path": "tests/test_review_copy_http.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_copy_provider_error_is_actionable_without_leaking"
+        ]
+      },
+      {
+        "path": "tests/test_review_pricing.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_price_with_optional_discount_over_http"
+        ]
+      },
+      {
+        "path": "tests/test_review_rich_content.py",
+        "batchIndex": 1,
+        "symbols": [
+          "test_invalid_rich_content_never_persists",
+          "test_rich_generation_edit_save_clear_and_queue",
+          "test_rich_prerequisite_failure_makes_no_model_call"
+        ]
+      },
+      {
+        "path": "tests/test_source_research.py",
+        "batchIndex": 3,
+        "symbols": [
+          "source_run",
+          "request",
+          "test_confirmed_research_keeps_siblings_and_requires_new_source_choice",
+          "test_failed_research_preserves_original_choices_and_reports_failure",
+          "test_research_cannot_rewind_downstream_or_imaging_reserved_product",
+          "test_refresh_reports_interrupted_search_without_repeating_external_requests",
+          "test_completed_image_batch_does_not_hide_newly_reselected_product",
+          "test_terminal_result_cannot_start_again_before_previous_worker_releases"
+        ]
+      }
+    ],
+    "run_view.py": [
+      {
+        "path": "imaging_queue.py",
+        "batchIndex": 3,
+        "symbols": [
+          "PermanentError",
+          "_advance",
+          "_leaf_ids",
+          "imagine_product",
+          "_work",
+          "run_queue",
+          "_save_progress",
+          "_pint",
+          "progress",
+          "batch_progress"
+        ]
+      },
+      {
+        "path": "pipeline.py",
+        "batchIndex": 3,
+        "symbols": [
+          "conn",
+          "_migrate",
+          "now",
+          "cmd_init",
+          "_event",
+          "cmd_add",
+          "cmd_advance",
+          "cmd_kill",
+          "cmd_list",
+          "record_review"
+        ]
+      },
+      {
+        "path": "source_selection.py",
+        "batchIndex": 2,
+        "symbols": [
+          "SourceSelectionResult",
+          "_offer_id",
+          "_decimal",
+          "_moq",
+          "_number",
+          "_failure",
+          "_similarity",
+          "select_source"
+        ]
+      }
+    ],
+    "tests/test_selection_observability.py": [
+      {
+        "path": "selection_runner.py",
+        "batchIndex": 2,
+        "symbols": [
+          "SelectionBusy",
+          "_run_dir",
+          "_write_status",
+          "_latest_by_states",
+          "_latest_running",
+          "get_selection_status",
+          "active_selection",
+          "list_selections",
+          "selection_log",
+          "selection_candidates",
+          "_sourcing_phase",
+          "_execute",
+          "_execute_sourcing",
+          "_failure_message",
+          "confirm_selection",
+          "start_selection",
+          "retry_selection"
+        ]
+      }
+    ]
+  }
+}

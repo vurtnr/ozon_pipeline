@@ -58,15 +58,41 @@ def test_text_search_preserves_identity_audit_and_keeps_suppliers_qualified(tmp_
         "success": True, "data": {"data": {"similar_products": products}},
     })
     monkeypatch.setattr(SA, "vl_same_product",
-                        lambda ozon, url, tmp, **kwargs: "right" in url)
+                        lambda ozon, url, tmp, **kwargs: {"decision": "accept" if "right" in url else "reject"})
 
     result = SA.search_text("商品", ozon_image="ozon.jpg", tmp=tmp_path)
 
     assert [s["title"] for s in result["suppliers"]] == ["匹配商品"]
-    assert result["suppliers"][0]["identity_status"] == "passed"
+    assert result["suppliers"][0]["identity_status"] == "accepted"
+    # top-1：相似度最高的匹配商品先过闸即停，低相似候选不再对拍
     assert [(s["title"], s["identity_status"]) for s in result["offer_checks"]] == [
-        ("错误商品", "rejected"), ("匹配商品", "passed"),
+        ("匹配商品", "accepted"),
     ]
+
+
+def test_text_search_keeps_timed_out_offer_for_retry(tmp_path, monkeypatch):
+    from PIL import Image
+
+    image = tmp_path / "product.png"
+    Image.new("RGB", (32, 32)).save(image)
+    monkeypatch.setattr(SA, "run_skill", lambda *_: {
+        "success": True, "data": {"products": [{
+            "title": "商品", "sold_count": 100, "image_url": str(image),
+        }]},
+    })
+
+    def timeout(*args, **kwargs):
+        raise TimeoutError("请求细节不应进入审计")
+
+    monkeypatch.setattr(SA.urllib.request, "urlopen", timeout)
+    result = SA.search_text("商品", ozon_image=str(image), tmp=tmp_path)
+
+    assert result["suppliers"] == []
+    assert result.get("status") == "identity_error"
+    check, = result["offer_checks"]
+    assert check["identity_status"] == "error"
+    assert check["identity_result"]["failure_code"] == "timeout"
+    assert "请求细节" not in json.dumps(result, ensure_ascii=False)
 
 
 def test_identity_gate_records_missing_image(tmp_path):
@@ -75,7 +101,8 @@ def test_identity_gate_records_missing_image(tmp_path):
     kept = SA.identity_gate("ozon.jpg", [{"title": "无图货源"}], tmp_path, audit=audit)
 
     assert kept == []
-    assert audit == [{"title": "无图货源", "identity_status": "missing_image"}]
+    check, = audit
+    assert check["title"] == "无图货源" and check["identity_status"] == "missing_image"
 
 
 def test_vl_search_returns_identity_offer_checks(tmp_path, monkeypatch):
@@ -90,9 +117,9 @@ def test_vl_search_returns_identity_offer_checks(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "_http", types.SimpleNamespace(
         search_products=lambda body: products,
     ))
-    monkeypatch.setattr(SA, "vl_same_product", lambda *a, **kwargs: True)
+    monkeypatch.setattr(SA, "vl_same_product", lambda *a, **kwargs: {"decision": "accept"})
 
     result = SA.search_vl("ozon.jpg", tmp_path)
 
     assert result["status"] == "auto"
-    assert result["offer_checks"][0]["identity_status"] == "passed"
+    assert result["offer_checks"][0]["identity_status"] == "accepted"

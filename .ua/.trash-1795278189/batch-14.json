@@ -1,0 +1,227 @@
+{
+  "nodes": [
+    {
+      "id": "document:prompts/card1_cover_vivid.txt",
+      "type": "document",
+      "name": "card1_cover_vivid.txt",
+      "filePath": "prompts/card1_cover_vivid.txt",
+      "summary": "9card-v1 卡1封面钩子图 I2I 提示词模板：要求产品与参考图像素级一致并置于 {{SCENE}} 场景右侧，强制顶部 25%、左中带与底部 15% 留白，供 text_overlay 的 overlay_title/overlay_chips 贴字，画面本身禁止任何文字。",
+      "tags": ["prompt-template", "image-generation", "ozon", "9card-v1", "i2i"],
+      "complexity": "simple",
+      "languageNotes": "典型\"AI 只画图、文字全走 PIL\"分工模板：留白区构图规则写成 will be checked 的可校验不变量。"
+    },
+    {
+      "id": "document:prompts/card2_scene.txt",
+      "type": "document",
+      "name": "card2_scene.txt",
+      "filePath": "prompts/card2_scene.txt",
+      "summary": "9card-v1 卡2使用场景图模板：产品在 {{SCENE}}（须与卡1不同）中真实使用，占画面 60–70% 高度，顶部 22% 与底部 18% 留白供 overlay_badge 贴短贴片。",
+      "tags": ["prompt-template", "image-generation", "ozon", "9card-v1"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/card3_structure.txt",
+      "type": "document",
+      "name": "card3_structure.txt",
+      "filePath": "prompts/card3_structure.txt",
+      "summary": "9card-v1 卡3结构特写模板：对 {{DETAIL_EN}} 指定部位做浅景深微距特写，底部 18% 留白由 overlay_badge 贴短卖点，明令禁止百分比符号与材质声明等文字。",
+      "tags": ["prompt-template", "image-generation", "ozon", "macro-shot"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/card4_specs.txt",
+      "type": "document",
+      "name": "card4_specs.txt",
+      "filePath": "prompts/card4_specs.txt",
+      "summary": "9card-v1 卡4规格图模板：右侧产品影棚照、左侧 45% 完全留白给 overlay_spec_rows 排版真实规格表；条件生成（spec_rows 非空且数字可溯源，否则跳过留痕），AI 画面零数字。",
+      "tags": ["prompt-template", "image-generation", "ozon", "spec-table", "conditional"],
+      "complexity": "simple",
+      "languageNotes": "数字溯源（spec_rows 外部输入 + PIL 排版）是该模板防 AI 编造规格的核心设计。"
+    },
+    {
+      "id": "document:prompts/card5_detail_triplet.txt",
+      "type": "document",
+      "name": "card5_detail_triplet.txt",
+      "filePath": "prompts/card5_detail_triplet.txt",
+      "summary": "9card-v1 卡5细节三联模板：全套装唯一允许拼版的卡片，生成竖向三联微距面板并在每格绘制高亮圆圈/箭头（纯图形无文字），{{DETAILS_EN}} 逗号分隔提供三个细节描述。",
+      "tags": ["prompt-template", "image-generation", "ozon", "collage", "macro-shot"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/card6_closing_collage.txt",
+      "type": "document",
+      "name": "card6_closing_collage.txt",
+      "filePath": "prompts/card6_closing_collage.txt",
+      "summary": "9card-v1 卡6收束双场景模板：上 55% 为 {{SCENE_A}}、中 25% 为 {{SCENE_B}} 的双联拼版（同一产品同一配色），底部 20% 留白留作促销排版，价格未知则不填。",
+      "tags": ["prompt-template", "image-generation", "ozon", "collage"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/card7_multi_angle.txt",
+      "type": "document",
+      "name": "card7_multi_angle.txt",
+      "filePath": "prompts/card7_multi_angle.txt",
+      "summary": "9card-v1 卡7多角度模板：同一影棚画面内并排呈现同一产品的 45° 斜侧视图与俯视全貌（含手柄等完整结构），无占位符、无文字，禁止出现分离部件或双配色。",
+      "tags": ["prompt-template", "image-generation", "ozon", "multi-angle"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/card8_colors.txt",
+      "type": "document",
+      "name": "card8_colors.txt",
+      "filePath": "prompts/card8_colors.txt",
+      "summary": "9card-v1 卡8配色并排模板：仅当存在 ≥2 个真实色号参考图（colors[].image_url）时生成，多色号按参考图一排并排、严格保色，配 overlay_badge 贴 \"N ЦВЕТА\"，禁止 AI 猜色。",
+      "tags": ["prompt-template", "image-generation", "ozon", "color-variants", "conditional"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/card9_kit.txt",
+      "type": "document",
+      "name": "card9_kit.txt",
+      "filePath": "prompts/card9_kit.txt",
+      "summary": "9card-v1 卡9组合套装模板：条件生成（kit_items 非空且 kit_confirmed=true，否则跳过留痕），平铺展示产品与 {{KIT_EN}} 已确认配件并配 КОМПЛЕКТ 贴片，禁止新增配件或材质数字。",
+      "tags": ["prompt-template", "image-generation", "ozon", "kit-contents", "conditional"],
+      "complexity": "simple",
+      "languageNotes": "套装内容由人工确认流程（review_server 的 kit_confirmed）把关后才进入生成，防止虚构配件。"
+    },
+    {
+      "id": "document:prompts/main_cover_packy_v1.txt",
+      "type": "document",
+      "name": "main_cover_packy_v1.txt",
+      "filePath": "prompts/main_cover_packy_v1.txt",
+      "summary": "packy-v1 信息图主图模板：竖版 3:4，顶部超大俄文品类词 {{CATEGORY_WORD}} + 色条用途短句，中部产品主体，左侧注入 {{CARDS_BLOCK}}/{{BADGE_BLOCK}}/{{ICON_STRIP_BLOCK}} 条块，整体限定 {{MAIN_COLOR}}+{{ACCENT_COLOR}} 两色系；由 image_worker.py 直接加载填充。",
+      "tags": ["prompt-template", "image-generation", "ozon", "packy-v1", "infographic"],
+      "complexity": "simple",
+      "languageNotes": "块级占位符（CARDS_BLOCK 等）由 image_worker._fill 从商品分析 JSON 动态拼接。"
+    },
+    {
+      "id": "document:prompts/slot1_cover_hook_v3.txt",
+      "type": "document",
+      "name": "slot1_cover_hook_v3.txt",
+      "filePath": "prompts/slot1_cover_hook_v3.txt",
+      "summary": "Ozon 漏斗第一张封面钩子图 v3 提示词：争取点击的高对比 hero 照，文字全走 PIL、左下角留空平台折扣角标区、先不变量后变更，并内置留白区杂物/商品形变的失败模式与重试策略；设计依据 docs/research/ozon-image-set-hot-logic.md。",
+      "tags": ["prompt-template", "image-generation", "ozon", "cover-hook", "i2i"],
+      "complexity": "simple",
+      "languageNotes": "模板头部以注释形式固化设计依据、失败模式与占位符约定，是项目提示词工程的标准格式。"
+    },
+    {
+      "id": "document:prompts/slot1_payoff_v4.txt",
+      "type": "document",
+      "name": "slot1_payoff_v4.txt",
+      "filePath": "prompts/slot1_payoff_v4.txt",
+      "summary": "封面钩子图 v4「兑现时刻」提示词：捕捉产品交付核心价值的瞬间 {{ACTION}}（如掌心接住泡沫），至多允许一只解剖正确的手且不得进入左中留白带，禁止拼贴/分屏与包装物；依据 docs/research/ozon-cover-emotion-v4.md，与 slot4 按\"情绪钩子 vs 使用过程\"分工。",
+      "tags": ["prompt-template", "image-generation", "ozon", "cover-hook", "payoff-moment"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot2_white_bg_v1.txt",
+      "type": "document",
+      "name": "slot2_white_bg_v1.txt",
+      "filePath": "prompts/slot2_white_bg_v1.txt",
+      "summary": "Ozon 白底主图合规轨提示词：去除图片中全部文字、水印与 logo，商品本体形状颜色结构完全不变，居中占画面约 80%，纯白摄影棚背景配柔和自然阴影。",
+      "tags": ["prompt-template", "image-generation", "ozon", "compliance", "white-background"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot3_arguments_v3.txt",
+      "type": "document",
+      "name": "slot3_arguments_v3.txt",
+      "filePath": "prompts/slot3_arguments_v3.txt",
+      "summary": "Ozon 漏斗 #3 核心卖点图 v3 提示词：2026-11-10 重构后废掉\"AI 图标+徽章\"混合轨，AI 只出低机位高对比产品英雄照，顶部 22% 与底部 30% 留白，3 条论据芯片全部由 text_overlay 粘贴。",
+      "tags": ["prompt-template", "image-generation", "ozon", "selling-points", "text-overlay"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot4_usage_v3.txt",
+      "type": "document",
+      "name": "slot4_usage_v3.txt",
+      "filePath": "prompts/slot4_usage_v3.txt",
+      "summary": "Ozon 漏斗 #2 使用演示图 v3 提示词：以 {{ACTION}} 展示真实使用过程与尺度感，一张连续生活照（禁拼贴/信息图/分屏），禁止包装物与文字；手部畸形翻车时改用无手的悬浮使用状态重试。",
+      "tags": ["prompt-template", "image-generation", "ozon", "usage-demo"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot5_scene_v3.txt",
+      "type": "document",
+      "name": "slot5_scene_v3.txt",
+      "filePath": "prompts/slot5_scene_v3.txt",
+      "summary": "Ozon 漏斗场景延伸图 v3 提示词：呈现与 slot1 不同的第二使用场景 {{SCENE}}，candid 生活化视角配暖色自然光，产品占约 55% 画幅且四边各留 8% 空白边距。",
+      "tags": ["prompt-template", "image-generation", "ozon", "scene-extension"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot6_detail_v3.txt",
+      "type": "document",
+      "name": "slot6_detail_v3.txt",
+      "filePath": "prompts/slot6_detail_v3.txt",
+      "summary": "Ozon 漏斗 #4 细节/材质特写 v3 提示词：对 {{DETAIL}} 做定向布光微距特写以传达质量信任，底部 12% 虚化留白由 text_overlay 贴材质关键词（西里尔文不走 AI 渲染）。",
+      "tags": ["prompt-template", "image-generation", "ozon", "macro-shot", "text-overlay"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot7_size_v3.txt",
+      "type": "document",
+      "name": "slot7_size_v3.txt",
+      "filePath": "prompts/slot7_size_v3.txt",
+      "summary": "Ozon 规格/尺寸标注图 v3 提示词：白底居中正面照上加 blueprint 式细标注线，精确渲染 {{MEASUREMENTS}} 俄语尺寸标签（如 \"Высота 20 см · Объём 300 мл\"）且别无其他文字；数字溯源闸在 image_worker（manual > OCR > 拦截），AI 渲染数字不可靠、图审必须核对。",
+      "tags": ["prompt-template", "image-generation", "ozon", "dimensions", "annotation"],
+      "complexity": "simple",
+      "languageNotes": "少数允许 AI 直出文字的模板之一，依赖 image_worker 的数字溯源闸与人工图审兜底。"
+    },
+    {
+      "id": "document:prompts/slot8_scenarios_v3.txt",
+      "type": "document",
+      "name": "slot8_scenarios_v3.txt",
+      "filePath": "prompts/slot8_scenarios_v3.txt",
+      "summary": "Ozon 漏斗 #8 适用场景图 v3 提示词：2026-11-10 重构后改为固定三列无字圆角场景格网格（按 {{SCENARIO_SCENES}} 顺序），顶部 30% 产品主体、每列与底部留空由 PIL 贴俄语标签，废除实测排不下的单行说明带。",
+      "tags": ["prompt-template", "image-generation", "ozon", "infographic", "grid-layout"],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:prompts/slot_other_qwen_v1.txt",
+      "type": "document",
+      "name": "slot_other_qwen_v1.txt",
+      "filePath": "prompts/slot_other_qwen_v1.txt",
+      "summary": "qwen 方向图通用模板（detail/structure/angle/compare 等类型共用）：竖版 3:4 单张连续照片、禁拼贴分屏，经 {{TYPE_CLAUSE}}/{{POSE_CLAUSE}}/{{APPEARANCE_LOCK}} 等占位符注入类型约束，顶部渲染俄语标题 {{TITLE_RU}} 与小字 {{BULLETS_BLOCK}}，文字逐字母正确且只渲染一次；由 image_worker.py 直接加载填充。",
+      "tags": ["prompt-template", "image-generation", "ozon", "qwen", "shared-template"],
+      "complexity": "simple",
+      "languageNotes": "条件占位符块设计：未启用的约束块以空串填充，同一模板覆盖多种 direction_type。"
+    }
+  ],
+  "edges": [
+    { "source": "document:prompts/card1_cover_vivid.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card1_cover_vivid.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card2_scene.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card2_scene.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card3_structure.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card3_structure.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card4_specs.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card4_specs.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card4_specs.txt", "target": "file:review_server.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card5_detail_triplet.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card6_closing_collage.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card7_multi_angle.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card8_colors.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card8_colors.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card9_kit.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card9_kit.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/card9_kit.txt", "target": "file:review_server.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/main_cover_packy_v1.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot1_cover_hook_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot1_cover_hook_v3.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot1_cover_hook_v3.txt", "target": "document:docs/research/ozon-image-set-hot-logic.md", "type": "related", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot1_payoff_v4.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot1_payoff_v4.txt", "target": "document:docs/research/ozon-cover-emotion-v4.md", "type": "related", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot2_white_bg_v1.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot3_arguments_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot3_arguments_v3.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot4_usage_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot5_scene_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot6_detail_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot6_detail_v3.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot7_size_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot8_scenarios_v3.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot8_scenarios_v3.txt", "target": "file:text_overlay.py", "type": "documents", "direction": "forward", "weight": 0.5 },
+    { "source": "document:prompts/slot_other_qwen_v1.txt", "target": "file:image_worker.py", "type": "documents", "direction": "forward", "weight": 0.5 }
+  ]
+}

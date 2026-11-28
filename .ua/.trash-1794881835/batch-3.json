@@ -1,0 +1,1255 @@
+{
+  "nodes": [
+    {
+      "id": "file:config.py",
+      "type": "file",
+      "name": "config.py",
+      "filePath": "config.py",
+      "summary": "统一配置模块：导入时执行 _load() 解析 .env 注入环境变量，再导出百炼/Ozon/Seerfar/OSS/Packy/Seedream 等全部外部凭证与端点常量，是各模块共享的配置入口（.env 不进 git）。",
+      "tags": [
+        "config",
+        "环境变量",
+        "凭证管理",
+        "常量"
+      ],
+      "complexity": "simple",
+      "languageNotes": "模块级副作用：import config 即触发 .load() 读取 .env，缺失必填键会在导入时直接 KeyError。"
+    },
+    {
+      "id": "file:content_agent.py",
+      "type": "file",
+      "name": "content_agent.py",
+      "filePath": "content_agent.py",
+      "summary": "内容 agent：把商品信息（query/1688 标题/类目/竞品图）经一次 qwen-plus 调用产出四段卖点分析 + 8 个俄语图表达方向的 content spec JSON，再用机械填充（品类词/徽章/尺寸）与严格校验（禁词、数字溯源、slot 数量）保证可过审，供 image_worker 按 slot 消费。",
+      "tags": [
+        "llm-prompt",
+        "内容生成",
+        "校验",
+        "cli",
+        "listing-spec"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:dimensions.py",
+      "type": "file",
+      "name": "dimensions.py",
+      "filePath": "dimensions.py",
+      "summary": "尺寸提取过渡方案：调用 qwen3-vl-plus 对 1688 供应商营销图做视觉 OCR，原样提取图中尺寸/规格/容量标注文本，作为 slot7 数字溯源闸的出处来源（采信级别=商家自填，best-effort，无标注输出 NONE）。",
+      "tags": [
+        "vl-model",
+        "ocr",
+        "尺寸提取",
+        "utility"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:image_worker.py",
+      "type": "file",
+      "name": "image_worker.py",
+      "filePath": "image_worker.py",
+      "summary": "AI 生图 worker：读取 content spec，把 1688 货源主图经 packy gpt-image-2 edits（可切 seedream/qwen 对比后端）生成 slot1–9 Ozon 套图；处理 multipart 构造、url/b64 双形态返回、600s 超时与瞬时错误重试、姿态锁提示词模板及 slots-report.json 成本报告。",
+      "tags": [
+        "图片生成",
+        "llm-prompt",
+        "http-client",
+        "重试",
+        "worker"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:ozon_client.py",
+      "type": "file",
+      "name": "ozon_client.py",
+      "filePath": "ozon_client.py",
+      "summary": "Ozon Seller API 薄封装：为审核台编辑器提供类目属性定义与属性字典值两个查询方法，属性定义按类目磁盘缓存（data/attr-cache/），字典值按需实时拉取。",
+      "tags": [
+        "api-client",
+        "ozon",
+        "类目属性",
+        "磁盘缓存"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_ozon_client.py",
+      "type": "file",
+      "name": "test_ozon_client.py",
+      "filePath": "tests/test_ozon_client.py",
+      "summary": "ozon_client 属性拉取测试：monkeypatch 假 API 响应，断言 get_attributes 返回包含可选（is_required=False）与多值（is_collection）属性，与 Ozon 后台「特征」页对齐。",
+      "tags": [
+        "test",
+        "ozon",
+        "monkeypatch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:tests/test_packy_content.py",
+      "type": "file",
+      "name": "test_packy_content.py",
+      "filePath": "tests/test_packy_content.py",
+      "summary": "packy-v1 内容契约测试：覆盖禁词校验、徽章/方向数字溯源、8 方向齐全、主卡 2–4、颜色 HEX、描述长度上限、机械填充兜底与 llm_spec 单次调用的结构化输出。",
+      "tags": [
+        "test",
+        "内容契约",
+        "校验",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_packy_image.py",
+      "type": "file",
+      "name": "test_packy_image.py",
+      "filePath": "tests/test_packy_image.py",
+      "summary": "packy gpt-image-2 edits 客户端契约测试：multipart 载荷、seedream/qwen JSON 载荷、b64 返回解码、瞬时错误重试一次、4xx 不重试、主图/方向图提示词模板与 slots-report 局部合并。",
+      "tags": [
+        "test",
+        "图片生成",
+        "http-mock",
+        "契约测试"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/test_qwen_v2.py",
+      "type": "file",
+      "name": "test_qwen_v2.py",
+      "filePath": "tests/test_qwen_v2.py",
+      "summary": "qwen-v2 契约测试：动态构成 spec 校验、尺寸机械喂料（LLM 不得自行输出尺寸）、中文专用场景/尺寸模板、竞品参考图、negative_prompt 与 Ozon 大图变体。",
+      "tags": [
+        "test",
+        "内容契约",
+        "prompt-模板",
+        "pytest"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:content_agent.py:llm_spec",
+      "type": "function",
+      "name": "llm_spec",
+      "filePath": "content_agent.py",
+      "lineRange": [
+        80,
+        106
+      ],
+      "summary": "单次调用百炼 qwen-plus：喂入 query、1688 标题、类目路径、竞品标题、seerfar 规格与 intro，返回结构化 spec JSON（四段分析 + 8 个俄语方向 + 主色/强调色）。",
+      "tags": [
+        "llm-prompt",
+        "http-client",
+        "json",
+        "内容生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:content_agent.py:parse_dims",
+      "type": "function",
+      "name": "parse_dims",
+      "filePath": "content_agent.py",
+      "lineRange": [
+        119,
+        129
+      ],
+      "summary": "用正则从文本解析长宽高毫米数值（兼容 ×/x 分隔与 cm 归一化为 mm），解析失败返回 None，作为尺寸数字的机械溯源解析器。",
+      "tags": [
+        "正则",
+        "尺寸解析",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:content_agent.py:apply_mechanical",
+      "type": "function",
+      "name": "apply_mechanical",
+      "filePath": "content_agent.py",
+      "lineRange": [
+        142,
+        164
+      ],
+      "summary": "机械填充：官方类目末级名填品类词、seerfar 规格与徽章数字兜底、OCR 尺寸填 slot7 尺寸卡，全部来自真实数据不经 LLM 想象。",
+      "tags": [
+        "机械填充",
+        "数据兜底",
+        "内容生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:content_agent.py:validate",
+      "type": "function",
+      "name": "validate",
+      "filePath": "content_agent.py",
+      "lineRange": [
+        167,
+        271
+      ],
+      "summary": "过审校验闸：检查禁词（Ozon 官方禁绝对化/价格/联系方式等）、徽章/方向/图标/尺寸数字必须可溯源、8 方向齐全、主卡 2–4、颜色 HEX、俄语文案字数与描述上限，返回问题清单。",
+      "tags": [
+        "校验",
+        "禁词",
+        "数字溯源",
+        "过审"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:content_agent.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "content_agent.py",
+      "lineRange": [
+        274,
+        320
+      ],
+      "summary": "CLI 入口：解析 --query/--title1688/--category-id 等参数，串联 ensure_intro → parse_dims → dimensions.extract_dimensions OCR → llm_spec → apply_mechanical → validate，最终写出 spec JSON。",
+      "tags": [
+        "cli",
+        "入口点",
+        "编排",
+        "内容生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:dimensions.py:extract_dimensions",
+      "type": "function",
+      "name": "extract_dimensions",
+      "filePath": "dimensions.py",
+      "lineRange": [
+        27,
+        57
+      ],
+      "summary": "下载 URL 或读取本地图片并 base64 编码，调用 qwen3-vl-plus 按提示词原样逐行提取图中尺寸/规格/容量标注文本，best-effort：无标注输出 NONE，异常输出空。",
+      "tags": [
+        "vl-model",
+        "ocr",
+        "尺寸提取",
+        "http-client"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:image_worker.py:_multipart",
+      "type": "function",
+      "name": "_multipart",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        86,
+        97
+      ],
+      "summary": "手工构造 multipart/form-data 请求体（uuid 边界、表单字段 + reference.jpg 图片部件），供 packy Images API edits 端点使用。",
+      "tags": [
+        "multipart",
+        "http-client",
+        "工具函数"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:image_worker.py:_post_with_retry",
+      "type": "function",
+      "name": "_post_with_retry",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        100,
+        117
+      ],
+      "summary": "带 600s 超时的 HTTP POST 包装：接受请求构造回调，瞬时错误退避后重试一次，4xx 永久错误立即抛出，适配生图接口 1–3 分钟的高延迟。",
+      "tags": [
+        "http-client",
+        "重试",
+        "超时控制"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:image_worker.py:_save_result",
+      "type": "function",
+      "name": "_save_result",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        120,
+        131
+      ],
+      "summary": "解析生图响应的 url 或 b64_json 双形态：url 则下载、b64 则解码，落盘写出 PNG 到目标路径。",
+      "tags": [
+        "图片处理",
+        "base64",
+        "工具函数"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:image_worker.py:_call_packy",
+      "type": "function",
+      "name": "_call_packy",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        134,
+        147
+      ],
+      "summary": "默认后端：以 multipart 载荷携带提示词与参考图调用 packy gpt-image-2 Images API edits 端点并保存结果。",
+      "tags": [
+        "图片生成",
+        "http-client",
+        "packy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:image_worker.py:_call_seedream",
+      "type": "function",
+      "name": "_call_seedream",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        150,
+        168
+      ],
+      "summary": "备选后端：以 JSON 载荷调用 seedream 生图端点（IMAGE_BACKEND=seedream 启用），用于对比测试。",
+      "tags": [
+        "图片生成",
+        "http-client",
+        "seedream"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:image_worker.py:_call_qwen",
+      "type": "function",
+      "name": "_call_qwen",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        171,
+        188
+      ],
+      "summary": "备选后端：调用百炼 qwen 生图 API（JSON 载荷），与 packy 不同的是支持 negative_prompt。",
+      "tags": [
+        "图片生成",
+        "http-client",
+        "qwen"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:image_worker.py:call_api",
+      "type": "function",
+      "name": "call_api",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        191,
+        196
+      ],
+      "summary": "生图统一入口：按 IMAGE_BACKEND 配置在 packy/seedream/qwen 三个后端间路由，对外暴露一致的 (prompt, source_image, out_path) 接口。",
+      "tags": [
+        "路由分发",
+        "图片生成",
+        "工厂"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:image_worker.py:build_main_prompt",
+      "type": "function",
+      "name": "build_main_prompt",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        208,
+        239
+      ],
+      "summary": "组装 slot1 信息图主图提示词：套用用户给定模板并填充分析链卖点与主色/强调色，主图姿态豁免（不施加姿态锁）。",
+      "tags": [
+        "llm-prompt",
+        "模板填充",
+        "图片生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:image_worker.py:build_direction_prompt",
+      "type": "function",
+      "name": "build_direction_prompt",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        249,
+        300
+      ],
+      "summary": "组装 slot2–9 方向图提示词：按 slot 类型套中文专用场景/尺寸模板，叠加姿态锁（POSITIVE/NEGATIVE 英文锁）与竞品参考，支持字段覆盖。",
+      "tags": [
+        "llm-prompt",
+        "模板填充",
+        "姿态锁",
+        "图片生成"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:image_worker.py:generate_slots",
+      "type": "function",
+      "name": "generate_slots",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        303,
+        357
+      ],
+      "summary": "按 spec 逐 slot 生成整套 Ozon 套图：--only 局部重生不打乱已审图、单 slot 失败不中断整体、合并写 slots-report.json 记录每 slot 成本与失败原因。",
+      "tags": [
+        "图片生成",
+        "编排",
+        "报告生成",
+        "容错"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:image_worker.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "image_worker.py",
+      "lineRange": [
+        360,
+        369
+      ],
+      "summary": "CLI 入口：解析 --spec/--image/--out-dir/--only/--competitor 参数并调用 generate_slots。",
+      "tags": [
+        "cli",
+        "入口点",
+        "图片生成"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ozon_client.py:get_attributes",
+      "type": "function",
+      "name": "get_attributes",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        44,
+        76
+      ],
+      "summary": "查询类目属性定义：优先读 data/attr-cache 磁盘缓存，未命中则调 Ozon API 两级拉取（description-category/attribute），整理 is_required/is_collection/dictionary_id 等字段排序后写回缓存。",
+      "tags": [
+        "api-client",
+        "类目属性",
+        "磁盘缓存",
+        "ozon"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:ozon_client.py:get_attr_values",
+      "type": "function",
+      "name": "get_attr_values",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        79,
+        88
+      ],
+      "summary": "按需实时查询某属性的字典值列表（含 dictionary_value_id），供审核台编辑器下拉选择，不做缓存。",
+      "tags": [
+        "api-client",
+        "字典值",
+        "ozon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_ozon_client.py:test_get_attributes_includes_optional_and_collection",
+      "type": "function",
+      "name": "test_get_attributes_includes_optional_and_collection",
+      "filePath": "tests/test_ozon_client.py",
+      "lineRange": [
+        24,
+        34
+      ],
+      "summary": "monkeypatch 假 _post 响应并把缓存指到 tmp_path，断言 get_attributes 返回含可选（is_required=False）与多值（is_collection）属性，且强制走 API 路径。",
+      "tags": [
+        "test",
+        "monkeypatch",
+        "ozon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_content.py:_spec",
+      "type": "function",
+      "name": "_spec",
+      "filePath": "tests/test_packy_content.py",
+      "lineRange": [
+        13,
+        41
+      ],
+      "summary": "构造一份默认合法的 content spec 测试夹具（含主卡/8 方向/徽章等完整结构），支持 **over 覆盖任意字段。",
+      "tags": [
+        "test",
+        "测试夹具",
+        "工厂"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_content.py:test_llm_spec_single_call_structured",
+      "type": "function",
+      "name": "test_llm_spec_single_call_structured",
+      "filePath": "tests/test_packy_content.py",
+      "lineRange": [
+        127,
+        155
+      ],
+      "summary": "monkeypatch urlopen 返回 canned 结构化响应，断言 llm_spec 单次 HTTP 调用即产出完整 spec（标题/描述/8 方向/颜色一次到位）。",
+      "tags": [
+        "test",
+        "monkeypatch",
+        "llm-prompt"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:tests/test_packy_image.py:Resp",
+      "type": "class",
+      "name": "Resp",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        14,
+        25
+      ],
+      "summary": "模拟 urllib HTTP 响应的上下文管理器测试桩：持有 body 字节流，支持 with 语句与 read()。",
+      "tags": [
+        "test",
+        "http-mock",
+        "测试桩"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:_capture",
+      "type": "function",
+      "name": "_capture",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        43,
+        55
+      ],
+      "summary": "monkeypatch urlopen 并按序返回预设响应、捕获全部请求对象的通用夹具，供各载荷断言测试复用。",
+      "tags": [
+        "test",
+        "monkeypatch",
+        "测试夹具"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:test_edits_multipart_payload",
+      "type": "function",
+      "name": "test_edits_multipart_payload",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        58,
+        74
+      ],
+      "summary": "断言 packy 后端请求命中 Images API edits 端点、带 Bearer 鉴权头、multipart Content-Type 与边界，且响应 url 形态结果正确落盘。",
+      "tags": [
+        "test",
+        "契约测试",
+        "multipart"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:test_seedream_json_payload",
+      "type": "function",
+      "name": "test_seedream_json_payload",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        77,
+        91
+      ],
+      "summary": "断言 seedream 备选后端使用 JSON 载荷、正确的端点与鉴权头。",
+      "tags": [
+        "test",
+        "契约测试",
+        "seedream"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:test_qwen_json_payload",
+      "type": "function",
+      "name": "test_qwen_json_payload",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        94,
+        106
+      ],
+      "summary": "断言 qwen 备选后端的 JSON 载荷结构与百炼生图端点。",
+      "tags": [
+        "test",
+        "契约测试",
+        "qwen"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:_spec",
+      "type": "function",
+      "name": "_spec",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        132,
+        150
+      ],
+      "summary": "构造一份合法 image_worker spec 的测试夹具，含 slot 结构与方向文案。",
+      "tags": [
+        "test",
+        "测试夹具",
+        "工厂"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:test_generate_slots_partial_failure",
+      "type": "function",
+      "name": "test_generate_slots_partial_failure",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        172,
+        190
+      ],
+      "summary": "断言多 slot 生成时单个 slot 失败不中断整体流程，且失败原因写入 slots-report.json。",
+      "tags": [
+        "test",
+        "容错",
+        "报告生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:test_only_merges_report",
+      "type": "function",
+      "name": "test_only_merges_report",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        193,
+        204
+      ],
+      "summary": "断言 --only 局部重生时只合并更新 slots-report.json，不触碰其他已审图。",
+      "tags": [
+        "test",
+        "局部重生",
+        "报告生成"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_packy_image.py:test_extra_prompt_appended",
+      "type": "function",
+      "name": "test_extra_prompt_appended",
+      "filePath": "tests/test_packy_image.py",
+      "lineRange": [
+        207,
+        217
+      ],
+      "summary": "断言 spec 中的额外提示词会被追加到生图 prompt 末尾。",
+      "tags": [
+        "test",
+        "llm-prompt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_qwen_v2.py:_spec",
+      "type": "function",
+      "name": "_spec",
+      "filePath": "tests/test_qwen_v2.py",
+      "lineRange": [
+        40,
+        59
+      ],
+      "summary": "构造 qwen-v2 动态构成 spec 的测试夹具：可配置场景卡数量与是否含尺寸 slot。",
+      "tags": [
+        "test",
+        "测试夹具",
+        "工厂"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:tests/test_qwen_v2.py:test_llm_spec_feeds_intro_and_reserved",
+      "type": "function",
+      "name": "test_llm_spec_feeds_intro_and_reserved",
+      "filePath": "tests/test_qwen_v2.py",
+      "lineRange": [
+        135,
+        160
+      ],
+      "summary": "monkeypatch urlopen 捕获请求体，断言 intro 与尺寸预留信息被喂入 llm_spec，且 LLM 输出中不得包含自行编造的尺寸。",
+      "tags": [
+        "test",
+        "monkeypatch",
+        "llm-prompt"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_qwen_v2.py:test_qwen_negative_prompt",
+      "type": "function",
+      "name": "test_qwen_negative_prompt",
+      "filePath": "tests/test_qwen_v2.py",
+      "lineRange": [
+        198,
+        221
+      ],
+      "summary": "断言 qwen 生图后端在需要规避违规元素时会携带 negative_prompt 字段（packy gpt-image-2 不支持该参数）。",
+      "tags": [
+        "test",
+        "llm-prompt",
+        "图片生成"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:tests/test_qwen_v2.py:test_generate_slots_competitor_reference",
+      "type": "function",
+      "name": "test_generate_slots_competitor_reference",
+      "filePath": "tests/test_qwen_v2.py",
+      "lineRange": [
+        230,
+        247
+      ],
+      "summary": "断言传入竞品参考图时，它会被作为第二张参考图一并送入生图调用。",
+      "tags": [
+        "test",
+        "图片生成",
+        "参考图"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:content_agent.py:banned_in",
+      "type": "function",
+      "name": "banned_in",
+      "filePath": "content_agent.py",
+      "lineRange": [
+        33,
+        41
+      ],
+      "summary": "检测文案中是否出现违禁或绝对化表达，返回命中的禁用词，供 validate 闸门调用。",
+      "tags": [
+        "校验",
+        "合规",
+        "文案"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ozon_client.py:_post",
+      "type": "function",
+      "name": "_post",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        25,
+        32
+      ],
+      "summary": "Ozon Seller API 的 POST 请求封装：注入 Client-Id/Api-Key 头并统一抛错，供属性接口复用。",
+      "tags": [
+        "api-client",
+        "http",
+        "ozon"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:ozon_client.py:parse_category_ids",
+      "type": "function",
+      "name": "parse_category_ids",
+      "filePath": "ozon_client.py",
+      "lineRange": [
+        35,
+        41
+      ],
+      "summary": "把类目/类型接口返回结果解析为 category_id 整数集合，供上架流程使用。",
+      "tags": [
+        "解析",
+        "utility",
+        "ozon"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:llm_spec",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:parse_dims",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:apply_mechanical",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:validate",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:dimensions.py",
+      "target": "function:dimensions.py:extract_dimensions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:_multipart",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:_post_with_retry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:_save_result",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:_call_packy",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:_call_seedream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:_call_qwen",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:call_api",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:build_main_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:build_direction_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:generate_slots",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attributes",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attr_values",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_ozon_client.py",
+      "target": "function:tests/test_ozon_client.py:test_get_attributes_includes_optional_and_collection",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_content.py",
+      "target": "function:tests/test_packy_content.py:_spec",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_content.py",
+      "target": "function:tests/test_packy_content.py:test_llm_spec_single_call_structured",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "class:tests/test_packy_image.py:Resp",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:test_edits_multipart_payload",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:test_seedream_json_payload",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:test_qwen_json_payload",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:_spec",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:test_generate_slots_partial_failure",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:test_only_merges_report",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "function:tests/test_packy_image.py:test_extra_prompt_appended",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "function:tests/test_qwen_v2.py:_spec",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "function:tests/test_qwen_v2.py:test_llm_spec_feeds_intro_and_reserved",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "function:tests/test_qwen_v2.py:test_qwen_negative_prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "function:tests/test_qwen_v2.py:test_generate_slots_competitor_reference",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:llm_spec",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:parse_dims",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:apply_mechanical",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:validate",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:dimensions.py",
+      "target": "function:dimensions.py:extract_dimensions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:call_api",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:build_main_prompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:build_direction_prompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:generate_slots",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "function:image_worker.py:main",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attributes",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:get_attr_values",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:dimensions.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:config.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_ozon_client.py",
+      "target": "file:ozon_client.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_packy_content.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_packy_image.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "file:content_agent.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:tests/test_qwen_v2.py",
+      "target": "file:image_worker.py",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "file:tests/test_ozon_client.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:tests/test_packy_content.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:tests/test_packy_image.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:tests/test_qwen_v2.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:image_worker.py",
+      "target": "file:tests/test_qwen_v2.py",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "function:content_agent.py:main",
+      "target": "function:dimensions.py:extract_dimensions",
+      "type": "calls",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "file:dimensions.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "file:content_agent.py",
+      "target": "function:content_agent.py:banned_in",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:_post",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:ozon_client.py",
+      "target": "function:ozon_client.py:parse_category_ids",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    }
+  ]
+}

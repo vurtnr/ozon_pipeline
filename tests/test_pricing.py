@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""定价计算器测试：毛子ERP 公式对拍 + 佣金档迭代 + 物流档匹配。"""
+"""定价计算器回归：六档物流、费率边界与最低合规售价。"""
 import sys
 from pathlib import Path
 
@@ -9,56 +9,61 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import pricing
 
 
-def test_maozi_reference_case():
-    """毛子ERP 实测案例：收纳 12% 档，采购¥25，500g，GUOO Express Extra Small。
-    官方返回售价 ¥83.31、划线 ¥166.62、佣金 ¥10、物流 ¥28.87、利润 ¥16.66。"""
-    r = pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649,
-                     profit_rate=0.20, other_rate=0.01, ad_rate=0.0,
-                     china_fee=0.0, old_price_rate=0.50,
-                     provider="GUOO", mode="express")
-    assert r["price_cny"] == pytest.approx(83.31, abs=0.02)
-    assert r["old_price_cny"] == pytest.approx(166.62, abs=0.03)
-    assert r["logistics"]["fee"] == pytest.approx(28.87, abs=0.01)
-    assert r["cate_fee"] == pytest.approx(10.0, abs=0.02)
-    assert r["profit_cny"] == pytest.approx(16.66, abs=0.02)
-    assert r["commission_tier"] == 1
-    assert r["currency"] == "CNY"
-    # ₽ 1038.83 落在 ≤1500 档 → 不迭代
-    assert r["price_rub"] == pytest.approx(1038.8, abs=0.5)
+@pytest.mark.parametrize("cost,weight,dims,name,billable,fee,commission,rub", [
+    (25, 500, None, "超级轻小件", 500, 15.25, 12, 622.4),
+    (25, 501, None, "低客单轻小件", 501, 29.97, 12, 850),
+    (80, 2000, None, "小件", 2000, 63.88, 15, 2333.1),
+    (100, 2001, (40, 30, 30), "大件", 3000, 84.02, 15, 2984),
+    (350, 5000, None, "高客单轻小件", 5000, 142.28, 17, 8250.1),
+    (400, 5001, (60, 40, 30), "高客单大件", 6000, 193.17, 17, 9940.9),
+])
+def test_pricing_uses_final_sale_price_and_package(cost, weight, dims, name, billable, fee, commission, rub):
+    dimensions = dict(zip(("length", "width", "height"), dims)) if dims else None
+    result = pricing.calc(cost, weight, rate_cnyrub=10, dimensions_cm=dimensions)
+    assert result["logistics"] == {"name": name, "billable_weight_g": billable, "fee": fee}
+    assert result["price_rub"] == rub
+    assert result["price_cny"] == pytest.approx(rub / 10)
+    assert result["commission_pct"] == commission
 
 
-def test_default_shipping_is_cheapest():
-    """不指定 provider/mode 时默认选该档最便宜方案。"""
-    opts = pricing.shipping_options("extra_small", 500)
-    assert opts == sorted(opts, key=lambda x: x["fee"])
-    r = pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649)
-    assert r["logistics"]["fee"] == opts[0]["fee"]
+@pytest.mark.parametrize("cost,rub,commission,name", [
+    (81.75, 1500, 12, "超级轻小件"),
+    (81.76, 1773, 15, "小件"),
+    (280.77, 5000, 15, "小件"),
+    (280.78, 5167.8, 17, "小件"),
+    (390.11, 7000, 17, "小件"),
+    (390.12, 7097.4, 17, "高客单轻小件"),
+])
+def test_price_boundary_uses_final_rub_price(cost, rub, commission, name):
+    result = pricing.calc(cost, 500, rate_cnyrub=10)
+    assert (result["price_rub"], result["commission_pct"], result["logistics"]["name"]) == (rub, commission, name)
 
 
-def test_commission_tier_iterates_up():
-    """高成本品售价₽跨档 → 佣金档应迭代收敛到正确档（费率变高）。"""
-    low = pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649)
-    high = pricing.calc(300, 500, 17027937, rate_cnyrub=12.4649)
-    # 低价卡 ₽≈1039 → 档1；高价卡 ₽ 应 >1500 → 档≥2，佣金率更高
-    assert low["commission_tier"] == 1
-    assert high["commission_tier"] >= 2
-    assert high["commission_pct"] > low["commission_pct"]
+def test_skips_weight_ineligible_band_and_uses_minimum_rounded_price():
+    result = pricing.calc(25, 32000, rate_cnyrub=0.5,
+                          dimensions_cm={"length": 40, "width": 30, "height": 30})
+    assert (result["price_cny"], result["price_rub"]) == (3000.01, 1500.01)
+    assert result["logistics"] == {"name": "大件", "billable_weight_g": 32000, "fee": 559.62}
+    assert result["profit_cny"] > result["price_cny"] * 0.20
 
 
-def test_commission_tier_manual_override():
-    """人工指定佣金档：跳过迭代，直接用指定档费率（费率更高→同成本售价更高）。"""
-    auto = pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649)
-    forced = pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649,
-                          commission_tier=3)
-    assert auto["commission_tier"] == 1
-    assert forced["commission_tier"] == 3
-    assert forced["commission_pct"] == pricing.commission_tiers(17027937)[3]
-    assert forced["price_cny"] > auto["price_cny"]
+def test_dimensional_weight_above_mid_band_limit_can_use_high_band():
+    result = pricing.calc(25, 30001, rate_cnyrub=1,
+                          dimensions_cm={"length": 80, "width": 80, "height": 80})
+    assert result["price_cny"] == 7000.01
+    assert result["logistics"]["name"] == "高客单大件"
+    assert result["logistics"]["billable_weight_g"] == 42666.67
 
 
-def test_commission_tier_invalid_raises():
-    with pytest.raises(ValueError):
-        pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649, commission_tier=9)
+def test_no_shipping_band_above_weight_or_price_limit():
+    for purchase, weight in ((25, 350001), (25000, 300)):
+        with pytest.raises(ValueError, match="超出可用物流档"):
+            pricing.calc(purchase, weight, rate_cnyrub=10)
+
+
+def test_package_dimensions_required_for_volumetric_freight():
+    with pytest.raises(ValueError, match="包装长"):
+        pricing.calc(100, 2500, rate_cnyrub=10)
 
 
 def test_editor_attrs_whitelist():
@@ -70,28 +75,10 @@ def test_editor_attrs_whitelist():
     ids = [a["id"] for a in out]
     assert 4180 not in ids and 6403 not in ids  # 更多属性里的字段被删除
     assert ids == [85, 23171, 4389, 11650, 22232]  # 保留且按后台顺序
-    """编辑器佣金档下拉必须展示当前类目的真实费率，而非通用占位。"""
-    sys.path.insert(0, str(Path(__file__).parent.parent))
-    import review_server as RS
-    opts = RS._commission_options(17028714)
-    assert "12%" in opts and "14%" in opts and "18%" in opts  # 家居用品三档
-    assert "自动" in opts
-    assert "1500" in opts and "5000" in opts
-
-
-def test_logistics_class_thresholds():
-    assert pricing.logistics_class(25) == "extra_small"
-    assert pricing.logistics_class(200) == "small"
-    assert pricing.logistics_class(800) == "premium_small"
-
-
-def test_unknown_category_raises():
-    with pytest.raises(KeyError):
-        pricing.calc(25, 500, 99999999, rate_cnyrub=12.4649)
 
 
 def test_negative_denominator_raises():
     """费率合计≥100% 必须报错而非算出负价。"""
     with pytest.raises(ValueError):
-        pricing.calc(25, 500, 17027937, rate_cnyrub=12.4649,
+        pricing.calc(25, 500, rate_cnyrub=12.4649,
                      profit_rate=0.95, other_rate=0.05, ad_rate=0.05)

@@ -1,0 +1,9 @@
+竖版3:4单张连续照片，禁止拼贴/分屏。
+{{TYPE_CLAUSE}}
+背景：{{SCENE}}（实拍感，浅景深，色调={{MAIN_COLOR}}）。
+{{APPEARANCE_LOCK}} {{POSE_CLAUSE}}
+接触阴影与光向一致，无白色抠图光晕，无贴图感。
+顶部大号粗窄无衬线俄语标题「{{TITLE_RU}}」，其下小字：{{BULLETS_BLOCK}}
+产品本体保持参考图原色不变；两色系{{MAIN_COLOR}}+{{ACCENT_COLOR}}仅用于版面/标题/小字/背景色调。
+图中文字仅限上述标题与小字，逐字母正确，每串只渲染一次，不得重复或改写。
+{{TEXT_RULES}}

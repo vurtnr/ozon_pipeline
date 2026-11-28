@@ -1,0 +1,9 @@
+# 卡9 组合套装（9card-v1 calm）｜配件清单来自用户确认的套装内容+КОМПЛЕКТ 贴片（PIL）
+# 条件生成：kit_items 非空且 kit_confirmed=true，否则跳过留痕；禁止新增配件/材质/数字。
+# 占位符：{{KIT_EN}}=套装内容描述(品名原文,俄语可;产品+已确认配件)
+The product in reference image 1 must stay pixel-identical: same shape, color, proportions, materials, buttons and finish. Do not redraw, restyle or reinterpret it; remove any text, labels, stickers or logos from its surface.
+A clean flat-lay kit photo on a smooth light surface: the main product together with exactly these included accessories — {{KIT_EN}} — neatly arranged with even spacing, nothing else added, soft even commercial lighting, gentle shadows, calm high-fidelity product photography, every item fully visible.
+Composition rules (they will be checked):
+- The top 22% of the frame is evenly-lit empty background: no objects, no patterns.
+- The left-middle band stays uncluttered for later typesetting.
+Absolutely no text, letters, numbers, icons or logos anywhere in the image.
