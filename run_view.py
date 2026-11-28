@@ -9,6 +9,7 @@ from urllib.parse import quote, urlparse
 
 import pipeline as P
 import imaging_queue as IQ
+import product_links as PL
 import selection_runner as SR
 import selection_view as SV
 import source_research as SEARCH
@@ -157,9 +158,8 @@ def _offer(offer: dict, selection: dict | None = None, pid: int | None = None,
            chosen_url: str | None = None, urls: list | None = None,
            idx: int = 0, reason: str = "", pick_disabled: bool = False) -> str:
     title = ESC(_show(offer.get("title")))
-    url = _url(offer.get("url"))
-    linked_title = (f'<a href="{url}" target="_blank" rel="noopener noreferrer">{title} ↗</a>'
-                    if url else title)
+    linked_title = PL.anchor(PL.offer_url(offer.get("url"), offer.get("offer_id")),
+                             _show(offer.get("title"))) or title
     image_url = _url(offer.get("imageUrl"))
     zoom = (f' onclick="openLightbox({ESC(json.dumps(urls or [image_url]), quote=True)},'
             f'{idx});return false"' if image_url else "")
@@ -241,10 +241,9 @@ def _selection(selection: dict | None, product: dict | None = None) -> str:
         if not chosen:
             return ('<h3>货源匹配结果</h3><div class="warnbox">'
                     '待选择货源：重新图搜已完成，请在上方 1688 货源中重新选择</div>')
-        link = _url(chosen)
+        link = PL.anchor(PL.offer_url(chosen), "查看所选货源")
         return ('<h3>货源匹配结果</h3><div class="okbox">已重新选择货源'
-                + (f'：<a href="{link}" target="_blank" rel="noopener noreferrer">查看所选货源 ↗</a>'
-                   if link else "") + "</div>")
+                + (f'：{link}' if link else '') + '</div>')
     if selection.get("status") != "selected":
         return (f'<h3>货源匹配结果</h3><div class="warnbox">'
                 f'{ESC(_selection_message(selection))}</div>')
@@ -430,9 +429,8 @@ def _identity_review(product: dict | None, image_url: str, linked_title: str,
         return start + '<p class="warnbox">请先选定可核验的 1688 货源。</p></section>'
     sku_id = str(source.get("sku_id") or "")
     sku = ESC(sku_id, quote=True)
-    offer_url = _url(source.get("url"))
-    offer = (f'<a href="{offer_url}" target="_blank" rel="noopener noreferrer">打开所选货源 ↗</a>'
-             if offer_url else "未获取货源链接")
+    offer = PL.anchor(PL.offer_url(source.get("url"), source.get("offer_id")),
+                      "打开所选货源") or "未获取货源链接"
     offer_image = _url(source.get("image_url"))
     saved = record.get("image_path") if status == "same" and record.get("sku_id") == sku_id else None
     saved_url = f"/media/{quote(saved)}" if saved else ""
@@ -445,7 +443,8 @@ def _identity_review(product: dict | None, image_url: str, linked_title: str,
         "类目": candidate.get("categoryPath"), "选品快照尺寸": snapshot.get("dimension"),
         "选品快照重量（克）": candidate.get("weight"), **(ozon_specs or {}),
     }.items() if value is not None and value != ""}
-    original_help = ("可打开原商品核对型号、规格和随箱件。" if _url(candidate.get("productUrl"))
+    original_help = ("可打开原商品核对型号、规格和随箱件。"
+                     if PL.ozon_url(candidate.get("productUrl"), candidate.get("ozonId"))
                      else "可按 Ozon 商品编号核对原商品详情。")
     evidence = record.get("evidence") or {}
     category_id = ESC(str(record.get("category_id") or ""), quote=True)
@@ -540,9 +539,8 @@ def _candidate_card(candidate: dict, sourcing: dict | None = None,
                     product: dict | None = None,
                     ozon_specs: dict | None = None) -> str:
     title = ESC(_show(candidate.get("title") or candidate.get("query")))
-    url = _url(candidate.get("productUrl"))
-    linked_title = (f'<a href="{url}" target="_blank" rel="noopener noreferrer">{title} ↗</a>'
-                    if url else title)
+    url = PL.ozon_url(candidate.get("productUrl"), candidate.get("ozonId"))
+    linked_title = PL.anchor(url, _show(candidate.get("title") or candidate.get("query"))) or title
     source = candidate.get("imageUrl")
     image_url = _url(source)
     if image_url:

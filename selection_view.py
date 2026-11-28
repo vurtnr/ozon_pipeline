@@ -170,13 +170,16 @@ HOT_SCRIPT = """<script>
     const source = c.imageUrl || "";
     const imageUrl = imageProxyUrl(source);
     const isChecked = checked.has(String(c.ozonId)) ? " checked" : "";
+    const title = esc(c.title || c.ozonId || "商品");
+    const product = c.productUrl
+      ? "<a href='" + esc(c.productUrl) + "' data-product-link target='_blank' rel='noopener noreferrer'>" + title + " ↗</a>"
+      : title;
     return "<tr><td><input type='checkbox' name='ozon_ids' value='" + esc(c.ozonId) + "'" + isChecked
       + " aria-label='选择 " + esc(c.title || c.ozonId) + "'></td>"
       + "<td><img src='" + esc(imageUrl) + "' data-source='" + esc(source) + "' data-full='" + esc(imageUrl)
       + "' alt='" + esc(c.title || "商品图片") + "' loading='lazy'></td>"
-      + "<td class='hot-title'>" + esc(c.title || "") + "</td>"
+      + "<td class='hot-title'>" + product + "</td>"
       + "<td class='hot-cat'>" + esc(c.categoryPath || "—") + "</td>"
-      + "<td>" + esc(c.price ?? "—") + "₽</td><td>" + esc(c.sales ?? "—") + "</td>"
       + "<td>" + pct(m.grossMargin) + "</td><td>" + pct(m.returnCancellationRate) + "</td>"
       + "<td>" + esc(c.score_total ?? "—") + "</td></tr>";
   }
@@ -359,7 +362,7 @@ def render_hot_page(run_id: str) -> str:
 <p id="hot-status" role="status" aria-live="polite">正在加载任务状态</p>
 <p class="selection-hint">任务：{rid}</p>
 <p class="selection-hint" id="hot-guide" hidden>勾选需要找货的商品；已选 <span id="hot-count">0</span> 个（预计消耗相同次数图搜）。
-毛利率/退货率为平台估算，仅作参考。点击主图可放大。</p></div>
+毛利率/退货率为平台估算，仅作参考。点击商品标题查看原商品，点击主图可放大。</p></div>
 <progress class="selection-progress" id="hot-progress" max="100" value="30" aria-label="选品阶段进度"></progress>
 <form class="hot-key-form" id="seerfar-key-form" method="post" hidden>
 <div class="selection-field"><label for="seerfar-key">Seerfar API Key</label>

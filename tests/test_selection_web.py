@@ -280,15 +280,53 @@ def test_editor_data_has_no_seerfar_specs_reference(tmp_path, monkeypatch):
 
 
 def test_candidates_route_returns_hot_list(monkeypatch):
-    monkeypatch.setattr(RS.SR, "selection_candidates",
-                        lambda run_id: [{"ozonId": "1", "title": "商品1"}])
+    provided = "https://www.ozon.ru/product/termometr-2/?tab=reviews"
+    monkeypatch.setattr(RS.SR, "selection_candidates", lambda run_id: [
+        {"ozonId": "1", "title": "商品1"},
+        {"ozonId": "2", "title": "商品2", "productUrl": provided},
+        {"ozonId": "unknown", "title": "商品3", "productUrl": "javascript:alert(1)"},
+    ])
     handler, sent = _handler("GET", "/api/selection-runs/r1/candidates")
 
     handler.do_GET()
 
     payload = json.loads(sent["data"])
     assert sent["code"] == 200
-    assert payload == {"ok": True, "candidates": [{"ozonId": "1", "title": "商品1"}]}
+    assert [item["productUrl"] for item in payload["candidates"]] == [
+        "https://www.ozon.ru/product/1/", provided, "",
+    ]
+
+
+def test_desktop_product_links_open_only_from_the_local_page(monkeypatch):
+    monkeypatch.setattr(RS, "DESKTOP", True)
+    opened = []
+
+    def open_in_browser(url, new):
+        opened.append((url, new))
+        return True
+
+    monkeypatch.setattr(RS.webbrowser, "open", open_in_browser)
+    host = "127.0.0.1:50200"
+    ozon = "https://www.ozon.ru/product/termometr-123/?from=ranking&tab=reviews"
+    source = "https://detail.1688.com/offer/123.html"
+
+    def post(url, origin=f"http://{host}", action="open-product-link"):
+        body = urllib.parse.urlencode({"url": url}).encode()
+        handler, sent = _handler("POST", "/api/open-product-link", body)
+        handler.server = SimpleNamespace(server_port=50200)
+        handler.headers.update({"Host": host, "Origin": origin, "X-Review-Action": action})
+        handler.do_POST()
+        return sent["code"]
+
+    assert post(ozon) == post(source) == 204
+    assert post(source, origin="https://www.ozon.ru") == post(source, action="") == 403
+    assert post("file:///tmp/item.html") == 400
+    assert post("https://www.ozon.ru@other.example/product/123/") == 400
+    assert post("https://detail.1688.com/offer/123.html\\\n") == 400
+    assert opened == [(ozon, 2), (source, 2)]
+    monkeypatch.setattr(RS.webbrowser, "open", lambda url, new: False)
+    assert post(source) == 503
+
 
 def test_selection_image_proxy_serves_allowlisted_ozon_image(monkeypatch):
     source = "https://ir.ozone.ru/s3/multimedia-1-c/wc300/20710408116.jpg"

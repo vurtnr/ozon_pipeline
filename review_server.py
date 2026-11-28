@@ -30,6 +30,7 @@ import threading
 import urllib.parse
 import urllib.request
 import uuid
+import webbrowser
 from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -51,6 +52,7 @@ import offer_detail
 import ozon_client as OC
 import rich_content as RC
 import pricing
+import product_links as PL
 import run_view as RV
 import selection_input as SI
 import selection_runner as SR
@@ -383,6 +385,36 @@ def topbar(c) -> str:
 </div>"""
 
 
+DESKTOP_PRODUCT_LINKS = """
+async function openProductLink(event) {
+  if (event.defaultPrevented || event.button !== (event.type === "click" ? 0 : 1)) return;
+  const link = event.target.closest("a[data-product-link]");
+  if (!link) return;
+  event.preventDefault();
+  try {
+    const response = await fetch("/api/open-product-link", {
+      method: "POST", headers: {"X-Review-Action": "open-product-link"},
+      body: new URLSearchParams({url: link.href}),
+    });
+    if (response.ok) {
+      if (link.nextElementSibling?.matches("[data-product-link-error]")) link.nextElementSibling.remove();
+      return;
+    }
+  } catch { /* Show the same retry message for a disconnected local service. */ }
+  let note = link.nextElementSibling;
+  if (!note?.matches("[data-product-link-error]")) {
+    note = document.createElement("span");
+    note.setAttribute("data-product-link-error", "");
+    note.setAttribute("role", "alert");
+    link.after(note);
+  }
+  note.textContent = " 无法打开商品链接，请检查默认浏览器后重试。";
+}
+document.addEventListener("click", openProductLink);
+document.addEventListener("auxclick", openProductLink);
+"""
+
+
 def page(title: str, tab: str, body: str, *, script: str = "") -> bytes:
     # user-decided 2026-11-17：单导航壳，全页同 topbar/tab；占位 tab 删除
     with P.conn() as c:
@@ -547,6 +579,7 @@ document.getElementById('reasonfor').textContent=decision==='regenerate'?'打回
 document.getElementById('reason').classList.add('open');document.querySelector('#reason select').focus();}}
 function cancelReason(){{document.getElementById('reason').classList.remove('open');
 document.getElementById('decision').value='';}}
+{DESKTOP_PRODUCT_LINKS if DESKTOP else ''}
 {script}
 </script>
 </body></html>""".encode()
@@ -998,17 +1031,17 @@ def review(pid: int | None, flash: str = "") -> bytes:
         category = f"上架类目 {desc} · 商品类型 {typ}（{verified}）"
     except ValueError:
         category = "上架类目未映射"
+    source_link = PL.anchor(PL.offer_url(src.get("url"), src.get("offer_id")), "查看货源")
+    competitor = f"竞品 {cur['ozon_id']}"
+    competitor_link = PL.anchor(PL.ozon_url(None, cur["ozon_id"]), competitor) or ESC(competitor)
     kv = "".join(f'<div class="row"><span>{a}</span><span>{b}</span></div>' for a, b in [
         ("上架类目", ESC(meta.get("category_path_ru") or leaf.get("pathRu") or spec.get("category_path_ru") or category)),
         ("六维漏斗", ESC(f"月搜 {sel.get('searchVolume', '—')} · 增长 {sel.get('growth30d', '—')}% · 竞争 {sel.get('competingProducts', '—')} · 均价 {sel.get('avgPrice', '—')}₽ · 退货 {sel.get('returnRate', '—')}%")),
         ("趋势", '<span class="dim">⚠ trend worker 未实现（任务3）</span>'),
         ("单位经济", '<span class="dim">⚠ econ worker 未实现（任务4）</span>'),
         ("1688 货源", ESC(f"¥{src.get('price_cny', '—')} · 月销 {src.get('sold_count', '—')} · ")
-         + (f'<a href="{ESC(src["url"])}" target="_blank" rel="noopener">查看货源</a>'
-            if src.get("url") else
-            f'<a href="https://detail.1688.com/offer/{ESC(str(src["offer_id"]))}.html" target="_blank" rel="noopener">'
-            '查看货源</a>' if src.get("offer_id") else "—")),
-        ("Ozon 参考价", ESC(f"{sel.get('avgPrice', '—')}₽（竞品 {cur['ozon_id']}）")),
+         + (source_link or "—")),
+        ("Ozon 参考价", ESC(f"{sel.get('avgPrice', '—')}₽") + f"（{competitor_link}）"),
         ("prompt 版本", ESC(cur["prompt_version"] or "—")),
         ("机械校验", check),
     ])
@@ -1353,6 +1386,28 @@ class Handler(BaseHTTPRequestHandler):
         return (host == f"127.0.0.1:{self.server.server_port}"
                 and (origin is None or origin == f"http://{host}"))
 
+    def _open_product_link(self):
+        if (not DESKTOP or not self._desktop_origin()
+                or self.headers.get("X-Review-Action") != "open-product-link"):
+            return self._send(b"", code=403)
+        try:
+            size = int(self.headers.get("Content-Length", "0"))
+            if not 0 < size <= 8192:
+                return self._send(b"", code=400)
+            form = urllib.parse.parse_qs(self.rfile.read(size).decode(), max_num_fields=1)
+        except ValueError:
+            return self._send(b"", code=400)
+        value = form.get("url", [""])[0]
+        url = PL.ozon_url(value) or PL.offer_url(value)
+        if not url:
+            return self._send(b"", code=400)
+        try:
+            if webbrowser.open(url, new=2):
+                return self._send(b"", code=204)
+        except (OSError, webbrowser.Error):
+            pass
+        return self._send(b"", code=503)
+
     def _connections_request(self, action, form):
         if (not self._desktop_origin()
                 or self.headers.get("X-Review-Action") != "configure-connections"):
@@ -1575,6 +1630,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(json.dumps(
                     {"ok": False, "message": str(exc)}, ensure_ascii=False).encode(),
                     "application/json; charset=utf-8", 404)
+            for candidate in candidates:
+                candidate["productUrl"] = PL.ozon_url(candidate.get("productUrl"), candidate.get("ozonId"))
             return self._send(json.dumps(
                 {"ok": True, "candidates": candidates}, ensure_ascii=False).encode(),
                 "application/json; charset=utf-8")
@@ -1766,6 +1823,8 @@ class Handler(BaseHTTPRequestHandler):
         return respond({'ok': True, 'skus': skus, 'message': message})
 
     def do_POST(self):
+        if self.path == "/api/open-product-link":
+            return self._open_product_link()
         if DESKTOP and self.path.startswith(CONNECTIONS_PATH + "/"):
             try:
                 size = int(self.headers.get("Content-Length", "0"))

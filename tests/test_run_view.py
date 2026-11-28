@@ -130,6 +130,8 @@ def test_render_run_shows_chinese_selection_evidence_without_raw_data(tmp_path):
     selected = _card(html, 1)
     pending = _card(html, 2)
 
+    assert 'href="https://www.ozon.ru/product/1/" data-product-link' in selected
+    assert 'href="https://detail.1688.com/offer/abc.html" data-product-link' in selected
     assert "当前阶段：已匹配货源" in selected
     assert "颜色：红色" in selected and "12.5" in selected and "10" in selected
     assert "250" in selected and "300 × 200 × 100" in selected
