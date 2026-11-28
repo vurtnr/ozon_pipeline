@@ -3,7 +3,6 @@
 
 页面:
     /select       默认中文选品表单；POST /api/selection-runs 启动，GET 查询进度
-    /board        流水线看板（选品→审图全过程，只读）
     /review       图审工作台：对照生成图填写上架资料，保存或加入本地上架队列
     /product/<id> 单品 trace（events 时间线 + reviews 历史）
     POST /edit    保存上架编辑；intent=approve 时校验后进入 approved
@@ -11,7 +10,7 @@
     POST /action  打回或毙品（须填写原因）
     /media/<f>    data/gen 下的生成图（防目录穿越）
 
-布局按 ui-sketch.html「审核台 v1 线框」实现：顶栏保险丝指标 + 四 tab +
+布局参考 ui-sketch.html「审核台 v1 线框」：顶栏指标、主导航、
 左待审队列 + 右详情（8-slot 网格 / 决策 kv / 三动作 + 死因弹层）。
 
 用法: python3 review_server.py [port=8080]，浏览器开 http://127.0.0.1:8080
@@ -136,17 +135,6 @@ code{background:var(--card2);padding:1px 6px;border-radius:4px;font-size:12px;co
 .tabs .n{background:var(--red);color:var(--bg);border-radius:999px;font-size:12px;padding:0 6px;margin-left:4px}
 .tabs .n.p{background:var(--purple)}
 .app-body{padding:0}
-
-/* ---- 看板 ---- */
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;padding:14px}
-.col{background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px;min-height:120px}
-.col.human{border:2px solid var(--purple);background:rgba(180,140,255,.05)}
-.col h5{font-size:12px;color:var(--dim);margin:2px 2px 8px;display:flex;justify-content:space-between}
-.col h5 .cnt{color:var(--text)}
-.col .gate{font-size:10.5px;color:var(--dim);margin:-4px 2px 8px;display:block}
-.mini{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:5px 8px;font-size:11.5px;margin-bottom:6px;display:block;color:var(--text)}
-.mini .v{color:var(--dim);font-size:10.5px;display:block}
-.mini.dead{opacity:.45}.mini.dead b{text-decoration:line-through}
 
 /* ---- 图审：左队列 + 右详情 ---- */
 .rl{display:grid;grid-template-columns:192px minmax(0,1fr);min-height:480px}
@@ -297,14 +285,6 @@ h3{font-size:15px;margin:16px 0 8px}
 CSS += LV.CATALOG_CSS
 
 
-STATES = ["discovered", "scored", "sourced", "checked", "profitable",
-          "imaging", "review_pending", "approved", "listed"]
-STATE_CN = {"discovered": "① 发现", "scored": "① 选品", "sourced": "② 找货",
-            "checked": "③ 趋势", "profitable": "④ 算账", "imaging": "⑥ 生图",
-            "review_pending": "👤 待审", "approved": "待上架", "listed": "已导入 Ozon"}
-GATE_CN = {"scored": "六维漏斗", "sourced": "1688 图搜", "checked": "防促销脉冲",
-           "profitable": "含推广准备金", "imaging": f"${IW.PRICE_PER_IMAGE:.2f}/张",
-           "review_pending": "唯一人工闸"}
 DECISION_CN = {"approve": "✅ 通过", "regenerate": "🔁 打回重生", "kill": "❌ 毙品"}
 SLOT_NAMES = {1: "封面信息图", 2: "白底单品", 3: "核心卖点", 4: "使用演示",
               5: "场景延伸", 6: "细节材质", 7: "规格尺寸", 8: "适用场景条"}
@@ -424,7 +404,6 @@ def page(title: str, tab: str, body: str, *, script: str = "") -> bytes:
         ).fetchone()["n"]
     tabs = [("/select", "选品", "select", ""),
             ("/runs", "选品记录", "runs", ""),
-            ("/board", "流水线", "board", ""),
             ("/review", "图审", "review",
              f'<span class="n">{n_review}</span>' if n_review else ""),
             ("/products", "商品与上架", "products", "")]
@@ -583,45 +562,6 @@ document.getElementById('decision').value='';}}
 {script}
 </script>
 </body></html>""".encode()
-
-
-def mini(p, m, dead=False) -> str:
-    bits = []
-    sel, src = m.get("selection", {}), m.get("sourcing", {})
-    if sel:
-        bits.append(f"月搜{sel.get('searchVolume', '?')}")
-    if src:
-        bits.append(f"¥{src.get('price_cny', '?')}")
-    v = " · ".join(bits)
-    label = m.get("queryCn") or p["query"]
-    cls = "mini dead" if dead else "mini"
-    return (f'<a class="{cls}" href="/product/{p["id"]}"><b>{ESC(label)}</b>'
-            f'<span class="v">{ESC(v)}</span></a>')
-
-
-def board() -> bytes:
-    with P.conn() as c:
-        rows = c.execute("SELECT * FROM products").fetchall()
-        dead_from = {r["product_id"]: r["from_state"] for r in c.execute(
-            "SELECT product_id, from_state FROM events WHERE to_state='dead'"
-            " ORDER BY id")}
-    cols = {s: [] for s in STATES}
-    for p in rows:
-        m = load(p)
-        if p["state"] == "dead":
-            cols.get(dead_from.get(p["id"], "scored"), cols["scored"]).append(
-                mini(p, m, dead=True))
-        elif p["state"] in cols:
-            cols[p["state"]].append(mini(p, m))
-    html_cols = "".join(
-        f'<div class="col{" human" if s == "review_pending" else ""}">'
-        f'<h5>{STATE_CN[s]}<span class="cnt">{len(cards)}</span></h5>'
-        f'<span class="gate">{GATE_CN.get(s, "")}</span>'
-        + "".join(cards) + "</div>"
-        for s, cards in cols.items())
-    body = f"""<div class="board">{html_cols}</div>
-<div class="dim" style="padding:0 16px 14px">每张卡一路过闸到此；变灰划线=在该闸被杀，点卡看完整 trace。</div>"""
-    return page("流水线", "board", body)
 
 
 def _spec(pid_metrics) -> dict:
@@ -1503,8 +1443,6 @@ class Handler(BaseHTTPRequestHandler):
             except SI.InputError:
                 return self._send(b"404", code=404)
             return self._send(page("选品日志", "runs", SV.render_log(log)))
-        if u.path == "/board":
-            return self._send(board())
         if u.path == "/products":
             return self._send(products(qs.get('q', [''])[0], qs.get('state', [''])[0]))
         if u.path == "/review":

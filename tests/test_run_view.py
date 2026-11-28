@@ -605,7 +605,9 @@ def test_shell_unified_nav_lightbox_and_buttons(tmp_path, monkeypatch):
     with RS.P.conn() as c:
         c.executescript(RS.P.SCHEMA)
     html = RS.page("选品", "select", "<div>x</div>").decode()
-    assert "/board" in html  # 选品页也见完整导航
+    assert 'href="/board"' not in html
+    for path in ("/select", "/runs", "/review", "/products"):
+        assert f'href="{path}"' in html
     assert "openLightbox" in html and 'id="zoom"' not in html  # 单放大实现
     assert ".btn{" in html and ".btn-ghost{" in html
     html2 = RS.page("图审", "review", "").decode()
