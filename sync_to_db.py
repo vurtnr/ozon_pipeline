@@ -72,7 +72,8 @@ def sync_run(run_id: str) -> int:
                 }]}
             else:
                 selection = SS.select_source(
-                    specs_by_ozon.get(ozon_id), result.get("suppliers") or [])
+                    specs_by_ozon.get(ozon_id), result.get("suppliers") or [],
+                    ozon_title=result.get("query") or "")
             selections.append({"ozonId": result.get("ozonId"), **selection})
         selection_file.write_text(
             json.dumps(selections, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -114,7 +115,7 @@ def sync_run(run_id: str) -> int:
                 if metrics.get("run_id") != run_id:
                     continue
                 metrics["sourcing"] = {
-                    "price_cny": evidence["offer_unit_price_cny"],
+                    "price_cny": evidence["sku_purchase_price_cny"],
                     "sold_count": sup.get("soldCount"),
                     "offer_id": selection["offer_id"], "sku_id": selection["sku_id"],
                     "image_url": sup.get("imageUrl"), "url": selection["offer_url"],

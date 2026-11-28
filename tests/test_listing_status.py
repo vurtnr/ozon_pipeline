@@ -14,13 +14,15 @@ import listing_edit as LE
 import listing_worker as LW
 import pipeline as P
 import review_server as RS
-from test_listing_edit import env, _edits
+from test_listing_edit import env, _edits, _approval
 
 
 def test_offer_survives_catalog_rebuild(env, monkeypatch, tmp_path):
     monkeypatch.setattr(LW.OC, '_post', lambda path, body: {
         'result': {'items': [], 'last_id': '', 'total_items': 0}})
-    assert LE.save(1, _edits(), approve=True) is None
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
+    assert LE.save(1, _edits(), **_approval(env)) is None
     first = LW.prepare_offers([1])['items'][0]['offer_id']
     assert first == 'OZP1-000000000001'
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == first
@@ -43,7 +45,7 @@ def test_older_ledger_snapshot_cannot_issue_again(env, tmp_path):
     snapshot = tmp_path / 'snapshot.sqlite3'
     with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
         fresh.backup(old)
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP1-000000000001'
     with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
         old.backup(fresh)
@@ -52,7 +54,7 @@ def test_older_ledger_snapshot_cannot_issue_again(env, tmp_path):
 
 
 def test_shop_change_cannot_publish_prepared_offer(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     offer = LW.prepare_offers([1])['items'][0]['offer_id']
     monkeypatch.setenv('OZON_CLIENT_ID', '456')
     with pytest.raises(LW.ListingConflict, match='目标店铺'):
@@ -81,15 +83,16 @@ def test_upgrade_moves_unconfirmed_offer_to_publication_record(env):
 
 def test_queued_product_keeps_reachable_saved_record(env):
     edits = _edits()
+    checked = [f'{p.name}:{LE.image_revision(p)}' for p in env.parent.glob('slot*.png')]
     form = {'pid': '1', 'intent': 'approve', 'ozon_title': 'Последняя версия',
             'description_ru': 'Описание после проверки.', 'length': '20', 'width': '15',
             'height': '8', 'weight_g': '500', 'pricing': json.dumps(edits['pricing']),
-            'attributes': json.dumps(edits['attributes'])}
+            'attributes': json.dumps(edits['attributes']), 'checked_copy': '1', 'checked_image': checked}
     with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         client = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
         try:
-            client.request('POST', '/edit', body=urlencode(form),
+            client.request('POST', '/edit', body=urlencode(form, doseq=True),
                            headers={'Content-Type': 'application/x-www-form-urlencoded'})
             response = client.getresponse()
             assert response.status == 200 and json.loads(response.read()) == {'ok': True}
@@ -111,7 +114,7 @@ def test_queued_product_keeps_reachable_saved_record(env):
 
 
 def test_product_status_search_uses_local_offer_and_platform_identifiers(env):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     offer = LW.prepare_offers([1])['items'][0]['offer_id']
     for query in (offer, '#1', 'Новый титул'):
         html = RS.products(query, 'approved').decode()
@@ -130,15 +133,15 @@ def test_product_status_search_uses_local_offer_and_platform_identifiers(env):
 
 @pytest.mark.parametrize('outcome', ['imported', 'failed', 'timeout', 'upload_failure', 'lost_submission'])
 def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     offer = LW.prepare_offers([1])['items'][0]['offer_id']
     with P.conn() as c:
         assert tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone()) == (None, None)
     monkeypatch.setattr(LW.time, 'sleep', lambda _: None)
-    def upload(*_):
+    def upload(pid, metrics):
         if outcome == 'upload_failure':
             raise OSError('private upstream detail')
-        return ['https://image.example/slot2.png']
+        return LE.manifest_urls(pid, metrics['reviewed_listing'])
     def api(path, body):
         if path == '/v3/product/list':
             return {'result': {'items': []}}
@@ -146,6 +149,11 @@ def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
             if outcome == 'lost_submission':
                 raise TimeoutError('private upstream detail')
             return {'result': {'task_id': 123456}}
+        if path == '/v3/product/info/list':
+            return {'items': [{'id': 7654321, 'offer_id': 'OZP1-000000000001',
+                               'statuses': {'moderate_status': 'approved'},
+                               'visibility_details': {'has_price': True, 'has_stock': True},
+                               'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info'
         with P.conn() as c:
             assert tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone()) == (None, None)
@@ -154,6 +162,8 @@ def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
         return {'result': {'items': items}}
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', api)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     if outcome == 'imported':
         assert LW.list_product(1) == {'product_id': 7654321}
     else:
@@ -164,7 +174,7 @@ def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
     assert stored == ((offer, '123') if outcome == 'imported' else (None, None))
     assert LW.publication_status(1)['offer_id'] == offer
     page = RS.trace(1).decode()
-    expected = {'imported': '已导入 Ozon · 在售未核实', 'failed': '导入失败',
+    expected = {'imported': '已导入 · 审核通过', 'failed': '导入失败',
                 'timeout': '导入结果待确认', 'upload_failure': '导入失败', 'lost_submission': '导入结果待确认'}
     assert expected[outcome] in page
     assert 'private upstream detail' not in page

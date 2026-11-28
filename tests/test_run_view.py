@@ -481,6 +481,7 @@ def test_sku_evidence_controls_imaging_and_is_invalidated_by_reselection(tmp_pat
     _insert_sourced(monkeypatch, tmp_path)
     monkeypatch.setattr(RS, 'ROOT', tmp_path)
     monkeypatch.setattr(RS, 'GEN', tmp_path / 'data/gen')
+    monkeypatch.setattr(RS.OC, 'active_listing_category', lambda cid: {'pathRu': 'Термометры'})
     endpoint = '/api/products/1/source-identity'
     assert _post('/api/products/1/source-choice', {'offer_url': SUP['url']})['code'] == 200
 
@@ -509,6 +510,10 @@ def test_sku_evidence_controls_imaging_and_is_invalidated_by_reselection(tmp_pat
     Image.new('RGB', (64, 64), 'white').save(photo, 'PNG')
     encoded = base64.b64encode(photo.getvalue()).decode()
     assert save('same', photo=encoded, **evidence) == 200
+    assert status()['identity_status'] == 'same' and not status()['can_image']
+    assert save('same', category_id='100_200_300', **evidence) == 200
+    assert not status()['can_image']
+    assert save('same', category_id='100_200_300', photo_authorized='1', **evidence) == 200
     assert status()['identity_status'] == 'same' and status()['can_image']
     assert save('same', sku_id='42', **evidence) == 400
     previous = status()['source_key']
@@ -523,6 +528,7 @@ def _verified_source(url='https://detail.1688.com/offer/999.html', offer_id='999
     metrics = {'sourcing': {'offer_id': offer_id, 'url': url, 'sku_id': '7'}}
     metrics['source_identity'] = {'source_key': RS.SS.source_key(metrics), 'decision': 'same', 'sku_id': '7',
                                   'image_path': 'data/gen/reference.jpg',
+                                  'category_id': '100_200_300', 'photo_authorized': True,
                                   'evidence': dict.fromkeys(RS.SS.IDENTITY_FIELDS, '已核实')}
     return metrics
 

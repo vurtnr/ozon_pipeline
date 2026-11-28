@@ -273,6 +273,25 @@ def test_verified_reference_is_shared_by_every_slot_and_regeneration(tmp_path, m
     assert refs == {'slot2': ref}
 
 
+def test_authorized_photo_becomes_primary_without_a_model_call(tmp_path, monkeypatch):
+    monkeypatch.setattr(IW, 'ROOT', tmp_path)
+    ref = tmp_path / 'data/gen/source-references/sku.jpg'
+    ref.parent.mkdir(parents=True)
+    Image.new('RGB', (160, 80), (32, 96, 160)).save(ref)
+    spec = {'_meta': {'prompt_version': IW.SIX_IMAGE_VERSION, 'primary_from_photo': True,
+                      'production_subject_reference': str(ref.relative_to(tmp_path))},
+            'slots': [{'slot': 'slot1'}]}
+    spec_path = tmp_path / 'spec.json'
+    spec_path.write_text(json.dumps(spec))
+    monkeypatch.setattr(IW, 'call_api', lambda *_: pytest.fail('实物主图不能发给生图模型'))
+
+    assert IW.generate_slots(str(spec_path), '', tmp_path / 'gen', only={'slot1'})[0]['ok']
+    with Image.open(tmp_path / 'gen/slot1.png') as photo, Image.open(ref) as original:
+        assert photo.size == (1536, 2048)
+        assert photo.getpixel((768, 1024)) == original.getpixel((80, 40))
+        assert photo.getpixel((0, 0)) == (255, 255, 255)
+
+
 @pytest.mark.parametrize("dimension", ["120x80x200", ""])
 def test_new_content_and_image_worker_generate_six_image_layout(tmp_path, monkeypatch, dimension):
     response = _spec(with_size=False)

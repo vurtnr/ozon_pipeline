@@ -46,6 +46,7 @@ def test_load_offer_detail_returns_all_skus_with_normalized_evidence(monkeypatch
     first = snapshot["skus"][0]
     assert first["sku_specs"] == {"颜色": "红色", "尺码": "M", "销售规格": "单只装"}
     assert first["purchase_price"] == 12.5
+    assert first['stock'] == 100
     assert first["package_weight_g"] == 250
     assert first["package_dimensions_mm"] == {"length": 300, "width": 200, "height": 100}
     assert first["evidence"]["purchase_price"] == {
@@ -60,6 +61,13 @@ def test_load_offer_detail_returns_all_skus_with_normalized_evidence(monkeypatch
         "source_section": "包装信息 → 商品件重尺",
     }
     assert json.loads(json.dumps(snapshot, ensure_ascii=False)) == snapshot
+
+
+def test_sku_price_range_is_not_a_verified_unit_price(monkeypatch):
+    mock_moli(monkeypatch, replacements={'¥12.50': '¥9.90–12.50'})
+    result = OD.load_offer_detail(OFFER_URL)
+    assert result['skus'][0]['purchase_price'] is None
+    assert result['skus'][1]['purchase_price'] == 13
 
 
 def test_load_offer_detail_marks_missing_fields_without_dropping_skus(monkeypatch):

@@ -203,31 +203,46 @@ def test_sync_run_selects_lowest_offer_and_sku_and_advances_scored(tmp_path, mon
     run_dir.mkdir(parents=True)
     (run_dir / "ozon-specs.json").write_text(
         json.dumps({"1": {"颜色": "红色"}}), encoding="utf-8")
-    report = [{"ok": True, "ozonId": "1", "suppliers": [
-        {"price": 30, "quantityBegin": 1, "soldCount": 42, "similarity": 0.99,
+    report = [{"ok": True, "ozonId": "1", "query": "Термометр", "suppliers": [
+        {"title": "电子温度计", "price": 30, "quantityBegin": 1,
+         "soldCount": 42, "similarity": 0.99,
          "url": "https://detail.1688.com/offer/top1.html",
          "imageUrl": "https://img/top1.jpg"},
-        {"price": 12.5, "quantityBegin": 1, "soldCount": 7, "similarity": 0.9,
+        {"title": "电子温度计", "price": 12.5, "quantityBegin": 1,
+         "soldCount": 7, "similarity": 0.9,
          "url": "https://detail.1688.com/offer/abc.html",
          "imageUrl": "https://img/1688.jpg"},
     ]}]
     (run_dir / "sourcing.json").write_text(json.dumps(report), encoding="utf-8")
-    snapshot = {
-        "offer_id": "abc", "offer_url": "https://detail.1688.com/offer/abc.html",
-        "fetched_at": "2026-11-15T10:00:00+00:00",
-        "parser_version": "fixture-v1", "raw_content": "fixture",
-        "status": "ok", "issues": [], "skus": [
-            {"sku_id": "sku-2", "sku_specs": {"颜色": "红色"},
-             "purchase_price": 11, "package_weight_g": 250,
-             "package_dimensions_mm": {"length": 300, "width": 200, "height": 100}},
-            {"sku_id": "sku-1", "sku_specs": {"颜色": "红色"},
-             "purchase_price": 10, "package_weight_g": 250,
-             "package_dimensions_mm": {"length": 300, "width": 200, "height": 100}},
-        ],
+    snapshots = {
+        "abc": {
+            "offer_id": "abc", "offer_url": "https://detail.1688.com/offer/abc.html",
+            "fetched_at": "2026-11-15T10:00:00+00:00",
+            "parser_version": "fixture-v1", "raw_content": "fixture",
+            "status": "ok", "issues": [], "skus": [
+                {"sku_id": "sku-2", "sku_specs": {"颜色": "红色"},
+                 "purchase_price": 11, "package_weight_g": 250,
+                 "package_dimensions_mm": {"length": 300, "width": 200, "height": 100}},
+                {"sku_id": "sku-1", "sku_specs": {"颜色": "红色"},
+                 "purchase_price": 10, "package_weight_g": 250,
+                 "package_dimensions_mm": {"length": 300, "width": 200, "height": 100}},
+            ],
+        },
+        "top1": {
+            "offer_id": "top1", "offer_url": "https://detail.1688.com/offer/top1.html",
+            "fetched_at": "2026-11-15T10:00:00+00:00",
+            "parser_version": "fixture-v1", "raw_content": "fixture",
+            "status": "ok", "issues": [], "skus": [
+                {"sku_id": "sku-top", "sku_specs": {"颜色": "红色"},
+                 "purchase_price": 30, "package_weight_g": 250,
+                 "package_dimensions_mm": {"length": 300, "width": 200, "height": 100}},
+            ],
+        },
     }
     calls = []
-    monkeypatch.setattr(SS.offer_detail, "load_offer_detail",
-                        lambda url: calls.append(url) or snapshot)
+    monkeypatch.setattr(
+        SS.offer_detail, "load_offer_detail",
+        lambda url: calls.append(url) or snapshots[url.rsplit("/", 1)[-1][:-5]])
 
     assert SYNC.sync_run("r1") == 1
 
@@ -239,30 +254,34 @@ def test_sync_run_selects_lowest_offer_and_sku_and_advances_scored(tmp_path, mon
     assert row["state"] == "sourced"
     assert metrics["selection"] == {"price": 1000}
     assert metrics["sourcing"] == {
-        "price_cny": 12.5, "sold_count": 7, "offer_id": "abc", "sku_id": "sku-1",
+        "price_cny": 10, "sold_count": 7, "offer_id": "abc", "sku_id": "sku-1",
         "image_url": "https://img/1688.jpg",
         "url": "https://detail.1688.com/offer/abc.html",
         "quantity_begin": 1, "matched_specs": {"颜色": "红色"},
         "sku_purchase_price_cny": 10,
     }
-    assert selection == [{
-        "ozonId": "1", "status": "selected", "issues": [],
-        "offer_id": "abc", "sku_id": "sku-1",
-        "offer_url": "https://detail.1688.com/offer/abc.html",
-        "detail_snapshot": snapshot,
-        "selection_evidence": {
-            "offer_unit_price_cny": 12.5, "quantity_begin": 1,
-            "matched_specs": {"颜色": "红色"},
-            "selection_rule": "sim>=0.70,moq=1,min_price",
-            "sku_purchase_price_cny": 10,
-        },
-    }]
-    assert calls == ["https://detail.1688.com/offer/abc.html"]
+    assert selection[0]["ozonId"] == "1"
+    assert selection[0]["status"] == "selected"
+    assert selection[0]["issues"] == []
+    assert selection[0]["offer_id"] == "abc"
+    assert selection[0]["sku_id"] == "sku-1"
+    assert selection[0]["offer_url"] == "https://detail.1688.com/offer/abc.html"
+    assert selection[0]["detail_snapshot"] == snapshots["abc"]
+    evidence = selection[0]["selection_evidence"]
+    assert evidence["offer_unit_price_cny"] == 12.5
+    assert evidence["quantity_begin"] == 1
+    assert evidence["matched_specs"] == {"颜色": "红色"}
+    assert evidence["selection_rule"] == SS.SELECTION_RULE
+    assert evidence["sku_purchase_price_cny"] == 10
+    assert evidence["minimum_unresolved"] is False
+    assert evidence["raw_display_minimum"]["offer_id"] == "abc"
+    assert calls == ["https://detail.1688.com/offer/abc.html",
+                     "https://detail.1688.com/offer/top1.html"]
     assert dict(event) == {"from_state": "scored", "to_state": "sourced"}
 
 
-def test_sync_run_missing_specs_and_bad_detail_advances_with_list_level_anchor(tmp_path, monkeypatch):
-    """规格闸废除 + offer_detail 降级（user-decided 2026-11-16）：缺规格/坏详情照常入库 sourced。"""
+def test_sync_run_bad_detail_keeps_need_confirm_and_scored(tmp_path, monkeypatch):
+    """roadmap 2026-11-28：详情不可用不再用列表级锚点放行，保持 need_confirm 与人工复核。"""
     monkeypatch.setattr(P, "DB", tmp_path / "test.db")
     monkeypatch.setattr(SYNC, "DATA", tmp_path / "data")
     snapshot = {"offer_id": "abc", "status": "need_confirm", "issues": [], "skus": []}
@@ -275,39 +294,58 @@ def test_sync_run_missing_specs_and_bad_detail_advances_with_list_level_anchor(t
             (json.dumps({"run_id": "r1"}),))
     run_dir = tmp_path / "data/runs/r1"
     run_dir.mkdir(parents=True)
-    report = [{"ok": True, "ozonId": "1", "suppliers": [{
-        "price": 12.5, "quantityBegin": 1, "soldCount": 7, "similarity": 0.9,
-        "sku_id": "sku-list",
+    report = [{"ok": True, "ozonId": "1", "query": "Термометр", "suppliers": [{
+        "title": "电子温度计", "price": 12.5, "quantityBegin": 1,
+        "soldCount": 7, "similarity": 0.9, "sku_id": "sku-list",
         "url": "https://detail.1688.com/offer/abc.html",
         "imageUrl": "https://img/1688.jpg",
     }]}]
     (run_dir / "sourcing.json").write_text(json.dumps(report), encoding="utf-8")
 
-    assert SYNC.sync_run("r1") == 1
+    assert SYNC.sync_run("r1") == 0
 
     with P.conn() as c:
         row = c.execute("SELECT state,metrics_json FROM products WHERE ozon_id='1'").fetchone()
-    metrics = json.loads(row["metrics_json"])
     selection = json.loads((run_dir / "source-selection.json").read_text(encoding="utf-8"))
-    assert row["state"] == "sourced"
-    assert metrics["sourcing"] == {
-        "price_cny": 12.5, "sold_count": 7, "offer_id": "abc", "sku_id": "sku-list",
-        "image_url": "https://img/1688.jpg",
-        "url": "https://detail.1688.com/offer/abc.html",
-        "quantity_begin": 1, "matched_specs": {},
-        "sku_purchase_price_cny": 12.5,
-    }
-    assert selection == [{
-        "ozonId": "1", "status": "selected", "issues": [],
-        "offer_id": "abc", "sku_id": "sku-list",
-        "offer_url": "https://detail.1688.com/offer/abc.html",
-        "detail_snapshot": snapshot,
-        "selection_evidence": {
-            "offer_unit_price_cny": 12.5, "quantity_begin": 1,
-            "matched_specs": {}, "selection_rule": "sim>=0.70,moq=1,min_price",
-            "sku_purchase_price_cny": 12.5,
-        },
-    }]
+    assert row["state"] == "scored"
+    assert "sourcing" not in json.loads(row["metrics_json"])
+    assert selection[0]["status"] == "need_confirm"
+    assert selection[0]["issues"][0]["code"] == "same_sku_unconfirmed"
+    assert selection[0]["selection_evidence"]["minimum_unresolved"] is True
+
+
+def test_sync_run_all_different_keeps_scored_for_manual_review(tmp_path, monkeypatch):
+    """全明确不同款不 dead：保留 scored，人工复核/重新找货入口仍在。"""
+    monkeypatch.setattr(P, "DB", tmp_path / "test.db")
+    monkeypatch.setattr(SYNC, "DATA", tmp_path / "data")
+    monkeypatch.setattr(SS.offer_detail, "load_offer_detail",
+                        lambda url: pytest.fail("类别冲突不应抓详情"))
+    with P.conn() as c:
+        c.executescript(P.SCHEMA)
+        c.execute(
+            "INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at)"
+            " VALUES('商品1','1','scored',?, '2026-01-01','2026-01-01')",
+            (json.dumps({"run_id": "r1"}),))
+    run_dir = tmp_path / "data/runs/r1"
+    run_dir.mkdir(parents=True)
+    report = [{"ok": True, "ozonId": "1", "query": "Термометр", "suppliers": [{
+        "title": "机械式采暖温控器RTC70地暖温控器电采暖温控器含探头16A",
+        "sku_title": "RTC70.26 电暖16A", "price": 19, "quantityBegin": 1,
+        "similarity": 0.99, "url": "https://detail.1688.com/offer/abc.html",
+    }]}]
+    (run_dir / "sourcing.json").write_text(json.dumps(report), encoding="utf-8")
+
+    assert SYNC.sync_run("r1") == 0
+
+    with P.conn() as c:
+        row = c.execute("SELECT state,death_reason FROM products WHERE ozon_id='1'").fetchone()
+        events = c.execute("SELECT COUNT(*) n FROM events").fetchone()["n"]
+    selection = json.loads((run_dir / "source-selection.json").read_text(encoding="utf-8"))
+    assert row["state"] == "scored"
+    assert row["death_reason"] is None
+    assert events == 0
+    assert selection[0]["status"] == "need_confirm"
+    assert selection[0]["issues"][0]["code"] == "all_different"
 
 
 def test_sync_run_reuses_immutable_selection_snapshot(tmp_path, monkeypatch):
@@ -531,7 +569,7 @@ def test_search_trace_empty_vl_fails_without_image_search(tmp_path, monkeypatch,
 def test_sync_run_only_advances_products_from_same_run(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "DB", tmp_path / "test.db")
     monkeypatch.setattr(SYNC, "DATA", tmp_path / "data")
-    monkeypatch.setattr(SYNC.SS, "select_source", lambda specs, offers: {
+    monkeypatch.setattr(SYNC.SS, "select_source", lambda specs, offers, ozon_title="": {
         "status": "selected", "issues": [], "offer_id": "abc", "sku_id": "sku-1",
         "offer_url": "https://detail.1688.com/offer/abc.html",
         "selection_evidence": {

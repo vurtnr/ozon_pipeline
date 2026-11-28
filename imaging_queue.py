@@ -15,10 +15,10 @@ import config
 import pipeline as P
 import image_worker as IW
 import source_selection as SS
+import ozon_client as OC
 
 from runtime import ROOT, module_command
 DATA = ROOT / "data"
-LEAVES = DATA / "categories-leaf.json"
 _IN_FLIGHT: set[int] = set()
 _FLIGHT_LOCK = threading.Lock()
 
@@ -27,10 +27,6 @@ def imaging_failure_detail(error: str | None) -> str | None:
     if error and IW.BACKEND != "packy" and "未配置 PACKY_IMAGE_API_KEY 或 PACKY_BASE_URL" in error:
         return "Packy 配置缺失"
     return error
-
-
-class PermanentError(RuntimeError):
-    """数据性永久失败（重试无意义）→ dead，区别于可重试的 transient 失败。"""
 
 
 def _advance(c, pid, frm, to, note) -> bool:
@@ -43,9 +39,14 @@ def _advance(c, pid, frm, to, note) -> bool:
     return True
 
 
-def _leaf_ids() -> set:
-    return {str(item["categoryId"])
-            for item in json.loads(LEAVES.read_text(encoding="utf-8"))}
+def imaging_block(metrics: dict) -> str | None:
+    if reason := SS.imaging_block(metrics):
+        return reason
+    checked = SS.identity(metrics)
+    if not checked.get("category_id"):
+        return "请按实际 SKU 确认 Ozon 上架类目和商品类型"
+    if checked.get("photo_authorized") is not True:
+        return "请确认实物照片可商用并用作主图"
 
 
 @config.operation()
@@ -61,7 +62,7 @@ def imagine_product(pid: int) -> dict:
         return {"pid": pid,
                 "error": f"当前状态 {row['state']} 不支持生图（审图阶段请用单图重生）"}
     m = json.loads(row["metrics_json"] or "{}")
-    if reason := SS.imaging_block(m):
+    if reason := imaging_block(m):
         return {"pid": pid, "error": reason}
     run_id, offer_id = m.get("run_id"), m.get("sourcing", {}).get("offer_id")
     if not (run_id and offer_id):
@@ -78,11 +79,7 @@ def imagine_product(pid: int) -> dict:
                             (pid,)).fetchone()
             if cur is None:
                 return {"pid": pid, "error": "产品不存在"}
-            if isinstance(exc, PermanentError):
-                if _advance(c, pid, cur["state"], "dead", str(exc)[:200]):
-                    c.execute("UPDATE products SET death_reason=? WHERE id=?",
-                              (str(exc)[:200], pid))
-            elif cur["state"] == "imaging":  # 状态守卫：不污染其他态的 metrics
+            if cur["state"] in ("sourced", "imaging"):
                 mm = json.loads(cur["metrics_json"] or "{}")
                 mm["imaging_error"] = str(exc)[:300]
                 ip = mm.get("imaging_progress")
@@ -91,7 +88,7 @@ def imagine_product(pid: int) -> dict:
                 mm["imaging_progress"] = ip
                 c.execute("UPDATE products SET metrics_json=?, updated_at=? WHERE id=?",
                           (json.dumps(mm, ensure_ascii=False), P.now(), pid))
-                P._event(c, pid, None, "imaging", f"生图失败: {str(exc)[:200]}")
+                P._event(c, pid, None, cur["state"], f"生图失败: {str(exc)[:200]}")
         return {"pid": pid, "error": str(exc)[:300]}
     finally:
         with _FLIGHT_LOCK:
@@ -99,13 +96,15 @@ def imagine_product(pid: int) -> dict:
 
 
 def _work(pid, row, m, run_id, offer_id) -> dict:
+    cid = SS.identity(m)["category_id"]
+    category = OC.active_listing_category(cid)
     with P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
         latest = c.execute("SELECT state,metrics_json FROM products WHERE id=?", (pid,)).fetchone()
         if latest is None or latest["state"] != row["state"]:
             raise RuntimeError("状态已被并发修改，中止生图")
         current = json.loads(latest["metrics_json"] or "{}")
-        if reason := SS.imaging_block(current):
+        if reason := imaging_block(current):
             raise RuntimeError(reason)
         binding = SS.identity(current)
         if (current.get("run_id") != run_id or current.get("sourcing") != m.get("sourcing")
@@ -118,26 +117,12 @@ def _work(pid, row, m, run_id, offer_id) -> dict:
                     and _advance(c, pid, "profitable", "imaging", "自动生图队列")):
                 raise RuntimeError("状态已被并发修改，中止生图")
     _save_progress(pid, "content")
-    run_dir = DATA / "runs" / run_id
-    report = json.loads((run_dir / "sourcing.json").read_text(encoding="utf-8"))
-    sup = next((s for r in report if str(r.get("ozonId")) == str(row["ozon_id"])
-                for s in r.get("suppliers") or []
-                if s.get("url") == m["sourcing"].get("url")), None)
-    if sup is None:
-        raise RuntimeError("找货快照缺少选中 offer")
-    cands = json.loads((run_dir / "candidates.json").read_text(encoding="utf-8"))["candidates"]
-    cand = next((x for x in cands if str(x["ozonId"]) == str(row["ozon_id"])), None)
-    full = (((cand or {}).get("source_metrics") or {}).get("categoryInfo") or {}) \
-        .get("fullCategoryId") or []
-    cid = str(full[-1]) if full else ""
-    if cid not in _leaf_ids():
-        raise PermanentError(f"类目 {cid or '缺失'} 不在官方类目树")
-
     assets = DATA / "gen" / str(offer_id) / f"six-{pid}"
     assets.mkdir(parents=True, exist_ok=True)
     spec_path = assets / "spec.json"
     r = subprocess.run([*module_command("content_agent"),
                         "--category-id", cid, "--out", str(spec_path),
+                        "--verified-category", json.dumps(category, ensure_ascii=False),
                         "--verified-sku", json.dumps(binding, ensure_ascii=False)],
                        capture_output=True, text=True, cwd=ROOT, timeout=180,
                        env=config.subprocess_env())
@@ -192,7 +177,7 @@ def run_queue(run_id: str) -> list[dict]:
         try:
             metrics = json.loads(r["metrics_json"] or "{}")
             if (not isinstance(metrics, dict) or metrics.get("run_id") != run_id
-                    or SS.imaging_block(metrics)):
+                    or imaging_block(metrics)):
                 continue
             IW.production_reference(SS.identity(metrics)["image_path"], ROOT)
         except (ValueError, RuntimeError, OSError):

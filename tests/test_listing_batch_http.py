@@ -8,11 +8,11 @@ from urllib.parse import urlencode
 import listing_edit as LE
 import listing_worker as LW
 import review_server as RS
-from test_listing_edit import env, _edits
+from test_listing_edit import env, _edits, _approval
 
 
 def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     uploading, release = Event(), Event()
     calls = []
 
@@ -20,7 +20,7 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
         calls.append(('upload', pid))
         uploading.set()
         assert release.wait(10)
-        return ['https://image.example/slot2.png']
+        return LE.manifest_urls(pid, metrics['reviewed_listing'])
 
     def seller(path, body):
         if path == '/v3/product/list':
@@ -28,11 +28,18 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
         calls.append((path, body))
         if path == '/v3/product/import':
             return {'result': {'task_id': 123456}}
+        if path == '/v3/product/info/list':
+            return {'items': [{'id': 7654321, 'offer_id': 'OZP1-000000000001',
+                               'statuses': {'moderate_status': 'approved'},
+                               'visibility_details': {'has_price': True, 'has_stock': True},
+                               'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info'
         return {'result': {'items': [{'offer_id': 'OZP1-000000000001', 'status': 'imported', 'product_id': 7654321}]}}
 
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     monkeypatch.setattr(LW.time, 'sleep', lambda _: None)
     with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()

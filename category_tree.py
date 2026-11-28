@@ -12,36 +12,34 @@ import os
 import urllib.request
 
 API = "https://api-seller.ozon.ru/v1/description-category/tree"
-HEADERS = {
-    "Client-Id": os.environ["OZON_CLIENT_ID"],
-    "Api-Key": os.environ["OZON_API_KEY"],
-    "Content-Type": "application/json",
-}
 
 
 def fetch_tree() -> dict:
     body = json.dumps({"language": "RU"}).encode()
-    req = urllib.request.Request(API, data=body, method="POST", headers=HEADERS)
+    headers = {"Client-Id": os.environ["OZON_CLIENT_ID"], "Api-Key": os.environ["OZON_API_KEY"],
+               "Content-Type": "application/json"}
+    req = urllib.request.Request(API, data=body, method="POST", headers=headers)
     with urllib.request.urlopen(req, timeout=60) as resp:
         return json.load(resp)
 
 
 def flatten(nodes: list[dict], prefix: list[str], ids: list[str],
-            out: list[dict]) -> None:
+            out: list[dict], disabled: bool = False) -> None:
     for node in nodes:
         # 中间层: description_category_id/category_name；末级: type_id/type_name
         name = node.get("category_name") or node.get("type_name")
         nid = str(node.get("description_category_id") or node.get("type_id"))
         path, id_path = prefix + [name], ids + [nid]
+        unavailable = disabled or bool(node.get("disabled"))
         children = node.get("children") or []
         if children:
-            flatten(children, path, id_path, out)
+            flatten(children, path, id_path, out, unavailable)
         else:
             out.append({
                 "categoryId": "_".join(id_path),
                 "typeId": node.get("type_id"),
                 "pathRu": "/".join(path),
-                "disabled": node.get("disabled", False),
+                "disabled": unavailable,
                 "depth": len(path),
             })
 

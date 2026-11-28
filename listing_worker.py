@@ -4,8 +4,8 @@
     python3 listing_worker.py --pid 2 [--dry-run]
 
 流程：读 spec + listing_edits → 组 /v3/product/import payload
-（尺寸 cm→mm、首图=主图、按类目映射属性）
-→ 只读核对货号未占用 → 本地 slot 图传阿里云 OSS（公网 URL，Ozon 主动来拉）
+（尺寸 cm→mm、显式主图、类目和属性校验）
+→ 核对货号未占用 → 上传已审版本并匿名读回比对
 → import → 轮询 task → 收到有效成功回执才写入正式货号、本店商品 ID，并转为 listed。
 
 新货号由独立账本分配。网页确认与 CLI 共用防重：仅 approved 首次/明确失败后可提交；
@@ -13,6 +13,7 @@
 批量上架 start_batch：整批原子预留后按选择顺序串行复用同一发布链路；批次历史落 listing_batches（含 owner_pid），失败/待确认继续下一件，重启不自动续传。
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -20,6 +21,8 @@ import sys
 import threading
 import time
 import uuid
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 import oss2
@@ -172,7 +175,8 @@ def _publish_flags(state: str, metrics: dict, active: bool) -> tuple[bool, bool]
                    and record.get('stage') in (None, 'failed', 'interrupted'))
     can_refresh = bool(not active and record.get('task_id') and
                        (record.get('stage') in ('submitted', 'uncertain') or
-                        not record.get('offer_shop') and record.get('stage') in ('failed', 'imported')))
+                        not record.get('offer_shop') and record.get('stage') in ('failed', 'imported') or
+                        record.get('stage') == 'imported' and (metrics.get('ozon_product_id') or record.get('product_id'))))
     return can_publish, can_refresh
 
 
@@ -494,7 +498,9 @@ def batch_status(batch_id: str | None = None) -> dict:
                       'offer_shop': it.get('offer_shop'),
                       'active': active and str(pid) not in results,
                       'task_id': res['task_id'], 'product_id': res['product_id'], 'error': res['error'],
-                      'can_publish': can_publish, 'can_refresh': can_refresh})
+                      'can_publish': can_publish, 'can_refresh': can_refresh,
+                      'moderation': (record.get('readback') or {}).get('moderation'),
+                      'sale': (record.get('readback') or {}).get('sale')})
     return {'ok': True, 'batch': {'batch_id': row['batch_id'], 'created_at': row['created_at'], 'active': active,
                                   'total': len(items_spec), 'completed': len(results), **counts, 'items': items}}
 
@@ -526,27 +532,37 @@ def build_item(offer_id: str | None, definitions: list[dict], spec: dict, edits:
         "weight": round(weight),
         "weight_unit": "g",
         "attributes": attrs,
-        "images": image_urls,  # slot1 在首位 = 主图（官方：未指定 primary_image 时首图为主）
+        "primary_image": image_urls[0],
+        "images": image_urls[1:],
     }
 
 
 def upload_images(pid: int, metrics: dict) -> list[str]:
-    """本地 slot 图 → OSS，返回按 slot 序号排序的公网 URL。"""
-    assets = metrics.get("assets_dir")
-    if not assets:
-        raise ValueError("无 assets_dir，套图未生成")
+    """上传冻结版本，逐张匿名读回同一内容后才能提交 Ozon。"""
+    manifest = metrics.get("reviewed_listing") or {}
+    versions = manifest.get("images") or []
     files = LE.slot_images(metrics)
-    if not files:
-        raise ValueError(f"{assets} 下无 slot 图")
+    if not versions or [f.name for f in files] != [v["name"] for v in versions]:
+        raise ValueError("套图已变化，请重新图审")
     auth = oss2.Auth(config.current("OSS_ACCESS_KEY_ID") or OSS_ACCESS_KEY_ID,
                      config.current("OSS_ACCESS_KEY_SECRET") or OSS_ACCESS_KEY_SECRET)
     bucket = oss2.Bucket(auth, f"https://{config.current('OSS_ENDPOINT') or OSS_ENDPOINT}",
                          config.current("OSS_BUCKET") or OSS_BUCKET)
-    urls = []
-    for f in files:
-        key = f"ozon-listing/{pid}/{f.name}"
-        bucket.put_object_from_file(key, str(f))
-        urls.append(LE.listing_image_url(pid, f.name))
+    urls = LE.manifest_urls(pid, manifest)
+    for path, version, url in zip(files, versions, urls, strict=True):
+        data, mime = LE.image_bytes(path)
+        digest = version["sha256"]
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise ValueError(f"{path.name} 已变化，请重新图审")
+        key = f"ozon-listing/{pid}/{digest}/{path.name}"
+        bucket.put_object(key, data, headers={"Content-Type": mime})
+        try:
+            with urllib.request.urlopen(url, timeout=20) as response:
+                public_bytes = response.read(len(data) + 1)
+                if response.status != 200 or public_bytes != data:
+                    raise ValueError
+        except (OSError, ValueError):
+            raise ValueError(f"{path.name} 的公网地址不可读取或图片内容已变化，请检查 OSS") from None
     return urls
 
 
@@ -587,6 +603,231 @@ def list_product(pid: int, dry_run: bool = False) -> dict:
         _release(pid)
 
 
+def _readback_note(pid: int, task_id, shop: str, product_id: int, note: str) -> dict:
+    """读回失败或对账不一致时保留已导入绑定，只记录受控说明；不改阶段、不重提。"""
+    _listing_record(pid, 'imported', expected_task=task_id, confirmed_shop=shop,
+                    product_id=product_id, readback_error=note)
+    return {'product_id': product_id, 'readback': False}
+
+
+def _readback_product(pid: int, product_id: int, offer: str, shop: str, task_id, metrics: dict,
+                      receipt_errors=()) -> dict:
+    """按本店商品 ID 读回官方商品资料，核对货号后保存审核与在售事实；只读，不写 Seller API。
+    原任务严重错误优先判拒审，即使商品回读暂失败或未反映。"""
+    receipt_errors = list(receipt_errors)
+    receipt_serious = any(e['level'] != 'warning' for e in receipt_errors)
+    facts, note = None, None
+    try:
+        info = OC._post('/v3/product/info/list', {'product_id': [str(product_id)]})
+        items = info.get('items') or []
+        matches = [it for it in items if it.get('id') == product_id]
+        if len(matches) != 1:
+            note = '平台商品资料未返回唯一匹配的本店商品 ID；保留原绑定，请到卖家后台核对。'
+        elif matches[0].get('offer_id') != offer:
+            note = '平台商品资料中的货号与本地绑定不一致；保留原绑定，请到卖家后台核对。'
+        else:
+            facts = _readback_facts(matches[0], metrics)
+    except Exception as exc:
+        note = f'{type(exc).__name__}：读取平台商品资料失败，保留上次读回结果。'
+    if facts is None:
+        if receipt_serious:
+            facts = {'checked_at': P.now(), 'product_id': product_id, 'offer_id': offer,
+                     'errors': receipt_errors, 'moderation': 'declined', 'sale': 'not_selling',
+                     'moderate_status': None, 'images': [], 'primary_image': None,
+                     'category_match': None, 'media_match': 'unknown', 'primary_match': 'unknown'}
+            _listing_record(pid, 'imported', expected_task=task_id, confirmed_shop=shop,
+                            product_id=product_id, readback=facts, readback_error=note, error=None)
+        else:
+            _listing_record(pid, 'imported', expected_task=task_id, confirmed_shop=shop,
+                            product_id=product_id, readback_error=note)
+        return {'product_id': product_id, 'readback': False}
+    if receipt_errors:
+        facts['errors'] = _merge_errors(facts.get('errors') or [], receipt_errors)
+    if receipt_serious:
+        facts['moderation'], facts['sale'] = 'declined', 'not_selling'
+    _listing_record(pid, 'imported', expected_task=task_id, confirmed_shop=shop,
+                    product_id=product_id, readback=facts, readback_error=None, error=None)
+    return {'product_id': product_id, 'readback': True}
+
+
+def _readback_errors(raw) -> list[dict]:
+    out = []
+    for e in raw or []:
+        if not isinstance(e, dict):
+            continue
+        level = e.get('level')
+        norm = ('warning' if level == 'ERROR_LEVEL_WARNING'
+                else 'error' if level in ('ERROR_LEVEL_ERROR', 'ERROR_LEVEL_INTERNAL') else 'unknown')
+        texts = e.get('texts') or {}
+        message = texts.get('message') or texts.get('description') or texts.get('short_description') or ''
+        code = str(e.get('code') or '')
+        out.append({'code': code if re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', code) else '',
+                    'level': norm, 'message': str(message)[:300], 'attribute_id': e.get('attribute_id')})
+    return out
+
+
+def _receipt_errors(raw) -> list[dict]:
+    """原导入任务回执错误（level 为小写字符串）；非 warning 一律按严重处理。"""
+    out = []
+    for e in raw or []:
+        if not isinstance(e, dict):
+            out.append({'code': '', 'level': 'error', 'message': str(e)[:300], 'attribute_id': None})
+            continue
+        code = str(e.get('code') or '')
+        message = e.get('message') or e.get('description') or ''
+        out.append({'code': code if re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', code) else '',
+                    'level': 'warning' if e.get('level') == 'warning' else 'error',
+                    'message': str(message)[:300], 'attribute_id': e.get('attribute_id')})
+    return out
+
+
+def _merge_errors(*groups) -> list[dict]:
+    seen, out = set(), []
+    for e in [e for group in groups for e in group]:
+        key = (e.get('code'), e.get('message'))
+        if key not in seen:
+            seen.add(key)
+            out.append(e)
+    return out
+
+
+_OZON_CDN_SUFFIXES = ('.ozone.ru', '.ozon.ru')
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # 读回禁止重定向，避免被引向任意主机
+
+
+_CDN_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _content_sha(url) -> str | None:
+    """复用 content-addressed 上传 URL 路径里的已审 SHA-256，不再下载提交图。"""
+    if not isinstance(url, str):
+        return None
+    match = re.search(r'/([0-9a-f]{64})(?:/|$)', urllib.parse.urlsplit(url).path)
+    return match.group(1) if match else None
+
+
+def _cdn_identity(url) -> str | None:
+    # ponytail: 每次显式读回按 CDN URL 各取一次字节；读回频繁时再按 revision 缓存。
+    """仅匿名读取 HTTPS Ozon CDN 图片字节做 SHA-256；禁重定向、禁非 CDN 主机、禁凭据。"""
+    if not isinstance(url, str):
+        return None
+    try:
+        parts = urllib.parse.urlsplit(url)
+        if (parts.scheme != 'https' or parts.username or parts.password or parts.port not in (None, 443)
+                or not parts.hostname or not parts.hostname.endswith(_OZON_CDN_SUFFIXES)):
+            return None
+    except ValueError:
+        return None
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'ozon-pipeline-readback'})
+        with _CDN_OPENER.open(req, timeout=30) as resp:
+            data = resp.read(20_000_001)
+        return hashlib.sha256(data).hexdigest() if len(data) <= 20_000_000 else None
+    except Exception:
+        return None
+
+
+def _compare_image(submitted, readback) -> str:
+    if not submitted or not readback:
+        return 'unknown'
+    if submitted == readback:
+        return 'matched'
+    a, b = _content_sha(submitted), _cdn_identity(readback)
+    if a and b:
+        return 'matched' if a == b else 'mismatch'
+    return 'unverifiable'
+
+
+def _compare_images(submitted: list, readback: list) -> str:
+    if not submitted and not readback:
+        return 'unknown'
+    if len(submitted) != len(readback):
+        return 'mismatch'
+    results = [_compare_image(s, r) for s, r in zip(submitted, readback)]
+    if 'mismatch' in results:
+        return 'mismatch'
+    if all(r == 'matched' for r in results):
+        return 'matched'
+    return 'unverifiable'
+
+
+def _readback_facts(item: dict, metrics: dict) -> dict:
+    """从官方商品资料提取审核与在售事实；审核、在售、媒体核对各自独立，不互相冒充。"""
+    statuses = item.get('statuses') or {}
+    visibility = item.get('visibility_details') or {}
+    images = [u for u in item.get('images') or [] if isinstance(u, str) and u]
+    primary_list = [u for u in item.get('primary_image') or [] if isinstance(u, str) and u]
+    primary = primary_list[0] if primary_list else (images[0] if images else None)
+    if primary and (not images or images[0] != primary):
+        images.insert(0, primary)
+    errors = _readback_errors(item.get('errors'))
+    serious = any(e['level'] != 'warning' for e in errors)
+    moderate = statuses.get('moderate_status')
+    if moderate == 'approved' and not serious:
+        moderation = 'approved'
+    elif moderate == 'declined' or serious:
+        moderation = 'declined'
+    elif moderate in ('pending', 'moderating'):
+        moderation = 'pending'
+    else:
+        moderation = 'unknown'
+    record = metrics.get('listing') or {}
+    submitted = record.get('submitted_card') or metrics.get('submitted_card') or {}
+    desc_id, type_id = item.get('description_category_id'), item.get('type_id')
+    category_match, media_match, primary_match = None, 'unknown', 'unknown'
+    if submitted:
+        if desc_id and type_id:
+            category_match = (submitted.get('description_category_id') == desc_id
+                              and submitted.get('type_id') == type_id)
+        sub_images = submitted.get('images') or []
+        sub_primary = submitted.get('primary_image') or (sub_images[0] if sub_images else None)
+        if sub_primary and (not sub_images or sub_images[0] != sub_primary):
+            sub_images = [sub_primary, *sub_images]
+        media_match = _compare_images(sub_images, images)
+        primary_match = _compare_image(sub_primary, primary)
+    # 有提交快照但类目/图序/主图不一致或无法核对：可显示平台原审核，但业务不计已确认在售。
+    version_conflict = bool(submitted) and (category_match is not True
+                                            or media_match != 'matched' or primary_match != 'matched')
+    availabilities = [a for a in item.get('availabilities') or [] if isinstance(a, dict)]
+    avail_states = [a['availability'] for a in availabilities
+                    if a.get('availability') in ('AVAILABLE', 'HIDDEN', 'UNAVAILABLE')]
+    available = 'AVAILABLE' in avail_states
+    has_price, has_stock = visibility.get('has_price'), visibility.get('has_stock')
+    archived = bool(item.get('is_archived') or item.get('is_autoarchived'))
+    if moderation in ('declined', 'pending') or archived or statuses.get('is_created') is False:
+        sale = 'not_selling'
+    elif moderation != 'approved' or version_conflict:
+        sale = 'unknown'
+    elif has_price is True and has_stock is True and available and statuses.get('is_created') is True:
+        sale = 'selling'
+    elif has_price is False or has_stock is False or (avail_states and not available):
+        sale = 'ready'
+    else:
+        sale = 'unknown'
+    stock_rows = [s for s in (item.get('stocks') or {}).get('stocks') or [] if isinstance(s, dict)]
+    sources = [s for s in item.get('sources') or [] if isinstance(s, dict)]
+    return {
+        'checked_at': P.now(), 'product_id': item.get('id'), 'offer_id': item.get('offer_id'),
+        'description_category_id': desc_id, 'type_id': type_id,
+        'images': images, 'primary_image': primary,
+        'moderation': moderation, 'moderate_status': moderate,
+        'validation_status': statuses.get('validation_status'), 'is_created': statuses.get('is_created'),
+        'status_name': statuses.get('status_name'), 'status_updated_at': statuses.get('status_updated_at'),
+        'errors': errors, 'sale': sale, 'has_price': has_price, 'has_stock': has_stock,
+        'availabilities': avail_states, 'available': available,
+        'stocks_present': sum(s.get('present') or 0 for s in stock_rows),
+        'stocks_reserved': sum(s.get('reserved') or 0 for s in stock_rows),
+        'price': item.get('price'), 'currency_code': item.get('currency_code'),
+        'shipment_type': next((s.get('shipment_type') for s in sources if s.get('shipment_type')), None),
+        'is_archived': archived,
+        'category_match': category_match, 'media_match': media_match, 'primary_match': primary_match,
+    }
+
+
 def _check_import(pid: int, *, wait: bool) -> dict:
     with P.conn() as c:
         row, metrics = _publication_row(c, pid)
@@ -596,6 +837,8 @@ def _check_import(pid: int, *, wait: bool) -> dict:
     shop = _settings()['OZON_CLIENT_ID']
     if not offer or (owner and owner != shop):
         raise ListingConflict('请切回原任务绑定的 Ozon 店铺再查询')
+    known_product = metrics.get('ozon_product_id') or record.get('product_id')
+    readback = record.get('stage') == 'imported' and bool(known_product)
     try:
         for _ in range(24 if wait else 1):
             if wait:
@@ -608,9 +851,18 @@ def _check_import(pid: int, *, wait: bool) -> dict:
             item = matches[0] if matches else None
             if not item:
                 continue
-            known_product = metrics.get('ozon_product_id') or record.get('product_id')
             if known_product and item.get('product_id') != known_product:
+                if readback:
+                    return _readback_note(pid, task_id, shop, known_product,
+                                          '原任务返回的本店商品 ID 与已导入记录不一致；保留原绑定，请到卖家后台核对。')
                 raise ListingConflict('原任务返回的本店商品 ID 不匹配')
+            if readback:
+                receipt_errors = _receipt_errors(item.get('errors'))
+                serious = any(e['level'] != 'warning' for e in receipt_errors)
+                if item.get('status') == 'imported' or serious:
+                    return _readback_product(pid, known_product, offer, shop, task_id, metrics, receipt_errors)
+                return _readback_note(pid, task_id, shop, known_product,
+                                      f'原任务回执状态为 {item.get("status") or "未知"}，与已导入记录不一致；保留原绑定，请到卖家后台核对。')
             errors = [e for e in item.get('errors') or []
                       if not isinstance(e, dict) or e.get('level') != 'warning']
             if item.get('status') == 'failed' or errors:
@@ -633,6 +885,12 @@ def _check_import(pid: int, *, wait: bool) -> dict:
                     raise ValueError('导入成功回执缺少有效本店商品 ID')
                 _listing_record(pid, 'imported', expected_task=task_id, confirmed_shop=shop,
                                 product_id=product_id, error=None)
+                try:  # 首次导入后尽力读回一遍；失败保留落账成功，可同店铺手动刷新重试。
+                    with P.conn() as c:
+                        _, fresh = _publication_row(c, pid)
+                    _readback_product(pid, product_id, offer, shop, task_id, fresh)
+                except Exception:
+                    pass
                 return {'product_id': product_id}
         if wait:
             raise TimeoutError('平台尚未返回最终结果；可查询原导入任务，不要重复提交')
@@ -640,6 +898,9 @@ def _check_import(pid: int, *, wait: bool) -> dict:
     except ListingConflict:
         raise
     except Exception as exc:
+        if readback:
+            return _readback_note(pid, task_id, shop, known_product,
+                                  f'{type(exc).__name__}：查询原任务或平台资料失败，保留已导入绑定与上次读回结果。')
         with P.conn() as c:
             latest = c.execute('SELECT metrics_json FROM products WHERE id=?', (pid,)).fetchone()
         if (json.loads(latest['metrics_json'] or '{}').get('listing') or {}).get('stage') != 'failed':
@@ -664,11 +925,15 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
         edits = spec.get('listing_edits') or {}
         if not edits:
             raise ValueError('未保存上架资料，不能提交')
+        manifest = m.get('reviewed_listing')
+        if not manifest or LE.review_manifest(m, spec, edits) != manifest:
+            raise ValueError('图文未审核或已变化，请重新图审')
+        OC.active_listing_category(manifest['category_id'])
         definitions = LE.category_attributes(spec)
-        files = LE.slot_images(m)
-        if not files:
-            raise ValueError("无已生成的商品图片，不上架")
-        item = build_item(offer, definitions, spec, edits, [p.resolve().as_uri() for p in files])
+        image_urls = LE.manifest_urls(pid, manifest)
+        LE.validate_rich_media(edits, image_urls)
+        item = build_item(offer, definitions, spec, edits, image_urls)
+        LE.validate_dictionary_values(spec, definitions, item['attributes'])
         if dry_run:
             print(json.dumps(item, ensure_ascii=False, indent=1))
             return {"dry_run": True}
@@ -688,11 +953,16 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
 
         phase = 'uploading'
         _listing_record(pid, phase)
-        item['images'] = upload_images(pid, m)
+        if upload_images(pid, m) != image_urls:
+            raise ValueError('上传图序与已审媒体版本不匹配，请重新图审')
+        if LE.review_manifest(m, spec, edits) != manifest:
+            raise ValueError('上传期间图片发生变化，请重新图审')
         attempt = _ledger(OL.mark_submitting, _settings()['OZON_CLIENT_ID'], pid, offer,
                           expected_attempt=record.get('offer_attempt', 0))
         phase = 'submitting'
-        _listing_record(pid, phase, ever_submitted=True, confirmed_rejection=False, offer_attempt=attempt)
+        card = {key: item[key] for key in ('description_category_id', 'type_id', 'images', 'primary_image')}
+        _listing_record(pid, phase, ever_submitted=True, confirmed_rejection=False,
+                        offer_attempt=attempt, submitted_card=card)
         r = OC._post('/v3/product/import', {'items': [item]})
         task_id = r['result']['task_id']
         phase = 'submitted'
@@ -703,10 +973,25 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             uncertain = phase in ('submitting', 'submitted')
             message = ('发布中断，平台结果待核对；请勿直接重复提交。' if uncertain
                        else '发布未完成，尚未提交导入；请核对商品资料、图片和服务配置。')
-            if isinstance(exc, (OC.OzonAPIError, ListingConflict)):
+            if isinstance(exc, (OC.OzonAPIError, ValueError)):
                 message = f'{exc}；{message}'
             _listing_record(pid, 'uncertain' if uncertain else 'failed', error=f'{type(exc).__name__}：{message}')
         raise
+
+
+def reopen_review(pid: int) -> None:
+    """只退回当前可提交的本地商品，保留货号、回执及防重记录。"""
+    with _FLIGHT_LOCK, P.conn() as c:
+        c.execute('BEGIN IMMEDIATE')
+        row, metrics = _publication_row(c, pid)
+        record = metrics.get('listing') or {}
+        active = pid in _IN_FLIGHT or _batch_reserved(c, record)
+        if not _publish_flags(row['state'], metrics, active)[0]:
+            raise ListingConflict('仅可退回未导入且当前未在发布的商品')
+        metrics.pop('reviewed_listing', None)
+        c.execute("UPDATE products SET state='review_pending',metrics_json=?,updated_at=? WHERE id=?",
+                  (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
+        P._event(c, pid, 'approved', 'review_pending', '运营退回重新图审')
 
 
 if __name__ == "__main__":

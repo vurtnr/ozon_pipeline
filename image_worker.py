@@ -89,6 +89,22 @@ def production_reference(image_path: str, root: Path) -> Path:
     return path
 
 
+
+def _photo_primary(reference: str, out: Path) -> dict:
+    from PIL import Image, ImageOps
+
+    width, height = map(int, SIZE.split("x"))
+    with Image.open(reference) as photo:
+        canvas = ImageOps.pad(ImageOps.exif_transpose(photo).convert("RGB"),
+                              (width, height), color="white")
+    temp = out.with_name(f".{out.name}.{uuid.uuid4().hex}")
+    try:
+        canvas.save(temp, format="PNG")
+        temp.replace(out)
+    finally:
+        temp.unlink(missing_ok=True)
+    return {"cost_usd": 0}
+
 def _image_bytes(src: str) -> bytes:
     if src.startswith(("http://", "https://")):
         req = urllib.request.Request(src, headers={"User-Agent": "Mozilla/5.0"})
@@ -373,12 +389,17 @@ def generate_slots(spec_path: str, source_image: str, out_dir: Path,
                 expected = "size" if name == "slot2" else "scene"
                 if s.get("direction_type") != expected:
                     raise RuntimeError("规格中的图位类型不符")
-            prompt = (build_main_prompt(s, analysis) if name == "slot1"
-                      else build_direction_prompt(s, analysis))
-            if s.get("extra_prompt"):  # 人工单图重生追加提示词（存 spec slot 条目）
-                prompt += "\nAdditional operator instruction: " + s["extra_prompt"]
-            ref = source_image if name == "slot1" else (comp or source_image)
-            rec = call_api(prompt, ref, final)
+            if name == "slot1" and meta.get("primary_from_photo") is True:
+                if not meta.get("production_subject_reference"):
+                    raise RuntimeError("缺获准商用的实物主图")
+                rec = _photo_primary(source_image, final)
+            else:
+                prompt = (build_main_prompt(s, analysis) if name == "slot1"
+                          else build_direction_prompt(s, analysis))
+                if s.get("extra_prompt"):
+                    prompt += "\nAdditional operator instruction: " + s["extra_prompt"]
+                ref = source_image if name == "slot1" else (comp or source_image)
+                rec = call_api(prompt, ref, final)
             records.append({"slot": name, "ok": True, "out": str(final), **rec})
             print(f"[ok] {name}", file=sys.stderr)
         except Exception as exc:
@@ -389,11 +410,9 @@ def generate_slots(spec_path: str, source_image: str, out_dir: Path,
                         sum(1 for r in records if not r.get("ok")))
 
     report = out_dir / "slots-report.json"
-    if only:  # 局部重生：合并进整卡报告，不丢失其余 slot 记录
+    if only:  # 局部重生保留其余图位的记录
         old = (json.load(open(report, encoding="utf-8"))
-               if report.exists() else {"spec": spec_path,
-                                         "source_image": source_image[:120],
-                                         "slots": []})
+               if report.exists() else {"spec": spec_path, "source_image": source_image[:120], "slots": []})
         by_slot = {r["slot"]: r for r in old.get("slots", [])}
         by_slot.update({r["slot"]: r for r in records})
         old["slots"] = [by_slot[k] for k in sorted(by_slot)]

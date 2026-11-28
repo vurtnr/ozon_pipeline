@@ -15,6 +15,96 @@ FILTERS = {'': '全部商品', 'approved': '待上架', 'processing': '发布记
            'failed': '导入失败', 'listed': '已导入 Ozon', 'review_pending': '待审图', 'dead': '已毙品'}
 
 
+
+MODERATION_LABELS = {'approved': '审核已通过', 'declined': '审核拒绝', 'pending': '审核中', 'unknown': '审核状态未核实'}
+SALE_LABELS = {'selling': '在售（平台读回）', 'ready': '审核通过 · 未在售', 'not_selling': '不在售', 'unknown': '在售状态未核实'}
+SALE_SHORT = {'selling': '在售', 'ready': '未在售', 'not_selling': '不在售', 'unknown': '在售未核实'}
+MATCH_LABELS = {'matched': '一致', 'mismatch': '不一致', 'unverifiable': '无法核对', 'unknown': '无提交快照'}
+
+
+def _match_label(value):
+    if value is True:
+        return '一致'
+    if value is False:
+        return '不一致'
+    return MATCH_LABELS.get(value, '无提交快照')
+
+
+def _shown_sale(record):
+    sale = (record.get('readback') or {}).get('sale')
+    return 'unknown' if record.get('readback_error') and sale == 'selling' else sale
+
+
+def _imported_status(record):
+    rb = record.get('readback') or {}
+    if not rb:
+        return '已导入 Ozon · 在售未核实', '已有本店商品 ID；导入成功不等于在售，尚未核对平台审核、库存和可售状态。'
+    moderation, sale = rb.get('moderation') or 'unknown', _shown_sale(record) or 'unknown'
+    if moderation == 'approved':
+        label = f'已导入 · 审核通过 · {SALE_SHORT.get(sale, "在售未核实")}'
+        note = {'selling': '平台审核通过，已读回价格、库存和可售状态。',
+                'ready': '平台审核通过，当前未在售。请核对库存、价格或商品可售状态。',
+                'not_selling': '平台审核通过，商品归档或未成功创建。',
+                'unknown': '平台审核通过。在售状态待核实，请查看读回结果。'}[sale]
+    elif moderation == 'declined':
+        label = '已导入 · 审核拒绝'
+        codes = ', '.join(e['code'] for e in rb.get('errors') or [] if e.get('code'))
+        note = ('平台审核拒绝；保留原导入任务与货号绑定，不重新建卡。'
+                + (f'错误码：{codes}。' if codes else '') + '请在卖家后台核对拒因并修正。')
+    elif moderation == 'pending':
+        label, note = '已导入 · 审核中', '平台审核中，尚未在售；可稍后读回最新结果。'
+    else:
+        label, note = '已导入 · 审核未核实', '已有本店商品 ID；平台审核状态未核实，导入成功不等于在售。'
+    if record.get('readback_error'):
+        note += f'（本次读回未完成：{record["readback_error"]}）'
+    return label, note
+
+
+def _readback_section(record):
+    rb = record.get('readback') or {}
+    if not rb and not record.get('readback_error'):
+        return ''
+    rows = []
+    if rb:
+        rows.append(('平台审核状态', MODERATION_LABELS.get(rb.get('moderation'), '审核状态未核实')
+                     + (f'（平台值 {rb["moderate_status"]}）' if rb.get('moderate_status') else '')))
+        rows.append(('平台在售状态', SALE_LABELS.get(_shown_sale(record), '在售状态未核实')))
+        created = rb.get('is_created')
+        rows.append(('数据校验 / 创建状态', f'{rb.get("validation_status") or "—"} / '
+                     + ('已创建' if created else '未创建' if created is False else '—')))
+        rows.append(('平台状态名 / 更新时间', f'{rb.get("status_name") or "—"} / {rb.get("status_updated_at") or "—"}'))
+        rows.append(('平台类目 / 类型 ID', f'{rb.get("description_category_id") or "—"} / {rb.get("type_id") or "—"}'
+                     f' · 与提交核对：{_match_label(rb.get("category_match"))}'))
+        rows.append(('平台主图', rb.get('primary_image') or '—'))
+        rows.append(('平台图序 / 核对', f'{len(rb.get("images") or [])} 张 · 图序 {_match_label(rb.get("media_match"))}'
+                     f' · 主图 {_match_label(rb.get("primary_match"))}'))
+        rows.append(('库存（可售 / 预留）', f'{rb.get("stocks_present", "—")} / {rb.get("stocks_reserved", "—")}'
+                     f' · 有库存：{"是" if rb.get("has_stock") else "否" if rb.get("has_stock") is False else "未核实"}'))
+        rows.append(('价格 / 有价格', f'{rb.get("price") or "—"} {rb.get("currency_code") or ""}'
+                     f' · {"是" if rb.get("has_price") else "否" if rb.get("has_price") is False else "未核实"}'))
+        rows.append(('平台可售证据', ('、'.join(rb.get('availabilities') or []) or '未返回')
+                     + (' · 判定可售' if rb.get('available') else '')))
+        rows.append(('履约 / 归档', f'{rb.get("shipment_type") or "—"} / {"已归档" if rb.get("is_archived") else "未归档"}'))
+        rows.append(('读回时间', rb.get('checked_at') or '—'))
+    summary = ''.join(f'<div><dt>{escape(name)}</dt><dd>{escape(str(value))}</dd></div>' for name, value in rows)
+    level_names = {'error': '严重', 'warning': '警告', 'unknown': '级别未知'}
+    errors = ''.join(f'<li><strong>{escape(e.get("code") or "未知错误")}</strong>'
+                     f'（{level_names.get(e.get("level"), "级别未知")}）：{escape(e.get("message") or "无说明")}</li>'
+                     for e in rb.get('errors') or [])
+    error_block = f'<h3>平台审核错误</h3><ul class="readback-errors">{errors}</ul>' if errors else ''
+    image_links = ''.join(f'<li><a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">第 {i} 张</a></li>'
+                          if url.startswith('https://') else f'<li>第 {i} 张图片地址待核对</li>'
+                          for i, url in enumerate(rb.get('images') or [], 1))
+    image_block = (f'<details><summary>查看平台读回图序（{len(rb.get("images") or [])} 张）</summary>'
+                   f'<ol class="readback-images">{image_links}</ol></details>' if image_links else '')
+    warn = (f'<p class="status-note">本次读回未完成：{escape(record["readback_error"])}（保留上次读回结果与导入绑定）</p>'
+            if record.get('readback_error') else '')
+    note = ('' if record.get('submitted_card') else
+            '<p class="dim">无提交快照：只报告平台实际审核与在售状态，不认定媒体版本一致。</p>')
+    return (f'<section class="readback" aria-label="平台审核与在售读回"><h2>平台审核与在售状态（读回）</h2>'
+            f'{warn}<dl class="saved-values">{summary}</dl>{error_block}{image_block}{note}</section>')
+
+
 def status(product, metrics):
     record = metrics.get('listing') or {}
     stage = record.get('stage')
@@ -29,7 +119,8 @@ def status(product, metrics):
             '最后一次发布未取得成功回执；请核对任务记录，不要直接重复提交。'
             if stage == 'uncertain' else '仅显示最后一次执行记录，不代表发布程序当前仍在运行；刷新可重读记录。')
     if metrics.get('ozon_product_id'):
-        return 'listed', '已导入 Ozon · 在售未核实', '已有本店商品 ID；导入成功不等于在售，尚未核对平台审核、库存和可售状态。'
+        label, note = _imported_status(record)
+        return 'listed', label, note
     if product['state'] == 'listed':
         return 'listed', '本地标记已导入 · 回执缺失', '缺少本店 Ozon 商品 ID，无法据此确认平台已成功导入或在售。'
     if product['state'] == 'approved':
@@ -139,7 +230,7 @@ def render_saved(product, metrics, spec, definitions, images, publication):
         ('本地流程状态', STATE_NAMES.get(product['state'], product['state'])),
         ('本店 Ozon 商品 ID', metrics.get('ozon_product_id') or '尚无成功回执'),
         ('来源参考商品 ID（非本店）', product['ozon_id'] or '—'),
-        ('平台在售状态', '未核实，不能根据本地入队或导入记录认定在售'),
+        ('平台在售状态', SALE_LABELS.get(_shown_sale(record), '在售状态未核实')),
         ('资料保存时间', edits.get('edited_at') or '尚未保存'),
         ('发布最后阶段', phases.get(record.get('stage'), '没有执行记录')),
         ('导入任务号', record.get('task_id') or '尚无'),
@@ -197,7 +288,8 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     if active:
         action_note = '正在执行。可关闭当前窗口，稍后回到商品记录查看。'
     elif refresh:
-        action_note = '按原导入任务查询平台回执。'
+        action_note = ('按原任务与本店商品 ID 读回平台审核、资料与在售状态，不重新提交。'
+                       if record.get('stage') == 'imported' else '按原导入任务查询平台回执。')
     elif reassign:
         action_note = '当前货号已被占用。可确认作废并重新分配，旧号将保留在货号历史中。'
     elif prepare:
@@ -208,6 +300,8 @@ def render_saved(product, metrics, spec, definitions, images, publication):
         action_note = '若提交中断且没有任务号，请先到卖家后台按本店货号核对。'
     else:
         action_note = ''
+    refresh_label = '读回审核与在售状态（不重新提交）' if record.get('stage') == 'imported' else '查询导入结果（不重新提交）'
+    readback_section = _readback_section(record)
     actions = f'''<section id="listing-actions" class="listing-actions" data-pid="{product['id']}"
       data-active="{int(active)}" data-offer-id="{escape(offer_id or '')}">
       <h2>提交 Ozon</h2>
@@ -216,7 +310,7 @@ def render_saved(product, metrics, spec, definitions, images, publication):
       <div class="publish-buttons">
         <button type="button" class="btn" id="prepare-listing"{'' if prepare else ' hidden'}{disabled}>准备上架</button>
         <button type="button" class="btn" id="publish-product" disabled{'' if publish else ' hidden'}>确认并提交 Ozon</button>
-        <button type="button" class="btn btn-ghost" id="refresh-import"{'' if refresh else ' hidden'}{disabled}>查询导入结果（不重新提交）</button>
+        <button type="button" class="btn btn-ghost" id="refresh-import"{'' if refresh else ' hidden'}{disabled}>{refresh_label}</button>
         <button type="button" class="btn btn-ghost" id="reassign-offer"{'' if reassign else ' hidden'}{disabled}>作废并重新分配</button>
       </div>
       <p id="publication-note" role="status" aria-live="polite">{escape(action_note)}</p>
@@ -226,7 +320,7 @@ def render_saved(product, metrics, spec, definitions, images, publication):
       <header><h1>{escape(title)}</h1><p class="product-state"><strong>{escape(label)}</strong></p></header>
       <p class="status-note">{escape(note)}</p>
       <p class="dim">打开页面只读取本地记录；发布或查询平台任务须单独操作。<a href="https://seller.ozon.ru/" target="_blank" rel="noopener">前往卖家后台核对实际在售</a></p>
-      {actions}{edit_link}<h2>商品资料与发布证据</h2>{saved_notice}<dl class="saved-values">{summary}</dl>{history}
+      {actions}{edit_link}{readback_section}<h2>商品资料与发布证据</h2>{saved_notice}<dl class="saved-values">{summary}</dl>{history}
       <h2>已保存的类目属性</h2><div class="product-table-wrap"><table class="product-table saved-attributes"><tbody>{''.join(attributes) or '<tr><td>尚无已保存的类目属性。</td></tr>'}</tbody></table></div>
       <details><summary>本地保存位置</summary><p class="saved-text">{escape(str(metrics.get('spec_path') or '没有资料路径'))} → listing_edits</p><p class="dim">商品状态保存在本地数据库中；此处不显示或修改凭据。</p></details>
       <details><summary>查看本商品图片（{len(images)}）</summary><div class="saved-images">{image_html or '尚无本地商品图片。'}</div></details>
@@ -470,6 +564,7 @@ CATALOG_JS = r"""
       const stage=document.createElement('span');stage.className='br-stage';
       stage.textContent=' · 货号 '+(it.offer_id||'未记录')+' — '+(STAGES[it.stage]||it.stage||'');li.appendChild(stage);
       if(it.stage==='imported'&&it.product_id){const s=document.createElement('span');s.className='dim';s.textContent='（本店商品 ID '+it.product_id+'，在售未核实）';li.appendChild(s);}
+      if(it.moderation){const m=document.createElement('span');m.className=it.moderation==='declined'?'br-err':'br-stage';m.textContent=' · 审核'+({approved:'已通过',declined:'拒绝',pending:'中',unknown:'未核实'}[it.moderation]||it.moderation)+(it.sale==='selling'?'·在售':it.sale==='ready'?'·未在售':it.sale==='not_selling'?'·不在售':'');li.appendChild(m);}
       if(it.stage==='failed'&&it.error){const s=document.createElement('span');s.className='br-err';s.textContent='：'+it.error;li.appendChild(s);}
       if(it.stage==='uncertain'){const s=document.createElement('span');s.className='br-warn';
         s.textContent='：未取得成功回执'+(it.task_id?'（任务 '+it.task_id+'）':'')+'，请核对原任务，勿重复提交。';li.appendChild(s);

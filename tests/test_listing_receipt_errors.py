@@ -10,12 +10,12 @@ import listing_edit as LE
 import listing_worker as LW
 import pipeline as P
 from ozon_client import _post as seller_post
-from test_listing_edit import env, _edits
+from test_listing_edit import env, _edits, _approval
 from test_listing_batch import _approved, _done
 
 
 def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
     calls = []
@@ -26,6 +26,12 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
             return {'result': {'items': []}}
         if path == '/v3/product/import':
             return {'result': {'task_id': 1000 + int(body['items'][0]['offer_id'].split('-')[1])}}
+        if path == '/v3/product/info/list':
+            pid = int(body['product_id'][0]) - 7000000
+            return {'items': [{'id': 7000000 + pid, 'offer_id': f'OZP1-{pid:012}',
+                               'statuses': {'moderate_status': 'approved'},
+                               'visibility_details': {'has_price': True, 'has_stock': True},
+                               'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info'
         pid = body['task_id'] - 1000
         errors = [{'code': 'description_category_has_no_description_type', 'level': 'error',
@@ -34,8 +40,10 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
                                       'product_id': 7000000 + pid, 'errors': errors}]}}
 
     monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     monkeypatch.setattr(LW, 'time', SimpleNamespace(sleep=lambda _: None))
-    monkeypatch.setattr(LW, 'upload_images', lambda *_: ['https://image.example/slot2.png'])
+    monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
     batch = _done(LW.start_batch([1, 2, 3])['batch']['batch_id'])
     assert (batch['completed'], batch['imported'], batch['failed']) == (3, 2, 1), \
         '带 error 的 imported 回执不能把缺失商品计为第 3 件成功'
@@ -54,7 +62,7 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
 
 @pytest.mark.parametrize('level', ['warning', None])
 def test_only_explicit_warnings_can_accompany_success(env, monkeypatch, level):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
 
     def seller(path, body):
         if path == '/v3/product/list':
@@ -65,8 +73,10 @@ def test_only_explicit_warnings_can_accompany_success(env, monkeypatch, level):
                                       'errors': [{'code': 'image_notice', 'level': level}]}]}}
 
     monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     monkeypatch.setattr(LW, 'time', SimpleNamespace(sleep=lambda _: None))
-    monkeypatch.setattr(LW, 'upload_images', lambda *_: ['https://image.example/slot2.png'])
+    monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
     if level == 'warning':
         assert LW.list_product(1) == {'product_id': 7000001}
     else:
@@ -76,7 +86,7 @@ def test_only_explicit_warnings_can_accompany_success(env, monkeypatch, level):
 
 
 def test_existing_offer_is_blocked_before_upload_or_update(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []
 
     def seller(path, body):
@@ -87,6 +97,8 @@ def test_existing_offer_is_blocked_before_upload_or_update(env, monkeypatch):
 
     monkeypatch.setattr(LW.OC, '_post', seller)
     monkeypatch.setattr(LW, 'upload_images', lambda *_: pytest.fail('货号冲突不能先上传图片'))
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     with pytest.raises(LW.ListingConflict):
         LW.list_product(1)
     status = LW.publication_status(1)
@@ -100,7 +112,7 @@ def test_existing_offer_is_blocked_before_upload_or_update(env, monkeypatch):
 
 
 def test_confirmed_rejection_can_retry_the_same_offer(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     submissions = []
 
     def seller(path, body):
@@ -114,8 +126,10 @@ def test_confirmed_rejection_can_retry_the_same_offer(env, monkeypatch):
                                       'product_id': 0 if first else 7000001}]}}
 
     monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     monkeypatch.setattr(LW, 'time', SimpleNamespace(sleep=lambda _: None))
-    monkeypatch.setattr(LW, 'upload_images', lambda *_: ['https://image.example/slot2.png'])
+    monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
     with pytest.raises(RuntimeError, match='拒绝导入'):
         LW.list_product(1)
     with P.conn() as c:
@@ -130,7 +144,7 @@ def test_confirmed_rejection_can_retry_the_same_offer(env, monkeypatch):
     (502, b'<html>private upstream detail</html>', 'HTTP 502'),
 ])
 def test_batch_reports_seller_access_failure_without_upload(env, monkeypatch, status, body, diagnosis):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []
 
     def denied(req, **kwargs):
@@ -144,6 +158,8 @@ def test_batch_reports_seller_access_failure_without_upload(env, monkeypatch, st
     monkeypatch.setattr(LW.OC, '_post', seller_post)
     monkeypatch.setattr(LW.OC.urllib.request, 'urlopen', denied)
     monkeypatch.setattr(LW, 'upload_images', no_upload)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     batch = _done(LW.start_batch([1])['batch']['batch_id'])
     assert (batch['imported'], batch['failed']) == (0, 1)
     item = batch['items'][0]

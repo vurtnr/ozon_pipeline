@@ -66,7 +66,8 @@ def test_existing_brand_not_overwritten():
 
 def test_first_image_is_primary():
     item = LW.build_item(OFFER, DEFS, SPEC, EDITS, IMAGES)
-    assert item["images"][0].endswith("slot1.png")  # 首图=主图，无需 primary_image
+    assert item['primary_image'] == IMAGES[0]
+    assert item['images'] == IMAGES[1:]
 
 
 def test_missing_required_raises():

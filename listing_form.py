@@ -88,6 +88,9 @@ def render(pid: int, metrics: dict, spec: dict, category: str,
     <div id="required-attrs"></div>
     <details id="more-attrs"><summary>更多属性（待加载）</summary><div id="optional-attrs"><p class="dim">类目属性尚未加载，暂不能核对选填项。</p></div></details>
   </fieldset>
+  <fieldset class="sec"><legend>核对最终上架资料</legend>
+    <label class="slot-check"><input type="checkbox" name="checked_copy" value="1">我已对照实物和规格，确认标题、简介、卖点和属性有依据。</label>
+  </fieldset>
   <div class="submit-listing">
     <p id="edit-note" class="dim" role="status">仅加入本地队列，不会立即发布到 Ozon。</p>
     <div><button type="submit" class="btn btn-ghost" value="save" formnovalidate>仅保存修改</button>
@@ -109,7 +112,14 @@ let tagAttr = null, richAttr = null, richMedia = new Map(), galleryRevision = 0;
 byId('hashtags').value=(savedAttrs.find(a=>a.id===23171)?.values || []).map(v=>v.value || '').join(' ');
 byId('rich-content').value=(savedAttrs.find(a=>a.id===11254)?.values || [])[0]?.value || '';
 function canEnqueue(){
-  const hasImage = !!document.querySelector('#review-gallery .slot.has');
+  const gallery = byId('review-gallery');
+  const images = [...gallery.querySelectorAll('input[name=checked_image]')];
+  const hasImage = images.length > 0;
+  const hasPrimary = !!gallery.querySelector('.slot.has[data-slot="1"]');
+  const required = Number(gallery.dataset.required);
+  const missing = !hasPrimary ? '请补齐主图。' : required && images.length !== required
+    ? '请补齐六张商品图，包括实测尺寸图。' : '';
+  const unchecked = images.some(image=>!image.checked);
   const attrsUnavailable = listing.dataset.attrsState === 'error';
   for(const [kind, control, attr] of [['tags','hashtags',tagAttr],['rich_content','rich-content',richAttr]]){
     const tools=byId(kind+'-tools'), generate=tools.querySelector('[data-generate]');
@@ -121,9 +131,11 @@ function canEnqueue(){
     tools.querySelector('[data-unverified]').hidden=attrsReady;
   }
   for(const control of listing.querySelectorAll('#required-attrs input,#optional-attrs input')) control.disabled=!attrsReady;
-  byId('enqueue').disabled = !attrsReady || !hasImage;
-  byId('enqueue').title = !attrsReady ? '须先读取类目属性' : !hasImage ? '缺少生成图' : '';
-  if(!hasImage) byId('edit-note').textContent = '至少生成一张商品图后才能加入队列。';
+  const reason = missing || (!attrsReady ? '须先读取类目属性。' : unchecked ? '请逐张核对商品图。'
+    : !field('checked_copy').checked ? '请确认最终上架资料。' : '');
+  byId('enqueue').disabled = !!reason;
+  byId('enqueue').title = reason;
+  if(byId('edit-note').className==='dim') byId('edit-note').textContent = reason || '仅加入本地队列，不会立即发布到 Ozon。';
 }
 function zoomSlot(button){
   const images = [...byId('review-gallery').querySelectorAll('.preview img')];
@@ -137,8 +149,12 @@ async function refreshGallery(id,modal){
     const doc = new DOMParser().parseFromString(await response.text(),'text/html');
     const gallery = doc.querySelector('#review-gallery');
     if(!gallery || gallery.dataset.pid!==String(id)) throw Error();
-    byId('review-gallery').replaceChildren(...gallery.children); galleryRevision++; canEnqueue();
-    note.textContent='图片已更新。上架参数保留在表单中。';
+    const current = byId('review-gallery');
+    const checked = new Set([...current.querySelectorAll('input[name=checked_image]:checked')].map(input=>input.value));
+    current.replaceChildren(...gallery.children);
+    current.querySelectorAll('input[name=checked_image]').forEach(input=>{input.checked=checked.has(input.value);});
+    galleryRevision++; canEnqueue();
+    note.textContent='图片已更新，请核对新版本。上架参数已保留。';
   }catch{note.textContent='已生成，但图库未能更新。请先保存修改，再刷新页面；不必重复付费生成。';}
 }
 function makeAttr(a){
@@ -396,10 +412,13 @@ byId('calc-price').onclick=async function(){
 };
 listing.addEventListener('input', e=>{
   dirty=true; e.target.setCustomValidity?.('');
+  if(e.target.name !== 'checked_copy' && e.target.name !== 'checked_image') field('checked_copy').checked = false;
+  canEnqueue();
   if(pricingFields.includes(e.target.name) || ['price_cny','old_price_cny'].includes(e.target.name)){
     priceRevision++; pricing={}; priceNote(null);
   }
 });
+byId('review-gallery').addEventListener('change', canEnqueue);
 window.addEventListener('beforeunload', e=>{if(dirty){e.preventDefault(); e.returnValue='';}});
 const reasonForm = byId('actform');
 reasonForm.elements.reason.onchange=()=>{reasonForm.elements.note.required=reasonForm.elements.reason.value==='其他';};
@@ -410,7 +429,7 @@ listing.addEventListener('invalid', e=>{
 },true);
 listing.onsubmit=async e=>{
   e.preventDefault(); const intent=e.submitter?.value || 'save';
-  if(intent==='approve' && !attrsReady) return;
+  if(intent==='approve' && byId('enqueue').disabled) return;
   const fd=new URLSearchParams(new FormData(listing)); fd.set('intent',intent);
   if(attrsReady){const attrs=collectAttrs(); if(!attrs) return; fd.set('attributes',JSON.stringify(attrs));}
   const price={...pricing};

@@ -263,6 +263,7 @@ h3{font-size:15px;margin:16px 0 8px}
 .slot .cta{background:var(--card);color:var(--text);font:inherit;cursor:pointer;border:1px solid var(--border);margin:3px 0;padding:3px 7px}
 .slot.has .cta{position:absolute;right:4px;top:3px;margin:0;background:#10141deb;color:#edf2ff}
 .slot .cta:hover{border-color:var(--accent)}.rl .slot .badge{background:#10141deb;color:var(--text);pointer-events:none}
+.review-slot{min-width:0}.slot-check{display:flex;align-items:flex-start;gap:6px;padding:6px 0;font-size:12px}
 .image-decisions .btn{font-size:13px;min-height:34px;padding:5px 11px}
 .rl .reason:not(.open){display:none}.rl .reason{margin-bottom:12px}
 .editbox{min-width:0;padding-left:20px;border-left:1px solid var(--border);font-size:14px}
@@ -605,9 +606,11 @@ def _spec(pid_metrics) -> dict:
 
 def _slots(m, pid: int | None = None) -> str:
     d = m.get("assets_dir")
-    have = {p.name: p.stat().st_mtime_ns for p in LE.slot_images(m)}
+    have = {p.name: LE.image_revision(p) for p in LE.slot_images(m)}
     spec = _spec(m)
-    pv = (spec.get("_meta") or {}).get("prompt_version")
+    meta = spec.get("_meta") or {}
+    pv = meta.get("prompt_version")
+    photo_primary = meta.get("primary_from_photo") is True
     v9 = pv == "9card-v1"
     six = pv == IW.SIX_IMAGE_VERSION
     packy = pv == "packy-v1"
@@ -616,7 +619,7 @@ def _slots(m, pid: int | None = None) -> str:
                     if s.get("slot") == "slot8"), [])
     colors8_ok = len(colors8) >= 2 and all(c.get("image_url") for c in colors8)
     if six:
-        names = {1: "信息图主图", 2: "尺寸图",
+        names = {1: "实物主图" if photo_primary else "信息图主图", 2: "尺寸图",
                  **{i: entries.get(f"slot{i}", {}).get("direction_cn") or f"场景使用图 {i - 2}"
                     for i in range(3, IW.SET_IMAGE_COUNT + 1)}}
     elif packy:
@@ -633,12 +636,16 @@ def _slots(m, pid: int | None = None) -> str:
         if d and fname in have:
             src = f"/media/{urllib.parse.quote(d)}/{fname}?v={have[fname]}"
             regen = (f'<button type="button" class="cta" aria-label="重生第 {i} 张图"'
-                     f' onclick="openRegen({pid},{i})">重生</button>' if pid else "")
-            cells.append(
-                f'<div class="slot has"><button type="button" class="preview"'
-                f' aria-label="放大第 {i} 张：{ESC(name)}" onclick="zoomSlot(this)">'
-                f'<span class="badge">{i}</span><img src="{ESC(src)}" alt="{ESC(name)}" loading="lazy">'
-                f'<span class="lb">{ESC(name)}</span></button>{regen}</div>')
+                     f' onclick="openRegen({pid},{i})">重生</button>'
+                     if pid and not (i == 1 and photo_primary) else "")
+            card = (f'<div class="slot has" data-slot="{i}"><button type="button" class="preview"'
+                    f' aria-label="放大第 {i} 张：{ESC(name)}" onclick="zoomSlot(this)">'
+                    f'<span class="badge">{i}</span><img src="{ESC(src)}" alt="{ESC(name)}" loading="lazy">'
+                    f'<span class="lb">{ESC(name)}</span></button>{regen}</div>')
+            if pid:
+                check = f'<label class="slot-check"><input type="checkbox" name="checked_image" form="listing-form" value="{fname}:{have[fname]}">已核对第 {i} 张</label>'
+                card = f'<div class="review-slot">{card}{check}</div>'
+            cells.append(card)
         elif six and i == 2 and pid and d and not entries.get("slot2", {}).get("dims_mm"):
             cells.append(
                 f'<div class="slot"><span class="badge">2</span>尺寸图<br>待补录实测值<br>'
@@ -659,6 +666,8 @@ def _slots(m, pid: int | None = None) -> str:
             hint = "待生成" if colors8_ok else "待真实色号图"
             cells.append(f'<div class="slot"><span class="badge">8</span>'
                          f'{ESC(name)}<br>({hint}){cta}</div>')
+        elif photo_primary and i == 1:
+            cells.append('<div class="slot">缺实物主图<br>请打回并重新核验照片</div>')
         else:
             ok_cta = f"slot{i}" in entries or (not six and i == (7 if v9 else 2))
             cta = (f'<br><button type="button" class="cta" onclick="openRegen({pid},{i})">生成此图</button>'
@@ -833,6 +842,8 @@ def regen_slot(pid: int, slot: int, extra_prompt: str, *, measurements: str = ""
         return {"ok": False, "message": "资产路径非法"}
     spec = json.loads(spec_file.read_text(encoding="utf-8"))
     meta = spec.get('_meta') or {}
+    if slot == 1 and meta.get('primary_from_photo') is True:
+        return {'ok': False, 'message': '主图使用已核验的实物照片。需要更换时请打回并重新核验。'}
     if not img and not meta.get('production_subject_reference'):
         return {'ok': False, 'message': '缺货源图，无法重生'}
     pv = meta.get('prompt_version')
@@ -983,11 +994,12 @@ def review(pid: int | None, flash: str = "") -> bytes:
     leaf = CA.lookup_category(category_id) or {}
     try:
         desc, typ = OC.parse_category_ids(category_id)
-        category = f"上架类目 {desc} · 商品类型 {typ}（系统已填）"
+        verified = '按实际 SKU 确认' if meta.get('source_key') else '历史映射'
+        category = f"上架类目 {desc} · 商品类型 {typ}（{verified}）"
     except ValueError:
         category = "上架类目未映射"
     kv = "".join(f'<div class="row"><span>{a}</span><span>{b}</span></div>' for a, b in [
-        ("上架类目", ESC(leaf.get("pathRu") or spec.get("category_path_ru") or category)),
+        ("上架类目", ESC(meta.get("category_path_ru") or leaf.get("pathRu") or spec.get("category_path_ru") or category)),
         ("六维漏斗", ESC(f"月搜 {sel.get('searchVolume', '—')} · 增长 {sel.get('growth30d', '—')}% · 竞争 {sel.get('competingProducts', '—')} · 均价 {sel.get('avgPrice', '—')}₽ · 退货 {sel.get('returnRate', '—')}%")),
         ("趋势", '<span class="dim">⚠ trend worker 未实现（任务3）</span>'),
         ("单位经济", '<span class="dim">⚠ econ worker 未实现（任务4）</span>'),
@@ -1038,9 +1050,9 @@ def review(pid: int | None, flash: str = "") -> bytes:
     <div class="review-meta">商品 #{cur['id']} · {'已保存修改' if m.get('listing_edited') else '待审'}
       <a href="/product/{cur['id']}">查看记录</a></div></div></header>
   <div class="detail-grid"><section>
-    <div class="group-head"><h2>生成图片</h2><span class="dim">点击图片放大</span></div>
-    <div id="review-gallery" data-pid="{cur['id']}">{_slots(m, cur['id'])}</div>
-    <p class="dim" id="gallery-note" role="status">单张重生 {_SLOT_COST}，点击后需确认。</p>
+    <div class="group-head"><h2>逐张核对商品图</h2><span class="dim">点击图片放大</span></div>
+    <div id="review-gallery" data-pid="{cur['id']}" data-required="{IW.SET_IMAGE_COUNT if meta.get('primary_from_photo') else 0}">{_slots(m, cur['id'])}</div>
+    <p class="dim" id="gallery-note" role="status">核对主体、型号、图中文字及随箱件。单张重生 {_SLOT_COST}，点击后需确认。</p>
     {warn}{actions}
     {evidence_html}
     <details><summary>选品与货源信息</summary><div class="kv">{kv}</div></details>
@@ -1064,7 +1076,16 @@ def trace(pid: int, queued: bool = False) -> bytes | None:
         definitions = []
     images = ['/media/' + urllib.parse.quote(str(path.relative_to(ROOT)))
               + '?v=' + str(path.stat().st_mtime_ns) for path in LE.slot_images(m)]
-    body = LV.render_saved(p, m, spec, definitions, images, LW.publication_status(pid))
+    publication = LW.publication_status(pid)
+    reopen = ''
+    if publication['can_publish']:
+        reopen = (f'<form class="catalog" method="post" action="/action">'
+                  f'<input type="hidden" name="pid" value="{pid}">'
+                  '<button class="btn btn-ghost" name="decision" value="reopen">退回重新图审</button></form>')
+        if not m.get('reviewed_listing'):
+            publication['can_publish'] = False
+            reopen = '<p class="warnbox">该商品缺少已审媒体版本，请退回重新图审。</p>' + reopen
+    body = reopen + LV.render_saved(p, m, spec, definitions, images, publication)
     if queued and p['state'] == 'approved' and spec.get('listing_edits'):
         body = '<div class="okbox" role="status">资料已保存并加入本地上架队列，尚未发布。可在下方回看资料与状态。</div>' + body
     ev_html = ''.join(
@@ -1148,7 +1169,7 @@ def _rich_attribute(attrs: list[dict]) -> dict | None:
 
 
 def _rich_images(pid: int, metrics: dict) -> list[dict]:
-    return [{'url': LE.listing_image_url(pid, path.name),
+    return [{'url': LE.listing_image_url(pid, path.name, LE.image_revision(path)),
              'preview': '/media/' + urllib.parse.quote(str(path.relative_to(ROOT)))
                         + '?v=' + str(path.stat().st_mtime_ns)} for path in LE.slot_images(metrics)]
 
@@ -1209,7 +1230,7 @@ def copy_suggestion(form: dict) -> dict:
     metrics = load(row)
     spec = _spec(metrics)
     meta = spec.get('_meta') or {}
-    category = (CA.lookup_category(meta.get('categoryId')) or {}).get('pathRu')
+    category = meta.get('category_path_ru') or (CA.lookup_category(meta.get('categoryId')) or {}).get('pathRu')
     if not category:
         return {'error': '没有匹配到 Ozon 类目，不能按品类生成；仍可手动填写'}
     try:
@@ -1288,7 +1309,9 @@ def api_edit(form: dict) -> dict:
                  "pricing": json.loads(form.get("pricing", ["{}"])[0])}
         if "attributes" in form:
             edits["attributes"] = json.loads(form["attributes"][0])
-        err = LE.save(int(form["pid"][0]), edits, approve=intent == "approve")
+        err = LE.save(int(form["pid"][0]), edits, approve=intent == "approve",
+                      checked_images=form.get('checked_image', []),
+                      checked_copy=form.get('checked_copy', [''])[0] == '1')
     except (ValueError, TypeError, KeyError, OverflowError):
         err = "提交的商品资料格式无效，请核对后重试"
     except OSError:
@@ -1455,6 +1478,19 @@ class Handler(BaseHTTPRequestHandler):
                 attr_values(int(qs["pid"][0]), int(qs["attr"][0]),
                             qs.get("q", [""])[0]), ensure_ascii=False).encode(),
                 "application/json; charset=utf-8")
+        if u.path == "/api/listing-categories":
+            words = qs.get("q", [""])[0][:120].casefold().split()
+            language = 'ZH_HANS' if any(re.search(r'[\u3400-\u9fff]', word) for word in words) else 'RU'
+            try:
+                leaves = OC.listing_category_leaves(language) if words else []
+            except ValueError as exc:
+                return self._send(json.dumps({'message': str(exc)}, ensure_ascii=False).encode(),
+                                  'application/json; charset=utf-8', 502, no_store=True)
+            candidates = [{"id": item["categoryId"], "label": item["pathRu"]}
+                          for item in leaves if all(word in (item["pathRu"] + " " + item["categoryId"]).casefold()
+                                                     for word in words)][:25]
+            return self._send(json.dumps(candidates, ensure_ascii=False).encode(),
+                              "application/json; charset=utf-8", no_store=True)
         m_q = re.fullmatch(r"/api/runs/([\w-]+)/queue-status", u.path)
         if m_q:
             run_id = m_q.group(1)
@@ -1487,7 +1523,7 @@ class Handler(BaseHTTPRequestHandler):
                                   "has_source": bool(mm.get("sourcing")),
                                   "source_search_active": (mm.get("source_search") or {}).get("state") == "running",
                                   "can_image": bool(row and row['state'] in ('sourced', 'imaging')
-                                                    and SS.imaging_block(mm) is None),
+                                                    and IQ.imaging_block(mm) is None),
                                   "identity_status": SS.identity(mm).get('decision', 'pending'),
                                   "progress": IQ.progress(row, active=pid in IQ._IN_FLIGHT) if row else None,
                                   "active": bool(snap) and snap["active"] == pid,
@@ -1517,7 +1553,7 @@ class Handler(BaseHTTPRequestHandler):
                 {"ok": True, "pid": pid, "state": row["state"],
                  "imaging_error": IQ.imaging_failure_detail(mm.get("imaging_error")),
                  "imaging_active": pid in IQ._IN_FLIGHT,
-                 "can_image": row['state'] in ('sourced', 'imaging') and SS.imaging_block(mm) is None,
+                 "can_image": row['state'] in ('sourced', 'imaging') and IQ.imaging_block(mm) is None,
                  "identity_status": SS.identity(mm).get('decision', 'pending'),
                  'source_key': SS.source_key(mm),
                  'source_search_active': (mm.get('source_search') or {}).get('state') == 'running',
@@ -1631,7 +1667,7 @@ class Handler(BaseHTTPRequestHandler):
             limit = 4096 if details else 26 * 1024 * 1024
             if not 0 < size <= limit:
                 raise ValueError
-            form = urllib.parse.parse_qs(self.rfile.read(size).decode(), max_num_fields=10)
+            form = urllib.parse.parse_qs(self.rfile.read(size).decode(), max_num_fields=12)
         except (ValueError, UnicodeError):
             return respond({'ok': False, 'message': '核验表单无效，实物图请上传不超过 6 MB 的图片。'}, 400)
 
@@ -1651,6 +1687,15 @@ class Handler(BaseHTTPRequestHandler):
         if decision == 'same' and (not sku_id or any(not fact or fact in unknown for fact in evidence.values())):
             return respond({'ok': False, 'message': '请填写具体 SKU 编号及四项已核实的商品事实。'}, 400)
         photo = field('photo')
+        category_id = field('category_id') if decision == 'same' else ''
+        category = None
+        if category_id:
+            if not re.fullmatch(r'[0-9]{1,18}(?:_[0-9]{1,18}){1,15}', category_id):
+                return respond({'ok': False, 'message': '请选择完整的 Ozon 上架类目与商品类型。'}, 400)
+            try:
+                category = OC.active_listing_category(category_id)
+            except ValueError as exc:
+                return respond({'ok': False, 'message': str(exc)}, 400)
         try:
             jpeg = _source_reference_jpeg(photo) if photo and decision == 'same' else None
         except ValueError as exc:
@@ -1690,14 +1735,19 @@ class Handler(BaseHTTPRequestHandler):
                     source.update(choice_token=token)
                     if sku_id:
                         if str(source.get('sku_id') or '') != sku_id:
-                            source.pop('sku_purchase_price_cny', None)
+                            if source.pop('sku_purchase_price_cny', None) is not None:
+                                source.pop('price_cny', None)
                             source.pop('matched_specs', None)
                         source['sku_id'] = sku_id
                     metrics['source_identity'] = {'source_key': SS.source_key(metrics),
                                                   'sku_id': str(source.get('sku_id') or ''), 'decision': decision,
                                                   'note': note, 'evidence': evidence,
                                                   'image_path': image_path if decision == 'same' else None,
+                                                  'category_id': category_id,
+                                                  'category_label': category['pathRu'] if category else '',
+                                                  'photo_authorized': decision == 'same' and field('photo_authorized') == '1',
                                                   'checked_at': P.now()}
+                    metrics.pop('imaging_error', None)
                     c.execute('UPDATE products SET metrics_json=?,updated_at=? WHERE id=?',
                               (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
                     label = {'same': '确认同款', 'review': '证据不足', 'different': '明确不同款'}[decision]
@@ -1871,15 +1921,20 @@ class Handler(BaseHTTPRequestHandler):
                             sel = next((s for s in sels
                                         if str(s.get("ozonId")) == str(row["ozon_id"])), {})
                             ev = sel.get("selection_evidence") or {}
-                            # 改选回系统原选 offer 时用取证单价，避免原始标价口径漂移
-                            if (sel.get("status") == "selected"
-                                    and sel.get("offer_url") == offer_url
-                                    and ev.get("offer_unit_price_cny") is not None):
-                                price_cny = ev["offer_unit_price_cny"]
+                            sku_id = sup.get('sku_id')
+                            purchase = {}
+                            if sel.get('status') == 'selected' and sel.get('offer_url') == offer_url:
+                                if ev.get('selection_rule') == SS.SELECTION_RULE and ev.get('sku_purchase_price_cny') is not None:
+                                    sku_id = sel['sku_id']
+                                    price_cny = ev['sku_purchase_price_cny']
+                                    purchase = {'sku_purchase_price_cny': price_cny,
+                                                'display_price_cny': ev.get('offer_unit_price_cny')}
+                                elif ev.get('offer_unit_price_cny') is not None:
+                                    price_cny = ev['offer_unit_price_cny']
                             m.pop('source_identity', None)
                             m["sourcing"] = {
                                 "price_cny": price_cny, "sold_count": sup.get("soldCount"),
-                                "offer_id": offer_id, "sku_id": sup.get("sku_id"),
+                                "offer_id": offer_id, "sku_id": sku_id, **purchase,
                                 "image_url": sup.get("imageUrl"), "url": sup["url"],
                                 "quantity_begin": sup.get("quantityBegin"), "choice_token": uuid.uuid4().hex}
                             if (m.get('source_search') or {}).get('state') == 'succeeded':
@@ -1900,13 +1955,13 @@ class Handler(BaseHTTPRequestHandler):
                         metrics = load(row)
                     except json.JSONDecodeError:
                         continue
-                    if metrics.get('run_id') == run_id and SS.imaging_block(metrics) is None:
+                    if metrics.get('run_id') == run_id and IQ.imaging_block(metrics) is None:
                         pids.append(row['id'])
                 cur = _BATCH.get(run_id)
                 if cur and cur["thread"].is_alive():
                     result, code = {"ok": False, "message": "该 Run 生图队列进行中"}, 409
                 elif not pids:
-                    result, code = {'ok': False, 'message': '没有通过同款核验的待生图商品。'}, 409
+                    result, code = {'ok': False, 'message': '请先核验同款、确认上架类目和实物照片授权。'}, 409
                 else:
                     entry = {"pids": pids, "active": None, "results": {}, "thread": None}
                     entry["thread"] = threading.Thread(
@@ -1927,7 +1982,7 @@ class Handler(BaseHTTPRequestHandler):
                     result, code = {'ok': False, 'message': '当前状态不支持生图'}, 400
                 elif pid in IQ._IN_FLIGHT or _queued_for_imaging(pid):
                     result, code = {'ok': False, 'message': '此商品正在生图或排队，请勿重复提交。'}, 409
-                elif message := SS.imaging_block(load(row)):
+                elif message := IQ.imaging_block(load(row)):
                     result, code = {'ok': False, 'message': message}, 409
                 else:
                     threading.Thread(target=IQ.imagine_product, args=(pid,), daemon=True).start()
@@ -1985,7 +2040,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != "/action":
             return self._send(b"404", code=404)
         decision = form.get("decision", [""])[0]
-        if decision not in ("regenerate", "kill"):
+        if decision not in ("regenerate", "kill", "reopen"):
             return self._send("请在图审表单中保存并加入上架队列".encode(), code=400)
         reason = form.get("reason", [""])[0]
         note = form.get("note", [""])[0].strip()
@@ -1995,6 +2050,12 @@ class Handler(BaseHTTPRequestHandler):
             pid = int(form.get("pid", ["0"])[0])
         except ValueError:
             return self._send("商品编号无效".encode(), code=400)
+        if decision == 'reopen':
+            try:
+                LW.reopen_review(pid)
+            except (LookupError, LW.ListingConflict) as exc:
+                return self._send(ESC(str(exc)).encode(), code=409)
+            return self._redirect(f'/review?pid={pid}')
         try:
             with P.conn() as c:
                 row = c.execute("SELECT metrics_json FROM products WHERE id=?", (pid,)).fetchone()

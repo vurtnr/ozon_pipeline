@@ -21,9 +21,11 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "DB", tmp_path / "test.db")
     monkeypatch.setattr(IQ, "ROOT", tmp_path)
     monkeypatch.setattr(IQ, "DATA", tmp_path / "data")
-    leaves = tmp_path / "leaves.json"
-    leaves.write_text(json.dumps([{"categoryId": "1_2_3"}]), encoding="utf-8")
-    monkeypatch.setattr(IQ, "LEAVES", leaves)
+    def category_tree(*args):
+        return {"result": [{"description_category_id": 1, "category_name": "A", "children": [
+            {"description_category_id": 2, "category_name": "B", "children": [
+                {"type_id": 3, "type_name": "C", "disabled": False}]}]}]}
+    monkeypatch.setattr(IQ.OC, '_post', category_tree)
     with P.conn() as c:
         c.executescript(P.SCHEMA)
         P._migrate(c)
@@ -51,6 +53,7 @@ def env(tmp_path, monkeypatch):
         m['sourcing'].setdefault('sku_id', '7')
         m['source_identity'] = {'source_key': SS.source_key(m), 'decision': 'same', 'sku_id': '7',
                                 'image_path': str(ref.relative_to(tmp_path)),
+                                'category_id': '1_2_3', 'photo_authorized': True,
                                 'evidence': dict.fromkeys(SS.IDENTITY_FIELDS, '已核实')}
         with P.conn() as c:
             return c.execute(
@@ -136,22 +139,18 @@ def test_imagine_product_rejects_wrong_state(env):
                          (pid,)).fetchone()["state"] == "review_pending"
 
 
-def test_imagine_product_unknown_category_dies_permanently(env):
-    """类目缺失是数据性永久失败：重试无意义 → dead + 死因（审查 P2 修复）。"""
+def test_imagine_product_blocks_disabled_type_before_paid_work(env):
     pid = env.insert()
-    run_dir = env.tmp / "data/runs/r1"
-    (run_dir / "candidates.json").write_text(json.dumps({"candidates": [{
-        "ozonId": "1", "source_metrics": {"categoryInfo": {"fullCategoryId": ["9_9_9"]}}}]}),
-        encoding="utf-8")
+    env.monkeypatch.setattr(IQ.OC, '_post', lambda *args: {"result": [
+        {"description_category_id": 1, "category_name": "A", "disabled": True, "children": [
+            {"description_category_id": 2, "category_name": "B", "children": [
+                {"type_id": 3, "type_name": "C"}]}]}]})
+    env.monkeypatch.setattr(IQ.subprocess, 'run', lambda *args, **kw: pytest.fail('停用类目不可付费生图'))
 
-    result = IQ.imagine_product(pid)
-
-    assert "不在官方类目树" in result["error"]
+    assert "已停用" in IQ.imagine_product(pid)["error"]
     with P.conn() as c:
-        row = c.execute("SELECT state,death_reason FROM products WHERE id=?",
-                        (pid,)).fetchone()
-    assert row["state"] == "dead"
-    assert "不在官方类目树" in row["death_reason"]
+        row = c.execute("SELECT state,death_reason FROM products WHERE id=?", (pid,)).fetchone()
+    assert row["state"] == "sourced" and row["death_reason"] is None
 
 
 def test_need_confirm_spec_flagged_for_review(env):

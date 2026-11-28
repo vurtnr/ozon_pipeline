@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """上架编辑持久化测试：spec 回写 + need_confirm 清除 + event（临时 DB，不碰真库）。"""
+import io
 import json
 import sys
 from pathlib import Path
@@ -30,11 +31,21 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(RS, "ROOT", tmp_path)
     monkeypatch.setattr(RS, "GEN", tmp_path / "data/gen")
     monkeypatch.setattr(LE.OC, "get_attributes", lambda desc, typ: DEFS)
-    monkeypatch.setattr(LE.OC, "_post", lambda *args: pytest.fail("禁止请求 Ozon"))
-    monkeypatch.setattr(LW, "upload_images", lambda *args: pytest.fail("禁止上传图片"))
+    def read_ozon(path, body):
+        if path == '/v1/description-category/tree':
+            return {'result': [{'description_category_id': 100, 'category_name': 'A', 'children': [
+                {'description_category_id': 200, 'category_name': 'B', 'children': [
+                    {'type_id': 300, 'type_name': 'C'}]}]}]}
+        if path == '/v1/description-category/attribute/values/search' and body['attribute_id'] == 85:
+            return {'result': [{'id': 10, 'value': 'Бренд'}]}
+        if path == '/v1/description-category/attribute/values' and body['attribute_id'] == 85:
+            return {'result': [{'id': 10, 'value': 'Бренд'}], 'has_next': False}
+        pytest.fail(f'意外的 Seller API 请求 {path}')
+    monkeypatch.setattr(LE.OC, '_post', read_ozon)
+    monkeypatch.setattr(LW.oss2, 'Bucket', lambda *args: pytest.fail('禁止上传图片'))
     assets = tmp_path / "data/gen/demo"
     assets.mkdir(parents=True)
-    Image.new("RGB", (8, 6), "white").save(assets / "slot2.png")
+    Image.new("RGB", (8, 6), "white").save(assets / "slot1.png")
     spec = assets / "spec.json"
     spec.write_text(json.dumps({
         "slots": [], "_meta": {"query": "q", "categoryId": "100_200_300"},
@@ -66,7 +77,12 @@ def _edits():
             "pricing": {"price_cny": 83.31, "currency": "CNY"}}
 
 
-def test_save_writes_spec_and_clears_need_confirm(env):
+def _approval(spec_path):
+    return {'approve': True, 'checked_copy': True,
+            'checked_images': [f'{p.name}:{LE.image_revision(p)}' for p in spec_path.parent.glob('slot*.png')]}
+
+
+def test_save_draft_keeps_need_confirm(env):
     assert LE.save(1, _edits()) is None
     spec = json.loads(env.read_text(encoding="utf-8"))
     le = spec["listing_edits"]
@@ -77,7 +93,7 @@ def test_save_writes_spec_and_clears_need_confirm(env):
     with P.conn() as c:
         row = c.execute("SELECT metrics_json FROM products WHERE id=1").fetchone()
         m = json.loads(row["metrics_json"])
-        assert m["need_confirm"] is False
+        assert m["need_confirm"] is True
         assert m["ozon_title"] == "Новый титул"
         assert m["listing_edited"] is True
         ev = c.execute("SELECT note FROM events WHERE product_id=1"
@@ -119,7 +135,7 @@ def test_last_edit_is_queued_once_and_consumed_by_worker(env, capsys):
     assert json.loads(env.read_text())["listing_edits"]["attributes"] == edits["attributes"]
 
     final = {**edits, "ozon_title": "Последняя версия", "pricing": {"price_cny": 87.65}}
-    assert LE.save(1, final, approve=True) is None
+    assert LE.save(1, final, **_approval(env)) is None
     assert LE.save(1, edits, approve=True) and LE.save(1, draft)
     with P.conn() as c:
         assert c.execute("SELECT state FROM products").fetchone()[0] == "approved"
@@ -130,7 +146,8 @@ def test_last_edit_is_queued_once_and_consumed_by_worker(env, capsys):
     item = json.loads(capsys.readouterr().out)
     assert (item['name'], item['price'], item['offer_id']) == ('Последняя версия', '87.65', None)
     assert next(a["values"] for a in item["attributes"] if a["id"] == 99001) == [{"value":"А"}, {"value":"Б"}]
-    assert item["images"] == [(env.parent / "slot2.png").as_uri()]
+    assert not item['images']
+    assert item['primary_image'].endswith('/' + LE.image_revision(env.parent / 'slot1.png') + '/slot1.png')
 
 
 @pytest.mark.parametrize("field,value", [("pricing", []), ("pricing", False), ("dimensions_cm", None)])
@@ -139,12 +156,13 @@ def test_malformed_draft_not_saved(env, field, value):
     assert "listing_edits" not in json.loads(env.read_text())
 
 
-@pytest.mark.parametrize("problem,message", [("image", "图片"), ("mapping", "类目"),
-    ("offline", "读取"), ("extra_required", "测试类目特征"), ("annotation", "简介"), ("dictionary", "字典")])
+@pytest.mark.parametrize("problem,message", [("image", "主图"), ("mapping", "类目"),
+    ("offline", "读取"), ("extra_required", "测试类目特征"), ("annotation", "简介"),
+    ("dictionary", "字典"), ("wrong_dictionary", "不属于"), ("corrupt", "无法解码")])
 def test_incomplete_approval_leaves_no_partial_write(env, monkeypatch, problem, message):
     edits = _edits()
     if problem == "image":
-        (env.parent / "slot2.png").unlink()
+        (env.parent / "slot1.png").unlink()
     elif problem == "mapping":
         env.write_text(json.dumps({"_meta": {"categoryId": [100, 200, 300]}}))
     elif problem == "offline":
@@ -157,9 +175,13 @@ def test_incomplete_approval_leaves_no_partial_write(env, monkeypatch, problem, 
         edits["description_ru"] = ""
         monkeypatch.setattr(LE.OC, "get_attributes", lambda *args: [
             {**a, "is_required": True} if a["id"] == 4191 else a for a in DEFS])
+    elif problem == 'wrong_dictionary':
+        edits['attributes'][0]['values'][0]['dictionary_value_id'] = 555
+    elif problem == 'corrupt':
+        (env.parent / 'slot1.png').write_bytes(b'not a PNG')
     else:
         edits["attributes"][0]["values"] = [{"value": "搜索词"}]
-    assert message in LE.save(1, edits, approve=True)
+    assert message in LE.save(1, edits, **_approval(env))
     assert "listing_edits" not in json.loads(env.read_text())
     with P.conn() as c:
         assert c.execute("SELECT state FROM products").fetchone()[0] == "review_pending"
@@ -172,13 +194,54 @@ def test_spec_replace_failure_rolls_back_approval(env, monkeypatch):
         raise OSError("只读目录")
     monkeypatch.setattr(Path, "replace", fail_replace)
     with pytest.raises(OSError):
-        LE.save(1, _edits(), approve=True)
+        LE.save(1, _edits(), **_approval(env))
     assert env.read_bytes() == before
     with P.conn() as c:
         state, metrics = c.execute("SELECT state,metrics_json FROM products").fetchone()
         assert state == "review_pending" and json.loads(metrics)["need_confirm"]
         assert c.execute("SELECT count(*) FROM reviews").fetchone()[0] == 0
         assert c.execute("SELECT count(*) FROM events").fetchone()[0] == 0
+
+
+def test_replaced_image_rejects_stale_review_and_publish(env):
+    original = _approval(env)
+    Image.new('RGB', (8, 6), 'red').save(env.parent / 'slot1.png')
+    assert '换图' in LE.save(1, _edits(), **original)
+    assert LE.save(1, _edits(), **_approval(env)) is None
+    Image.new('RGB', (8, 6), 'blue').save(env.parent / 'slot1.png')
+    with pytest.raises(ValueError, match='重新图审'):
+        LW.list_product(1, dry_run=True)
+
+
+def test_upload_requires_public_bytes_from_reviewed_version(env, monkeypatch):
+    assert LE.save(1, _edits(), **_approval(env)) is None
+    with P.conn() as c:
+        metrics = json.loads(c.execute('SELECT metrics_json FROM products').fetchone()[0])
+    uploads = {}
+    from types import SimpleNamespace
+
+    def upload(key, data, headers):
+        assert headers['Content-Type'] == 'image/png'
+        uploads[key] = data
+
+    def get(url, **kwargs):
+        response = io.BytesIO(uploads[url.split('/', 3)[-1]])
+        response.status = 200
+        return response
+
+    monkeypatch.setattr(LW.oss2, 'Bucket', lambda *args: SimpleNamespace(put_object=upload))
+    monkeypatch.setattr(LW.urllib.request, 'urlopen', get)
+    urls = LW.upload_images(1, metrics)
+    assert len(urls) == 1 and next(iter(uploads.values())) == (env.parent / 'slot1.png').read_bytes()
+
+    def wrong_bytes(*args, **kwargs):
+        response = io.BytesIO(b'old bytes')
+        response.status = 200
+        return response
+
+    monkeypatch.setattr(LW.urllib.request, 'urlopen', wrong_bytes)
+    with pytest.raises(ValueError, match='公网地址不可读取或图片内容已变化'):
+        LW.upload_images(1, metrics)
 
 
 def test_color_dropdown_shows_chinese_and_saves_official_value(env, monkeypatch, verified_color_snapshot):

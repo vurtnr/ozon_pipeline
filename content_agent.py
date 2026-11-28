@@ -478,7 +478,17 @@ def main() -> None:
     cid = get("--category-id")
     out = Path(get("--out")) if "--out" in args else None
 
-    cat = lookup_category(cid)
+    verified_category = "--verified-category" in args
+    if verified_category:
+        try:
+            cat = json.loads(get("--verified-category"))
+            if (cat["categoryId"] != cid or cat["disabled"] or not cat["pathRu"]
+                    or "--verified-sku" not in args):
+                raise ValueError
+        except (IndexError, KeyError, TypeError, ValueError):
+            sys.exit("需使用当前已核验的上架类目和实际 SKU")
+    else:
+        cat = lookup_category(cid)
     if not cat:
         sys.exit(f"categoryId {cid} 不在官方类目树里")
     print(f"类目: {cat['pathRu']}", file=sys.stderr)
@@ -495,6 +505,10 @@ def main() -> None:
                 or not all(isinstance(value := evidence.get(key), str) and value.strip()
                            for key in IDENTITY_FIELDS)):
             sys.exit("SKU 核验记录缺少同款确认、SKU 编号或商品事实")
+        if verified_category and (binding.get("category_id") != cid
+                                  or binding.get("photo_authorized") is not True
+                                  or not binding.get("source_key")):
+            sys.exit("需确认当前 SKU 的上架类目和实物主图商用授权")
         reference = binding.get("image_path")
         production_reference(reference, ROOT)
         evidence = {key: evidence[key] for key in IDENTITY_FIELDS}
@@ -502,6 +516,9 @@ def main() -> None:
         spec["_meta"] = meta
         meta.update(verified_sku={"sku_id": binding["sku_id"], "evidence": evidence},
                     production_subject_reference=reference)
+        if verified_category:
+            meta.update(primary_from_photo=True, source_key=binding["source_key"],
+                        category_path_ru=cat["pathRu"])
         apply_mechanical(spec, cat, {})  # 尺寸位沿用审图时的实测录入
         sources = list(evidence.values())
     else:

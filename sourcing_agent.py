@@ -146,6 +146,7 @@ def _supplier(p: dict) -> dict:
         "quantityBegin": p.get("quantity_begin"),
         "url": p.get("detail_url"),
         "imageUrl": p.get("image_url"),
+        "sku_title": p.get("sku_title"),
         "sku_id": p.get("sku_id"),
     }
 
@@ -473,6 +474,7 @@ def search_text(query_cn: str, ozon_image: str | None = None,
         "url": p.get("detail_url"),
         "imageUrl": p.get("image_url"),
         "sku_id": p.get("sku_id"),
+        "sku_title": p.get("sku_title"),
     } for p in products if float(p.get("sold_count") or 0) >= MIN_SALES]
     kept.sort(key=lambda p: float(p.get("soldCount") or 0), reverse=True)
     kept = kept[:TOP_KEEP * 2]  # 同一性闸会淘汰一部分，多留候选

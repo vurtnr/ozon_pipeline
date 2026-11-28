@@ -109,6 +109,11 @@ ISSUE_MESSAGES = {
     "sku_conflict": "货源规格存在冲突，需要人工核对",
     "no_matching_sku": "没有与商品规格完全匹配的货源规格",
     "sku_not_comparable": "匹配规格的采购价不完整",
+    "all_different": "采集到的 SKU 明确不同款，请人工复核或重新找货。",
+    "same_sku_unconfirmed": "当前 SKU 的同款证据不足，请人工复核。",
+    "target_class_unknown": "缺少能够比较具体 SKU 的目标款证据，请人工复核。",
+    "minimum_unresolved": "可能还有更便宜的合格 SKU，最低价未决。",
+    "sku_unavailable": "同款 SKU 缺货或无法单件采购，请人工复核。"
 }
 
 
@@ -179,7 +184,7 @@ def _offer(offer: dict, selection: dict | None = None, pid: int | None = None,
     shipping = offer.get("shippingTime", offer.get("shipping_time"))
     stock = offer.get("stockAmount", offer.get("stock_amount"))
     rows = {
-        "价格": price, "销量": offer.get("soldCount"), "起订量": offer.get("quantityBegin"),
+        "展示报价": price, "销量": offer.get("soldCount"), "起订量": offer.get("quantityBegin"),
         "相似度": offer.get("similarity"),
         "发货时效": "未获取" if shipping is None else shipping,
         "现货信息": "未获取" if stock is None else stock,
@@ -199,8 +204,22 @@ def _offer(offer: dict, selection: dict | None = None, pid: int | None = None,
     tag = (f'<span class="tag t-warn">{ESC(reason)}</span>' if reason
            else f'<span class="tag t-info">{ESC(status)}</span>')
     cls = "run-offer run-offer-excluded" if reason else "run-offer"
+    evidence = ((selection or {}).get('selection_evidence') or {}).get('sku_assessments') or []
+    offer_id = SS._offer_id(offer)
+    assessments = []
+    for sku in evidence:
+        if sku.get('offer_id') != offer_id:
+            continue
+        verdict = {'same': '同款证据通过', 'insufficient': '证据不足', 'different': '明确不同款'}.get(sku.get('verdict'), '待核对')
+        name = 'SKU ' + str(sku['sku_id']) if sku.get('sku_id') else '货源资料'
+        why = '；'.join(str(item['message']) for item in sku.get('reasons', []) if item.get('message'))
+        price_detail = f"单件采购价 ¥{sku['unit_price_cny']}" if sku.get('unit_price_cny') is not None else ''
+        facts = ' · '.join(str(v) for v in (sku.get('sku_text'), price_detail, why) if v)
+        assessments.append(f'<li><strong>{ESC(name)} · {verdict}</strong>{f"<p>{ESC(facts)}</p>" if facts else ""}</li>')
+    checks = (f'<details><summary>自动同款核验（{len(assessments)}）</summary><ul>{"".join(assessments)}</ul></details>'
+              if assessments else '')
     return f"""<div class="{cls}"><div class="run-offer-head">{pick}{image}<div>
-<h4>{linked_title}</h4>{tag}</div></div>{_rows(rows)}</div>"""
+<h4>{linked_title}</h4>{tag}</div></div>{_rows(rows)}{checks}</div>"""
 
 
 def _selection_message(selection: dict) -> str:
@@ -244,8 +263,9 @@ def _selection(selection: dict | None, product: dict | None = None) -> str:
     sku = next((item for item in snapshot.get("skus") or []
                 if str(item.get("sku_id")) == str(selection.get("sku_id"))), {})
     return f"<h3>{heading}</h3>{note}{_rows({
-        '匹配规格': _specs(evidence.get('matched_specs')),
-        '货源报价（元）': evidence.get('offer_unit_price_cny'),
+        '目标款规格': _specs(evidence.get('matched_specs')),
+        '供应商 SKU 规格': _specs(sku.get('sku_specs')),
+        '货源展示报价（元）': evidence.get('offer_unit_price_cny'),
         '起订量': evidence.get('quantity_begin'),
         '所选规格采购价（元）': evidence.get('sku_purchase_price_cny'),
         '包装重量（克）': sku.get('package_weight_g'),
@@ -428,6 +448,10 @@ def _identity_review(product: dict | None, image_url: str, linked_title: str,
     original_help = ("可打开原商品核对型号、规格和随箱件。" if _url(candidate.get("productUrl"))
                      else "可按 Ozon 商品编号核对原商品详情。")
     evidence = record.get("evidence") or {}
+    category_id = ESC(str(record.get("category_id") or ""), quote=True)
+    category_label = ESC(str(record.get("category_label") or ""))
+    selected_category = (f'<option value="{category_id}" selected>{category_label or category_id}</option>'
+                         if category_id else '')
     fields = "".join(
         f'<label class="identity-field">{label}<textarea name="{key}" rows="2" maxlength="300" '
         f'placeholder="{EVIDENCE_HINTS[key]}">{ESC(str(evidence.get(key) or ""))}</textarea></label>'
@@ -479,7 +503,20 @@ def _identity_review(product: dict | None, image_url: str, linked_title: str,
     </label>
     <label class="identity-field">该 SKU 的实物参考图
       <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="identity-photo-help-{pid}">
-      <span class="dim" id="identity-photo-help-{pid}">确认同款须上传该 SKU 的实物图，或沿用同 SKU 已保存的实物图。支持 JPEG、PNG、WebP，最大 6 MiB。</span>
+      <span class="dim" id="identity-photo-help-{pid}">请上传该 SKU 的实物照片，避开水印、营销图和无关商品。支持 JPEG、PNG、WebP，最大 6 MiB。</span>
+    </label>
+    <label><input type="checkbox" name="photo_authorized" value="1"{' checked' if record.get('photo_authorized') else ''}> 此照片可商用并公开用作主图</label>
+    <div>
+      <label class="identity-field">搜索 Ozon 上架类目与商品类型
+        <input type="search" class="listing-category-query" maxlength="120" placeholder="中文、俄文品类或类目编号">
+      </label>
+      <button type="button" class="btn btn-ghost listing-category-find">搜索类目</button>
+      <span class="dim listing-category-status" role="status"></span>
+    </div>
+    <label class="identity-field">实际 SKU 的上架类目与商品类型
+      <select name="category_id" data-initial="{category_id}">
+        <option value="">请选择对应实物功能与规格的类目</option>{selected_category}
+      </select>
     </label>
     <label class="identity-field">核验结果
       <select name="decision" required aria-describedby="identity-decision-help-{pid}">
@@ -556,8 +593,8 @@ def _candidate_card(candidate: dict, sourcing: dict | None = None,
 
 STAGE_LABELS = {"scored": "待选择货源", "sourced": "待生图", "checked": "生图排队", "profitable": "生图排队",
                 "imaging": "生图中", "review_pending": "待审图", "approved": "待上架（本地队列）",
-                "listed": "已导入 Ozon（在售未核实）", "dead": "已毙"}
-_COST = f"≈${IQ.IW.PRICE_PER_IMAGE * IQ.IW.SET_IMAGE_COUNT:.2f}"
+                "listed": "已导入 Ozon", "dead": "已毙"}
+_COST = f"≈${IQ.IW.PRICE_PER_IMAGE * (IQ.IW.SET_IMAGE_COUNT - 1):.2f}"
 
 
 def _run_stage(product: dict | None, sourcing_failed: bool = False) -> str:
@@ -573,9 +610,9 @@ def _run_stage(product: dict | None, sourcing_failed: bool = False) -> str:
     can_image = product["can_image"]
     label = ("重新图搜中" if researching else
              "生图失败" if idle and err else "空闲（未在生图）" if idle else
-             "待核验 SKU" if state == "sourced" and not can_image else STAGE_LABELS.get(state, state))
+             "待完成生图前确认" if state == "sourced" and not can_image else STAGE_LABELS.get(state, state))
     badge = f'<span class="tag t-info stage-badge">{ESC(label)}</span>'
-    error_text = f"上次生图失败：{err[:80]}" if idle and err else ""
+    error_text = f"上次生图失败：{err[:80]}" if (idle or state == 'sourced') and err else ""
     badge += f'<span class="tag t-warn imaging-error"{"" if error_text else " hidden"}>{ESC(error_text)}</span>'
     # 新品生图仅顶部批量入口；此处仅停等兜底重试
     retry_hidden = "" if idle else " hidden"
@@ -609,7 +646,7 @@ def _run_stage(product: dict | None, sourcing_failed: bool = False) -> str:
 RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
                     + json.dumps(STAGE_LABELS, ensure_ascii=False)
                     + ";\nconst RUN_COST = " + json.dumps(_COST)
-                    + ";\nconst RUN_IMAGE_COUNT = " + str(IQ.IW.SET_IMAGE_COUNT)
+                    + ";\nconst RUN_IMAGE_COUNT = " + str(IQ.IW.SET_IMAGE_COUNT - 1)
                     + ";\nconst RUN_VERDICTS = " + json.dumps(VERDICT_LABELS, ensure_ascii=False)
                     + ";\nconst RUN_IDENTITY_FIELDS = " + json.dumps(SS.IDENTITY_FIELDS, ensure_ascii=False) + ";\n" + """
 (() => {
@@ -644,6 +681,8 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     const fields = s.form.elements;
     return fields.sku_id.value.trim() !== fields.sku_id.defaultValue.trim()
       || fields.decision.value !== s.initialDecision || fields.photo.files.length > 0
+      || fields.category_id.value !== fields.category_id.dataset.initial
+      || fields.photo_authorized.checked !== fields.photo_authorized.defaultChecked
       || textFields.some(key => fields[key].value.trim() !== fields[key].defaultValue.trim());
   }
   function isResearching(s) {
@@ -771,7 +810,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
           it && it.active ? "生图中" : it && it.queued ? "排队中" :
           (j.state === "imaging" && !s.imaging)
             ? (j.imaging_error ? "生图失败" : "空闲（未在生图）")
-            : j.state === "sourced" && !s.canImage ? "待核验 SKU" : (LABELS[j.state] || j.state);
+            : j.state === "sourced" && !s.canImage ? "待完成生图前确认" : (LABELS[j.state] || j.state);
         const btn = el.querySelector(".btn-imagine");
         const warning = el.querySelector(".imaging-error");
         const error = btn.hidden ? "" : j.imaging_error;
@@ -862,6 +901,8 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       const original = sku === fields.sku_id.defaultValue.trim();
       for (const key of textFields) fields[key].value = original ? fields[key].defaultValue : "";
       fields.decision.value = original ? s.initialDecision : "";
+      fields.category_id.value = original ? fields.category_id.dataset.initial : "";
+      fields.photo_authorized.checked = original && fields.photo_authorized.defaultChecked;
       fields.photo.value = "";
       selectPhoto(s);
     }
@@ -939,6 +980,8 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       if (!file && !(sku === skuId.defaultValue.trim() && form.dataset.savedPhoto)) {
         return invalid(fields.photo, "请上传该 SKU 的实物参考图。");
       }
+      body.set("category_id", fields.category_id.value);
+      if (fields.photo_authorized.checked) body.set("photo_authorized", "1");
     }
     identityError(form);
     const status = form.querySelector(".identity-save-status");
@@ -968,6 +1011,33 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     const {form} = s;
     const variants = form.querySelector(".identity-variants select");
     form.querySelector(".btn-source-details").addEventListener("click", e => loadSourceDetails(s, e.currentTarget));
+    const category = form.elements.category_id;
+    const query = form.querySelector(".listing-category-query");
+    const find = form.querySelector(".listing-category-find");
+    const catStatus = form.querySelector(".listing-category-status");
+    find.addEventListener("click", async () => {
+      if (!query.value.trim()) { query.focus(); return; }
+      find.disabled = true;
+      setText(catStatus, "正在查找类目…");
+      try {
+        const response = await fetch("/api/listing-categories?" + new URLSearchParams({q: query.value.trim()}));
+        const options = await response.json();
+        if (!response.ok) throw Error(options.message || "无法读取类目，请重试。");
+        const previous = category.selectedOptions[0];
+        const initial = [...category.options].find(option => option.value === category.dataset.initial);
+        category.replaceChildren(new Option("请选择对应实物功能与规格的类目", ""),
+          ...options.map(item => new Option(item.label, item.id)));
+        for (const option of [previous, initial]) {
+          if (option?.value && ![...category.options].some(item => item.value === option.value)) category.add(option);
+        }
+        category.value = previous?.value || "";
+        setText(catStatus, options.length ? "请选择与实物功能和规格一致的类型。" : "未找到，请换个搜索词。");
+      } catch (err) { setText(catStatus, err.message || "无法读取类目，请重试。"); }
+      finally { find.disabled = false; }
+    });
+    query.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); find.click(); }
+    });
     form.addEventListener("input", event => {
       if (event.target !== variants) {
         identityError(form);
@@ -979,12 +1049,16 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
         form.elements.sku_id.value = variants.value;
         selectSku(s);
       } else if (event.target === form.elements.sku_id) selectSku(s);
-      else if (event.target === form.elements.photo) selectPhoto(s);
+      else if (event.target === form.elements.photo) {
+        form.elements.photo_authorized.checked = false;
+        selectPhoto(s);
+      }
       updateGates(s);
     });
     form.addEventListener("submit", event => saveIdentity(s, event));
     form.addEventListener("reset", () => setTimeout(() => {
       s.sku = form.elements.sku_id.defaultValue.trim();
+      category.value = category.dataset.initial;
       selectPhoto(s);
       updateGates(s);
     }, 0));
@@ -1045,7 +1119,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     if (bb) {
       if (bb.disabled) return;
       const expected = eligible.join(",");
-      if (!await ozonConfirm("批量生图 " + eligible.length + " 品。每品文案及最多 " + RUN_IMAGE_COUNT + " 张套图 " + RUN_COST + "/品，串行处理。开始？")) return;
+      if (!await ozonConfirm("批量生图 " + eligible.length + " 品。每品制作文案和实物主图，最多调用 " + RUN_IMAGE_COUNT + " 张付费图 " + RUN_COST + "/品。开始？")) return;
       if (bb.disabled || expected !== eligible.join(",")) return;
       batchRequest = "posting";
       updateBatch();
@@ -1113,7 +1187,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     const btn = e.target.closest(".btn-imagine");
     if (!btn || btn.hidden || btn.disabled) return;
     const s = states.get(btn.dataset.pid);
-    if (!s || !await ozonConfirm("重试整套生图：文案 + 最多 " + RUN_IMAGE_COUNT + " 张套图 " + RUN_COST + "。开始？")) return;
+    if (!s || !await ozonConfirm("重试整套生图：文案、实物主图和最多 " + RUN_IMAGE_COUNT + " 张付费图 " + RUN_COST + "。开始？")) return;
     if (btn.hidden || btn.disabled) return;
     s.operation = "retry";
     updateGates(s);
@@ -1176,7 +1250,7 @@ def render_run(run_dir: Path) -> str:
                         "sourcing_url": (mm.get("sourcing") or {}).get("url"),
                         "source_search": mm.get("source_search") or {},
                         "source_key": SS.source_key(mm), "source_identity": SS.identity(mm),
-                        "can_image": r["state"] in ("sourced", "imaging") and SS.imaging_block(mm) is None,
+                        "can_image": r["state"] in ("sourced", "imaging") and IQ.imaging_block(mm) is None,
                         "imaging_progress": IQ.progress(r, active=imaging_active)}
     except sqlite3.OperationalError as exc:
         print(f"[run_view] 产品状态读取降级（纯 artifact 渲染）: {exc}", file=sys.stderr)

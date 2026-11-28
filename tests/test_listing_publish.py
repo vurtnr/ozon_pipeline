@@ -11,18 +11,19 @@ import listing_edit as LE
 import listing_worker as LW
 import pipeline as P
 import review_server as RS
-from test_listing_edit import env, _edits
+from test_listing_edit import env, _edits, _approval
 
 
 def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     uploading, release, imported = Event(), Event(), Event()
-    calls = []
+    calls, uploaded = [], []
     def upload(pid, metrics):
         calls.append(('upload', pid))
         uploading.set()
         assert release.wait(8)
-        return ['https://image.example/slot2.png']
+        uploaded.append(LE.manifest_urls(pid, metrics['reviewed_listing']))
+        return uploaded[-1]
     def seller(path, body):
         if path == '/v3/product/list':
             return {'result': {'items': []}}
@@ -31,13 +32,21 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
             item = body['items'][0]
             assert item['offer_id'] == 'OZP1-000000000001' and item['name'] == 'Новый титул'
             assert item['price'] == '83.31' and item['weight'] == 500
-            assert item['images'] == ['https://image.example/slot2.png']
+            assert item['primary_image'] == uploaded[0][0]
+            assert item['images'] == uploaded[0][1:]
             return {'result': {'task_id': 123456}}
+        if path == '/v3/product/info/list':
+            return {'items': [{'id': 7654321, 'offer_id': 'OZP1-000000000001',
+                               'statuses': {'moderate_status': 'approved'},
+                               'visibility_details': {'has_price': True, 'has_stock': True},
+                               'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info' and body == {'task_id': 123456}
         imported.set()
         return {'result': {'items': [{'offer_id': 'OZP1-000000000001', 'status': 'imported', 'product_id': 7654321}]}}
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     monkeypatch.setattr(LW.time, 'sleep', lambda _: None)
     with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -95,7 +104,7 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
 
 @pytest.mark.parametrize('matched', [True, False])
 def test_uncertain_task_can_only_be_queried_not_resubmitted(env, monkeypatch, matched):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     with P.conn() as conn:
         metrics = json.loads(conn.execute('SELECT metrics_json FROM products WHERE id=1').fetchone()[0])
         metrics['listing'] = {'stage': 'uncertain', 'task_id': 123456}
@@ -104,6 +113,11 @@ def test_uncertain_task_can_only_be_queried_not_resubmitted(env, monkeypatch, ma
     query_started, release = Event(), Event()
     def seller(path, body):
         calls.append((path, body))
+        if path == '/v3/product/info/list':
+            return {'items': [{'id': 7654321, 'offer_id': 'ozp-1',
+                               'statuses': {'moderate_status': 'approved'},
+                               'visibility_details': {'has_price': True, 'has_stock': True},
+                               'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info' and body == {'task_id': 123456}
         query_started.set()
         assert release.wait(5)
@@ -133,7 +147,8 @@ def test_uncertain_task_can_only_be_queried_not_resubmitted(env, monkeypatch, ma
             else:
                 assert status['stage'] == 'uncertain' and status['product_id'] is None
                 assert status['can_refresh'] and not status['can_publish']
-            assert calls == [('/v1/product/import/info', {'task_id': 123456})]
+            assert calls[0] == ('/v1/product/import/info', {'task_id': 123456})
+            assert not any(path == '/v3/product/import' for path, _ in calls)
         finally:
             release.set()
             client.close()

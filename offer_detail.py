@@ -129,16 +129,21 @@ def _skus(markdown: str, weight, weight_evidence, dimensions, dimensions_evidenc
         if id_index is None or price_index is None:
             continue
         ignored = {id_index, price_index}
-        ignored.update(i for i, h in enumerate(headers) if h in {"库存", "起订量"})
+        purchase_columns = {name: headers.index(label) for name, label in (
+            ('stock', '库存'), ('quantity_begin', '起订量')) if label in headers}
+        ignored.update(purchase_columns.values())
         for row in rows:
             raw_price = row[price_index]
-            price_match = re.search(r"[0-9]+(?:\.[0-9]+)?", raw_price.replace(",", ""))
-            price = _number(float(price_match.group())) if price_match else None
+            price_match = re.fullmatch(r"[¥￥]?\s*((?:[0-9]{1,16}|[0-9]{1,3}(?:,[0-9]{3}){1,5})"
+                                       r"(?:\.[0-9]{1,6})?)\s*(?:元(?:/件)?)?", raw_price)
+            price = _number(float(price_match[1].replace(",", ""))) if price_match else None
             specs = {h: row[i] for i, h in enumerate(headers) if i not in ignored and row[i]}
             result.append({
                 "sku_id": row[id_index],
                 "sku_specs": specs,
                 "purchase_price": price,
+                **{name: int(row[i]) if re.fullmatch(r'[0-9]{1,20}', row[i]) else None
+                   for name, i in purchase_columns.items()},
                 "package_weight_g": weight,
                 "package_dimensions_mm": dimensions,
                 "evidence": {

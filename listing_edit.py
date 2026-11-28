@@ -6,17 +6,22 @@
 - 编辑即人工确认：清除 need_confirm，落 event（信任分级 manual > LLM）；
 - 仅待审商品可保存；入队前核对完整字段，保存后不允许陈旧图审页覆盖。
 """
+import hashlib
+import io
 import json
 import math
 import sys
 from pathlib import Path
+
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
 import config
 import pipeline as P
 import ozon_client as OC
 import rich_content as RC
-from image_worker import SIX_IMAGE_VERSION
+import source_selection as SS
+from image_worker import SET_IMAGE_COUNT, SIX_IMAGE_VERSION
 from config import OSS_BUCKET, OSS_ENDPOINT
 from runtime import ROOT
 
@@ -67,12 +72,82 @@ def slot_images(metrics: dict) -> list[Path]:
                   and gen in p.resolve().parents and p.stat().st_size > 0)
 
 
-def listing_image_url(pid: int, filename: str) -> str:
-    """只构造后续 worker 的公网地址；图审与文案生成不上传图片。
-    读当前生效配置：批量发布线程用 pin_operation 固定同一份 Bucket/Endpoint。"""
+def _media_origin() -> str:
     bucket = config.current("OSS_BUCKET") or OSS_BUCKET
     endpoint = config.current("OSS_ENDPOINT") or OSS_ENDPOINT
-    return f"https://{bucket}.{endpoint}/ozon-listing/{pid}/{filename}"
+    return f"https://{bucket}.{endpoint}"
+
+
+def listing_image_url(pid: int, filename: str, revision: str, *, origin: str | None = None) -> str:
+    """构造已审版本的公网 URL；图审与文案生成不上传图片。"""
+    return f"{origin or _media_origin()}/ozon-listing/{pid}/{revision}/{filename}"
+
+
+def image_revision(path: Path) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def image_bytes(path: Path) -> tuple[bytes, str]:
+    data = path.read_bytes()
+    try:
+        with Image.open(io.BytesIO(data), formats=["PNG", "JPEG"]) as image:
+            if getattr(image, 'is_animated', False):
+                raise ValueError
+            image.load()
+            return data, Image.MIME[image.format]
+    except (OSError, ValueError, Image.DecompressionBombError):
+        raise ValueError(f"{path.name} 无法解码为静态 JPG 或 PNG，请重新生成后图审") from None
+
+
+def review_manifest(metrics: dict, spec: dict, edits: dict, *, decode: bool = False) -> dict:
+    """锁定图序、主图、类目、当前 SKU 与整份上架资料。"""
+    meta = spec.get("_meta") or {}
+    files = slot_images(metrics)
+    if not files or files[0].name != "slot1.png":
+        raise ValueError("缺少主图，请补齐第 1 张商品图")
+    if meta.get("primary_from_photo"):
+        if [p.name for p in files] != [f"slot{i}.png" for i in range(1, SET_IMAGE_COUNT + 1)]:
+            raise ValueError("请补齐六张商品图，包括实测尺寸图，再逐张确认")
+        size = next((item for item in spec.get("slots", []) if item.get("slot") == "slot2"), {})
+        if not size.get("dims_mm") or size.get("dim_source") != "manual":
+            raise ValueError("尺寸图须按实测尺寸补录后重新生成")
+        checked = SS.identity(metrics)
+        if (checked.get("decision") != "same" or checked.get("photo_authorized") is not True
+                or checked.get("image_path") != meta.get("production_subject_reference")
+                or checked.get("category_id") != meta.get("categoryId")
+                or checked.get("source_key") != meta.get("source_key")):
+            raise ValueError("货源、类目或实物照片已变化，请重新核验并制作套图")
+    images = [{"name": p.name, "sha256": (hashlib.sha256(image_bytes(p)[0]).hexdigest()
+                                         if decode else image_revision(p))} for p in files]
+    content = json.dumps(edits, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()
+    return {"images": images, "primary": "slot1.png", "edits_sha256": hashlib.sha256(content).hexdigest(),
+            "category_id": meta.get("categoryId"), "source_key": SS.source_key(metrics),
+            "media_origin": _media_origin()}
+
+
+def manifest_urls(pid: int, manifest: dict) -> list[str]:
+    return [listing_image_url(pid, image["name"], image["sha256"], origin=manifest["media_origin"])
+            for image in manifest["images"]]
+
+
+def validate_rich_media(edits: dict, image_urls: list[str]) -> None:
+    for item in edits.get("attributes") or []:
+        if item["id"] != RC.ATTRIBUTE_ID:
+            continue
+        expected = set(image_urls)
+        document = RC.parse(item["values"][0]["value"])
+        pending = [document]
+        while pending:
+            node = pending.pop()
+            if isinstance(node, list):
+                pending.extend(node)
+            elif isinstance(node, dict):
+                for key, value in node.items():
+                    if key in {"src", "srcMobile"} and (not isinstance(value, str) or value not in expected):
+                        raise ValueError("富内容引用了未通过本次图审的图片，请重新采用当前图集")
+                    if isinstance(value, (dict, list)):
+                        pending.append(value)
 
 
 class CategoryAttributesUnavailable(ValueError):
@@ -130,7 +205,24 @@ def import_attributes(defs: list[dict], edits: dict) -> list[dict]:
     return attrs
 
 
-def save(pid: int, edits: dict, *, approve: bool = False) -> str | None:
+def validate_dictionary_values(spec: dict, defs: list[dict], attributes: list[dict]) -> None:
+    desc, typ = OC.parse_category_ids(spec["_meta"]["categoryId"])
+    dictionaries = {f["id"]: f.get("name_cn") or f.get("name") or f["id"]
+                    for f in defs if f.get("dictionary_id")}
+    for attr in attributes:
+        ident = attr["id"]
+        if ident in dictionaries and attr["values"]:
+            try:
+                valid = OC.dictionary_contains(desc, typ, ident, attr["values"])
+            except (ValueError, RuntimeError, OSError, KeyError, TypeError):
+                raise ValueError(f"未能核对「{dictionaries[ident]}」的 Ozon 字典，请重试") from None
+            if not valid:
+                raise ValueError(f"所选词条不属于当前类目的「{dictionaries[ident]}」，请重新选择")
+
+
+@config.operation()
+def save(pid: int, edits: dict, *, approve: bool = False,
+         checked_images: list[str] | tuple[str, ...] = (), checked_copy: bool = False) -> str | None:
     """保存当前编辑；只有通过商品和类目校验才可在同一事务内加入上架队列。"""
     err = validate(edits, complete=approve)
     if err:
@@ -167,18 +259,28 @@ def save(pid: int, edits: dict, *, approve: bool = False) -> str | None:
             except ValueError as exc:
                 return str(exc)
     if approve:
-        if not slot_images(m):
-            return "至少需要一张已生成的商品图片"
+        if checked_copy is not True:
+            return "请对照商品证据确认最终标题、简介、卖点和属性"
         try:
-            import_attributes(category_attributes(spec), edits)
+            manifest = review_manifest(m, spec, edits, decode=True)
+            expected = {item["name"] + ":" + item["sha256"] for item in manifest["images"]}
+            if set(checked_images) != expected:
+                return "请逐张确认当前商品图。换图后请刷新并核对新版本"
+            OC.active_listing_category(manifest["category_id"])
+            definitions = category_attributes(spec)
+            attributes = import_attributes(definitions, edits)
+            validate_dictionary_values(spec, definitions, attributes)
+            validate_rich_media(edits, manifest_urls(pid, manifest))
+            m["reviewed_listing"] = manifest
         except ValueError as exc:
             return str(exc)
 
-    # 镜像回 DB + 编辑即人工确认（清 need_confirm）
+    # 仅保存草稿时保留待核对标记，确认后才清除。
     m["ozon_title"] = edits["ozon_title"].strip()
     m["description_ru"] = (edits.get("description_ru") or "").strip()
-    m["need_confirm"] = False
-    m["content_need_confirm"] = False
+    if approve:
+        m["need_confirm"] = False
+        m["content_need_confirm"] = False
     m["listing_edited"] = True
     with P.conn() as c:
         changed = c.execute("UPDATE products SET metrics_json=?, updated_at=?"
@@ -191,7 +293,7 @@ def save(pid: int, edits: dict, *, approve: bool = False) -> str | None:
         P._event(c, pid, None, row["state"],
                  f"上架编辑已保存（属性 {n_attr} 项"
                  + (f"，售价 ¥{price}" if price else "")
-                 + "，need_confirm 已人工确认清除）")
+                 + ("，图文与属性已确认）" if approve else "，草稿）"))
         if approve:
             P.record_review(c, pid, "image", m["assets_dir"], "approve")
         spec = json.loads(spec_file.read_text(encoding="utf-8"))

@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import pipeline as P
 import listing_edit as LE
 import listing_worker as LW
-from test_listing_edit import env, _edits
+from test_listing_edit import env, _edits, _approval
 
 
 @pytest.fixture(autouse=True)
@@ -28,7 +28,8 @@ def _approved(env, n):
     """克隆 env 的 spec/图片到独立目录，建第 n 号商品并批准入队。"""
     assets = env.parent.parent / f"p{n}"
     assets.mkdir(parents=True)
-    shutil.copy(env.parent / "slot2.png", assets / "slot2.png")
+    for image in env.parent.glob("slot*.png"):
+        shutil.copy(image, assets / image.name)
     (assets / "spec.json").write_text(env.read_text(encoding="utf-8"), encoding="utf-8")
     with P.conn() as c:
         c.execute("INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at)"
@@ -36,7 +37,7 @@ def _approved(env, n):
                   (f"q{n}", str(n), "review_pending",
                    json.dumps({"spec_path": f"data/gen/p{n}/spec.json", "assets_dir": f"data/gen/p{n}",
                                "ozon_title": f"Old {n}", "need_confirm": True}), P.now(), P.now()))
-    assert LE.save(n, {**_edits(), "ozon_title": f"Товар {n}"}, approve=True) is None
+    assert LE.save(n, {**_edits(), "ozon_title": f"Товар {n}"}, **_approval(assets / "spec.json")) is None
     return n
 
 
@@ -49,17 +50,23 @@ def _double(monkeypatch, calls, *, upload_error=(), pending=(), block_upload=Non
             block_upload[pid].wait()
         if pid in upload_error:
             raise OSError('private upstream detail')
-        return [f'https://image.example/{pid}.png']
+        return LE.manifest_urls(pid, metrics['reviewed_listing'])
 
     def seller(path, body):
         if path == '/v3/product/list':
             return {'result': {'items': []}}
         if path == '/v3/product/import':
             item = body['items'][0]
-            pid = int(Path(item['images'][0]).stem)
+            pid = int(re.search(r'/ozon-listing/(\d+)/', item['primary_image']).group(1))
             offers[pid] = item['offer_id']
             calls.append(('submit', pid))
             return {'result': {'task_id': 1000 + pid}}
+        if path == '/v3/product/info/list':
+            pid = int(body['product_id'][0])
+            return {'items': [{'id': pid, 'offer_id': offers.get(pid),
+                               'statuses': {'moderate_status': 'approved'},
+                               'visibility_details': {'has_price': True, 'has_stock': True},
+                               'availabilities': [{'availability': 'AVAILABLE'}]}]}
         pid = body['task_id'] - 1000
         calls.append(('info', pid))
         if pid in pending:
@@ -69,6 +76,8 @@ def _double(monkeypatch, calls, *, upload_error=(), pending=(), block_upload=Non
 
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     # 只替换 worker 看到的 time，不污染全局 time 模块（测试自身的 sleep 保持真实）。
     monkeypatch.setattr(LW, 'time', SimpleNamespace(sleep=lambda *_: None))
 
@@ -126,7 +135,7 @@ def _metrics(pid):
 
 
 def test_serial_order_progress_and_batch_association(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
     calls, gate = [], {1: Event()}
@@ -165,7 +174,7 @@ def test_serial_order_progress_and_batch_association(env, monkeypatch):
 
 
 def test_conflicts_with_single_api_cli_and_second_batch(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
     calls, gate = [], {1: Event()}
@@ -195,7 +204,7 @@ def test_conflicts_with_single_api_cli_and_second_batch(env, monkeypatch):
 
 
 def test_all_or_nothing_ineligible_or_missing(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
     _set_listing(3, stage='uncertain', task_id=999)
@@ -211,7 +220,7 @@ def test_all_or_nothing_ineligible_or_missing(env, monkeypatch):
 
 
 def test_continue_after_failure_and_uncertain(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
     calls = []
@@ -231,7 +240,7 @@ def test_continue_after_failure_and_uncertain(env, monkeypatch):
 
 
 def test_history_frozen_after_product_retry(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []
     _double(monkeypatch, calls, upload_error={1})
     bid = LW.start_batch([1])['batch']['batch_id']
@@ -252,7 +261,7 @@ def test_status_readonly_and_absent_table(env, monkeypatch):
         LW.batch_status('0' * 32)
     with P.conn() as c:
         assert not c.execute("SELECT 1 FROM sqlite_master WHERE name='listing_batches'").fetchone()
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []
     _double(monkeypatch, calls)
     bid = LW.start_batch([1])['batch']['batch_id']
@@ -264,7 +273,7 @@ def test_status_readonly_and_absent_table(env, monkeypatch):
 
 
 def test_restart_interrupts_queued_and_allows_reconfirm(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
     calls = []
@@ -289,7 +298,7 @@ def test_restart_interrupts_queued_and_allows_reconfirm(env, monkeypatch):
 
 
 def test_restart_midsubmit_stays_blocked(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []
     _double(monkeypatch, calls)
     bid = _start_without_worker(monkeypatch, [1])['batch']['batch_id']
@@ -305,7 +314,7 @@ def test_restart_midsubmit_stays_blocked(env, monkeypatch):
 
 
 def test_foreign_live_owner_blocks_release(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     calls = []
     _double(monkeypatch, calls)
@@ -329,7 +338,7 @@ def test_foreign_live_owner_blocks_release(env, monkeypatch):
 
 
 def test_foreign_dead_owner_settles(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     calls = []
     _double(monkeypatch, calls)
@@ -358,7 +367,7 @@ def test_invalid_input_rejected(env, bad):
 
 
 def test_dedup_preserves_order(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     calls = []
     _double(monkeypatch, calls)
@@ -368,7 +377,7 @@ def test_dedup_preserves_order(env, monkeypatch):
 
 
 def test_thread_start_failure_releases_and_recovers(env, monkeypatch):
-    assert LE.save(1, _edits(), approve=True) is None
+    assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     calls = []
     _double(monkeypatch, calls)

@@ -8,7 +8,7 @@ import listing_form as LF
 import ozon_client as OC
 import pipeline as P
 import review_server as RS
-from test_listing_edit import env, _edits
+from test_listing_edit import env, _edits, _approval
 
 
 @pytest.mark.parametrize('error,expected', [
@@ -22,7 +22,7 @@ def test_editor_denial_is_actionable_and_cannot_approve_without_definitions(env,
     response = RS.editor_data(1)
     assert expected in response['attr_error']
     assert 'private' not in response['attr_error']
-    result = LE.save(1, _edits(), approve=True)
+    result = LE.save(1, _edits(), **_approval(env))
     assert expected in result
     with P.conn() as c:
         assert c.execute('SELECT state FROM products WHERE id=1').fetchone()[0] == 'review_pending'

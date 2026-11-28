@@ -16,6 +16,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import config
+from category_tree import flatten
 
 from runtime import ROOT
 CACHE = ROOT / "data/attr-cache"
@@ -65,6 +66,32 @@ def parse_category_ids(category_id_path: str) -> tuple[int, int]:
     if len(parts) < 2 or not all(p.isdigit() and int(p) > 0 for p in parts[-2:]):
         raise ValueError(f"categoryId 无法解析: {category_id_path!r}")
     return int(parts[-2]), int(parts[-1])
+
+
+@config.operation()
+def listing_category_leaves(language: str = 'RU') -> list[dict]:
+    try:
+        leaves = []
+        flatten(_post("/v1/description-category/tree", {"language": language})["result"],
+                [], [], leaves)
+    except (OSError, KeyError, TypeError, ValueError, OzonAPIError):
+        raise ValueError("无法读取当前 Ozon 类目树，请检查店铺连接后重试") from None
+    return [leaf for leaf in leaves if leaf['typeId'] and not leaf['disabled']]
+
+
+@config.operation()
+def active_listing_category(category_id: str) -> dict:
+    """发布类目必须是当前官方树中启用的类目与商品类型组合。"""
+    try:
+        desc, typ = parse_category_ids(category_id)
+        if min(desc, typ) <= 0:
+            raise ValueError
+    except (AttributeError, TypeError, ValueError):
+        raise ValueError("请选择有效的 Ozon 上架类目与商品类型") from None
+    for leaf in listing_category_leaves():
+        if leaf["categoryId"] == category_id:
+            return leaf
+    raise ValueError("Ozon 上架类目与商品类型已停用或不存在，请重新选择")
 
 
 @config.operation()
@@ -203,3 +230,27 @@ def get_attr_values(desc_id: int, type_id: int, attr_id: int,
     r = _post(path, body)
     return [{"id": v["id"], "value": v.get("value", "")}
             for v in r.get("result", [])]
+
+
+@config.operation()
+def dictionary_contains(desc_id: int, type_id: int, attr_id: int, values: list[dict]) -> bool:
+    """按同一类目、类型和属性验证 ID。词条搜索只是分页前的快速路径。"""
+    remaining = {v["dictionary_value_id"] for v in values}
+    for label in {v.get("value", "").strip() for v in values if isinstance(v.get("value"), str)}:
+        if len(label) >= 2:
+            found = get_attr_values(desc_id, type_id, attr_id, label)
+            remaining.difference_update(item["id"] for item in found)
+    last_id = 0
+    while remaining:
+        reply = _post("/v1/description-category/attribute/values", {
+            "description_category_id": desc_id, "type_id": type_id, "attribute_id": attr_id,
+            "language": "RU", "limit": 200, "last_value_id": last_id,
+        })
+        page = reply["result"]
+        remaining.difference_update(item["id"] for item in page)
+        if reply.get("has_next") is False:
+            break
+        if not page or page[-1]["id"] <= last_id or reply.get("has_next") is not True:
+            raise ValueError("Ozon 字典分页未完成，请重试")
+        last_id = page[-1]["id"]
+    return not remaining

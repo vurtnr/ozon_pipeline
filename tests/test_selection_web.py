@@ -484,7 +484,7 @@ def test_stage_endpoint_unknown_product_404(tmp_path, monkeypatch):
     assert sent["code"] == 404
 
 
-def test_imagine_endpoint_launches_queue_for_sourced(tmp_path, monkeypatch):
+def test_imagine_endpoint_launches_queue_for_verified_sourced_product(tmp_path, monkeypatch):
     monkeypatch.setattr(RS.P, "DB", tmp_path / "test.db")
     calls = []
     monkeypatch.setattr(RS.IQ, "imagine_product", lambda pid: calls.append(pid))
@@ -496,11 +496,17 @@ def test_imagine_endpoint_launches_queue_for_sourced(tmp_path, monkeypatch):
         def start(self):
             self.target(*self.args)
     monkeypatch.setattr(RS.threading, "Thread", ImmediateThread)
+    metrics = {'sourcing': {'offer_id': '1234', 'sku_id': '570',
+                            'url': 'https://detail.1688.com/offer/1234.html'}}
+    metrics['source_identity'] = {'source_key': RS.SS.source_key(metrics), 'sku_id': '570', 'decision': 'same',
+                                  'image_path': 'data/gen/source-references/test.jpg',
+                                  'category_id': '100_200_300', 'photo_authorized': True,
+                                  'evidence': dict.fromkeys(RS.SS.IDENTITY_FIELDS, '已核实')}
     with RS.P.conn() as c:
         c.executescript(RS.P.SCHEMA)
         pid = c.execute(
             "INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at)"
-            " VALUES('q','1','sourced','{}', '2026-01-01','2026-01-01')").lastrowid
+            " VALUES('q','1','sourced',?, '2026-01-01','2026-01-01')", (json.dumps(metrics),)).lastrowid
     handler, sent = _handler("POST", f"/api/products/{pid}/imagine")
 
     handler.do_POST()

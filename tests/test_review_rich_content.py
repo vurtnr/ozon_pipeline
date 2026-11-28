@@ -137,8 +137,8 @@ def test_rich_generation_edit_save_clear_and_queue(env, monkeypatch, capsys, att
             tools.locator('[data-apply]').click()
             generated = RC.parse(rich.input_value())
             first_image = generated['content'][0]['blocks'][0]['img']
-            assert first_image == {'src': LE.listing_image_url(1, 'slot2.png'),
-                                   'srcMobile': LE.listing_image_url(1, 'slot2.png')}
+            url = LE.listing_image_url(1, 'slot1.png', LE.image_revision(env.parent / 'slot1.png'))
+            assert first_image == {'src': url, 'srcMobile': url}
             generated['content'][0]['blocks'][0]['text']['content'] = ['Проверено вручную.']
             final = json.dumps(generated, ensure_ascii=False, indent=2)
             rich.fill(final)
@@ -160,6 +160,8 @@ def test_rich_generation_edit_save_clear_and_queue(env, monkeypatch, capsys, att
             rich.fill(final); tags.fill('#для_дома')
             for name, value in {'length': '20', 'width': '10', 'height': '5', 'weight_g': '300', 'price_cny': '50'}.items():
                 page.locator(f'[name={name}]').fill(value)
+            page.get_by_label('已核对第 1 张').check()
+            page.locator('[name=checked_copy]').check()
             with page.expect_navigation():
                 page.get_by_role('button', name='保存并加入上架队列').click()
             with P.conn() as conn:
@@ -183,7 +185,7 @@ def test_rich_prerequisite_failure_makes_no_model_call(env, monkeypatch, problem
     monkeypatch.setattr(LE.OC, 'get_attributes', lambda *_: DEFS if problem != 'unsupported' else DEFS[:2])
     monkeypatch.setattr(CA, 'suggest_listing_copy', lambda *args, **kwargs: pytest.fail('缺前提时不能调用模型'))
     if problem == 'missing_image':
-        (env.parent / 'slot2.png').unlink()
+        (env.parent / 'slot1.png').unlink()
     before = env.read_bytes()
     response = RS.copy_suggestion({'pid': ['1'], 'kind': ['rich_content']})
     assert expected in response['error']
