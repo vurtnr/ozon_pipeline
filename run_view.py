@@ -20,11 +20,38 @@ ESC = html.escape
 STYLE = """
 <style>
 .run-summary{padding:20px;border-bottom:1px solid var(--border)}
-.run-summary h2{margin-bottom:6px}.run-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;padding:14px;align-items:start}
-.run-card{margin:0;padding:16px;min-width:0}.run-card h3{margin-top:12px}
-.run-head{display:flex;gap:12px;align-items:flex-start}.run-head>div{min-width:0}
-.run-thumb{width:88px;height:110px;object-fit:cover;border-radius:8px;background:var(--card2)}
-.run-score{font-size:28px;font-weight:700;color:var(--green)}
+.run-summary h2{margin:0 0 6px}
+.run-results{padding:0 16px 16px;min-width:0}
+.run-scroll{overflow-x:auto;max-width:100%;border:1px solid var(--border);border-radius:8px}
+.run-results-table{width:100%;min-width:800px;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.run-results-table :is(th,td){text-align:left;padding:12px 10px;vertical-align:top;overflow-wrap:anywhere}
+.run-results-table thead{background:var(--card2);color:var(--dim)}
+.run-results-table tbody{border-top:1px solid var(--border)}
+.run-results-table .run-select-col{width:42px}
+.run-results-table .run-state-col{width:19%}
+.run-results-table .run-action-col{width:126px}
+.run-results-table input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;margin:0}
+.run-results-table :focus-visible,.run-scroll:focus-visible,.run-archive summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.run-card:has(.run-select:checked) .run-data{background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.run-summary-cell{display:flex;gap:10px;align-items:flex-start}
+.run-summary-cell>div{min-width:0}
+.run-data .run-thumb{display:block;width:52px;height:58px;object-fit:contain;border-radius:6px;background:var(--card2);flex-shrink:0}
+.run-data :is(.run-thumb,.zoomable){flex-shrink:0}
+.run-name{display:block;font-weight:600;line-height:1.45}
+.run-meta{margin:4px 0 0;font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.run-facts{display:flex;flex-wrap:wrap;gap:3px 12px;margin:5px 0 0}
+.run-facts div{display:flex;gap:4px;align-items:baseline}
+.run-facts dt{color:var(--dim);font-size:12px}.run-facts dd{margin:0;font-variant-numeric:tabular-nums;font-weight:600}
+.run-actions,.run-stage{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.run-actions>.btn{padding:5px 8px;text-align:left}
+.run-actions>.run-discard{color:var(--dim)}
+.run-details td{background:var(--card);padding:14px 18px;border-top:1px solid var(--border)}
+.run-details-content{width:min(720px,calc(100vw - 76px));max-width:100%}
+.run-details-content h3{margin:12px 0 6px}.run-details-content summary{cursor:pointer}
+.run-details[hidden],.run-results [hidden]{display:none}
+.run-empty{padding:12px 0;color:var(--dim)}
+.run-archive{margin-top:12px}.run-archive summary{cursor:pointer;padding:8px 0}
+.run-row-status:not(:empty){margin:8px 0;color:var(--dim)}
 .run-table{margin:8px 0}
 .run-flags{margin:8px 0}.run-flags .tag{margin:2px 4px 2px 0;display:inline-block}
 .run-offer{border-top:1px solid var(--border);padding:10px 0}.run-offer h4{margin:0 0 6px}
@@ -47,7 +74,7 @@ STYLE = """
 .source-identity{margin-top:14px;padding-top:12px;border-top:1px solid var(--border);scroll-margin-top:16px}
 .source-identity [hidden]{display:none}
 .identity-head,.identity-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.identity-head{justify-content:space-between;margin-bottom:10px}.run-card .identity-head h3{margin:0}
+.identity-head{justify-content:space-between;margin-bottom:10px}.run-details-content .identity-head h3{margin:0}
 .identity-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .identity-compare figure{margin:0;min-width:0;overflow-wrap:anywhere}
 .identity-compare figcaption{font-weight:600;margin-bottom:6px}
@@ -67,7 +94,7 @@ STYLE = """
 .run-stage .identity-stale{flex-basis:100%}.img-progress[hidden]{display:none}
 .identity-message:not(:empty){margin-top:6px}
 .source-identity .btn:disabled,.run-stage .btn:disabled,#batch-btn:disabled{cursor:not-allowed}
-@media(max-width:480px){.run-grid{grid-template-columns:1fr;padding:10px}.run-card{padding:14px}}
+@media(max-width:660px){.run-summary{padding:14px}.run-results{padding:0 10px 10px}}
 </style>
 """
 
@@ -305,6 +332,18 @@ def _research(product: dict | None, *, failed: bool = False) -> str:
             f'{status}</div>')
 
 
+def _offer_exclusion(offer: dict) -> str:
+    reasons = []
+    sim = SS._similarity(offer.get('similarity'))
+    if sim < SS.SIM_MIN:
+        reasons.append(f'相似度 {sim:.2f} < {SS.SIM_MIN}')
+    if SS._moq(offer.get('quantityBegin')) != 1:
+        reasons.append(f"起订量 {offer.get('quantityBegin')}，非单件")
+    if SS._decimal(offer.get('price')) is None:
+        reasons.append('报价不可解析')
+    return '；'.join(reasons)
+
+
 def _sourcing(sourcing: dict | None, selection: dict | None = None,
               product: dict | None = None) -> str:
     if selection and selection.get("status") == "query_failed":
@@ -340,15 +379,8 @@ def _sourcing(sourcing: dict | None, selection: dict | None = None,
     # user-decided 2026-11-17：sourced 品货源可单选；不合格灰显带原因
     elig, excl = [], []
     for o in sups:
-        sim = SS._similarity(o.get("similarity"))
-        reasons = []
-        if sim < SS.SIM_MIN:
-            reasons.append(f"相似度 {sim:.2f} < {SS.SIM_MIN}")
-        if SS._moq(o.get("quantityBegin")) != 1:
-            reasons.append(f"起订量 {o.get('quantityBegin')}，非单件")
-        if SS._decimal(o.get("price")) is None:
-            reasons.append("报价不可解析")
-        (excl if reasons else elig).append((o, "；".join(reasons)))
+        reason = _offer_exclusion(o)
+        (excl if reason else elig).append((o, reason))
     urls = [_url(o.get("imageUrl")) for o, _ in elig if o.get("imageUrl")]
     pos = {u: i for i, u in enumerate(urls)}
     chosen = (product or {}).get("sourcing_url")
@@ -534,10 +566,52 @@ def _identity_review(product: dict | None, image_url: str, linked_title: str,
 </section>"""
 
 
-def _candidate_card(candidate: dict, sourcing: dict | None = None,
-                    selection: dict | None = None,
-                    product: dict | None = None,
-                    ozon_specs: dict | None = None) -> str:
+def _summary_image(url: str, alt: str) -> str:
+    return (f'<a class="zoomable" data-identity-zoom href="{url}">'
+            f'<img class="run-thumb" src="{url}" alt="{alt}" loading="lazy" referrerpolicy="no-referrer"></a>'
+            if url else '')
+
+
+def _facts(values: dict) -> str:
+    return '<dl class="run-facts">' + ''.join(
+        f'<div><dt>{label}</dt><dd>{ESC(str(value))}</dd></div>'
+        for label, value in values.items() if value not in (None, '')) + '</dl>'
+
+
+def _source_summary(sourcing: dict | None, selection: dict | None, product: dict | None) -> str:
+    offers = (sourcing or {}).get('suppliers') or []
+    by_url = {offer.get('url'): offer for offer in offers if offer.get('url')}
+    source = ((product or {}).get('metrics') or {}).get('sourcing') or {}
+    selected = (selection or {}).get('status') == 'selected'
+    url = source.get('url') or (selection.get('offer_url') if selected and not product else '')
+    offer = by_url.get(url) if url else next((item for item in offers if not _offer_exclusion(item)), None)
+    if not url and not offer:
+        label = _stage(sourcing, selection, product)
+        return f'<span class="dim">{ESC(label)}</span>'
+    offer = offer or {}
+    title = offer.get('title') or '查看所选货源'
+    link = PL.anchor(PL.offer_url(url or offer.get('url'), source.get('offer_id')), title) or ESC(title)
+    evidence = (selection or {}).get('selection_evidence') or {}
+    purchase = source.get('sku_purchase_price_cny')
+    if selected and not product:
+        purchase = evidence.get('sku_purchase_price_cny')
+    price = offer.get('price', source.get('display_price_cny'))
+    sku = source.get('sku_id') or (selection.get('sku_id') if selected and not product else None)
+    sku = str(sku) if sku and str(sku).isdigit() else ''
+    image = _summary_image(_url(offer.get('imageUrl') or source.get('image_url')), ESC(title, quote=True))
+    caption = '当前货源' if url else '待选择'
+    if not url and len(by_url) > 1:
+        caption += f' · {len(by_url)} 条图搜结果'
+    facts = _facts({'展示报价（元）': price, '单件采购价（元）': purchase,
+                    '起订量': offer.get('quantityBegin', source.get('quantity_begin'))})
+    return (f'<div class="run-summary-cell">{image}<div><strong class="run-name">{link}</strong>'
+            f'<p class="run-meta">{caption}{f" · SKU {ESC(str(sku))}" if sku else ""}</p>{facts}</div></div>')
+
+
+def _candidate_row(candidate: dict, sourcing: dict | None = None,
+                   selection: dict | None = None, product: dict | None = None,
+                   ozon_specs: dict | None = None, *, discarded: bool = False) -> str:
+    ozon_id = ESC(str(candidate.get('ozonId') or ''), quote=True)
     title = ESC(_show(candidate.get("title") or candidate.get("query")))
     url = PL.ozon_url(candidate.get("productUrl"), candidate.get("ozonId"))
     linked_title = PL.anchor(url, _show(candidate.get("title") or candidate.get("query"))) or title
@@ -548,8 +622,6 @@ def _candidate_card(candidate: dict, sourcing: dict | None = None,
         if (parsed.scheme == "https" and parsed.hostname in SV.SELECTION_IMAGE_HOSTS
                 and parsed.path.startswith("/s3/") and not (parsed.username or parsed.password)):
             image_url = "/api/selection-image?url=" + quote(source, safe="")
-    image = (f'<img class="run-thumb" src="{image_url}" alt="{title}" loading="lazy">'
-             if image_url else "")
     stage = _stage(sourcing, selection, product)
     failed = stage == "找货失败"
     failure = ""
@@ -572,24 +644,50 @@ def _candidate_card(candidate: dict, sourcing: dict | None = None,
             unknown += 1
             label = f"其他评分项 {unknown}"
         components[label] = _score(value)
-    return f"""<article class="card run-card" data-ozon-id="{ESC(str(candidate.get('ozonId') or ''))}"{f' data-pid="{product["pid"]}"' if product else ''}>
-<div class="run-head">{image}<div><h3>{linked_title}</h3>
-<div class="dim">Ozon 商品编号：{ESC(_show(candidate.get('ozonId')))} · 当前阶段：{stage}</div>
-<div class="run-score">{ESC(_show(candidate.get('score_total')))}<small>/100</small></div></div></div>
-{failure}{_run_stage(product, failed)}{_research(product, failed=True) if failed else ""}
+    pid = product['pid'] if product else None
+    can_discard = bool(ozon_id and (not product or (
+        P.can_discard_candidate(product['state'], product['metrics']) and not product['imaging_active'])))
+    can_image = bool(product and product['state'] == 'sourced' and product['can_image'] and not discarded)
+    check = (f'<input type="checkbox" class="run-select" aria-label="勾选生图：{title}"'
+             f'{"" if can_image else " disabled"}{" hidden" if discarded else ""}>' if pid else '')
+    image = _summary_image(image_url, title)
+    price = candidate.get('price')
+    market = _facts({'售价（₽）': price, '月销量': candidate.get('sales'), '重量（克）': candidate.get('weight')})
+    source_summary = _source_summary(sourcing, selection, product)
+    metrics = candidate.get('source_metrics') or {}
+    picker = bool(product and product['state'] in ('scored', 'sourced')
+                  and any(not _offer_exclusion(offer) for offer in ((sourcing or {}).get('suppliers') or [])))
+    action = '查看详情'
+    if picker:
+        action = '更换货源' if product.get('sourcing_url') else '选择货源'
+    stage_html = _run_stage(product, failed) if product else ''
+    stage_html = stage_html or f'<span class="dim">{stage}</span>'
+    details_id = f'run-details-{ozon_id}'
+    return f"""<tbody class="run-card" data-ozon-id="{ozon_id}" data-discarded="{str(discarded).lower()}">
+<tr class="run-data"><td>{check}</td>
+<th scope="row"><div class="run-summary-cell">{image}<div><strong class="run-name">{linked_title}</strong>
+<p class="run-meta">Ozon 商品编号：{ozon_id}</p>{market}</div></div></th>
+<td>{source_summary}</td>
+<td><div class="run-live-stage"{' hidden' if discarded else ''}>{stage_html}</div>
+<span class="run-discarded-label dim"{'' if discarded else ' hidden'}>已放弃</span></td>
+<td><div class="run-actions"><button type="button" class="btn btn-ghost run-toggle" aria-controls="{details_id}" aria-expanded="false">{action}</button>
+<button type="button" class="btn btn-ghost run-discard"{'' if can_discard and not discarded else ' hidden'}>放弃</button>
+<button type="button" class="btn btn-ghost run-restore"{'' if discarded else ' hidden'}>恢复</button></div></td></tr>
+<tr class="run-details" id="{details_id}" hidden><td colspan="5"><div class="run-details-content">
+{failure}{_research(product, failed=True) if failed else ''}
+{'' if failed else _sourcing(sourcing, selection, product)}
 {_identity_review(product, image_url, linked_title, candidate, ozon_specs)}
+{_selection(selection, product)}
+<details><summary>Ozon 热销数据与评分</summary>
 {_rows({'推荐方向': candidate.get('recommended_direction'), '类目': candidate.get('categoryPath'),
-        '售价（卢布）': candidate.get('price'), '重量（克）': candidate.get('weight'),
-        '月销量': candidate.get('sales'), '评论评分': candidate.get('reviewRating')})}
+        '评论评分': candidate.get('reviewRating'), '选品评分': candidate.get('score_total'),
+        '毛利率（平台估算）': metrics.get('grossMargin'), '退货率（平台估算）': metrics.get('returnCancellationRate')})}
 <h3>评分构成</h3>{_rows(components)}
 {f'<details class="run-flags"><summary>数据提醒（{len(flag_values)}）</summary>{flags}</details>' if flags else '<span class="dim">无特别风险提示</span>'}
-{_source(candidate)}
-{'' if failed else _sourcing(sourcing, selection, product)}
-{_selection(selection, product)}
-</article>"""
+{_source(candidate)}</details></div></td></tr></tbody>"""
 
 
-STAGE_LABELS = {"scored": "待选择货源", "sourced": "待生图", "checked": "生图排队", "profitable": "生图排队",
+STAGE_LABELS = {"scored": "待选择货源", "sourced": "可生图", "checked": "生图排队", "profitable": "生图排队",
                 "imaging": "生图中", "review_pending": "待审图", "approved": "待上架（本地队列）",
                 "listed": "已导入 Ozon", "dead": "已毙"}
 _COST = f"≈${IQ.IW.PRICE_PER_IMAGE * (IQ.IW.SET_IMAGE_COUNT - 1):.2f}"
@@ -657,14 +755,22 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     const form = panel?.querySelector(".source-identity-form");
     const decision = form?.elements.decision.value || "";
     const sku = form?.elements.sku_id.value.trim() || "";
-    return [el.dataset.pid, {el, card, panel, form, decision, sku, initialDecision: decision,
+    const check = card.querySelector('.run-select');
+    const discarded = card.dataset.discarded === 'true';
+    return [el.dataset.pid, {el, card, panel, form, check, discarded, decision, sku, initialDecision: decision,
       state: el.dataset.state, canImage: el.dataset.canImage === "true",
       imaging: el.dataset.imagingActive === "true", researching: el.dataset.sourceSearchActive === "true"}];
   }));
   const bar = document.querySelector(".queue-bar");
   const batch = document.getElementById("batch-btn");
   const queueStatus = document.getElementById("queue-status");
-  let eligible = [...states.values()].filter(s => s.state === "sourced" && s.canImage).map(s => s.el.dataset.pid);
+  const selectAll = document.getElementById('run-select-all');
+  const liveTable = document.getElementById('run-active');
+  const archiveTable = document.getElementById('run-discarded');
+  const archive = document.querySelector('.run-archive');
+  const rowStatus = document.querySelector('.run-row-status');
+  const empty = document.querySelector('.run-empty');
+  const stateByRow = new Map([...states.values()].map(s => [s.card, s]));
   let queueActive = false;
   let queueUnavailable = false;
   let batchRequest = "";
@@ -686,17 +792,107 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
   function isResearching(s) {
     return s.researching || s.card.querySelector('.source-research[data-state="running"]') !== null;
   }
-  function updateBatch() {
-    if (!batch) return;
-    const blocked = eligible.map(pid => states.get(String(pid))).filter(Boolean).find(s =>
-      s.state !== "sourced" || !s.canImage || s.stale || isResearching(s) || s.operation || hasDraft(s));
-    batch.disabled = !eligible.length || queueActive || queueUnavailable || !!batchRequest || !!blocked;
-    setText(batch, queueActive ? "生图队列执行中…" : "批量生图（" + eligible.length + " 品）");
-    setText(document.getElementById("batch-block"), !blocked || queueActive || queueUnavailable ? "" :
-      blocked.stale ? "货源或核验记录已更新，请刷新后再生图。" :
-      blocked.operation || isResearching(blocked) || blocked.state !== "sourced" || !blocked.canImage
-        ? "正在更新待生图商品，请稍候。" : "请先保存或放弃待生图商品的核验草稿。");
+  function canSelect(s) {
+    return s.state === 'sourced' && s.canImage && !s.discarded && !s.queued && !s.imaging
+      && !s.stale && !s.card.dataset.saving && !isResearching(s) && !s.operation && !hasDraft(s);
   }
+  function selectedItems() {
+    return [...states].filter(([, s]) => s.check.checked && canSelect(s))
+      .map(([pid, s]) => pid + ':' + s.el.dataset.sourceKey);
+  }
+  function updateBatch() {
+    let available = 0;
+    let n = 0;
+    for (const s of states.values()) {
+      s.check.disabled = !canSelect(s);
+      if (s.check.disabled) s.check.checked = false;
+      else {
+        available++;
+        if (s.check.checked) n++;
+      }
+    }
+    selectAll.disabled = !available;
+    selectAll.checked = !!n && n === available;
+    selectAll.indeterminate = !!n && n < available;
+    batch.disabled = !n || queueActive || queueUnavailable || !!batchRequest;
+    setText(batch, queueActive ? '生图队列执行中…' : '批量生图（' + n + ' 品）');
+  }
+  function showDetails(row, open) {
+    row.querySelector('.run-details').hidden = !open;
+    row.querySelector('.run-toggle').setAttribute('aria-expanded', String(open));
+  }
+  const resumeKey = 'run-result-resume:' + bar.dataset.run;
+  function reloadResult(row) {
+    try {
+      sessionStorage.setItem(resumeKey, JSON.stringify({row: row.dataset.ozonId, items: selectedItems()}));
+    } catch (err) { /* storage may be unavailable */ }
+    location.reload();
+  }
+  function moveCandidate(row, discarded) {
+    if ((row.dataset.discarded === 'true') === discarded) return;
+    row.dataset.discarded = String(discarded);
+    const s = stateByRow.get(row);
+    if (s) {
+      s.discarded = discarded;
+      s.check.checked = false;
+      s.check.hidden = discarded;
+      updateControls(s);
+    }
+    row.querySelector('.run-live-stage').hidden = discarded;
+    row.querySelector('.run-discarded-label').hidden = !discarded;
+    row.querySelector('.run-restore').hidden = !discarded;
+    row.querySelector('.run-discard').hidden = discarded;
+    showDetails(row, false);
+    (discarded ? archiveTable : liveTable).append(row);
+    const archived = archiveTable.tBodies.length;
+    archive.hidden = !archived;
+    setText(document.getElementById('run-discard-count'), String(archived));
+    empty.hidden = !!liveTable.tBodies.length;
+    liveTable.parentElement.hidden = !empty.hidden;
+    updateBatch();
+  }
+  function postRunAction(action, body) {
+    return fetch('/api/runs/' + bar.dataset.run + '/' + action,
+      {method: 'POST', headers: {'X-Review-Action': action}, body});
+  }
+  async function discardCandidate(button) {
+    if (button.disabled) return;
+    const row = button.closest('.run-card');
+    const s = stateByRow.get(row);
+    const discard = button.classList.contains('run-discard');
+    if (discard && s && hasDraft(s)) {
+      setText(rowStatus, '请先保存或放弃本行的核验草稿。');
+      rowStatus.focus();
+      return;
+    }
+    button.disabled = true;
+    row.dataset.saving = 'true';
+    if (s) updateGates(s);
+    try {
+      const r = await postRunAction('candidate-discard', new URLSearchParams({
+        ozon_id: row.dataset.ozonId, choice: discard ? 'discard' : 'restore'}));
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.message || '操作失败，请重试。');
+      moveCandidate(row, j.discarded);
+      setText(rowStatus, discard ? '已放弃该候选，可在「已放弃」中恢复。' : '候选已恢复。');
+    } catch (err) {
+      setText(rowStatus, err.message || '操作结果未确认，请刷新后查看。');
+    } finally {
+      delete row.dataset.saving;
+      button.disabled = false;
+      if (s) updateGates(s);
+      else updateBatch();
+      rowStatus.focus();
+      tick();
+    }
+  }
+  selectAll.addEventListener('change', () => {
+    for (const s of states.values()) if (canSelect(s)) s.check.checked = selectAll.checked;
+    updateBatch();
+  });
+  liveTable.addEventListener('change', event => {
+    if (event.target.matches('.run-select')) updateBatch();
+  });
   function updateIdentity(s, draft) {
     const {form, panel} = s;
     const sku = form.elements.sku_id.value.trim();
@@ -738,7 +934,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
   function updateControls(s) {
     const {card, el, form, panel} = s;
     const researching = isResearching(s);
-    const busy = researching || s.queued || s.imaging || !!s.operation;
+    const busy = s.discarded || researching || s.queued || s.imaging || !!s.operation || !!card.dataset.saving;
     const idle = s.state === "imaging" && !s.imaging && !s.queued;
     const editable = s.state === "sourced" || idle;
     const draft = hasDraft(s);
@@ -748,13 +944,16 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     retry.hidden = !idle;
     retry.disabled = busy || !s.canImage || draft || !!s.stale;
     const sourceLocked = busy || s.stale || !["scored", "sourced"].includes(s.state);
+    const discard = card.querySelector('.run-discard');
+    discard.disabled = busy || !!card.dataset.saving;
+    if (!['discovered', 'scored', 'sourced', 'dead'].includes(s.state)) discard.hidden = true;
     card.querySelectorAll(".offer-pick input, .btn-research").forEach(input => { input.disabled = !!sourceLocked; });
     if (!panel) return;
     const hasError = !!form?.querySelector(".identity-error").textContent;
     panel.hidden = !editable && !draft && !hasError;
     if (!form) return;
     form.querySelector(".identity-controls").disabled = busy || !editable;
-    form.querySelector(".btn-source-details").disabled = !!(s.stale || s.loadingDetails);
+    form.querySelector('.btn-source-details').disabled = busy || !!(s.stale || s.loadingDetails);
     form.querySelector(".btn-identity-save").disabled = !!s.stale;
     updateIdentity(s, draft);
   }
@@ -802,6 +1001,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
         s.decision = j.identity_status || "pending";
         if (typeof j.source_key === "string" && j.source_key !== el.dataset.sourceKey) s.stale = true;
         if (checkingRetry) s.operation = "";
+        if (!s.card.dataset.saving) moveCandidate(s.card, j.discarded === true);
         const researching = isResearching(s);
         updateControls(s);
         el.querySelector(".stage-badge").textContent = researching ? "重新图搜中" :
@@ -832,10 +1032,9 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       } catch (e) { active = true; }
     }
     if (bar && q && q.ok) {
-      eligible = q.items.filter(i => i.state === "sourced" && i.can_image).map(i => i.pid);
-      const n = eligible.length;
-      const unverified = q.items.filter(i => i.state === "sourced" && i.has_source
-        && !i.can_image && !i.source_search_active).length;
+      const n = [...states.values()].filter(canSelect).length;
+      const unverified = q.items.filter(i => i.state === 'sourced' && i.has_source
+        && !i.can_image && !i.discarded && !i.source_search_active).length;
       const waiting = n + " 品待生图" + (unverified ? " · " + unverified + " 品需核验 SKU" : "");
       const done = q.items.filter(i => i.state === "review_pending").length;
       const fail = q.items.filter(i => i.state === "imaging" && i.imaging_error).length;
@@ -993,7 +1192,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
         identityError(form, j.message || "核验结果保存失败，请重试。");
       } else {
         setText(status, RUN_VERDICTS[j.decision] + "已保存，正在更新页面…");
-        location.reload();
+        reloadResult(s.card);
         return;
       }
     } catch (err) {
@@ -1079,7 +1278,10 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       const j = await (await fetch("/api/products/" + block.dataset.pid + "/source-search")).json();
       if (j.ok && j.state === "running") { setTimeout(() => pollResearch(block), 3000); return; }
       // 仅本轮 running（点击或刷新恢复）的成功才刷新一次；历史 succeeded 不触发 reload
-      if (j.ok && j.state === "succeeded") { if (block.dataset.state === "running") location.reload(); return; }
+      if (j.ok && j.state === 'succeeded') {
+        if (block.dataset.state === 'running') reloadResult(block.closest('.run-card'));
+        return;
+      }
       block.dataset.state = (j.ok && j.state) || "failed";
       researchRunning(block, false);
       researchStatus(block, "warnbox", (j.ok && j.message) || "重新图搜未完成，原货源保留；请重试。");
@@ -1096,7 +1298,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       const r = await fetch("/api/products/" + pid + "/source-choice",
         {method: "POST", body: new URLSearchParams({offer_url: url})});
       const j = await r.json();
-      if (j.ok) { location.reload(); return; }
+      if (j.ok) { reloadResult(s.card); return; }
       setText(msg, j.message || "选源失败，请重试。");
     } catch (err) {
       setText(msg, "未收到选源结果，正在查询状态。");
@@ -1113,17 +1315,32 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       openLightbox([image.href], 0);
       return;
     }
+    const toggle = e.target.closest('.run-toggle, .identity-link');
+    if (toggle) {
+      const row = toggle.closest('.run-card');
+      const details = row.querySelector('.run-details');
+      showDetails(row, toggle.matches('.identity-link') || details.hidden);
+      if (toggle.matches('.run-toggle') && !details.hidden) {
+        details.querySelector('.run-details-content').scrollIntoView({block: 'nearest', inline: 'start'});
+      }
+      return;
+    }
+    const discard = e.target.closest('.run-discard, .run-restore');
+    if (discard) {
+      await discardCandidate(discard);
+      return;
+    }
     const bb = e.target.closest("#batch-btn");
     if (bb) {
       if (bb.disabled) return;
-      const expected = eligible.join(",");
-      if (!await ozonConfirm("批量生图 " + eligible.length + " 品。每品制作文案和实物主图，最多调用 " + RUN_IMAGE_COUNT + " 张付费图 " + RUN_COST + "/品。开始？")) return;
-      if (bb.disabled || expected !== eligible.join(",")) return;
+      const items = selectedItems();
+      if (!await ozonConfirm('批量生图 ' + items.length + ' 品。每品制作文案和实物主图，最多调用 ' + RUN_IMAGE_COUNT + ' 张付费图 ' + RUN_COST + '/品。开始？')) return;
+      if (bb.disabled || items.join(',') !== selectedItems().join(',')) return;
       batchRequest = "posting";
       updateBatch();
       try {
-        const r = await fetch("/api/runs/" + bar.dataset.run + "/imagine-batch",
-          {method: "POST", body: ""});
+        const body = new URLSearchParams(items.map(item => ['item', item]));
+        const r = await postRunAction('imagine-batch', body);
         const j = await r.json();
         if (!j.ok) {
           batchRequest = "";
@@ -1131,6 +1348,10 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
           updateBatch();
           tick();
           return;
+        }
+        for (const pid of j.pids) {
+          const s = states.get(String(pid));
+          if (s) { s.check.checked = false; s.queued = true; }
         }
         document.getElementById("batch-progress").hidden = false;
         setText(queueStatus, "生图队列已启动，正在获取进度…");
@@ -1208,22 +1429,43 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     updateGates(s);
     tick();
   });
+  for (const s of states.values()) updateControls(s);
+  try {
+    const resume = JSON.parse(sessionStorage.getItem(resumeKey));
+    sessionStorage.removeItem(resumeKey);
+    if (resume) {
+      for (const [pid, s] of states) {
+        s.check.checked = resume.items.includes(pid + ':' + s.el.dataset.sourceKey) && canSelect(s);
+      }
+      const row = [...liveTable.tBodies].find(item => item.dataset.ozonId === resume.row);
+      if (row) {
+        showDetails(row, true);
+        row.querySelector('.run-toggle').focus();
+      }
+    }
+  } catch (err) { /* storage may be unavailable */ }
+  updateBatch();
   document.querySelectorAll('.source-research[data-state="running"]').forEach(pollResearch);
   if (states.size || bar) tick();
 })();
 </script>""")
 
 
-def render_run(run_dir: Path) -> str:
-    """从任务 artifact 渲染中文结果；只读，不触发外部调用。"""
-    payload = json.loads((run_dir / "candidates.json").read_text(encoding="utf-8"))
-    candidates = payload.get("candidates") or []
+def _run_inputs(run_dir: Path) -> tuple[list, list]:
+    payload = json.loads((run_dir / 'candidates.json').read_text(encoding='utf-8'))
+    candidates = payload.get('candidates') or []
     sourcing_file = run_dir / "sourcing.json"
     sourcing = json.loads(sourcing_file.read_text(encoding="utf-8")) if sourcing_file.exists() else []
-    sourcing_by_id = {str(s.get("ozonId")): s for s in sourcing if s.get("ozonId") is not None}
     if sourcing:
-        # 结果页只展示人工勾选进入找货的商品（user-decided 2026-11-16）
-        candidates = [c for c in candidates if str(c.get("ozonId")) in sourcing_by_id]
+        selected = {str(item.get('ozonId')) for item in sourcing}
+        candidates = [candidate for candidate in candidates if str(candidate.get('ozonId')) in selected]
+    return candidates, sourcing
+
+
+def render_run(run_dir: Path) -> str:
+    """从任务快照和商品状态渲染结果。"""
+    candidates, sourcing = _run_inputs(run_dir)
+    sourcing_by_id = {str(s.get("ozonId")): s for s in sourcing if s.get("ozonId") is not None}
     selection_file = run_dir / "source-selection.json"
     selections = (json.loads(selection_file.read_text(encoding="utf-8"))
                   if selection_file.exists() else [])
@@ -1235,9 +1477,12 @@ def render_run(run_dir: Path) -> str:
     specs_by_ozon = ({ozon_id: values for ozon_id, values in specs.items() if isinstance(values, dict)}
                      if isinstance(specs, dict) else {})
     products_by_ozon = {}
+    discarded = set()
     try:
         with P.conn() as c:
             P._migrate(c)
+            discarded = {r['ozon_id'] for r in c.execute(
+                'SELECT ozon_id FROM candidate_discards WHERE run_id=?', (run_dir.name,))}
             for r in c.execute("SELECT id,ozon_id,state,metrics_json FROM products").fetchall():
                 mm = json.loads(r["metrics_json"] or "{}")
                 if mm.get("run_id") == run_dir.name:
@@ -1252,28 +1497,43 @@ def render_run(run_dir: Path) -> str:
                         "imaging_progress": IQ.progress(r, active=imaging_active)}
     except sqlite3.OperationalError as exc:
         print(f"[run_view] 产品状态读取降级（纯 artifact 渲染）: {exc}", file=sys.stderr)
-    cards = "".join(_candidate_card(
-        candidate, sourcing_by_id.get(str(candidate.get("ozonId"))),
-        selection_by_id.get(str(candidate.get("ozonId"))),
-        products_by_ozon.get(str(candidate.get("ozonId"))),
-        specs_by_ozon.get(str(candidate.get("ozonId")))) for candidate in candidates)
-    n_sourced = sum(p["state"] == "sourced" and p["can_image"] for p in products_by_ozon.values())
+    rows, archived = [], []
+    for candidate in candidates:
+        ozon_id = str(candidate.get('ozonId'))
+        is_discarded = ozon_id in discarded
+        (archived if is_discarded else rows).append(_candidate_row(
+            candidate, sourcing_by_id.get(ozon_id), selection_by_id.get(ozon_id),
+            products_by_ozon.get(ozon_id), specs_by_ozon.get(ozon_id), discarded=is_discarded))
+    visible_products = [p for ozon_id, p in products_by_ozon.items() if ozon_id not in discarded]
+    n_sourced = sum(p['state'] == 'sourced' and p['can_image'] for p in visible_products)
     n_unverified = sum(p["state"] == "sourced" and not p["can_image"] and bool(p["sourcing_url"])
-                       for p in products_by_ozon.values())
+                       for p in visible_products)
     queue_status = f"{n_sourced} 品待生图" + (f" · {n_unverified} 品需核验 SKU" if n_unverified else "")
     model = {"qwen": IQ.IW.QWEN_MODEL, "packy": IQ.IW.MODEL, "seedream": IQ.IW.SEEDREAM_MODEL}[IQ.IW.BACKEND]
     summary = (f'<p class="dim">{ESC(SR.sourcing_outcome(sourcing)[1])} · 当前生图模型 {ESC(model)}</p>'
                if sourcing else "")
+    header = ('<colgroup><col class="run-select-col"><col><col><col class="run-state-col">'
+              '<col class="run-action-col"></colgroup>')
+    columns = ('<th scope="col">Ozon 热销品</th><th scope="col">1688 货源</th>'
+               '<th scope="col">处理状态</th><th scope="col">操作</th>')
+    select_all = '<input type="checkbox" id="run-select-all" aria-label="全选可生图候选" disabled>'
     return f"""{STYLE}<header class="run-summary"><h2>选品任务结果</h2>
 <div class="dim">{"已选" if sourcing else "候选"} {len(candidates)} 个商品 · 确认 SKU 同款后可批量生图</div>
 {summary}
 <a href="/runs/{ESC(run_dir.name, quote=True)}/log">查看选品日志</a> · <a href="/runs">全部选品记录</a>
 <div class="queue-bar" data-run="{ESC(run_dir.name, quote=True)}">
-<button class="btn" id="batch-btn"{"" if n_sourced else " disabled"}>批量生图（{n_sourced} 品）</button>
+<button class="btn" id="batch-btn" disabled>批量生图（0 品）</button>
 <span class="dim" id="queue-status" role="status">{queue_status}</span>
-<span class="dim" id="batch-block" role="status"></span>
 <progress id="batch-progress" aria-label="本批商品生图处理进度" max="100" value="0" hidden></progress>
 <a class="btn btn-ghost" id="queue-review" href="/review" hidden>去审图 →</a></div></header>
-<main class="run-grid">{cards or '<div class="dim">暂无符合条件的候选商品</div>'}</main>
-<style>.run-stage{{margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}}</style>
+<main class="run-results"><p class="run-row-status" role="status" tabindex="-1"></p>
+<div class="run-scroll" role="region" aria-label="待处理候选表格" tabindex="0"{' hidden' if not rows else ''}>
+<table class="run-results-table" id="run-active" aria-label="待处理候选">{header}
+<thead><tr><th scope="col">{select_all}</th>{columns}</tr></thead>{''.join(rows)}</table></div>
+<p class="run-empty"{'' if not rows else ' hidden'}>暂无待处理候选</p>
+<details class="run-archive"{' hidden' if not archived else ''}>
+<summary>已放弃（<span id="run-discard-count">{len(archived)}</span>）</summary>
+<div class="run-scroll" role="region" aria-label="已放弃候选表格" tabindex="0">
+<table class="run-results-table" id="run-discarded" aria-label="已放弃候选">{header}
+<thead><tr><th scope="col"></th>{columns}</tr></thead>{''.join(archived)}</table></div></details></main>
 {RUN_STAGE_SCRIPT}"""

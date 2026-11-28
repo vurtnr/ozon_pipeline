@@ -56,6 +56,8 @@ def imagine_product(pid: int) -> dict:
         P._migrate(c)
         row = c.execute("SELECT id,state,metrics_json,ozon_id FROM products"
                         " WHERE id=?", (pid,)).fetchone()
+        if row and P.candidate_discarded(c, json.loads(row['metrics_json'] or '{}'), row['ozon_id']):
+            return {'pid': pid, 'error': '此候选已放弃，请在原选品任务恢复。'}
     if not row:
         return {"pid": pid, "error": "产品不存在"}
     if row["state"] not in ("sourced", "imaging"):
@@ -104,6 +106,8 @@ def _work(pid, row, m, run_id, offer_id) -> dict:
         if latest is None or latest["state"] != row["state"]:
             raise RuntimeError("状态已被并发修改，中止生图")
         current = json.loads(latest["metrics_json"] or "{}")
+        if P.candidate_discarded(c, current, row['ozon_id']):
+            raise RuntimeError('此候选已放弃，请在原选品任务恢复。')
         if reason := imaging_block(current):
             raise RuntimeError(reason)
         binding = SS.identity(current)

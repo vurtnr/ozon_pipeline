@@ -1507,16 +1507,18 @@ class Handler(BaseHTTPRequestHandler):
             with P.conn() as c:
                 items = []
                 for pid in pids:
-                    row = c.execute("SELECT id,state,metrics_json FROM products WHERE id=?",
+                    row = c.execute("SELECT id,ozon_id,state,metrics_json FROM products WHERE id=?",
                                     (pid,)).fetchone()
                     mm = json.loads(row["metrics_json"] or "{}") if row else {}
                     done = bool(snap) and pid in snap["results"]
+                    discarded = bool(row and P.candidate_discarded(c, mm, row['ozon_id']))
                     items.append({"pid": pid, "state": row["state"] if row else "gone",
                                   "imaging_error": mm.get("imaging_error"),
                                   "has_source": bool(mm.get("sourcing")),
+                                  "discarded": discarded,
                                   "source_search_active": (mm.get("source_search") or {}).get("state") == "running",
                                   "can_image": bool(row and row['state'] in ('sourced', 'imaging')
-                                                    and IQ.imaging_block(mm) is None),
+                                                    and not discarded and IQ.imaging_block(mm) is None),
                                   "identity_status": SS.identity(mm).get('decision', 'pending'),
                                   "progress": IQ.progress(row, active=pid in IQ._IN_FLIGHT) if row else None,
                                   "active": bool(snap) and snap["active"] == pid,
@@ -1535,18 +1537,20 @@ class Handler(BaseHTTPRequestHandler):
         if m_stage:
             pid = int(m_stage.group(1))
             with P.conn() as c:
-                row = c.execute("SELECT id,state,metrics_json FROM products WHERE id=?",
+                row = c.execute("SELECT id,ozon_id,state,metrics_json FROM products WHERE id=?",
                                 (pid,)).fetchone()
+                mm = load(row) if row else {}
+                discarded = bool(row and P.candidate_discarded(c, mm, row['ozon_id']))
             if not row:
                 return self._send(json.dumps(
                     {"ok": False, "message": "产品不存在"}, ensure_ascii=False).encode(),
                     "application/json; charset=utf-8", 404)
-            mm = json.loads(row["metrics_json"] or "{}")
             return self._send(json.dumps(
                 {"ok": True, "pid": pid, "state": row["state"],
                  "imaging_error": IQ.imaging_failure_detail(mm.get("imaging_error")),
                  "imaging_active": pid in IQ._IN_FLIGHT,
-                 "can_image": row['state'] in ('sourced', 'imaging') and IQ.imaging_block(mm) is None,
+                 "discarded": discarded,
+                 "can_image": not discarded and row['state'] in ('sourced', 'imaging') and IQ.imaging_block(mm) is None,
                  "identity_status": SS.identity(mm).get('decision', 'pending'),
                  'source_key': SS.source_key(mm),
                  'source_search_active': (mm.get('source_search') or {}).get('state') == 'running',
@@ -1701,10 +1705,12 @@ class Handler(BaseHTTPRequestHandler):
             with _BATCH_LOCK, IQ._FLIGHT_LOCK, P.conn() as c:
                 if not details:
                     c.execute('BEGIN IMMEDIATE')
-                row = c.execute('SELECT state,metrics_json FROM products WHERE id=?', (pid,)).fetchone()
+                row = c.execute('SELECT ozon_id,state,metrics_json FROM products WHERE id=?', (pid,)).fetchone()
                 if not row:
                     return respond({'ok': False, 'message': '商品不存在。'}, 404)
                 metrics = load(row)
+                if P.candidate_discarded(c, metrics, row['ozon_id']):
+                    return respond({'ok': False, 'message': '此候选已放弃，请在原选品任务恢复。'}, 409)
                 source = metrics.get('sourcing') or {}
                 offer_id = SS._offer_id(source)
                 if (row['state'] not in ('sourced', 'imaging') or not offer_id
@@ -1760,6 +1766,78 @@ class Handler(BaseHTTPRequestHandler):
         message = '' if skus else '暂未读到规格，请打开所选货源核对具体 SKU，也可保存为证据不足。'
         return respond({'ok': True, 'skus': skus, 'message': message})
 
+    def _run_result_action(self, run_id: str, action: str):
+        def reject(message, code):
+            return self._connections_response({'ok': False, 'message': message}, code)
+
+        if (self.headers.get('X-Review-Action') != action
+                or (DESKTOP and not self._desktop_origin())):
+            return reject('请从选品任务结果页操作。', 403)
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+            if not 0 < size <= 128 * 1024:
+                raise ValueError
+            form = urllib.parse.parse_qs(self.rfile.read(size).decode(), max_num_fields=1000)
+        except (ValueError, UnicodeError):
+            return reject('结果页操作请求无效。', 400)
+
+        if action == 'candidate-discard':
+            ozon_id = form.get('ozon_id', [''])[0]
+            choice = form.get('choice', [''])[0]
+            if not re.fullmatch(r'[0-9]{1,32}', ozon_id) or choice not in ('discard', 'restore'):
+                return reject('候选编号或操作无效。', 400)
+            try:
+                candidates, _ = RV._run_inputs(SR._run_dir(run_id))
+            except (OSError, ValueError):
+                return reject('无法读取选品任务结果。', 404)
+            if not any(str(candidate.get('ozonId')) == ozon_id for candidate in candidates):
+                return reject('此候选不在该选品任务中。', 404)
+            with _BATCH_LOCK, IQ._FLIGHT_LOCK, P.conn() as c:
+                c.execute('BEGIN IMMEDIATE')
+                if choice == 'discard':
+                    if SR.active_selection() == run_id:
+                        return reject('选品任务仍在执行，请等待任务结束。', 409)
+                    for row in c.execute('SELECT id,state,metrics_json FROM products WHERE ozon_id=?', (ozon_id,)):
+                        metrics = load(row)
+                        if metrics.get('run_id') != run_id:
+                            continue
+                        pid = row['id']
+                        if (not P.can_discard_candidate(row['state'], metrics) or pid in IQ._IN_FLIGHT
+                                or pid in _BATCH.get(run_id, {}).get('pids', ())):
+                            return reject('该候选已进入生图流程或正在找货，当前无法放弃。', 409)
+                    c.execute('INSERT OR IGNORE INTO candidate_discards VALUES(?,?)', (run_id, ozon_id))
+                else:
+                    c.execute('DELETE FROM candidate_discards WHERE run_id=? AND ozon_id=?', (run_id, ozon_id))
+            return self._connections_response({'ok': True, 'discarded': choice == 'discard'})
+
+        items = form.get('item', [])
+        if not items or any(not re.fullmatch(r'[1-9][0-9]{0,17}:[0-9a-f]{64}', item) for item in items):
+            return reject('请勾选可生图的候选后再提交。', 400)
+        confirmed = dict(item.split(':') for item in items)
+        if len(confirmed) != len(items):
+            return reject('生图名单中有重复候选，请重新勾选。', 400)
+        pids = [int(pid) for pid in confirmed]
+        with _BATCH_LOCK, IQ._FLIGHT_LOCK, P.conn() as c:
+            cur = _BATCH.get(run_id)
+            if cur and cur['thread'].is_alive():
+                return reject('该选品任务的生图队列正在执行。', 409)
+            for pid in pids:
+                row = c.execute('SELECT ozon_id,state,metrics_json FROM products WHERE id=?', (pid,)).fetchone()
+                try:
+                    metrics = load(row) if row else {}
+                except json.JSONDecodeError:
+                    metrics = {}
+                if (not row or row['state'] != 'sourced' or metrics.get('run_id') != run_id
+                        or pid in IQ._IN_FLIGHT or _queued_for_imaging(pid)
+                        or P.candidate_discarded(c, metrics, row['ozon_id'])
+                        or SS.source_key(metrics) != confirmed[str(pid)] or IQ.imaging_block(metrics)):
+                    return reject('勾选名单或生图资格已变化，请刷新结果页后重新确认整批。', 409)
+            entry = {'pids': pids, 'active': None, 'results': {}, 'thread': threading.Thread(
+                target=_run_batch, args=(run_id, pids), daemon=True)}
+            _BATCH[run_id] = entry
+            entry['thread'].start()
+        return self._connections_response({'ok': True, 'pids': pids})
+
     def do_POST(self):
         if self.path == "/api/open-product-link":
             return self._open_product_link()
@@ -1780,6 +1858,9 @@ class Handler(BaseHTTPRequestHandler):
         source_path = re.fullmatch(r'/api/products/(\d+)/(source-identity|source-details)', self.path)
         if source_path:
             return self._source_identity_request(int(source_path[1]), details=source_path[2] == 'source-details')
+        run_action = re.fullmatch(r'/api/runs/([A-Za-z0-9-]+)/(candidate-discard|imagine-batch)', self.path)
+        if run_action:
+            return self._run_result_action(*run_action.groups())
         form = urllib.parse.parse_qs(
             self.rfile.read(int(self.headers["Content-Length"])).decode())
         if self.path == "/api/setup/seerfar":
@@ -1878,6 +1959,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif (pid in IQ._IN_FLIGHT or _queued_for_imaging(pid)
                       or (load(row).get('source_search') or {}).get('state') == 'running'):
                     result, code = {'ok': False, 'message': '该商品正在图搜或生图，请等待完成后选择货源。'}, 409
+                elif P.candidate_discarded(c, load(row), row['ozon_id']):
+                    result, code = {'ok': False, 'message': '此候选已放弃，请在原选品任务恢复。'}, 409
                 else:
                     m = json.loads(row["metrics_json"] or "{}")
                     sup = None
@@ -1942,43 +2025,19 @@ class Handler(BaseHTTPRequestHandler):
                             result, code = {"ok": True, "offer_id": offer_id}, 200
             return self._send(json.dumps(result, ensure_ascii=False).encode(),
                               "application/json; charset=utf-8", code)
-        m_batch = re.fullmatch(r"/api/runs/([\w-]+)/imagine-batch", self.path)
-        if m_batch:
-            run_id = m_batch.group(1)
-            with _BATCH_LOCK, P.conn() as c:
-                pids = []
-                for row in c.execute("SELECT id,metrics_json FROM products WHERE state='sourced'"):
-                    try:
-                        metrics = load(row)
-                    except json.JSONDecodeError:
-                        continue
-                    if metrics.get('run_id') == run_id and IQ.imaging_block(metrics) is None:
-                        pids.append(row['id'])
-                cur = _BATCH.get(run_id)
-                if cur and cur["thread"].is_alive():
-                    result, code = {"ok": False, "message": "该 Run 生图队列进行中"}, 409
-                elif not pids:
-                    result, code = {'ok': False, 'message': '请先核验同款、确认上架类目和实物照片授权。'}, 409
-                else:
-                    entry = {"pids": pids, "active": None, "results": {}, "thread": None}
-                    entry["thread"] = threading.Thread(
-                        target=_run_batch, args=(run_id, pids), daemon=True)
-                    _BATCH[run_id] = entry
-                    entry["thread"].start()
-                    result, code = {"ok": True, "pids": pids}, 200
-            return self._send(json.dumps(result, ensure_ascii=False).encode(),
-                              "application/json; charset=utf-8", code)
         m_imagine = re.fullmatch(r"/api/products/(\d+)/imagine", self.path)
         if m_imagine:
             pid = int(m_imagine.group(1))
             with _BATCH_LOCK, IQ._FLIGHT_LOCK, P.conn() as c:
-                row = c.execute('SELECT state,metrics_json FROM products WHERE id=?', (pid,)).fetchone()
+                row = c.execute('SELECT ozon_id,state,metrics_json FROM products WHERE id=?', (pid,)).fetchone()
                 if not row:
                     result, code = {'ok': False, 'message': '产品不存在'}, 404
                 elif row['state'] not in ('sourced', 'imaging'):
                     result, code = {'ok': False, 'message': '当前状态不支持生图'}, 400
                 elif pid in IQ._IN_FLIGHT or _queued_for_imaging(pid):
                     result, code = {'ok': False, 'message': '此商品正在生图或排队，请勿重复提交。'}, 409
+                elif P.candidate_discarded(c, load(row), row['ozon_id']):
+                    result, code = {'ok': False, 'message': '此候选已放弃，请在原选品任务恢复。'}, 409
                 elif message := IQ.imaging_block(load(row)):
                     result, code = {'ok': False, 'message': message}, 409
                 else:

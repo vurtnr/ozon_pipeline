@@ -81,6 +81,8 @@ def start(pid: int) -> dict:
     with _LOCK, IQ._FLIGHT_LOCK, P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
         row, metrics = _row(c, pid)
+        if P.candidate_discarded(c, metrics, row['ozon_id']):
+            raise SourceSearchConflict('此候选已放弃，请在原选品任务恢复。')
         if row['state'] not in ('scored', 'sourced') or pid in IQ._IN_FLIGHT:
             raise SourceSearchConflict('仅尚未生图的商品可重新图搜；已开始处理的商品不能改源。')
         if pid in _ACTIVE or _running(pid, metrics.get('source_search') or {}):

@@ -132,12 +132,12 @@ def test_render_run_shows_chinese_selection_evidence_without_raw_data(tmp_path):
 
     assert 'href="https://www.ozon.ru/product/1/" data-product-link' in selected
     assert 'href="https://detail.1688.com/offer/abc.html" data-product-link' in selected
-    assert "当前阶段：已匹配货源" in selected
+    assert '已匹配货源</span>' in selected
     assert "颜色：红色" in selected and "12.5" in selected and "10" in selected
     assert "250" in selected and "300 × 200 × 100" in selected
     assert "2026-11-15T10:00:00+00:00" in selected
     assert "<th>货源选择</th><td>已选中</td>" in selected
-    assert "当前阶段：需要补充规格" in pending
+    assert '需要补充规格</span>' in pending
     assert "需要补充商品规格后才能自动匹配货源" in pending
     body = re.sub(r'<(?:style|script)\b[^>]*>.*?</(?:style|script)>', '', html, flags=re.S)
     visible = re.sub(r'<[^>]+>', '', body)
@@ -147,7 +147,7 @@ def test_render_run_shows_chinese_selection_evidence_without_raw_data(tmp_path):
 
 
 def _card(html, ozon_id):
-    return html.split(f'data-ozon-id="{ozon_id}"', 1)[1].split("</article>", 1)[0]
+    return html.split(f'data-ozon-id="{ozon_id}"', 1)[1].split('</tbody>', 1)[0]
 
 
 def test_render_run_distinguishes_failure_no_source_review_and_legacy_data(tmp_path):
@@ -179,21 +179,21 @@ def test_render_run_distinguishes_failure_no_source_review_and_legacy_data(tmp_p
     html = run_view.render_run(tmp_path)
 
     failed = _card(html, 1)
-    assert "当前阶段：找货失败" in failed
+    assert '找货失败</span>' in failed
     assert 'src="/api/selection-image?url=' + urllib.parse.quote(image_url, safe="") + '"' in failed
     assert failed.index("失败原因：1688 找货授权未配置或不可用") < failed.index("评分构成")
     assert "SECRET" not in failed and "authorization_header" not in failed
     assert "1/7 个商品找货失败" in html
-    assert "当前阶段：暂未找到货源" in _card(html, 2)
+    assert '暂未找到货源</span>' in _card(html, 2)
     review = _card(html, 3)
     assert "需要人工确认" in review and "相似度较低" in review
     assert "need_confirm" not in review
     legacy = _card(html, 4)
     assert "旧货源" in legacy and "人工审图核对" in legacy
-    assert "当前阶段：暂未找到货源" in _card(html, 5)
-    assert "当前阶段：同款核验失败" in _card(html, 6)
+    assert '暂未找到货源</span>' in _card(html, 5)
+    assert '同款核验失败，请重试</span>' in _card(html, 6)
     assert "请求失败候选" in _card(html, 6)
-    assert "当前阶段：同款证据不足" in _card(html, 7)
+    assert '同款证据不足，需要人工复核</span>' in _card(html, 7)
     assert "证据不足候选" in _card(html, 7)
     assert 'type="radio"' not in _card(html, 7)
 
@@ -412,7 +412,7 @@ def test_review_tab_shows_imaging_failure_reason(tmp_path, monkeypatch):
 def _post(path, fields, action=None):
     handler = object.__new__(RS.Handler)
     handler.path = path
-    body = urllib.parse.urlencode(fields).encode()
+    body = urllib.parse.urlencode(fields, doseq=True).encode()
     handler.headers = {"Content-Length": str(len(body))}
     if action:
         handler.headers['X-Review-Action'] = action
@@ -475,7 +475,8 @@ def test_unverified_source_cannot_enter_single_or_batch_imaging(tmp_path, monkey
     _insert_sourced(monkeypatch, tmp_path)
     assert _post('/api/products/1/source-choice', {'offer_url': SUP['url']})['code'] == 200
     assert _post('/api/products/1/imagine', {})['code'] == 409
-    assert _post('/api/runs/r1/imagine-batch', {})['code'] == 409
+    key = RS.SS.source_key({'sourcing': {'url': SUP['url'], 'offer_id': '1'}})
+    assert _post('/api/runs/r1/imagine-batch', {'item': f'1:{key}'}, 'imagine-batch')['code'] == 409
 
 
 def test_sku_evidence_controls_imaging_and_is_invalidated_by_reselection(tmp_path, monkeypatch):
@@ -504,7 +505,7 @@ def test_sku_evidence_controls_imaging_and_is_invalidated_by_reselection(tmp_pat
     assert status()['identity_status'] == 'review' and not status()['can_image']
     assert save('different', note='机械控制器与窗式温度计功能冲突') == 200
     assert status()['identity_status'] == 'different' and not status()['can_image']
-    assert _post('/api/runs/r1/imagine-batch', {})['code'] == 409
+    assert _post('/api/runs/r1/imagine-batch', {'item': '1:' + status()['source_key']}, 'imagine-batch')['code'] == 409
     evidence = {'model': '窗式温度计 T1', 'function': '测量室内外温度',
                 'specs': '白色、单显示屏、有线探头', 'contents': '主机、探头、窗把手支架'}
     assert save('same', **evidence) == 400
@@ -537,10 +538,11 @@ def _verified_source(url='https://detail.1688.com/offer/999.html', offer_id='999
 
 
 def test_batch_queue_serial_isolated_and_status(tmp_path, monkeypatch):
+    monkeypatch.setattr(RS, '_BATCH', {})
     monkeypatch.setattr(RS.P, "DB", tmp_path / "test.db")
     with RS.P.conn() as c:
         c.executescript(RS.P.SCHEMA)
-        for pid, state in ((1, "sourced"), (2, "sourced"), (3, "review_pending")):
+        for pid, state in ((1, 'sourced'), (2, 'sourced'), (3, 'review_pending'), (4, 'sourced')):
             c.execute("INSERT INTO products(id,query,ozon_id,state,metrics_json,created_at,updated_at)"
                       " VALUES(?,?,?,?,?,'2026-01-01','2026-01-01')",
                       (pid, 'q', str(pid), state, json.dumps({'run_id': 'r1', **_verified_source()})))
@@ -551,9 +553,11 @@ def test_batch_queue_serial_isolated_and_status(tmp_path, monkeypatch):
         time.sleep(0.15)
         return {"pid": pid, "state": "review_pending"}
     monkeypatch.setattr(RS.IQ, "imagine_product", fake_imagine)
-    sent = _post("/api/runs/r1/imagine-batch", {})
-    assert sent["code"] == 200
-    assert _post("/api/runs/r1/imagine-batch", {})["code"] == 409  # 队列进行中拒双跑
+    key = RS.SS.source_key(_verified_source())
+    items = {'item': [f'2:{key}', f'1:{key}']}
+    sent = _post('/api/runs/r1/imagine-batch', items, 'imagine-batch')
+    assert sent['code'] == 200 and json.loads(sent['data'])['pids'] == [2, 1]
+    assert _post('/api/runs/r1/imagine-batch', items, 'imagine-batch')['code'] == 409
     handler = object.__new__(RS.Handler)
     handler.path = "/api/runs/r1/queue-status"
     got = {}
@@ -564,9 +568,46 @@ def test_batch_queue_serial_isolated_and_status(tmp_path, monkeypatch):
         if not j["active"]:
             break
         time.sleep(0.1)
-    assert order == [1, 2]  # 串行且仅 sourced 品
-    assert {i["pid"] for i in j["items"]} == {1, 2}
-    assert j["finished"] is True
+    assert order == [2, 1]
+    assert all(i['pid'] != 4 or not i['queued'] for i in j['items'])
+    assert j['finished'] is True
+
+
+def test_discard_restore_preserves_source_and_blocks_mixed_batch(tmp_path, monkeypatch):
+    monkeypatch.setattr(RS, '_BATCH', {})
+    run_dir = _sourcing_run(tmp_path, monkeypatch, [SUP])
+    _write_json(run_dir / 'candidates.json', {'candidates': [{'ozonId': '1', 'title': '目标商品'},
+                                                           {'ozonId': '9', 'title': '无货源商品'}]})
+    _write_json(run_dir / 'sourcing.json', [{'ozonId': '1', 'ok': True, 'suppliers': [SUP]},
+                                         {'ozonId': '9', 'ok': True, 'suppliers': []}])
+    metrics = {'run_id': 'r1', **_verified_source(SUP['url'], '999')}
+    with RS.P.conn() as c:
+        for pid, rid in ((1, 'r1'), (2, 'r1'), (3, 'other')):
+            c.execute('INSERT INTO products(id,query,ozon_id,state,metrics_json,created_at,updated_at)'
+                      " VALUES(?,?,?,'sourced',?,'2026-01-01','2026-01-01')",
+                      (pid, 'q', str(pid), json.dumps({**metrics, 'run_id': rid})))
+
+    def discard(ozon_id, choice):
+        return _post('/api/runs/r1/candidate-discard', {'ozon_id': ozon_id, 'choice': choice}, 'candidate-discard')['code']
+
+    key = RS.SS.source_key(metrics)
+    path = '/api/runs/r1/imagine-batch'
+    assert _post(path, {'item': f'1:{key}'})['code'] == 403
+    assert _post(path, {}, 'imagine-batch')['code'] == 400
+    for invalid in (f'1:{"0" * 64}', f'3:{key}'):
+        assert _post(path, {'item': [f'2:{key}', invalid]}, 'imagine-batch')['code'] == 409
+    assert discard('8', 'discard') == 404
+    assert discard('1', 'discard') == discard('9', 'discard') == 200
+    html = run_view.render_run(run_dir)
+    assert 'data-discarded="true"' in _card(html, 1) and 'data-discarded="true"' in _card(html, 9)
+    assert _post(path, {'item': [f'2:{key}', f'1:{key}']}, 'imagine-batch')['code'] == 409
+    assert _post('/api/products/1/imagine', {})['code'] == 409
+    assert _post('/api/products/1/source-choice', {'offer_url': SUP['url']})['code'] == 409
+    assert discard('1', 'restore') == 200
+    assert 'data-discarded="false"' in _card(run_view.render_run(run_dir), 1)
+    with RS.P.conn() as c:
+        row = c.execute('SELECT state,metrics_json FROM products WHERE id=1').fetchone()
+        assert row['state'] == 'sourced' and RS.load(row) == metrics
 
 
 SUP2 = {**SUP, "url": "https://detail.1688.com/offer/2.html",
@@ -596,7 +637,7 @@ def test_render_run_source_picker_and_batch_bar(tmp_path, monkeypatch):
     assert "openLightbox(" in card  # 主图点击放大
     assert "相似度" in card and "起订量 5" in card  # 排除原因
     assert "生成素材" not in card
-    assert "批量生图（1 品）" in html and "imagine-batch" in html
+    assert '批量生图（0 品）' in html and '全选可生图候选' in html
 
 
 def test_shell_unified_nav_lightbox_and_buttons(tmp_path, monkeypatch):
@@ -713,7 +754,8 @@ def test_batch_survives_corrupt_metrics(tmp_path, monkeypatch):
     order = []
     monkeypatch.setattr(RS.IQ, "imagine_product",
                         lambda pid: order.append(pid) or {"pid": pid})
-    assert _post("/api/runs/r1/imagine-batch", {})["code"] == 200
+    key = RS.SS.source_key(_verified_source())
+    assert _post('/api/runs/r1/imagine-batch', {'item': f'2:{key}'}, 'imagine-batch')['code'] == 200
     handler = object.__new__(RS.Handler)
     handler.path = "/api/runs/r1/queue-status"
     got = {}

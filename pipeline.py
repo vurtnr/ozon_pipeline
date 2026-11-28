@@ -41,6 +41,13 @@ TRANSITIONS = {
     "dead": [],
 }
 
+_CANDIDATE_DISCARDS = """CREATE TABLE IF NOT EXISTS candidate_discards (
+    run_id TEXT NOT NULL,
+    ozon_id TEXT NOT NULL,
+    PRIMARY KEY(run_id, ozon_id)
+);"""
+
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS products (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -99,6 +106,7 @@ CREATE TABLE IF NOT EXISTS harvested_seeds (
     harvested_at TEXT NOT NULL
 );
 """
+SCHEMA += _CANDIDATE_DISCARDS
 
 # 审核死因枚举（打回/毙品必填，可统计，反哺阈值）
 KILL_REASONS = ["图片质量", "商品形变", "功能虚构", "文案错误", "侵权风险", "利润不足", "其他"]
@@ -182,6 +190,18 @@ def _migrate(c: sqlite3.Connection) -> None:
     cl = {r["name"] for r in c.execute("PRAGMA table_info(credit_log)")}
     if cl and "run_id" not in cl:
         c.execute("ALTER TABLE credit_log ADD COLUMN run_id TEXT")
+    c.execute(_CANDIDATE_DISCARDS)
+
+
+def candidate_discarded(c, metrics: dict, ozon_id: str) -> bool:
+    return c.execute('SELECT 1 FROM candidate_discards WHERE run_id=? AND ozon_id=?',
+                     (metrics.get('run_id'), ozon_id)).fetchone() is not None
+
+
+def can_discard_candidate(state: str, metrics: dict) -> bool:
+    return (state in ('discovered', 'scored', 'sourced', 'dead')
+            and not any(metrics.get(key) for key in ('imaging_progress', 'imaging_error', 'spec_path'))
+            and (metrics.get('source_search') or {}).get('state') != 'running')
 
 
 def now() -> str:
