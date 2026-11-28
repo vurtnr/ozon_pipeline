@@ -64,7 +64,7 @@ def test_render_run_shows_business_evidence_without_internal_fields(tmp_path):
         assert technical not in html
 
 
-def test_render_run_shows_only_identity_passed_offers(tmp_path):
+def test_render_run_shows_selected_source_candidates(tmp_path):
     _write_json(tmp_path / "candidates.json", {
         "run_id": "r1", "candidates": [{"ozonId": "1", "title": "候选商品"}],
     })
@@ -73,25 +73,18 @@ def test_render_run_shows_only_identity_passed_offers(tmp_path):
         "quantityBegin": 2, "similarity": 0.9, "shippingTime": 0, "stockAmount": 0,
         "url": f"https://detail.1688.com/offer/{i}.html",
         "imageUrl": f"https://img.example/{i}.jpg",
-        "identity_status": "passed" if i == 1 else "rejected",
     } for i in range(1, 7)]
     _write_json(tmp_path / "sourcing.json", [{
         "ozonId": "1", "ok": True, "suppliers": offers[:1], "offer_checks": offers,
     }])
-
     html = run_view.render_run(tmp_path)
-
-    assert "货源1" in html
-    for hidden in ("货源2", "货源3", "货源4", "货源5", "货源6"):
-        assert hidden not in html
-    assert "¥11" in html
+    assert "货源1" in html and "¥11" in html
     assert "<th>销量</th><td>99</td>" in html
     assert "<th>起订量</th><td>2</td>" in html
     assert "<th>相似度</th><td>0.9</td>" in html
-    assert "一致性检查通过" in html and "一致性检查未通过" not in html
+    assert "一致性检查通过" not in html and "一致性检查未通过" not in html
     assert "<th>发货时效</th><td>0</td>" in html
     assert "<th>现货信息</th><td>0</td>" in html
-    assert "尚未匹配货源" in html
     assert 'referrerpolicy="no-referrer"' in html
     assert "价格/规格依据" not in html
 
@@ -136,7 +129,6 @@ def test_render_run_shows_chinese_selection_evidence_without_raw_data(tmp_path):
     assert "颜色：红色" in selected and "12.5" in selected and "10" in selected
     assert "250" in selected and "300 × 200 × 100" in selected
     assert "2026-11-15T10:00:00+00:00" in selected
-    assert "<th>货源选择</th><td>已选中</td>" in selected
     assert '需要补充规格</span>' in pending
     assert "需要补充商品规格后才能自动匹配货源" in pending
     body = re.sub(r'<(?:style|script)\b[^>]*>.*?</(?:style|script)>', '', html, flags=re.S)
@@ -189,12 +181,12 @@ def test_render_run_distinguishes_failure_no_source_review_and_legacy_data(tmp_p
     assert "需要人工确认" in review and "相似度较低" in review
     assert "need_confirm" not in review
     legacy = _card(html, 4)
-    assert "旧货源" in legacy and "人工审图核对" in legacy
+    assert "旧货源" in legacy
     assert '暂未找到货源</span>' in _card(html, 5)
-    assert '同款核验失败，请重试</span>' in _card(html, 6)
-    assert "请求失败候选" in _card(html, 6)
-    assert '同款证据不足，需要人工复核</span>' in _card(html, 7)
-    assert "证据不足候选" in _card(html, 7)
+    assert "同款核验失败" not in _card(html, 6)
+    assert "请求失败候选" not in _card(html, 6)
+    assert "同款证据不足" not in _card(html, 7)
+    assert "证据不足候选" not in _card(html, 7)
     assert 'type="radio"' not in _card(html, 7)
 
 
@@ -279,7 +271,6 @@ def test_render_run_keeps_selected_offer_visible_beyond_top5(tmp_path):
 
     card = _card(html, 1)
     assert "单件货源" in card
-    assert "<th>货源选择</th><td>已选中</td>" in card
 
 
 def test_render_run_shows_only_approved_products_after_sourcing(tmp_path):
@@ -470,22 +461,32 @@ def test_source_choice_guards_state_and_unknown_offer(tmp_path, monkeypatch):
                  {"offer_url": "https://detail.1688.com/offer/111.html"})["code"] == 400
 
 
-def test_unverified_source_cannot_enter_single_or_batch_imaging(tmp_path, monkeypatch):
+def test_selected_source_can_start_imaging_without_sku_verification(tmp_path, monkeypatch):
     _sourcing_run(tmp_path, monkeypatch, [SUP])
-    _insert_sourced(monkeypatch, tmp_path)
+    metrics = {'run_id': 'r1', 'selection': {'source_metrics': {
+        'categoryInfo': {'category': {'id': '100_200_300'}}}}}
+    _insert_sourced(monkeypatch, tmp_path, metrics)
     assert _post('/api/products/1/source-choice', {'offer_url': SUP['url']})['code'] == 200
-    assert _post('/api/products/1/imagine', {})['code'] == 409
-    key = RS.SS.source_key({'sourcing': {'url': SUP['url'], 'offer_id': '1'}})
-    assert _post('/api/runs/r1/imagine-batch', {'item': f'1:{key}'}, 'imagine-batch')['code'] == 409
+    calls = []
+    monkeypatch.setattr(RS.IQ, 'imagine_product', lambda pid: calls.append(pid))
+
+    class ImmediateThread:
+        def __init__(self, target=None, args=(), daemon=None):
+            self.target, self.args = target, args
+
+        def start(self):
+            self.target(*self.args)
+
+    monkeypatch.setattr(RS.threading, 'Thread', ImmediateThread)
+    assert _post('/api/products/1/imagine', {})['code'] == 200
+    assert calls == [1]
 
 
-def test_sku_evidence_controls_imaging_and_is_invalidated_by_reselection(tmp_path, monkeypatch):
+def test_reselecting_source_invalidates_old_batch_key_but_stays_imageable(tmp_path, monkeypatch):
     _sourcing_run(tmp_path, monkeypatch, [SUP, SUP2])
-    _insert_sourced(monkeypatch, tmp_path)
-    monkeypatch.setattr(RS, 'ROOT', tmp_path)
-    monkeypatch.setattr(RS, 'GEN', tmp_path / 'data/gen')
-    monkeypatch.setattr(RS.OC, 'active_listing_category', lambda cid: {'pathRu': 'Термометры'})
-    endpoint = '/api/products/1/source-identity'
+    metrics = {'run_id': 'r1', 'selection': {'source_metrics': {
+        'categoryInfo': {'category': {'id': '100_200_300'}}}}}
+    _insert_sourced(monkeypatch, tmp_path, metrics)
     assert _post('/api/products/1/source-choice', {'offer_url': SUP['url']})['code'] == 200
 
     def status():
@@ -496,39 +497,20 @@ def test_sku_evidence_controls_imaging_and_is_invalidated_by_reselection(tmp_pat
         handler.do_GET()
         return result
 
-    def save(decision, **fields):
-        return _post(endpoint, {'expected': status()['source_key'], 'sku_id': '7',
-                                'note': '已核对供应商 SKU 说明书及规格图片',
-                                'decision': decision, **fields}, 'source-identity')['code']
-
-    assert save('review', note='缺外置探头随箱证据') == 200
-    assert status()['identity_status'] == 'review' and not status()['can_image']
-    assert save('different', note='机械控制器与窗式温度计功能冲突') == 200
-    assert status()['identity_status'] == 'different' and not status()['can_image']
-    assert _post('/api/runs/r1/imagine-batch', {'item': '1:' + status()['source_key']}, 'imagine-batch')['code'] == 409
-    evidence = {'model': '窗式温度计 T1', 'function': '测量室内外温度',
-                'specs': '白色、单显示屏、有线探头', 'contents': '主机、探头、窗把手支架'}
-    assert save('same', **evidence) == 400
-    photo = io.BytesIO()
-    Image.new('RGB', (64, 64), 'white').save(photo, 'PNG')
-    encoded = base64.b64encode(photo.getvalue()).decode()
-    assert save('same', photo=encoded, **evidence) == 200
-    assert status()['identity_status'] == 'same' and not status()['can_image']
-    assert save('same', category_id='100_200_300', **evidence) == 200
-    assert not status()['can_image']
-    assert save('same', category_id='100_200_300', photo_authorized='1', **evidence) == 200
-    assert status()['identity_status'] == 'same' and status()['can_image']
-    assert save('same', sku_id='42', **evidence) == 400
-    previous = status()['source_key']
+    old_key = status()['source_key']
+    assert status()['can_image']
     assert _post('/api/products/1/source-choice', {'offer_url': SUP2['url']})['code'] == 200
-    assert status()['identity_status'] == 'pending' and not status()['can_image']
-    assert _post(endpoint, {'expected': previous, 'decision': 'review', 'note': '草稿'},
-                 'source-identity')['code'] == 409
-    assert _post('/api/products/1/imagine', {})['code'] == 409
+    assert status()['can_image'] and status()['source_key'] != old_key
+    assert _post('/api/runs/r1/imagine-batch', {'item': f'1:{old_key}'}, 'imagine-batch')['code'] == 409
+
+
 
 
 def _verified_source(url='https://detail.1688.com/offer/999.html', offer_id='999'):
-    metrics = {'sourcing': {'offer_id': offer_id, 'url': url, 'sku_id': '7'}}
+    metrics = {'selection': {'source_metrics': {
+        'title': '测试商品', 'categoryInfo': {'fullCategoryId': ['100', '100_200', '100_200_300']}}},
+               'sourcing': {'offer_id': offer_id, 'url': url, 'sku_id': '7',
+                            'image_url': 'https://img/source.jpg', 'title': '测试货源'}}
     metrics['source_identity'] = {'source_key': RS.SS.source_key(metrics), 'decision': 'same', 'sku_id': '7',
                                   'image_path': 'data/gen/reference.jpg',
                                   'category_id': '100_200_300', 'photo_authorized': True,
@@ -638,6 +620,8 @@ def test_render_run_source_picker_and_batch_bar(tmp_path, monkeypatch):
     assert "相似度" in card and "起订量 5" in card  # 排除原因
     assert "生成素材" not in card
     assert '批量生图（0 品）' in html and '全选可生图候选' in html
+    assert "1688 SKU 同款核验" not in html
+    assert "核验 SKU" not in html
 
 
 def test_shell_unified_nav_lightbox_and_buttons(tmp_path, monkeypatch):

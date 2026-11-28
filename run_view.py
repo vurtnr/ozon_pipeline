@@ -194,20 +194,9 @@ def _offer(offer: dict, selection: dict | None = None, pid: int | None = None,
              f'<img class="run-offer-thumb" src="{image_url}" alt="{title}" '
              f'loading="lazy" referrerpolicy="no-referrer"></a>'
              if image_url else "")
-    identity = offer.get("identity_status")
-    status = ("当前货源" if offer.get("url") == chosen_url else "候选货源") if pid is not None else (
-        IDENTITY_LABELS.get(identity, "同一性由人工审图核对"))
-    price = f"¥{_show(offer.get('price'))}" if offer.get("price") is not None else "未获取"
-    if selection is None:
-        choice = "尚未匹配货源"
-    elif selection.get("status") == "selected":
-        choice = "已选中" if offer.get("url") == selection.get("offer_url") else "未选中"
-    elif selection.get("status") == "awaiting_choice":
-        choice = "已选中" if chosen_url and offer.get("url") == chosen_url else "未选中"
-    elif selection.get("status") == "need_confirm":
-        choice = "需要人工确认"
-    else:
-        choice = "未选中"
+    status = ("当前货源" if offer.get("url") == chosen_url else "候选货源")
+    price = f"¥{_show(offer.get('price'))}" if offer.get('price') is not None else "未获取"
+    choice = "当前货源" if offer.get("url") == chosen_url else "候选货源"
     shipping = offer.get("shippingTime", offer.get("shipping_time"))
     stock = offer.get("stockAmount", offer.get("stock_amount"))
     rows = {
@@ -231,22 +220,8 @@ def _offer(offer: dict, selection: dict | None = None, pid: int | None = None,
     tag = (f'<span class="tag t-warn">{ESC(reason)}</span>' if reason
            else f'<span class="tag t-info">{ESC(status)}</span>')
     cls = "run-offer run-offer-excluded" if reason else "run-offer"
-    evidence = ((selection or {}).get('selection_evidence') or {}).get('sku_assessments') or []
-    offer_id = SS._offer_id(offer)
-    assessments = []
-    for sku in evidence:
-        if sku.get('offer_id') != offer_id:
-            continue
-        verdict = {'same': '同款证据通过', 'insufficient': '证据不足', 'different': '明确不同款'}.get(sku.get('verdict'), '待核对')
-        name = 'SKU ' + str(sku['sku_id']) if sku.get('sku_id') else '货源资料'
-        why = '；'.join(str(item['message']) for item in sku.get('reasons', []) if item.get('message'))
-        price_detail = f"单件采购价 ¥{sku['unit_price_cny']}" if sku.get('unit_price_cny') is not None else ''
-        facts = ' · '.join(str(v) for v in (sku.get('sku_text'), price_detail, why) if v)
-        assessments.append(f'<li><strong>{ESC(name)} · {verdict}</strong>{f"<p>{ESC(facts)}</p>" if facts else ""}</li>')
-    checks = (f'<details><summary>自动同款核验（{len(assessments)}）</summary><ul>{"".join(assessments)}</ul></details>'
-              if assessments else '')
     return f"""<div class="{cls}"><div class="run-offer-head">{pick}{image}<div>
-<h4>{linked_title}</h4>{tag}</div></div>{_rows(rows)}{checks}</div>"""
+<h4>{linked_title}</h4>{tag}</div></div>{_rows(rows)}</div>"""
 
 
 def _selection_message(selection: dict) -> str:
@@ -350,20 +325,13 @@ def _sourcing(sourcing: dict | None, selection: dict | None = None,
         return _research(product)
     if sourcing is None:
         return '<h3>1688 货源</h3>' + _research(product) + '<div class="dim">尚未开始找货</div>'
-    unresolved = IDENTITY_UNRESOLVED.get(sourcing.get("status"))
-    if unresolved:
-        pending = (offer for offer in sourcing.get("offer_checks") or []
-                   if offer.get("identity_status") in ("review", "error", "missing_image"))
-        cards = "".join(_offer(offer, selection) for offer in pending)
-        return f'<h3>1688 货源</h3>{_research(product)}<div class="warnbox">{unresolved}</div>{cards}'
-    if not sourcing.get("ok") and sourcing.get("error"):
-        return _research(product)
     sups = sourcing.get("suppliers") or []
     pid = product["pid"] if product and product.get("state") in ("scored", "sourced") else None
+    if not sourcing.get("ok") and sourcing.get("error"):
+        return _research(product)
     if pid is None:
         checks = sourcing.get("offer_checks")
-        offers = ([o for o in checks if o.get("identity_status") == "passed"]
-                  if checks and not any(s.get("identity_status") == "accepted" for s in sups) else sups)[:5]
+        offers = sups[:5]
         if selection and selection.get("status") in ("selected", "awaiting_choice"):
             # 起订量顺延可能让胜出 offer 跌出前 5，选中者必须可见
             url = (selection.get("offer_url") if selection.get("status") == "selected"
@@ -391,7 +359,7 @@ def _sourcing(sourcing: dict | None, selection: dict | None = None,
     ex = "".join(_offer(o, selection, reason=r) for o, r in excl)
     empty = '<div class="dim">暂未找到合格货源</div>'
     return (f'<h3>1688 货源</h3>{_research(product)}'
-            '<div class="dim">选用货源后核验具体 SKU。改选会清除原核验结果。</div>'
+            '<div class="dim">确认所选货源后，批量生图会使用该货源图片和商品资料。</div>'
             '<p class="source-choice-message identity-message" role="status"></p>'
             f'{cards or empty}'
             + (f'<details class="run-excluded"><summary>排除货源（{len(excl)}）</summary>'
@@ -402,9 +370,6 @@ def _stage(sourcing: dict | None, selection: dict | None = None,
            product: dict | None = None) -> str:
     if product and (product.get("source_search") or {}).get("state") == "running":
         return "重新图搜中"
-    unresolved = IDENTITY_UNRESOLVED.get((sourcing or {}).get("status"))
-    if unresolved:
-        return unresolved
     if selection is not None:
         if selection.get("status") == "awaiting_choice":
             return "已匹配货源" if (product or {}).get("sourcing_url") else "待选择货源"
@@ -676,7 +641,6 @@ def _candidate_row(candidate: dict, sourcing: dict | None = None,
 <tr class="run-details" id="{details_id}" hidden><td colspan="5"><div class="run-details-content">
 {failure}{_research(product, failed=True) if failed else ''}
 {'' if failed else _sourcing(sourcing, selection, product)}
-{_identity_review(product, image_url, linked_title, candidate, ozon_specs)}
 {_selection(selection, product)}
 <details><summary>Ozon 热销数据与评分</summary>
 {_rows({'推荐方向': candidate.get('recommended_direction'), '类目': candidate.get('categoryPath'),
@@ -706,14 +670,13 @@ def _run_stage(product: dict | None, sourcing_failed: bool = False) -> str:
     can_image = product["can_image"]
     label = ("重新图搜中" if researching else
              "生图失败" if idle and err else "空闲（未在生图）" if idle else
-             "待完成生图前确认" if state == "sourced" and not can_image else STAGE_LABELS.get(state, state))
+             "待补充货源信息" if state == "sourced" and not can_image else STAGE_LABELS.get(state, state))
     badge = f'<span class="tag t-info stage-badge">{ESC(label)}</span>'
     error_text = f"上次生图失败：{err[:80]}" if (idle or state == 'sourced') and err else ""
     badge += f'<span class="tag t-warn imaging-error"{"" if error_text else " hidden"}>{ESC(error_text)}</span>'
     # 新品生图仅顶部批量入口；此处仅停等兜底重试
     retry_hidden = "" if idle else " hidden"
     retry_disabled = " disabled" if not can_image else ""
-    verify_hidden = "" if (state == "sourced" or idle) and not can_image and not researching else " hidden"
     link_hidden = "" if state == "review_pending" else " hidden"
     prog = product.get("imaging_progress") or {}
     total = int(prog.get("total") or 0)
@@ -732,11 +695,8 @@ def _run_stage(product: dict | None, sourcing_failed: bool = False) -> str:
             f'data-source-search-active="{str(researching).lower()}">{badge}'
             f'<button class="btn btn-ghost btn-imagine" data-pid="{pid}"{retry_hidden}{retry_disabled}>'
             f'重试生图（{_COST}）</button>'
-            f'<a class="identity-link" href="#source-identity-{pid}"{verify_hidden}>核验 SKU ↓</a>'
             f'<a class="review-link" href="/review?pid={pid}"{link_hidden}>去审图 →</a>'
-            f'<a href="/product/{pid}">商品资料与状态 →</a>{pbar}'
-            '<p class="warnbox identity-stale identity-message" role="status" hidden>'
-            '货源或核验记录已更新。请保留所需的草稿内容，刷新页面后重新核对。</p></div>')
+            f'<a href="/product/{pid}">商品资料与状态 →</a>{pbar}</div>')
 
 
 RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
@@ -938,8 +898,8 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
     const idle = s.state === "imaging" && !s.imaging && !s.queued;
     const editable = s.state === "sourced" || idle;
     const draft = hasDraft(s);
-    el.querySelector(".identity-stale").hidden = !s.stale;
-    el.querySelector(".identity-link").hidden = !editable || researching || (s.canImage && !draft);
+    const stale = el.querySelector('.identity-stale');
+    if (stale) stale.hidden = !s.stale;
     const retry = el.querySelector(".btn-imagine");
     retry.hidden = !idle;
     retry.disabled = busy || !s.canImage || draft || !!s.stale;
@@ -1035,7 +995,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       const n = [...states.values()].filter(canSelect).length;
       const unverified = q.items.filter(i => i.state === 'sourced' && i.has_source
         && !i.can_image && !i.discarded && !i.source_search_active).length;
-      const waiting = n + " 品待生图" + (unverified ? " · " + unverified + " 品需核验 SKU" : "");
+      const waiting = n + " 品待生图" + (unverified ? " · " + unverified + " 品需补充货源信息" : "");
       const done = q.items.filter(i => i.state === "review_pending").length;
       const fail = q.items.filter(i => i.state === "imaging" && i.imaging_error).length;
       const bp = document.getElementById("batch-progress");
@@ -1368,7 +1328,7 @@ RUN_STAGE_SCRIPT = ("<script>\nconst RUN_LABELS = "
       const block = rb.closest(".source-research");
       const s = states.get(rb.dataset.pid);
       if (rb.disabled || block.dataset.state === "running") return;
-      if (!await ozonConfirm("重新图搜会调用视觉模型与 1688，耗时较长。搜索成功后请重新选货源并核验 SKU。确认开始？")) return;
+      if (!await ozonConfirm("重新图搜会调用视觉模型与 1688，耗时较长。搜索成功后请重新选择货源并确认。确认开始？")) return;
       if (rb.disabled) return;
       rb.disabled = true;
       if (s) {
@@ -1508,7 +1468,7 @@ def render_run(run_dir: Path) -> str:
     n_sourced = sum(p['state'] == 'sourced' and p['can_image'] for p in visible_products)
     n_unverified = sum(p["state"] == "sourced" and not p["can_image"] and bool(p["sourcing_url"])
                        for p in visible_products)
-    queue_status = f"{n_sourced} 品待生图" + (f" · {n_unverified} 品需核验 SKU" if n_unverified else "")
+    queue_status = f"{n_sourced} 品待生图" + (f" · {n_unverified} 品需补充货源信息" if n_unverified else "")
     model = {"qwen": IQ.IW.QWEN_MODEL, "packy": IQ.IW.MODEL, "seedream": IQ.IW.SEEDREAM_MODEL}[IQ.IW.BACKEND]
     summary = (f'<p class="dim">{ESC(SR.sourcing_outcome(sourcing)[1])} · 当前生图模型 {ESC(model)}</p>'
                if sourcing else "")

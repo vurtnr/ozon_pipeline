@@ -48,13 +48,12 @@ def env(tmp_path, monkeypatch):
     def insert(state="sourced", run_id="r1", ozon_id="1", metrics=None):
         m = metrics if metrics is not None else {
             "run_id": run_id,
+            "selection": {"source_metrics": {"title": "Тест товар",
+                "categoryInfo": {"fullCategoryId": ["1", "1_2", "1_2_3"]}}},
             "sourcing": {"offer_id": "abc", "url": OFFER_URL,
-                         'sku_id': '7', 'image_url': 'https://img/1688.jpg'}}
+                         "title": "供应商标题", "image_url": "https://img/1688.jpg",
+                         'sku_id': '7'}}
         m['sourcing'].setdefault('sku_id', '7')
-        m['source_identity'] = {'source_key': SS.source_key(m), 'decision': 'same', 'sku_id': '7',
-                                'image_path': str(ref.relative_to(tmp_path)),
-                                'category_id': '1_2_3', 'photo_authorized': True,
-                                'evidence': dict.fromkeys(SS.IDENTITY_FIELDS, '已核实')}
         with P.conn() as c:
             return c.execute(
                 "INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at)"
@@ -357,7 +356,9 @@ def test_partial_slot_failure_keeps_going_and_counts(env):
 
 def test_retry_interruption_does_not_reuse_previous_failure(env):
     pid = env.insert(state='imaging', metrics={
-        'run_id': 'r1', 'sourcing': {'offer_id': 'abc', 'url': OFFER_URL},
+        'run_id': 'r1', 'selection': {'source_metrics': {
+            'categoryInfo': {'fullCategoryId': ['1', '1_2', '1_2_3']}}},
+        'sourcing': {'offer_id': 'abc', 'url': OFFER_URL, 'image_url': 'https://img/1688.jpg'},
         'imaging_error': '上一轮生成失败'})
 
     def interrupted(spec_path, image, out_dir, on_progress=None):

@@ -2015,10 +2015,10 @@ class Handler(BaseHTTPRequestHandler):
                             m["sourcing"] = {
                                 "price_cny": price_cny, "sold_count": sup.get("soldCount"),
                                 "offer_id": offer_id, "sku_id": sku_id, **purchase,
-                                "image_url": sup.get("imageUrl"), "url": sup["url"],
+                                "title": sup.get("title"), "image_url": sup.get("imageUrl"), "url": sup["url"],
                                 "quantity_begin": sup.get("quantityBegin"), "choice_token": uuid.uuid4().hex}
                             if (m.get('source_search') or {}).get('state') == 'succeeded':
-                                m['source_search']['message'] = '已选择新货源，请先核验是否同款。'
+                                m['source_search']['message'] = '已选择货源，可确认后生图。'
                             c.execute("UPDATE products SET state='sourced',metrics_json=?, updated_at=? WHERE id=?",
                                       (json.dumps(m, ensure_ascii=False), P.now(), pid))
                             P._event(c, pid, row['state'], 'sourced', f"用户选定货源 {offer_id}")

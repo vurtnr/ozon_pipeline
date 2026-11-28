@@ -26,6 +26,16 @@ def _handler(method, path, body=b""):
     return handler, sent
 
 
+def test_hot_table_maps_price_sales_return_rate_and_review_rating():
+    html = RS.SV.render_hot_page('r1')
+    assert '+ "<td>" + esc(c.price ?? "—")' in html
+    assert '+ "<td>" + esc(c.sales ?? "—")' in html
+    assert '+ "<td>" + pct(m.grossMargin)' in html
+    assert '+ "<td>" + pct(m.returnCancellationRate)' in html
+    assert '+ "<td>" + esc(c.reviewRating ?? "—")' in html
+    assert '+ "<td>" + esc(c.score_total ?? "—")' not in html
+
+
 def test_default_selection_page_has_simple_chinese_form(monkeypatch):
     monkeypatch.setattr(RS.SR, "active_selection", lambda: None)
     monkeypatch.setattr(RS, "page", lambda title, tab, body: body.encode())
@@ -522,7 +532,7 @@ def test_stage_endpoint_unknown_product_404(tmp_path, monkeypatch):
     assert sent["code"] == 404
 
 
-def test_imagine_endpoint_launches_queue_for_verified_sourced_product(tmp_path, monkeypatch):
+def test_imagine_endpoint_launches_queue_for_selected_sourced_product(tmp_path, monkeypatch):
     monkeypatch.setattr(RS.P, "DB", tmp_path / "test.db")
     calls = []
     monkeypatch.setattr(RS.IQ, "imagine_product", lambda pid: calls.append(pid))
@@ -533,13 +543,13 @@ def test_imagine_endpoint_launches_queue_for_verified_sourced_product(tmp_path, 
 
         def start(self):
             self.target(*self.args)
+
     monkeypatch.setattr(RS.threading, "Thread", ImmediateThread)
-    metrics = {'sourcing': {'offer_id': '1234', 'sku_id': '570',
-                            'url': 'https://detail.1688.com/offer/1234.html'}}
-    metrics['source_identity'] = {'source_key': RS.SS.source_key(metrics), 'sku_id': '570', 'decision': 'same',
-                                  'image_path': 'data/gen/source-references/test.jpg',
-                                  'category_id': '100_200_300', 'photo_authorized': True,
-                                  'evidence': dict.fromkeys(RS.SS.IDENTITY_FIELDS, '已核实')}
+    metrics = {'selection': {'source_metrics': {
+        'categoryInfo': {'category': {'id': '100_200_300'}}}},
+               'sourcing': {'offer_id': '1234', 'sku_id': '570',
+                            'url': 'https://detail.1688.com/offer/1234.html',
+                            'image_url': 'https://img/1688.jpg'}}
     with RS.P.conn() as c:
         c.executescript(RS.P.SCHEMA)
         pid = c.execute(

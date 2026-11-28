@@ -1,8 +1,4 @@
-#!/usr/bin/env python3
-"""确定性选源（roadmap 2026-11-28：比价前先筛同款）：按 Ozon 标题与 1688
-offer/SKU 文本证据逐 SKU 标记同款/证据不足/明确不同款，仅在证据充分的同款
-SKU 中比较已核实单件采购价；证据稀疏保持 need_confirm 与最低价未决。
-人工同款核验仍是生图前置（imaging_block 不变）。"""
+"""选源后的生图资格检查。用户选择的货源直接作为生图依据。"""
 import hashlib
 import json
 import re
@@ -19,8 +15,16 @@ IDENTITY_FIELDS = {"model": "本体与型号", "function": "核心功能",
                    "specs": "关键规格", "contents": "随箱件"}
 
 
+def category_id(metrics: dict) -> str:
+    source_metrics = ((metrics.get('selection') or {}).get('source_metrics') or {})
+    category_info = source_metrics.get('categoryInfo') or {}
+    category = category_info.get('category') or {}
+    value = category.get('id') or (category_info.get('fullCategoryId') or [''])[-1]
+    return str(value or (metrics.get('source_identity') or {}).get('category_id') or '')
+
+
 def source_key(metrics: dict) -> str:
-    """标识当前选择和 SKU，兼容此前没有选择版本的记录。"""
+    """标识当前选中的 1688 货源和 SKU。"""
     source = metrics.get('sourcing') or {}
     url = source.get('url')
     if not url or not source.get('offer_id'):
@@ -41,16 +45,15 @@ def identity(metrics: dict) -> dict:
 def imaging_block(metrics: dict) -> str | None:
     if (metrics.get('source_search') or {}).get('state') == 'running':
         return '此商品正在重新图搜，请完成后重新选源再生图。'
-    record = identity(metrics)
-    decision = record.get('decision')
-    if decision == 'different':
-        return '已确认货源不同款，请改选后重新核验。'
-    if decision == 'review':
-        return '同款证据不足，请补齐资料再生图。'
-    if (decision != 'same' or not record.get('sku_id') or not record.get('image_path')
-            or not all((record.get('evidence') or {}).get(key) for key in IDENTITY_FIELDS)):
-        return '请先核验所选货源的具体 SKU 并确认同款。'
+    source = metrics.get('sourcing') or {}
+    if not source.get('url') or not source.get('offer_id'):
+        return '请先选择 1688 货源。'
+    if not source.get('image_url'):
+        return '所选货源缺少商品图片，无法生图。'
+    if not category_id(metrics):
+        return '原商品缺少官方类目，无法生图。'
     return None
+
 
 
 class SourceSelectionResult(TypedDict, total=False):

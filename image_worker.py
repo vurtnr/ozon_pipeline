@@ -79,22 +79,24 @@ NEG_QWEN = ("坐标纸背景，实体比例尺，扭曲刻度，多余数字，�
 
 
 def production_reference(image_path: str, root: Path) -> Path:
-    """只读由同款核验保存的本地 JPEG 实物图。"""
+    """读取旧版同款核验保存的本地参考图。"""
     if not isinstance(image_path, str) or not image_path or Path(image_path).is_absolute():
         raise RuntimeError("核验参考图路径无效")
     root = root.resolve()
     path = (root / image_path).resolve()
     if not path.is_relative_to(root / 'data/gen/source-references') or path.suffix != '.jpg' or not path.is_file():
-        raise RuntimeError("核验参考图不存在，请重新上传 SKU 实物图")
+        raise RuntimeError("核验参考图不存在")
     return path
 
 
 
 def _photo_primary(reference: str, out: Path) -> dict:
     from PIL import Image, ImageOps
+    from io import BytesIO
 
     width, height = map(int, SIZE.split("x"))
-    with Image.open(reference) as photo:
+    data = _image_bytes(reference) if reference.startswith(("http://", "https://")) else reference
+    with Image.open(BytesIO(data) if isinstance(data, bytes) else data) as photo:
         canvas = ImageOps.pad(ImageOps.exif_transpose(photo).convert("RGB"),
                               (width, height), color="white")
     temp = out.with_name(f".{out.name}.{uuid.uuid4().hex}")

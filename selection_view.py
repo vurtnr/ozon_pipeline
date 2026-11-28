@@ -180,8 +180,11 @@ HOT_SCRIPT = """<script>
       + "' alt='" + esc(c.title || "商品图片") + "' loading='lazy'></td>"
       + "<td class='hot-title'>" + product + "</td>"
       + "<td class='hot-cat'>" + esc(c.categoryPath || "—") + "</td>"
-      + "<td>" + pct(m.grossMargin) + "</td><td>" + pct(m.returnCancellationRate) + "</td>"
-      + "<td>" + esc(c.score_total ?? "—") + "</td></tr>";
+      + "<td>" + esc(c.price ?? "—") + "</td>"
+      + "<td>" + esc(c.sales ?? "—") + "</td>"
+      + "<td>" + pct(m.grossMargin) + "</td>"
+      + "<td>" + pct(m.returnCancellationRate) + "</td>"
+      + "<td>" + esc(c.reviewRating ?? "—") + "</td></tr>"
   }
   function renderRows() {
     const f = filters();

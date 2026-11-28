@@ -42,11 +42,9 @@ def _advance(c, pid, frm, to, note) -> bool:
 def imaging_block(metrics: dict) -> str | None:
     if reason := SS.imaging_block(metrics):
         return reason
-    checked = SS.identity(metrics)
-    if not checked.get("category_id"):
-        return "请按实际 SKU 确认 Ozon 上架类目和商品类型"
-    if checked.get("photo_authorized") is not True:
-        return "请确认实物照片可商用并用作主图"
+    if not SS.category_id(metrics):
+        return '原商品缺少官方类目，无法生图。'
+    return None
 
 
 @config.operation()
@@ -98,8 +96,13 @@ def imagine_product(pid: int) -> dict:
 
 
 def _work(pid, row, m, run_id, offer_id) -> dict:
-    cid = SS.identity(m)["category_id"]
+    cid = SS.category_id(m)
     category = OC.active_listing_category(cid)
+    source = m.get('sourcing') or {}
+    source_metrics = ((m.get('selection') or {}).get('source_metrics') or {})
+    query = source_metrics.get('title') or '商品'
+    supplier_title = source.get('title') or source.get('url') or '已选 1688 货源'
+    src_img = str(source.get('image_url') or '')
     with P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
         latest = c.execute("SELECT state,metrics_json FROM products WHERE id=?", (pid,)).fetchone()
@@ -110,11 +113,10 @@ def _work(pid, row, m, run_id, offer_id) -> dict:
             raise RuntimeError('此候选已放弃，请在原选品任务恢复。')
         if reason := imaging_block(current):
             raise RuntimeError(reason)
-        binding = SS.identity(current)
-        if (current.get("run_id") != run_id or current.get("sourcing") != m.get("sourcing")
-                or binding != SS.identity(m)):
-            raise RuntimeError("货源或 SKU 核验已变化，请重新提交生图")
-        src_img = str(IW.production_reference(binding["image_path"], ROOT))
+        current_source = current.get('sourcing') or {}
+        if (current.get("run_id") != run_id or current_source != source):
+            raise RuntimeError("货源已变化，请重新提交生图")
+        src_img = str(current_source.get('image_url') or '')
         if row["state"] == "sourced":
             if not (_advance(c, pid, "sourced", "checked", "自动生图队列：趋势闸未实现")
                     and _advance(c, pid, "checked", "profitable", "自动生图队列：经济闸未实现")
@@ -126,8 +128,10 @@ def _work(pid, row, m, run_id, offer_id) -> dict:
     spec_path = assets / "spec.json"
     r = subprocess.run([*module_command("content_agent"),
                         "--category-id", cid, "--out", str(spec_path),
-                        "--verified-category", json.dumps(category, ensure_ascii=False),
-                        "--verified-sku", json.dumps(binding, ensure_ascii=False)],
+                        "--query", query, "--title1688", supplier_title,
+                        "--competitor-title", source_metrics.get('title') or query,
+                        "--seerfar", json.dumps(source_metrics, ensure_ascii=False),
+                        "--source-image", src_img],
                        capture_output=True, text=True, cwd=ROOT, timeout=180,
                        env=config.subprocess_env())
     if r.returncode or not spec_path.is_file():
@@ -171,7 +175,7 @@ def _work(pid, row, m, run_id, offer_id) -> dict:
 
 
 def run_queue(run_id: str) -> list[dict]:
-    """串行队列：仅处理本 Run 已核验同款且有实物图的 sourced 品。"""
+    """串行队列：仅处理本 Run 已选货源且具备类目和图片的商品。"""
     with P.conn() as c:
         P._migrate(c)
         rows = c.execute("SELECT id,metrics_json FROM products"
@@ -183,7 +187,8 @@ def run_queue(run_id: str) -> list[dict]:
             if (not isinstance(metrics, dict) or metrics.get("run_id") != run_id
                     or imaging_block(metrics)):
                 continue
-            IW.production_reference(SS.identity(metrics)["image_path"], ROOT)
+            if not (metrics.get('sourcing') or {}).get('image_url'):
+                continue
         except (ValueError, RuntimeError, OSError):
             continue  # 单条损坏 metrics 或缺失实物图不中断整 Run
         pids.append(r["id"])
