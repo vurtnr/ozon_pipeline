@@ -73,8 +73,8 @@ def _list_products(body: dict) -> dict:
 
 
 @config.operation()
-def activate_offer_ledger(*, initialize: bool = False) -> None:
-    """部署时显式为当前商品库和店铺核对前缀并启用发号。"""
+def activate_offer_ledger(*, initialize: bool | None = False) -> None:
+    """为当前商品库和店铺核对前缀并启用发号。"""
     shop = _settings()['OZON_CLIENT_ID']
     _ledger(OL.activate, shop, _list_products, initialize=initialize)
 

@@ -1358,21 +1358,30 @@ class Handler(BaseHTTPRequestHandler):
                     lambda ak: SETUP.save_integrations({"ALI_1688_AK": ak}))})
             if action == "cancel":
                 return self._connections_response({"auth": AUTH1688.cancel()})
-            if action == "save":
+            if action in ("save", "enter"):
                 updates = {key: values[0] for key, values in form.items()}
                 if "ALI_1688_AK" in updates:
                     return self._connections_response({"message": "请通过 1688 官方登录授权"}, 400)
-                SETUP.save_integrations(updates, verify_bailian=DESKTOP_CONNECTED.is_set())
-                return self._connections_response(desktop_connections())
-            if action == "enter":
-                if not desktop_connections()["ready"]:
-                    return self._connections_response({"message": "请先配置百炼、Seerfar、OSS 和 1688 找货授权"}, 409)
-                SETUP.test_bailian_connection()
                 with DESKTOP_CONNECT_LOCK:
-                    if not DESKTOP_CONNECTED.is_set():
-                        P.cmd_init()
-                        DESKTOP_CONNECTED.set()
-                return self._connections_response({"ok": True})
+                    SETUP.save_integrations(updates, verify_bailian=DESKTOP_CONNECTED.is_set())
+                    status = desktop_connections()
+                    if action == "enter":
+                        if not status["ready"]:
+                            return self._connections_response(
+                                {"message": "请先配置百炼、Seerfar、OSS 和 1688 找货授权"}, 409)
+                        if not DESKTOP_CONNECTED.is_set():
+                            SETUP.test_bailian_connection()
+                            P.cmd_init()
+                            DESKTOP_CONNECTED.set()
+                        status["ok"] = True
+                    if status["integrations"].get("ozon"):
+                        try:
+                            LW.activate_offer_ledger(initialize=None)
+                        except LW.ListingConflict as exc:
+                            status["offer_ledger"] = {"enabled": False, "error": str(exc)}
+                        else:
+                            status["offer_ledger"] = {"enabled": True}
+                return self._connections_response(status)
         except SETUP.SetupError as exc:
             return self._connections_response({"message": str(exc)}, 400)
         except (OSError, UnicodeError):

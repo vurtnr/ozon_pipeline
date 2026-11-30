@@ -234,7 +234,7 @@ button:disabled { opacity: .55; cursor: default; }
           <div class="connections">
             <section class="connection" aria-labelledby="ozon-title" data-optional>
               <div><div class="section-title"><h3 id="ozon-title">Ozon 店铺 API</h3><span class="state" data-integration="ozon"></span></div>
-              <p>读取上架属性、提交商品。在 Ozon 卖家后台的 API 密钥设置中获取。</p></div>
+              <p>保存后自动核对店铺并启用货号账本。在 Ozon 卖家后台的 API 密钥设置中获取凭据。</p></div>
               <div class="fields">
                 <label class="field">Client ID<input name="OZON_CLIENT_ID" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false"></label>
                 <label class="field">API Key<input type="password" name="OZON_API_KEY" maxlength="4096" autocomplete="off" spellcheck="false"></label>
@@ -377,31 +377,40 @@ button:disabled { opacity: .55; cursor: default; }
     }
   });
 
-  async function enter() {
-    announce("正在测试百炼连接…");
-    await request("enter");
-    location.replace("/select");
+  function saved(data) {
+    displayConfig(data);
+    const ledger = data.offer_ledger;
+    if (ledger && !ledger.enabled) {
+      announce(`配置已保存，货号账本尚未启用。${ledger.error}。核对后重新保存配置。`, true);
+      if (!editing) {
+        const back = document.getElementById("back");
+        back.textContent = "继续选品";
+        back.hidden = false;
+      }
+      return false;
+    }
+    if (editing) {
+      announce(ledger ? "配置已保存，货号账本已启用。" : "配置已保存。");
+    } else {
+      location.replace("/select");
+    }
+    return true;
   }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     save.disabled = true;
-    announce("正在保存配置…");
+    announce("正在保存配置并检查上架准备…");
     const updates = new URLSearchParams();
     for (const input of inputs) {
       if (!input.disabled && input.value.trim()) updates.set(input.name, input.value.trim());
     }
     try {
-      const data = updates.size ? await request("save", updates) : await request();
+      const data = await request(editing ? "save" : "enter", updates);
       for (const input of inputs) {
         if (updates.get(input.name) === input.value.trim()) input.value = "";
       }
-      displayConfig(data);
-      if (!editing) {
-        await enter();
-      } else {
-        announce("配置已保存，新发起的任务将使用更新后的配置。");
-      }
+      saved(data);
     } catch (error) {
       announce(error.message, true);
     } finally {
@@ -417,7 +426,8 @@ button:disabled { opacity: .55; cursor: default; }
       displayConfig(data);
       if (data.auth.state === "pending") pollAuthorization(++authGeneration);
       if (!editing && data.ready) {
-        try { await enter(); return; }
+        announce("正在检查连接配置…");
+        try { if (saved(await request("enter"))) return; }
         catch (error) { announce(error.message, true); }
       } else {
         announce("");

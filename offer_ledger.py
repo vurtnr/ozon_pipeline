@@ -80,6 +80,50 @@ def _catalog_key(catalog: Path, shop: str, ledger: Path) -> str:
     return str(actual)
 
 
+def _catalog_binding(key: str) -> Path:
+    return Path(f"{key}.offer-ledger")
+
+
+def _verify_binding(db: sqlite3.Connection, key: str, *, remember: bool = False) -> None:
+    binding = _catalog_binding(key)
+    if not remember and not os.path.lexists(binding):
+        return
+    ledger_id = db.execute("SELECT uuid FROM ledger_state WHERE id = 1").fetchone()[0]
+    expected = f"{ledger_id}\n{key}\n".encode("utf-8")
+    if remember:
+        binding.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            fd = os.open(binding, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(expected)
+                stream.flush()
+                os.fsync(stream.fileno())
+            _sync_directory(binding.parent)
+            return
+    if binding.is_symlink() or not binding.is_file():
+        raise LedgerUnavailable("货号账本绑定记录无效，请恢复原账本和商品库")
+    with binding.open("rb") as stream:
+        if stream.read(len(expected) + 1) != expected:
+            raise LedgerUnavailable("商品库曾绑定其他货号账本或路径，请恢复原账本和商品库")
+
+
+def _has_offer_history(key: str) -> bool:
+    catalog = Path(key)
+    if not os.path.lexists(catalog):
+        return False
+    try:
+        with closing(sqlite3.connect(f"{catalog.as_uri()}?mode=ro", uri=True)) as db:
+            columns = {row[1] for row in db.execute("PRAGMA table_info(products)")}
+            # Covers formal offers and JSON snapshots of reserved or retired numbers.
+            return any(db.execute(f"SELECT 1 FROM products WHERE instr({column}, ?) > 0 LIMIT 1", (prefix,)).fetchone()
+                       for column, prefix in (("offer_id", _PREFIX), ("metrics_json", f'"{_PREFIX}')) if column in columns)
+    except (OSError, sqlite3.Error):
+        raise LedgerUnavailable("无法核对本地货号记录，已暂停启用货号账本") from None
+
+
 def _require_new(ledger: Path) -> None:
     if os.path.lexists(ledger) or os.path.lexists(_guard_path(ledger)):
         raise LedgerUnavailable(_ALREADY_INITIALIZED)
@@ -220,20 +264,35 @@ def _scan(db: sqlite3.Connection | None, shop: str, list_products: Callable[[dic
             last_id = cursor
 
 
-def activate(catalog: Path, shop: str, list_products: Callable[[dict], dict], *, initialize: bool = False) -> None:
-    """盘点指定店铺并授权该商品库使用账本。"""
+def activate(catalog: Path, shop: str, list_products: Callable[[dict], dict], *, initialize: bool | None = False) -> None:
+    """盘点并登记。`initialize=None` 用于桌面配置，首次启用后记住账本身份。"""
     ledger = path()
     key = _catalog_key(catalog, shop, ledger)
+    automatic = initialize is None
+    binding_exists = os.path.lexists(_catalog_binding(key))
+    if automatic:
+        # An explicit path denotes an existing deployment, including when its disk is offline.
+        initialize = ("OZON_OFFER_LEDGER" not in os.environ
+                      and not os.path.lexists(ledger) and not os.path.lexists(_guard_path(ledger)))
     if initialize:
         _require_new(ledger)
+        if binding_exists or _has_offer_history(key):
+            raise LedgerUnavailable("本地有货号账本使用记录，请恢复原账本和保护锚")
         _scan(None, shop, list_products)
     with _transaction(ledger, initialize=initialize) as (db, _):
-        if not initialize:
-            _scan(db, shop, list_products)
-        db.execute("""
-            INSERT INTO registrations (catalog_path, shop) VALUES (?, ?)
-            ON CONFLICT (catalog_path, shop) DO NOTHING
-        """, (key, shop))
+        _verify_binding(db, key)
+        registered = {row[0] for row in db.execute("SELECT shop FROM registrations WHERE catalog_path = ?", (key,))}
+        if not automatic or shop not in registered:
+            if not initialize:
+                if automatic and not registered and (binding_exists or _has_offer_history(key)):
+                    raise LedgerUnavailable("当前商品库含历史货号，请恢复原账本登记后再启用")
+                _scan(db, shop, list_products)
+            db.execute("""
+                INSERT INTO registrations (catalog_path, shop) VALUES (?, ?)
+                ON CONFLICT (catalog_path, shop) DO NOTHING
+            """, (key, shop))
+        if automatic and not binding_exists:
+            _verify_binding(db, key, remember=True)
 
 
 @contextmanager
@@ -243,6 +302,7 @@ def _authorized(catalog: Path, shop: str, pid: int) -> Iterator[tuple[sqlite3.Co
     ledger = path()
     key = _catalog_key(catalog, shop, ledger)
     with _transaction(ledger) as (db, high_water):
+        _verify_binding(db, key)
         if db.execute("SELECT 1 FROM registrations WHERE catalog_path = ? AND shop = ?", (key, shop)).fetchone() is None:
             raise LedgerUnavailable("当前商品库和店铺尚未启用货号账本")
         yield db, key, high_water
