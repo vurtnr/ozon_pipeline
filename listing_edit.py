@@ -62,14 +62,15 @@ def validate(edits: dict, complete: bool = False) -> str | None:
     return None
 
 
-def slot_images(metrics: dict) -> list[Path]:
+def slot_images(metrics: dict, *, primary_only: bool = False) -> list[Path]:
     assets = metrics.get("assets_dir")
     if not assets:
         return []
     gen = (ROOT / "data/gen").resolve()
     current = set(metrics.get("images") or []) if metrics.get("image_set_version") == SIX_IMAGE_VERSION else None
-    return sorted(p for p in (ROOT / assets).glob("slot[1-9].png")
-                  if (current is None or p.name in current) and p.is_file()
+    directory = ROOT / assets
+    paths = (directory / 'slot1.png',) if primary_only else directory.glob('slot[1-9].png')
+    return sorted(p for p in paths if (current is None or p.name in current) and p.is_file()
                   and gen in p.resolve().parents and p.stat().st_size > 0)
 
 

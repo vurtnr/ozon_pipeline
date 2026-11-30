@@ -1,6 +1,7 @@
 """已入队商品必须有可达的资料与状态入口；只使用临时 SQLite 和 spec。"""
 import http.client
 import json
+import re
 import sqlite3
 from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
@@ -101,6 +102,18 @@ def test_queued_product_keeps_reachable_saved_record(env):
             html = response.read().decode()
             assert response.status == 200
             assert '待审队列为空' in html and 'href="/product/1"' in html
+            client.request('GET', '/products?state=approved')
+            catalog = client.getresponse().read().decode()
+            assert re.search(r'<th\b[^>]*>头图</th>', catalog), '待上架列表缺少头图列'
+            image = re.search(r'<img\b[^>]*\bsrc="([^"]+)"', catalog)
+            assert image, '待上架商品没有可加载的头图'
+            client.request('GET', image[1])
+            response = client.getresponse()
+            assert response.status == 200 and response.read() == (env.parent / 'slot1.png').read_bytes()
+            (env.parent / 'slot1.png').rename(env.parent / 'slot2.png')
+            client.request('GET', '/products?state=approved')
+            missing = client.getresponse().read().decode()
+            assert '暂无头图' in missing and '/media/data/gen/demo/slot2.png' not in missing
             client.request('GET', '/product/1')
             response = client.getresponse()
             detail = response.read().decode()

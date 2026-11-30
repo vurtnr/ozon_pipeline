@@ -1,7 +1,9 @@
 """商品上架工作台：资料回看、本地查询、显式确认后的发布与原任务查询。"""
 import json
 from html import escape
+from urllib.parse import quote
 
+import listing_edit as LE
 import listing_worker as LW
 
 STATE_NAMES = {
@@ -163,10 +165,17 @@ def render_products(rows, query='', state='', publishable=None):
             pick = (f'<input type="checkbox" name="batch-product" value="{pid}" disabled '
                     f'aria-label="商品 #{pid}：{escape(title, quote=True)}，不可批量上架">')
             why = f'<div class="dim batch-why">{escape(reason)}</div>'
+        cover = '<span class="dim">暂无头图</span>'
+        primary = LE.slot_images(metrics, primary_only=True)
+        if primary:
+            path = primary[0]
+            src = f'/media/{quote(path.resolve().relative_to(LE.ROOT.resolve()).as_posix())}?v={path.stat().st_mtime_ns}'
+            cover = f'<img class="product-cover" src="{src}" width="48" height="64" loading="lazy" alt="商品 #{pid} 头图">'
         items.append(f'''<tr data-product-id="{pid}" data-batch-id="{escape(str(record.get('batch_id') or ''), quote=True)}">
-          <td><div class="batch-pick">{pick}<a href="/product/{pid}">{escape(title)}</a></div>
+          <td>{cover}</td>
+          <td class="product-info"><div class="batch-pick">{pick}<a href="/product/{pid}">{escape(title)}</a></div>
             <div class="dim">商品 #{pid} · 货号 <span class="product-offer">{escape(offer_id or '待分配')}</span></div>{why}</td>
-          <td><strong>{escape(label)}</strong><p class="dim">{escape(note)}</p></td>
+          <td class="product-status"><strong>{escape(label)}</strong><p class="dim">{escape(note)}</p></td>
           <td><time>{escape(product['updated_at'] or '—')}</time></td></tr>''')
     options = ''.join(f'<option value="{key}"{" selected" if key == state else ""}>{label}</option>'
                       for key, label in FILTERS.items())
@@ -209,8 +218,8 @@ def render_products(rows, query='', state='', publishable=None):
         <p class="dim">处理完成表示所选商品均已处理，不等于全部导入成功；请核对失败与待确认项。</p>
       </section>
       <div class="product-table-wrap"><table class="product-table"><caption>商品状态查询结果</caption>
-        <thead><tr><th scope="col">商品 / 已保存资料</th><th scope="col">当前进度</th><th scope="col">最后更新</th></tr></thead>
-        <tbody>{''.join(items) or '<tr><td colspan="3">没有匹配的商品。可清除查询条件，或前往图审填写商品资料。</td></tr>'}</tbody>
+        <thead><tr><th scope="col" class="product-cover-col">头图</th><th scope="col">商品 / 已保存资料</th><th scope="col">当前进度</th><th scope="col">最后更新</th></tr></thead>
+        <tbody>{''.join(items) or '<tr><td colspan="4">没有匹配的商品。可清除查询条件，或前往图审填写商品资料。</td></tr>'}</tbody>
       </table></div></main>'''
 
 
@@ -394,6 +403,8 @@ CATALOG_CSS = r"""
 .catalog input[type=checkbox]:disabled{cursor:not-allowed;opacity:.5}
 .catalog #batch-count{font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--text);margin-left:auto}
 .catalog #batch-empty{margin:0 0 12px}
+.catalog th.product-cover-col{width:72px}
+.catalog .product-cover{display:block;object-fit:contain;border-radius:6px;background:var(--card2)}
 .catalog .batch-pick{display:flex;align-items:flex-start;gap:9px}
 .catalog .batch-pick input{margin-top:3px}
 .catalog .batch-pick a{overflow-wrap:anywhere}
@@ -545,13 +556,13 @@ CATALOG_JS = r"""
       const tr=rowMap.get(String(it.pid));if(!tr||tr.dataset.batchId!==batch.batch_id)continue;
       const b=tr.querySelector('input[name=batch-product]');const can=!!it.can_publish;
       if(b){b.dataset.eligible=can?'1':'0';if(!can)selected=selected.filter(p=>p!==String(it.pid));}
-      const cell=tr.children[1];
+      const cell=tr.querySelector('.product-status');
       if(cell){const strong=cell.querySelector('strong'),note=cell.querySelector('p.dim');
         if(strong)strong.textContent=STAGES[it.stage]||it.stage||strong.textContent;
         if(note)note.textContent=it.error||stageNote(it.stage);
       }
-      const first=tr.children[0];let why=first.querySelector('.batch-why');
-      if(!can){if(!why){why=document.createElement('div');why.className='dim batch-why';first.appendChild(why);}why.textContent=reasonFor(it.stage);}
+      const info=tr.querySelector('.product-info');let why=info.querySelector('.batch-why');
+      if(!can){if(!why){why=document.createElement('div');why.className='dim batch-why';info.appendChild(why);}why.textContent=reasonFor(it.stage);}
       else if(why)why.remove();
     }
     refresh();
