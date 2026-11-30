@@ -239,6 +239,29 @@ def test_continue_after_failure_and_uncertain(env, monkeypatch):
     assert _metrics(2)['listing']['stage'] == 'uncertain'
 
 
+def test_batch_oss_access_denied_preserves_diagnosis_and_offer(env, monkeypatch):
+    assert LE.save(1, _edits(), **_approval(env)) is None
+    read_ozon = LW.OC._post
+    def seller(path, body):
+        if path == '/v3/product/list':
+            return {'result': {'items': []}}
+        assert path != '/v3/product/import'
+        return read_ozon(path, body)
+
+    request_id = '0123456789ABCDEF01234567'
+    def deny(key, data, headers):
+        raise LW.oss2.exceptions.AccessDenied(403, {'x-oss-request-id': request_id}, b'',
+            {'Code': 'AccessDenied', 'Message': 'private upstream detail', 'EC': '0003-00000101'})
+
+    monkeypatch.setattr(LW.OC, '_post', seller)
+    monkeypatch.setattr(LW.oss2, 'Bucket', lambda *args, **kwargs: SimpleNamespace(put_object=deny))
+    failed = _done(LW.start_batch([1])['batch']['batch_id'])['items'][0]
+    assert failed['stage'] == 'failed' and not failed['task_id'] and failed['can_publish']
+    assert 'oss:PutObject' in failed['error'] and request_id in failed['error'], failed['error']
+    assert '0003-00000101' in failed['error'] and 'private upstream detail' not in failed['error']
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == failed['offer_id']
+
+
 def test_history_frozen_after_product_retry(env, monkeypatch):
     assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []

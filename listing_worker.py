@@ -973,7 +973,14 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             uncertain = phase in ('submitting', 'submitted')
             message = ('发布中断，平台结果待核对；请勿直接重复提交。' if uncertain
                        else '发布未完成，尚未提交导入；请核对商品资料、图片和服务配置。')
-            if isinstance(exc, (OC.OzonAPIError, ValueError)):
+            if phase == 'uploading' and isinstance(exc, oss2.exceptions.AccessDenied):
+                message = ('阿里云 OSS 拒绝写入商品图，尚未提交 Ozon 导入。请核对当前 AccessKey '
+                           '是否允许在目标 Bucket 的 ozon-listing/* 路径执行 oss:PutObject')
+                if re.fullmatch(r'[0-9A-Fa-f]{4}-[0-9A-Fa-f]{8}', exc.ec or ''):
+                    message += f'，EC {exc.ec}'
+                if re.fullmatch(r'[0-9A-Fa-f]{16,64}', exc.request_id or ''):
+                    message += f'，RequestId {exc.request_id}'
+            elif isinstance(exc, (OC.OzonAPIError, ValueError)):
                 message = f'{exc}；{message}'
             _listing_record(pid, 'uncertain' if uncertain else 'failed', error=f'{type(exc).__name__}：{message}')
         raise
