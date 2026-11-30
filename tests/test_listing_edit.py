@@ -78,8 +78,8 @@ def _edits():
 
 
 def _approval(spec_path):
-    return {'approve': True, 'checked_copy': True,
-            'checked_images': [f'{p.name}:{LE.image_revision(p)}' for p in spec_path.parent.glob('slot*.png')]}
+    revisions = ((p.name, LE.image_revision(p)) for p in sorted(spec_path.parent.glob('slot*.png')))
+    return {'approve': True, 'checked_copy': True, 'media_revision': LE.image_set_revision(revisions)}
 
 
 def test_save_draft_keeps_need_confirm(env):
@@ -206,7 +206,7 @@ def test_spec_replace_failure_rolls_back_approval(env, monkeypatch):
 def test_replaced_image_rejects_stale_review_and_publish(env):
     original = _approval(env)
     Image.new('RGB', (8, 6), 'red').save(env.parent / 'slot1.png')
-    assert '换图' in LE.save(1, _edits(), **original)
+    assert '商品图已更新' in LE.save(1, _edits(), **original)
     assert LE.save(1, _edits(), **_approval(env)) is None
     Image.new('RGB', (8, 6), 'blue').save(env.parent / 'slot1.png')
     with pytest.raises(ValueError, match='重新图审'):

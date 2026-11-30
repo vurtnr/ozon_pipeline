@@ -113,13 +113,12 @@ byId('hashtags').value=(savedAttrs.find(a=>a.id===23171)?.values || []).map(v=>v
 byId('rich-content').value=(savedAttrs.find(a=>a.id===11254)?.values || [])[0]?.value || '';
 function canEnqueue(){
   const gallery = byId('review-gallery');
-  const images = [...gallery.querySelectorAll('input[name=checked_image]')];
+  const images = gallery.querySelectorAll('.slot.has');
   const hasImage = images.length > 0;
   const hasPrimary = !!gallery.querySelector('.slot.has[data-slot="1"]');
   const required = Number(gallery.dataset.required);
   const missing = !hasPrimary ? '请补齐主图。' : required && images.length !== required
     ? '请补齐六张商品图，包括实测尺寸图。' : '';
-  const unchecked = images.some(image=>!image.checked);
   const attrsUnavailable = listing.dataset.attrsState === 'error';
   for(const [kind, control, attr] of [['tags','hashtags',tagAttr],['rich_content','rich-content',richAttr]]){
     const tools=byId(kind+'-tools'), generate=tools.querySelector('[data-generate]');
@@ -131,7 +130,7 @@ function canEnqueue(){
     tools.querySelector('[data-unverified]').hidden=attrsReady;
   }
   for(const control of listing.querySelectorAll('#required-attrs input,#optional-attrs input')) control.disabled=!attrsReady;
-  const reason = missing || (!attrsReady ? '须先读取类目属性。' : unchecked ? '请逐张核对商品图。'
+  const reason = missing || (!attrsReady ? '须先读取类目属性。'
     : !field('checked_copy').checked ? '请确认最终上架资料。' : '');
   byId('enqueue').disabled = !!reason;
   byId('enqueue').title = reason;
@@ -150,9 +149,7 @@ async function refreshGallery(id,modal){
     const gallery = doc.querySelector('#review-gallery');
     if(!gallery || gallery.dataset.pid!==String(id)) throw Error();
     const current = byId('review-gallery');
-    const checked = new Set([...current.querySelectorAll('input[name=checked_image]:checked')].map(input=>input.value));
     current.replaceChildren(...gallery.children);
-    current.querySelectorAll('input[name=checked_image]').forEach(input=>{input.checked=checked.has(input.value);});
     galleryRevision++; canEnqueue();
     note.textContent='图片已更新，请核对新版本。上架参数已保留。';
   }catch{note.textContent='已生成，但图库未能更新。请先保存修改，再刷新页面；不必重复付费生成。';}
@@ -412,13 +409,12 @@ byId('calc-price').onclick=async function(){
 };
 listing.addEventListener('input', e=>{
   dirty=true; e.target.setCustomValidity?.('');
-  if(e.target.name !== 'checked_copy' && e.target.name !== 'checked_image') field('checked_copy').checked = false;
+  if(e.target.name !== 'checked_copy') field('checked_copy').checked = false;
   canEnqueue();
   if(pricingFields.includes(e.target.name) || ['price_cny','old_price_cny'].includes(e.target.name)){
     priceRevision++; pricing={}; priceNote(null);
   }
 });
-byId('review-gallery').addEventListener('change', canEnqueue);
 window.addEventListener('beforeunload', e=>{if(dirty){e.preventDefault(); e.returnValue='';}});
 const reasonForm = byId('actform');
 reasonForm.elements.reason.onchange=()=>{reasonForm.elements.note.required=reasonForm.elements.reason.value==='其他';};

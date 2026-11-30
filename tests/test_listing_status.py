@@ -83,11 +83,10 @@ def test_upgrade_moves_unconfirmed_offer_to_publication_record(env):
 
 def test_queued_product_keeps_reachable_saved_record(env):
     edits = _edits()
-    checked = [f'{p.name}:{LE.image_revision(p)}' for p in env.parent.glob('slot*.png')]
     form = {'pid': '1', 'intent': 'approve', 'ozon_title': 'Последняя версия',
             'description_ru': 'Описание после проверки.', 'length': '20', 'width': '15',
             'height': '8', 'weight_g': '500', 'pricing': json.dumps(edits['pricing']),
-            'attributes': json.dumps(edits['attributes']), 'checked_copy': '1', 'checked_image': checked}
+            'attributes': json.dumps(edits['attributes']), 'checked_copy': '1'}
     with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         client = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
@@ -95,7 +94,8 @@ def test_queued_product_keeps_reachable_saved_record(env):
             client.request('POST', '/edit', body=urlencode(form, doseq=True),
                            headers={'Content-Type': 'application/x-www-form-urlencoded'})
             response = client.getresponse()
-            assert response.status == 200 and json.loads(response.read()) == {'ok': True}
+            result = json.loads(response.read())
+            assert response.status == 200 and result == {'ok': True}, result
             client.request('GET', '/product/1?queued=1')
             response = client.getresponse()
             html = response.read().decode()

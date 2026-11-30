@@ -160,7 +160,7 @@ def test_rich_generation_edit_save_clear_and_queue(env, monkeypatch, capsys, att
             rich.fill(final); tags.fill('#для_дома')
             for name, value in {'length': '20', 'width': '10', 'height': '5', 'weight_g': '300', 'price_cny': '50'}.items():
                 page.locator(f'[name={name}]').fill(value)
-            page.get_by_label('已核对第 1 张').check()
+            assert page.locator('#review-gallery').get_by_role('checkbox').count() == 0
             page.locator('[name=checked_copy]').check()
             with page.expect_navigation():
                 page.get_by_role('button', name='保存并加入上架队列').click()

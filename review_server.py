@@ -253,7 +253,7 @@ h3{font-size:15px;margin:16px 0 8px}
 .slot .cta{background:var(--card);color:var(--text);font:inherit;cursor:pointer;border:1px solid var(--border);margin:3px 0;padding:3px 7px}
 .slot.has .cta{position:absolute;right:4px;top:3px;margin:0;background:#10141deb;color:#edf2ff}
 .slot .cta:hover{border-color:var(--accent)}.rl .slot .badge{background:#10141deb;color:var(--text);pointer-events:none}
-.review-slot{min-width:0}.slot-check{display:flex;align-items:flex-start;gap:6px;padding:6px 0;font-size:12px}
+.slot-check{display:flex;align-items:flex-start;gap:6px;padding:6px 0;font-size:12px}
 .image-decisions .btn{font-size:13px;min-height:34px;padding:5px 11px}
 .rl .reason:not(.open){display:none}.rl .reason{margin-bottom:12px}
 .editbox{min-width:0;padding-left:20px;border-left:1px solid var(--border);font-size:14px}
@@ -601,7 +601,7 @@ def _slots(m, pid: int | None = None) -> str:
                  **{i: dirs.get(f"slot{i}") or f"方向图 {i}" for i in range(2, 10)}}
     else:
         names = CARD_NAMES if v9 else SLOT_NAMES
-    cells = []
+    cells, revisions = [], []
     count = IW.SET_IMAGE_COUNT if six else (9 if v9 or packy else 8)
     for i in range(1, count + 1):
         name = names[i]
@@ -611,14 +611,11 @@ def _slots(m, pid: int | None = None) -> str:
             regen = (f'<button type="button" class="cta" aria-label="重生第 {i} 张图"'
                      f' onclick="openRegen({pid},{i})">重生</button>'
                      if pid and not (i == 1 and photo_primary) else "")
-            card = (f'<div class="slot has" data-slot="{i}"><button type="button" class="preview"'
-                    f' aria-label="放大第 {i} 张：{ESC(name)}" onclick="zoomSlot(this)">'
-                    f'<span class="badge">{i}</span><img src="{ESC(src)}" alt="{ESC(name)}" loading="lazy">'
-                    f'<span class="lb">{ESC(name)}</span></button>{regen}</div>')
-            if pid:
-                check = f'<label class="slot-check"><input type="checkbox" name="checked_image" form="listing-form" value="{fname}:{have[fname]}">已核对第 {i} 张</label>'
-                card = f'<div class="review-slot">{card}{check}</div>'
-            cells.append(card)
+            cells.append(f'<div class="slot has" data-slot="{i}"><button type="button" class="preview"'
+                         f' aria-label="放大第 {i} 张：{ESC(name)}" onclick="zoomSlot(this)">'
+                         f'<span class="badge">{i}</span><img src="{ESC(src)}" alt="{ESC(name)}" loading="lazy">'
+                         f'<span class="lb">{ESC(name)}</span></button>{regen}</div>')
+            revisions.append((fname, have[fname]))
         elif six and i == 2 and pid and d and not entries.get("slot2", {}).get("dims_mm"):
             cells.append(
                 f'<div class="slot"><span class="badge">2</span>尺寸图<br>待补录实测值<br>'
@@ -647,7 +644,9 @@ def _slots(m, pid: int | None = None) -> str:
                    if pid and ok_cta else "")
             cells.append(f'<div class="slot"><span class="badge">{i}</span>'
                          f'{ESC(name)}<br>(待生成){cta}</div>')
-    return f'<div class="slots{" nine" if count != 8 else ""}">{"".join(cells)}</div>'
+    version = (f'<input type="hidden" name="media_revision" form="listing-form"'
+               f' value="{LE.image_set_revision(revisions)}">' if pid else '')
+    return f'<div class="slots{" nine" if count != 8 else ""}">{"".join(cells)}</div>{version}'
 
 
 def _compose_measurements(form: dict) -> str:
@@ -1023,7 +1022,7 @@ def review(pid: int | None, flash: str = "") -> bytes:
     <div class="review-meta">商品 #{cur['id']} · {'已保存修改' if m.get('listing_edited') else '待审'}
       <a href="/product/{cur['id']}">查看记录</a></div></div></header>
   <div class="detail-grid"><section>
-    <div class="group-head"><h2>逐张核对商品图</h2><span class="dim">点击图片放大</span></div>
+    <div class="group-head"><h2>商品图</h2><span class="dim">点击图片放大</span></div>
     <div id="review-gallery" data-pid="{cur['id']}" data-required="{IW.SET_IMAGE_COUNT if meta.get('primary_from_photo') else 0}">{_slots(m, cur['id'])}</div>
     <p class="dim" id="gallery-note" role="status">核对主体、型号、图中文字及随箱件。单张重生 {_SLOT_COST}，点击后需确认。</p>
     {warn}{actions}
@@ -1283,7 +1282,7 @@ def api_edit(form: dict) -> dict:
         if "attributes" in form:
             edits["attributes"] = json.loads(form["attributes"][0])
         err = LE.save(int(form["pid"][0]), edits, approve=intent == "approve",
-                      checked_images=form.get('checked_image', []),
+                      media_revision=form.get('media_revision', [None])[0],
                       checked_copy=form.get('checked_copy', [''])[0] == '1')
     except (ValueError, TypeError, KeyError, OverflowError):
         err = "提交的商品资料格式无效，请核对后重试"

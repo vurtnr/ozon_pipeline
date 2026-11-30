@@ -11,6 +11,7 @@ import io
 import json
 import math
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 from PIL import Image
@@ -88,6 +89,11 @@ def image_revision(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def image_set_revision(images: Iterable[tuple[str, str]]) -> str:
+    revisions = "\n".join(f"{name}:{revision}" for name, revision in images)
+    return hashlib.sha256(revisions.encode()).hexdigest()
+
+
 def image_bytes(path: Path) -> tuple[bytes, str]:
     data = path.read_bytes()
     try:
@@ -108,7 +114,7 @@ def review_manifest(metrics: dict, spec: dict, edits: dict, *, decode: bool = Fa
         raise ValueError("缺少主图，请补齐第 1 张商品图")
     if meta.get("primary_from_photo"):
         if [p.name for p in files] != [f"slot{i}.png" for i in range(1, SET_IMAGE_COUNT + 1)]:
-            raise ValueError("请补齐六张商品图，包括实测尺寸图，再逐张确认")
+            raise ValueError("请补齐六张商品图，包括实测尺寸图")
         size = next((item for item in spec.get("slots", []) if item.get("slot") == "slot2"), {})
         if not size.get("dims_mm") or size.get("dim_source") != "manual":
             raise ValueError("尺寸图须按实测尺寸补录后重新生成")
@@ -222,7 +228,7 @@ def validate_dictionary_values(spec: dict, defs: list[dict], attributes: list[di
 
 @config.operation()
 def save(pid: int, edits: dict, *, approve: bool = False,
-         checked_images: list[str] | tuple[str, ...] = (), checked_copy: bool = False) -> str | None:
+         checked_copy: bool = False, media_revision: str | None = None) -> str | None:
     """保存当前编辑；只有通过商品和类目校验才可在同一事务内加入上架队列。"""
     err = validate(edits, complete=approve)
     if err:
@@ -263,9 +269,9 @@ def save(pid: int, edits: dict, *, approve: bool = False,
             return "请对照商品证据确认最终标题、简介、卖点和属性"
         try:
             manifest = review_manifest(m, spec, edits, decode=True)
-            expected = {item["name"] + ":" + item["sha256"] for item in manifest["images"]}
-            if set(checked_images) != expected:
-                return "请逐张确认当前商品图。换图后请刷新并核对新版本"
+            if media_revision is not None and media_revision != image_set_revision(
+                    (item["name"], item["sha256"]) for item in manifest["images"]):
+                return "商品图已更新，请刷新后再保存并加入上架队列"
             OC.active_listing_category(manifest["category_id"])
             definitions = category_attributes(spec)
             attributes = import_attributes(definitions, edits)
