@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""简单选品入口的中文类目与汇率 Adapter 契约。"""
+"""简单选品条件与汇率契约。"""
 import json
 import sys
 import urllib.error
@@ -10,25 +10,6 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 import selection_input as SI
-
-
-def _leaves(tmp_path):
-    path = tmp_path / "categories.json"
-    path.write_text(json.dumps([
-        {"categoryId": "1_2_3", "pathRu": "Бытовая техника/小家电/厨房",
-         "disabled": False},
-        {"categoryId": "1_2_4", "pathRu": "Бытовая техника/小家电/停用",
-         "disabled": True},
-        {"categoryId": "9_8_7", "pathRu": "Электроника/电池/锂电池",
-         "disabled": False},
-    ], ensure_ascii=False), encoding="utf-8")
-    return path
-
-
-def test_all_enabled_leaf_ids_are_used_without_category_input(tmp_path):
-    leaves = _leaves(tmp_path)
-
-    assert SI.enabled_leaf_ids(leaves) == ["1_2_3", "9_8_7"]
 
 
 class _Response:
@@ -106,8 +87,7 @@ def _form(**kw):
     return base
 
 
-def test_selection_filters_have_recommended_defaults(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_selection_filters_have_recommended_defaults():
     criteria = SI.parse_selection_form(_form())
     assert criteria["listing_months"] == 3
     assert criteria["seller_type"] == 1
@@ -116,8 +96,7 @@ def test_selection_filters_have_recommended_defaults(monkeypatch):
     assert criteria["sales_growth_max"] is None
 
 
-def test_sales_growth_range_is_optional_and_ordered(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_sales_growth_range_is_optional_and_ordered():
     criteria = SI.parse_selection_form(_form(sales_growth_min="-10", sales_growth_max="80.5"))
     assert criteria["sales_growth_min"] == -10.0
     assert criteria["sales_growth_max"] == 80.5
@@ -125,8 +104,7 @@ def test_sales_growth_range_is_optional_and_ordered(monkeypatch):
         SI.parse_selection_form(_form(sales_growth_min="80", sales_growth_max="20"))
 
 
-def test_selection_filter_choices_are_mapped(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_selection_filter_choices_are_mapped():
     criteria = SI.parse_selection_form(_form(listing_months="12", seller_type="local",
                                               fulfillment="FBO"))
     filters = SI.rub_filters(criteria, {"cny_to_rub": 12.0})
@@ -137,8 +115,7 @@ def test_selection_filter_choices_are_mapped(monkeypatch):
     assert unlimited["fulfillment"] is None
 
 
-def test_selection_filter_choices_reject_unknown_values(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_selection_filter_choices_reject_unknown_values():
     for key, value in (("listing_months", "2"), ("seller_type", "vendor"),
                        ("fulfillment", "cargo")):
         with pytest.raises(SI.InputError):
@@ -147,15 +124,13 @@ def test_selection_filter_choices_reject_unknown_values(monkeypatch):
 
 # ---- 毛利率/退货率可选筛选（2026-11-16 user-decided：留空不限，API 下推）----
 
-def test_margin_and_return_field_default_to_none(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_margin_and_return_field_default_to_none():
     criteria = SI.parse_selection_form(_form())
     assert criteria["gross_margin_min"] is None
     assert criteria["return_rate_max"] is None
 
 
-def test_margin_and_return_field_accept_zero_and_boundary(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_margin_and_return_field_accept_zero_and_boundary():
     criteria = SI.parse_selection_form(_form(gross_margin_min="0", return_rate_max="100"))
     assert criteria["gross_margin_min"] == 0.0
     assert criteria["return_rate_max"] == 100.0
@@ -163,14 +138,12 @@ def test_margin_and_return_field_accept_zero_and_boundary(monkeypatch):
 
 @pytest.mark.parametrize("key", ["gross_margin_min", "return_rate_max"])
 @pytest.mark.parametrize("value", ["-1", "101", "abc", "1e999"])
-def test_margin_and_return_field_rejects_out_of_range(monkeypatch, key, value):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_margin_and_return_field_rejects_out_of_range(key, value):
     with pytest.raises(SI.InputError):
         SI.parse_selection_form(_form(**{key: value}))
 
 
-def test_rub_filters_passes_percent_fields_through(monkeypatch):
-    monkeypatch.setattr(SI, "enabled_leaf_ids", lambda: ["leaf"])
+def test_rub_filters_passes_percent_fields_through():
     criteria = SI.parse_selection_form(_form(gross_margin_min="30", return_rate_max="8.5"))
     filters = SI.rub_filters(criteria, {"cny_to_rub": 12.0})
     assert filters["gross_margin_min"] == 30.0

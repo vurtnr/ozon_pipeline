@@ -1871,7 +1871,8 @@ class Handler(BaseHTTPRequestHandler):
         if run_action:
             return self._run_result_action(*run_action.groups())
         form = urllib.parse.parse_qs(
-            self.rfile.read(int(self.headers["Content-Length"])).decode())
+            self.rfile.read(int(self.headers["Content-Length"])).decode(),
+            keep_blank_values=self.path == "/api/selection-runs")
         if self.path == "/api/setup/seerfar":
             if (self.headers.get("X-Review-Action") != "configure-seerfar"
                     or (DESKTOP and not self._desktop_origin())):
@@ -1915,9 +1916,14 @@ class Handler(BaseHTTPRequestHandler):
                     result = SR.start_selection(
                         {key: values[0] for key, values in form.items()})
                 elif self.path.endswith("/approve"):
+                    if (self.headers.get("X-Review-Action") != "confirm-sourcing"
+                            or (DESKTOP and not self._desktop_origin())):
+                        return self._connections_response({"message": "请从热销榜单确认找货"}, 403)
                     run_id = urllib.parse.unquote(
                         self.path[len("/api/selection-runs/"):-len("/approve")])
-                    result = SR.confirm_selection(run_id, form.get("ozon_ids", []))
+                    result = SR.confirm_selection(
+                        run_id, form.get("ozon_ids", []),
+                        restrictions_checked=form.get("restrictions_checked") == ["1"])
                 else:
                     run_id = urllib.parse.unquote(self.path[len("/api/selection-runs/"):-len("/retry")])
                     result = SR.retry_selection(run_id)

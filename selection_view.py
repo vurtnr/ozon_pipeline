@@ -184,7 +184,8 @@ HOT_SCRIPT = """<script>
       + "<td>" + esc(c.sales ?? "—") + "</td>"
       + "<td>" + pct(m.grossMargin) + "</td>"
       + "<td>" + pct(m.returnCancellationRate) + "</td>"
-      + "<td>" + esc(c.reviewRating ?? "—") + "</td></tr>"
+      + "<td>" + esc(c.reviewRating ?? "—") + "</td>"
+      + "<td>" + esc(c.score_total ?? "—") + "</td></tr>"
   }
   function renderRows() {
     const f = filters();
@@ -286,13 +287,15 @@ HOT_SCRIPT = """<script>
       show("请先勾选需要找货的商品", "error");
       return;
     }
-    if (!await ozonConfirm("已选 " + ids.length + " 个商品，预计消耗 " + ids.length
-        + " 次图搜。\\n按已选商品开始找货？\\n「确定」开始找货；「取消」返回追加")) return;
+    if (!await ozonConfirm("已选 " + ids.length + " 个候选，预计消耗 " + ids.length
+        + " 次图搜。\\n请核对所选候选符合目标店铺和配送方案的限制。\\n点击「确定」表示已完成核对，并开始找货。")) return;
     hotConfirm.disabled = true;
     try {
-      const body = new URLSearchParams();
+      const body = new URLSearchParams({restrictions_checked: "1"});
       ids.forEach(id => body.append("ozon_ids", id));
-      await request("/api/selection-runs/" + enc(runId) + "/approve", {method: "POST", body});
+      await request("/api/selection-runs/" + enc(runId) + "/approve", {
+        method: "POST", headers: {"X-Review-Action": "confirm-sourcing"}, body,
+      });
       filterBar.hidden = true;
       listSection.hidden = true;
       guide.hidden = true;
@@ -391,7 +394,7 @@ def render_hot_page(run_id: str) -> str:
 </div>
 <section id="list-section" aria-label="热销商品列表" hidden>
 <div style="overflow-x:auto"><table class="hot-table">
-<thead><tr><th></th><th>主图</th><th>标题</th><th>类目</th><th>价格</th><th>月销量</th><th>毛利率</th><th>退货率</th><th>参考评分</th></tr></thead>
+<thead><tr><th></th><th>主图</th><th>标题</th><th>类目</th><th>价格</th><th>月销量</th><th>毛利率</th><th>退货率</th><th>评价星级</th><th>选品参考分</th></tr></thead>
 <tbody id="hot-body"></tbody></table></div>
 <p class="selection-hint" id="hot-empty" hidden>没有符合筛选条件的商品</p>
 <div class="hot-actions"><button class="btn" id="hot-confirm" type="button">确认找货</button>

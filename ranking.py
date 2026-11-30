@@ -80,8 +80,8 @@ def _category_evidence(candidates: list[dict]) -> dict[str, dict]:
     return out
 
 
-def rank_candidates(candidates: list[dict]) -> list[dict]:
-    """返回带分数的新列表；不修改输入，不调用外部服务，不执行硬淘汰。"""
+def score_candidates(candidates: list[dict]) -> list[dict]:
+    """给候选添加参考分，保持输入顺序。"""
     sales_rates = _numbers(candidates, "salesRate")
     revenue_rates = _numbers(candidates, "revenueRate")
     log_sales = [math.log1p(n) for n in _numbers(candidates, "sales") if n >= 0]
@@ -142,4 +142,8 @@ def rank_candidates(candidates: list[dict]) -> list[dict]:
         })
         scored.append(item)
 
-    return sorted(scored, key=lambda c: (-c["score_total"], c.get("ozonId") or ""))
+    return scored
+
+
+def rank_candidates(candidates: list[dict]) -> list[dict]:
+    return sorted(score_candidates(candidates), key=lambda c: (-c["score_total"], c.get("ozonId") or ""))

@@ -7,10 +7,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
-from pathlib import Path
 
-from runtime import ROOT
-LEAVES = ROOT / "data/categories-leaf.json"
 
 class InputError(ValueError):
     """用户输入可以修正的校验错误。"""
@@ -18,18 +15,6 @@ class InputError(ValueError):
 
 class ExchangeRateUnavailable(RuntimeError):
     """汇率不可用时不得启动选品。"""
-
-
-def _leaves(path: Path):
-    return json.loads(Path(path).read_text(encoding="utf-8"))
-
-
-def enabled_leaf_ids(path: Path = LEAVES) -> list[str]:
-    leaf_ids = [str(item["categoryId"]) for item in _leaves(path)
-                if not item.get("disabled") and item.get("categoryId")]
-    if not leaf_ids:
-        raise InputError("暂无可分析的类目")
-    return leaf_ids
 
 
 DEFAULTS = {"price_min_cny": 25.0, "price_max_cny": 400.0,
@@ -123,7 +108,6 @@ def parse_selection_form(form: dict) -> dict:
             and sales_growth_min > sales_growth_max):
         raise InputError("销量增长率下限不能高于上限")
     return {
-        "leaf_ids": enabled_leaf_ids(),
         "price_min_cny": float(price_min), "price_max_cny": float(price_max),
         "weight_max_g": float(weight), "candidate_count": count,
         "gross_margin_min": _optional_pct(form, "gross_margin_min", "毛利率下限需为 0–100 的数字"),

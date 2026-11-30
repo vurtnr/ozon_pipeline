@@ -181,12 +181,14 @@ def _execute(run_dir: Path, criteria: dict):
     run_id = run_dir.name
     try:
         _write_status(run_dir, "running", "正在分析商品")
+        message = "热销榜单已生成，请挑选需要找货的商品"
         if not (run_dir / "candidates.json").exists():
-            SFP.run(criteria["leaf_ids"], run_id, filters=criteria["filters"],
-                    candidate_limit=criteria["candidate_count"])
+            result = SFP.run(None, run_id, filters=criteria["filters"],
+                             candidate_limit=criteria["candidate_count"])
+            message = result.get("shortfall") or message
         if not (run_dir / "sourcing-approved.json").exists():
             # user-decided 2026-11-16：榜单生成后停下，等人工挑选再找货
-            _write_status(run_dir, "awaiting_selection", "热销榜单已生成，请挑选需要找货的商品")
+            _write_status(run_dir, "awaiting_selection", message)
             return
         _sourcing_phase(run_dir, run_id)
     except (Exception, SystemExit) as exc:
@@ -221,20 +223,22 @@ def _failure_message(exc) -> str:
     return "选品暂时未完成，请稍后重新尝试"
 
 
-def confirm_selection(run_id: str, ozon_ids: list[str]) -> dict:
+def confirm_selection(run_id: str, ozon_ids: list[str], *, restrictions_checked: bool = False) -> dict:
     """人工挑选确认后启动找货；一次性执行，补选需新任务（缓存命中不重复扣费）。"""
     global _ACTIVE_RUN_ID
     run_dir = _run_dir(run_id)
-    if get_selection_status(run_id)["state"] != "awaiting_selection":
-        raise SI.InputError("当前任务不在等待挑选状态")
-    if not ozon_ids:
-        raise SI.InputError("请先勾选需要找货的商品")
-    if not (run_dir / "candidates.json").is_file():
-        raise SI.InputError("热销榜单尚未生成")
     with _LOCK:
+        if get_selection_status(run_id)["state"] != "awaiting_selection":
+            raise SI.InputError("当前任务不在等待挑选状态")
+        if not ozon_ids:
+            raise SI.InputError("请先勾选需要找货的商品")
+        if not (run_dir / "candidates.json").is_file():
+            raise SI.InputError("热销榜单尚未生成")
+        if restrictions_checked is not True:
+            raise SI.InputError("请核对所选候选的店铺和配送限制，再确认找货")
         if _ACTIVE_RUN_ID is not None:
             raise SelectionBusy("已有选品任务正在进行，请等待完成")
-        result = SFP.approve(run_id, ozon_ids)
+        result = SFP.approve(run_id, ozon_ids, restrictions_checked=True)
         if result["inserted"] == 0:
             (run_dir / "sourcing-approved.json").unlink(missing_ok=True)
             raise SI.InputError("所选商品已在库或已毙，请重新挑选")

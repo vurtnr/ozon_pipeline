@@ -23,9 +23,7 @@ class ImmediateThread:
 
 
 def _start_mocks(monkeypatch, calls):
-    monkeypatch.setattr(SI := SR.SI, "enabled_leaf_ids",
-                        lambda: ["leaf-1", "leaf-2"])
-    monkeypatch.setattr(SI, "fetch_cny_rub_rate",
+    monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: {"timestamp": 1794715207, "cny_to_rub": 12.5})
 
     def select(leaf_ids, run_id, **kwargs):
@@ -33,9 +31,10 @@ def _start_mocks(monkeypatch, calls):
         (SR.DATA / "runs" / run_id / "candidates.json").write_text(
             json.dumps({"candidates": [{"ozonId": "1", "query": "商品1",
                                         "imageUrl": "https://img/1.jpg"}]}))
+        return {"kept": 1}
     monkeypatch.setattr(SR.SFP, "run", select)
 
-    def approve(run_id, ozon_ids=None):
+    def approve(run_id, ozon_ids=None, *, restrictions_checked):
         calls.append(("approve", run_id, ozon_ids))
         (SR.DATA / "runs" / run_id / "sourcing-approved.json").write_text("[]")
         return {"run_id": run_id, "inserted": len(ozon_ids or []), "skipped": 0}
@@ -55,7 +54,6 @@ def test_start_pauses_at_hot_list_for_manual_selection(tmp_path, monkeypatch):
 
     run_id = started["run_id"]
     assert calls[0][0] == "select"
-    assert calls[0][1] == ["leaf-1", "leaf-2"]
     assert calls[0][2] == run_id
     assert calls[0][3] == {
         "filters": {"price_min_rub": 312.5, "price_max_rub": 5000.0,
@@ -72,6 +70,7 @@ def test_start_pauses_at_hot_list_for_manual_selection(tmp_path, monkeypatch):
     saved = json.loads(
         (tmp_path / "data/runs" / run_id / "selection-input.json").read_text(encoding="utf-8"))
     assert "category" not in saved
+    assert "leaf_ids" not in saved
     assert saved["price_min_cny"] == 25.0 and saved["price_max_cny"] == 400.0
     assert saved["candidate_count"] == 20
     assert saved["gross_margin_min"] is None and saved["return_rate_max"] is None
@@ -89,7 +88,7 @@ def test_confirm_selection_runs_sourcing_to_success(tmp_path, monkeypatch):
     _start_mocks(monkeypatch, calls)
     run_id = SR.start_selection({})["run_id"]
 
-    result = SR.confirm_selection(run_id, ["1"])
+    result = SR.confirm_selection(run_id, ["1"], restrictions_checked=True)
 
     assert result["inserted"] == 1
     # user-decided 2026-11-17：找货后停下等用户选货源+批量生图，不再自动 run_queue
@@ -109,7 +108,7 @@ def test_confirm_rejects_empty_selection_or_wrong_state(tmp_path, monkeypatch):
 
     with pytest.raises(SR.SI.InputError, match="勾选"):
         SR.confirm_selection(run_id, [])
-    SR.confirm_selection(run_id, ["1"])
+    SR.confirm_selection(run_id, ["1"], restrictions_checked=True)
     with pytest.raises(SR.SI.InputError, match="等待挑选"):
         SR.confirm_selection(run_id, ["1"])  # 已 succeeded，不可重复确认
 
@@ -121,13 +120,13 @@ def test_confirm_all_skipped_stays_awaiting_without_tasks(tmp_path, monkeypatch)
     calls = []
     _start_mocks(monkeypatch, calls)
     run_id = SR.start_selection({})["run_id"]
-    def approve_all_skipped(run_id, ozon_ids=None):
+    def approve_all_skipped(run_id, ozon_ids=None, *, restrictions_checked):
         (SR.DATA / "runs" / run_id / "sourcing-approved.json").write_text("[]")
         return {"inserted": 0, "skipped": 1}
     monkeypatch.setattr(SR.SFP, "approve", approve_all_skipped)
 
     with pytest.raises(SR.SI.InputError, match="已在库或已毙"):
-        SR.confirm_selection(run_id, ["1"])
+        SR.confirm_selection(run_id, ["1"], restrictions_checked=True)
 
     assert SR.get_selection_status(run_id)["state"] == "awaiting_selection"
     assert not (tmp_path / "data/runs" / run_id / "sourcing-approved.json").exists()
@@ -136,7 +135,6 @@ def test_confirm_all_skipped_stays_awaiting_without_tasks(tmp_path, monkeypatch)
 
 def test_invalid_form_or_rate_failure_has_zero_external_selection(tmp_path, monkeypatch):
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     rate_calls = []
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate", lambda: rate_calls.append(1))
 
@@ -166,7 +164,6 @@ def test_duplicate_start_is_rejected_before_another_rate_request(tmp_path, monke
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
     monkeypatch.setattr(SR, "_ACTIVE_RUN_ID", None)
     monkeypatch.setattr(SR.threading, "Thread", IdleThread)
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     rate_calls = []
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: rate_calls.append(1) or {
@@ -182,7 +179,6 @@ def test_failed_flow_has_chinese_status_without_internal_detail(tmp_path, monkey
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
     monkeypatch.setattr(SR, "_ACTIVE_RUN_ID", None)
     monkeypatch.setattr(SR.threading, "Thread", ImmediateThread)
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: {"timestamp": 1794715207, "cny_to_rub": 12.5})
     monkeypatch.setattr(SR.SFP, "run",
@@ -207,7 +203,7 @@ def test_retry_resumes_failed_sourcing_without_repeating_selection(tmp_path, mon
     monkeypatch.setattr(SR.SA, "run",
                         lambda rid: calls.append(("source", rid))
                         or (_ for _ in ()).throw(RuntimeError("source failed")))
-    SR.confirm_selection(run_id, ["1"])  # 异常被编排层捕获落 failed
+    SR.confirm_selection(run_id, ["1"], restrictions_checked=True)
     assert SR.get_selection_status(run_id)["state"] == "failed"
 
     def source(resume_id):
@@ -225,7 +221,6 @@ def test_system_exit_becomes_retryable_failure(tmp_path, monkeypatch):
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
     monkeypatch.setattr(SR, "_ACTIVE_RUN_ID", None)
     monkeypatch.setattr(SR.threading, "Thread", ImmediateThread)
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: {"timestamp": 1794715207, "cny_to_rub": 12.5})
     monkeypatch.setattr(SR.SFP, "run",
@@ -282,7 +277,6 @@ def test_credit_fuse_shows_actionable_message(tmp_path, monkeypatch):
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
     monkeypatch.setattr(SR, "_ACTIVE_RUN_ID", None)
     monkeypatch.setattr(SR.threading, "Thread", ImmediateThread)
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: {"timestamp": 1794715207, "cny_to_rub": 12.5})
     monkeypatch.setattr(SR.SFP, "run", lambda *a, **k: (_ for _ in ()).throw(
@@ -302,7 +296,6 @@ def test_rate_limit_shows_actionable_message(tmp_path, monkeypatch):
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
     monkeypatch.setattr(SR, "_ACTIVE_RUN_ID", None)
     monkeypatch.setattr(SR.threading, "Thread", ImmediateThread)
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: {"timestamp": 1794715207, "cny_to_rub": 12.5})
     monkeypatch.setattr(SR.SFP, "run", lambda *a, **k: (_ for _ in ()).throw(
@@ -321,7 +314,6 @@ def test_missing_config_shows_actionable_message(tmp_path, monkeypatch):
     monkeypatch.setattr(SR, "DATA", tmp_path / "data")
     monkeypatch.setattr(SR, "_ACTIVE_RUN_ID", None)
     monkeypatch.setattr(SR.threading, "Thread", ImmediateThread)
-    monkeypatch.setattr(SR.SI, "enabled_leaf_ids", lambda: ["leaf"])
     monkeypatch.setattr(SR.SI, "fetch_cny_rub_rate",
                         lambda: {"timestamp": 1794715207, "cny_to_rub": 12.5})
     monkeypatch.setattr(SR.SF, "SEERFAR_API_KEY", "")

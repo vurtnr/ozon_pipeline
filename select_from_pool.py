@@ -1,16 +1,8 @@
 #!/usr/bin/env python3
-"""品级选品模块：Seerfar 商品池 → 硬过滤 → 去重 → Run 目录落盘。
+"""按选品条件查 Seerfar 热销榜，汇总候选与淘汰依据。
 
-输入是「目标叶子类目 id 切片」（由上层 agent 或中文选品表单给定），不是全量白名单——
-全量 6354 叶子分批需上百次调用，违背每 Run 预算 [user-decided Q3]。
-
-链路：build_body 下推（weight/price/reviewCount + categoryIds，PoC 已实测 100% 命中）
-→ check_record 兜底（crossBorder/禁售词/upDays/退货率）
-→ sku 去重（run 内 + products 表已有 ozon_id）
-→ data/runs/<run_id>/ 落盘 candidates.json + image-search-tasks.json + shortlist.md。
-
-Run 目录隔离 [plan-review A2]，不再用全局日期文件。下游 sourcing_agent 吃 {query,imageUrl,ozonId}。
-本模块使用已购响应进行确定性评分；LLM 不参与数值计算。
+桌面入口查询不限类目的榜单，按 Seerfar 顺序保留符合选品条件的候选。
+独立命令行入口按白名单查询，使用旧选品策略。
 """
 import json
 import sys
@@ -21,7 +13,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import pipeline as P
 import seerfar_client as SF
 import ranking as R
-from selection_policy import check_record, WEIGHT_MAX_G, PRICE_MIN_RUB, PRICE_MAX_RUB, MIN_REVIEW_COUNT
+from selection_policy import Decision, check_record, WEIGHT_MAX_G, PRICE_MIN_RUB, PRICE_MAX_RUB, MIN_REVIEW_COUNT
 
 from runtime import ROOT
 BATCH = 50          # categoryIds 每批叶子数（数组上限未实测，保守 50，可下调）
@@ -29,19 +21,20 @@ PAGE_SIZE = 100
 SOURCE_ENDPOINT = "productReport/search/ozon"
 
 
-def build_body(leaf_ids: list[str], page_number: int = 1, *, filters: dict | None = None) -> dict:
-    """组装请求体：全部硬约束尽量下推服务端（过滤不额外计费）。"""
+def build_body(leaf_ids: list[str] | None, page_number: int = 1, *, filters: dict | None = None) -> dict:
+    legacy_filters = filters is None
     filters = filters or {}
     body = {
         "weight": {"max": filters.get("weight_max_g", WEIGHT_MAX_G)},
         "price": {"min": filters.get("price_min_rub", PRICE_MIN_RUB),
                   "max": filters.get("price_max_rub", PRICE_MAX_RUB)},
-        "reviewCount": {"min": MIN_REVIEW_COUNT},
-        "categoryIds": list(leaf_ids),
+        "categoryIds": None if leaf_ids is None else list(leaf_ids),
         "variationsMerge": 1,
         "page": {"pageNumber": page_number, "pageSize": PAGE_SIZE,
                  "orders": [{"field": "revenue", "direction": "DESC"}]},
     }
+    if legacy_filters:
+        body["reviewCount"] = {"min": MIN_REVIEW_COUNT}
     if filters.get("gross_margin_min") is not None:
         body["grossMargin"] = {"min": filters["gross_margin_min"]}
     if filters.get("return_rate_max") is not None:
@@ -87,30 +80,25 @@ def to_candidate(rec: dict, fetched_at: str | None = None) -> dict:
 def _check_with_filters(rec: dict, filters: dict | None):
     if filters is None:
         return check_record(rec)
-    # 在旧默认有效值上复用其他禁售规则，再按本 Run 条件复核价格和重量。
-    probe = dict(rec, weight=WEIGHT_MAX_G, price=PRICE_MIN_RUB)
-    decision = check_record(probe)
-    custom_reasons = []
+    reasons = []
     weight = rec.get("weight")
     if weight is None or weight > filters["weight_max_g"]:
-        custom_reasons.append(f"重量超限或缺失: {weight}")
+        reasons.append(f"重量超限或缺失: {weight}")
     price = rec.get("price")
     if price is None or not filters["price_min_rub"] <= price <= filters["price_max_rub"]:
-        custom_reasons.append(f"价格出界或缺失: {price}")
+        reasons.append(f"价格出界或缺失: {price}")
     seller_type = filters.get("seller_type")
     if seller_type is not None and rec.get("sellerType") != seller_type:
-        custom_reasons.append("卖家类型不符合条件")
+        reasons.append("卖家类型不符合条件")
     fulfillment = filters.get("fulfillment")
     if fulfillment and fulfillment not in (rec.get("fulfillment") or []):
-        custom_reasons.append("发货方式不符合条件")
-    decision.reasons[:0] = custom_reasons
-    decision.ok = not decision.reasons
-    return decision
+        reasons.append("发货方式不符合条件")
+    return Decision(ok=not reasons, reasons=reasons)
 
 
 def evaluate_records(recs: list[dict], fetched_at: str | None = None, *,
                      filters: dict | None = None) -> tuple[list, list]:
-    """check_record 兜底 + run 内 sku 去重，同时保留硬过滤淘汰证据。"""
+    """筛选并按 SKU 去重，保留淘汰依据。"""
     seen: set[str] = set()
     kept: list[dict] = []
     rejected: list[dict] = []
@@ -140,20 +128,23 @@ def _existing_ozon_ids() -> set[str]:
                 c.execute("SELECT ozon_id FROM products WHERE ozon_id IS NOT NULL")}
 
 
-def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10, *,
+def run(leaf_ids: list[str] | None, run_id: str | None = None, max_calls: int = 10, *,
         filters: dict | None = None, candidate_limit: int | None = None) -> dict:
-    """对叶子切片分批拉池，过滤去重后落 Run 目录。max_calls=Run 调用硬上限。"""
+    """在查询次数上限内取榜，旧命令行可指定末级类目。"""
     run_id = run_id or "run-" + datetime.now().strftime("%Y%m%d-%H%M%S")
     run_dir = ROOT / "data/runs" / run_id
     run_dir.mkdir(parents=True, exist_ok=True)
     fetched_at = datetime.now().isoformat(timespec="seconds")
 
-    candidates: list[dict] = []
+    existing = _existing_ozon_ids()
+    candidates: dict[str, dict] = {}
     rejected: list[dict] = []
     calls = 0
-    fill_target = (candidate_limit is not None and filters
-                   and filters.get("seller_type") is not None)
-    for batch in batches(list(leaf_ids), BATCH):
+    category_batches = (None,) if leaf_ids is None else batches(leaf_ids, BATCH)
+    can_page = leaf_ids is None or (candidate_limit is not None
+                                    and (filters or {}).get("seller_type") is not None)
+    target = candidate_limit if can_page else None
+    for batch in category_batches:
         if calls >= max_calls:
             break
         page_number = 1
@@ -164,20 +155,21 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10, *,
             records = data.get("records") or []
             kept, rejected_batch = evaluate_records(records,
                                                     fetched_at=fetched_at, filters=filters)
-            candidates.extend(kept)
+            for candidate in kept:
+                sku = candidate["ozonId"]
+                if sku not in existing and (leaf_ids is not None or sku not in candidates):
+                    candidates[sku] = candidate
             rejected.extend(rejected_batch)
-            unique_count = len({c["ozonId"] for c in candidates})
-            if not fill_target or unique_count >= candidate_limit:
+            if not can_page or (target is not None and len(candidates) >= target):
                 break
             total = data.get("total")
             if not records or not isinstance(total, int) or page_number * PAGE_SIZE >= total:
                 break
             page_number += 1
-        if fill_target and len({c["ozonId"] for c in candidates}) >= candidate_limit:
+        if target is not None and len(candidates) >= target:
             break
-    existing = _existing_ozon_ids()
-    unique_candidates = list({c["ozonId"]: c for c in candidates}.values())
-    fresh = R.rank_candidates([c for c in unique_candidates if c["ozonId"] not in existing])
+    score = R.score_candidates if leaf_ids is None else R.rank_candidates
+    fresh = score(list(candidates.values()))
     if candidate_limit is not None:
         fresh = fresh[:candidate_limit]
 
@@ -200,11 +192,15 @@ def run(leaf_ids: list[str], run_id: str | None = None, max_calls: int = 10, *,
                      f"| {c['reviewRating']} | {c['categoryPath']} | {(c['title'] or '')[:40]} |")
     (run_dir / "shortlist.md").write_text("\n".join(lines), encoding="utf-8")
 
-    return {"run_id": run_id, "calls": calls, "kept": len(fresh),
-            "run_dir": str(run_dir)}
+    result = {"run_id": run_id, "calls": calls, "kept": len(fresh), "run_dir": str(run_dir)}
+    if leaf_ids is None and candidate_limit is not None and len(fresh) < candidate_limit:
+        reason = "已达到本次查询次数上限" if calls == max_calls else "本次查询已结束"
+        result["shortfall"] = f"{reason}，找到 {len(fresh)} / {candidate_limit} 个候选"
+    return result
 
 
-def approve(run_id: str, ozon_ids: list[str] | None = None) -> dict:
+def approve(run_id: str, ozon_ids: list[str] | None = None, *,
+            restrictions_checked: bool = False) -> dict:
     """人工确认热销榜单后：按勾选去重入库 products 并推进到 scored，生成正式图搜任务。
 
     ozon_ids=None（CLI）确认全部；Web 传入勾选子集。
@@ -217,6 +213,7 @@ def approve(run_id: str, ozon_ids: list[str] | None = None) -> dict:
         wanted = {str(i) for i in ozon_ids}
         cands = [c for c in cands if c["ozonId"] in wanted]
     inserted: list[dict] = []
+    reason = "人工核对店铺及配送限制后确认找货" if restrictions_checked else "品级选品确认"
     with P.conn() as c:
         P._migrate(c)
         for cand in cands:
@@ -238,7 +235,7 @@ def approve(run_id: str, ozon_ids: list[str] | None = None) -> dict:
             P._event(c, pid, None, "discovered", f"approve 入库 run={run_id}")
             c.execute("UPDATE products SET state='scored', updated_at=? WHERE id=?",
                       (P.now(), pid))
-            P._event(c, pid, "discovered", "scored", "品级选品确认")
+            P._event(c, pid, "discovered", "scored", reason)
             inserted.append(cand)
     tasks = [{"query": c["query"], "imageUrl": c["imageUrl"], "ozonId": c["ozonId"]}
              for c in inserted]

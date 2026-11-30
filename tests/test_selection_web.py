@@ -3,6 +3,7 @@
 import io
 import json
 import sys
+import time
 import urllib.parse
 from pathlib import Path
 from threading import Event
@@ -24,16 +25,6 @@ def _handler(method, path, body=b""):
         data=data, code=code, **kwargs)
     handler._redirect = lambda url: sent.update(redirect=url, code=303)
     return handler, sent
-
-
-def test_hot_table_maps_price_sales_return_rate_and_review_rating():
-    html = RS.SV.render_hot_page('r1')
-    assert '+ "<td>" + esc(c.price ?? "—")' in html
-    assert '+ "<td>" + esc(c.sales ?? "—")' in html
-    assert '+ "<td>" + pct(m.grossMargin)' in html
-    assert '+ "<td>" + pct(m.returnCancellationRate)' in html
-    assert '+ "<td>" + esc(c.reviewRating ?? "—")' in html
-    assert '+ "<td>" + esc(c.score_total ?? "—")' not in html
 
 
 def test_default_selection_page_has_simple_chinese_form(monkeypatch):
@@ -309,6 +300,68 @@ def test_candidates_route_returns_hot_list(monkeypatch):
     ]
 
 
+def test_desktop_selection_pages_without_hidden_filters_and_keeps_revenue_order(tmp_path, monkeypatch):
+    connected = Event()
+    connected.set()
+    monkeypatch.setattr(RS, "DESKTOP", True)
+    monkeypatch.setattr(RS, "DESKTOP_CONNECTED", connected)
+    monkeypatch.setattr(RS.SR, "DATA", tmp_path / "data")
+    monkeypatch.setattr(RS.SR.SFP, "ROOT", tmp_path)
+    monkeypatch.setattr(RS.P, "DB", tmp_path / "data/pipeline.db")
+    monkeypatch.setattr(RS.SI, "fetch_cny_rub_rate", lambda: {"cny_to_rub": 10, "timestamp": 0})
+    RS.P.cmd_init()
+    with RS.P.conn() as db:
+        db.execute("INSERT INTO products(query,ozon_id,state,created_at,updated_at)"
+                   " VALUES('已在库','11','listed','2026-01-01','2026-01-01')")
+
+    def record(sku, revenue, **fields):
+        return {"sku": sku, "title": f"竞品 {sku}", "price": 800, "weight": 200,
+                "revenue": revenue, "upDays": 5, "reviewCount": 0, **fields}
+
+    category = {"cnTitlePath": "服装 > 配件", "category": {"crossBorderSellable": False}}
+    first = record(21, 2000, categoryInfo=category, sales=1, salesRate=-30, reviewRating=1)
+    pages = {
+        1: [record(11, 4000), record(12, 3000, price=5000), first, first],
+        2: [record(22, 1500, sales=2), record(23, 1000, sales=50, salesRate=50, reviewRating=5,
+                    categoryInfo={"cnTitlePath": "家居 > 电池收纳盒"}),
+            record(24, 500, sales=80, salesRate=80, reviewRating=5)],
+    }
+    requests = []
+
+    def report(body, run_id=None):
+        requests.append(body)
+        return {"total": 180, "records": pages[body["page"]["pageNumber"]]}
+
+    monkeypatch.setattr(RS.SR.SF, "product_report", report)
+    body = b"candidate_count=3&listing_months=0&seller_type=any&fulfillment="
+    handler, sent = _handler("POST", "/api/selection-runs", body)
+    handler.do_POST()
+    assert sent["code"] == 200
+    run_id = json.loads(sent["data"])["run_id"]
+    deadline = time.monotonic() + 3
+    while True:
+        handler, sent = _handler("GET", f"/api/selection-runs/{run_id}")
+        handler.do_GET()
+        status = json.loads(sent["data"])
+        if status["state"] != "running" or time.monotonic() >= deadline:
+            break
+        time.sleep(.01)
+    assert status["state"] == "awaiting_selection", status
+
+    handler, sent = _handler("GET", f"/api/selection-runs/{run_id}/candidates")
+    handler.do_GET()
+    assert sent["code"] == 200
+    candidates = json.loads(sent["data"])["candidates"]
+    assert [candidate["ozonId"] for candidate in candidates] == ["21", "22", "23"]
+    assert candidates[0]["categoryPath"] == "服装 > 配件"
+    assert candidates[2]["score_total"] > candidates[0]["score_total"]
+    assert [body["page"]["pageNumber"] for body in requests] == [1, 2]
+    for body in requests:
+        assert body["categoryIds"] is None
+        assert body["page"]["orders"] == [{"field": "revenue", "direction": "DESC"}]
+        assert {"reviewCount", "creationDate", "sellerType", "fulfillment"}.isdisjoint(body)
+
+
 def test_desktop_product_links_open_only_from_the_local_page(monkeypatch):
     monkeypatch.setattr(RS, "DESKTOP", True)
     opened = []
@@ -395,30 +448,47 @@ def test_candidates_route_missing_list_is_404(monkeypatch):
     assert json.loads(sent["data"])["message"] == "热销榜单尚未生成"
 
 
-def test_approve_route_passes_all_checked_ids(monkeypatch):
-    calls = []
-    monkeypatch.setattr(RS.SR, "confirm_selection",
-                        lambda run_id, ids: calls.append((run_id, ids))
-                        or {"run_id": run_id, "inserted": len(ids)})
-    body = b"ozon_ids=1&ozon_ids=2"
-    handler, sent = _handler("POST", "/api/selection-runs/r1/approve", body)
+def test_approve_requires_manual_review_then_starts_only_selected_sourcing(tmp_path, monkeypatch):
+    monkeypatch.setattr(RS, "DESKTOP", True)
+    monkeypatch.setattr(RS.SR, "DATA", tmp_path / "data")
+    monkeypatch.setattr(RS.SR.SFP, "ROOT", tmp_path)
+    monkeypatch.setattr(RS.SR.SYNC, "DATA", tmp_path / "data")
+    monkeypatch.setattr(RS.P, "DB", tmp_path / "data/pipeline.db")
+    RS.P.cmd_init()
+    folder = tmp_path / "data/runs/r1"
+    folder.mkdir(parents=True)
+    (folder / "selection-status.json").write_text('{"state":"awaiting_selection"}')
+    (folder / "candidates.json").write_text(json.dumps({"candidates": [
+        {"ozonId": str(sku), "query": f"竞品 {sku}", "imageUrl": ""} for sku in (1, 2, 3)
+    ]}))
+    def source(run_id):
+        (folder / "sourcing.json").write_text("[]")
 
-    handler.do_POST()
+    monkeypatch.setattr(RS.SR.SA, "run", source)
 
-    assert sent["code"] == 200
-    assert calls == [("r1", ["1", "2"])]
+    def post(body):
+        handler, sent = _handler("POST", "/api/selection-runs/r1/approve", body)
+        handler.server = SimpleNamespace(server_port=50200)
+        handler.headers.update({"Host": "127.0.0.1:50200", "X-Review-Action": "confirm-sourcing"})
+        handler.do_POST()
+        return sent["code"], json.loads(sent["data"])
 
+    code, payload = post(b"ozon_ids=1&ozon_ids=2")
+    assert code == 400
+    assert "核对" in payload["message"]
+    assert not (folder / "sourcing.json").exists()
+    assert not (folder / "sourcing-approved.json").exists()
 
-def test_approve_route_maps_user_error_to_400(monkeypatch):
-    def reject(run_id, ids):
-        raise RS.SI.InputError("请先勾选需要找货的商品")
-    monkeypatch.setattr(RS.SR, "confirm_selection", reject)
-    handler, sent = _handler("POST", "/api/selection-runs/r1/approve", b"")
-
-    handler.do_POST()
-
-    assert sent["code"] == 400
-    assert json.loads(sent["data"])["message"] == "请先勾选需要找货的商品"
+    code, payload = post(b"ozon_ids=1&ozon_ids=2&restrictions_checked=1")
+    assert code == 200 and payload["inserted"] == 2
+    deadline = time.monotonic() + 3
+    status = RS.SR.get_selection_status("r1")
+    while status["state"] == "running" and time.monotonic() < deadline:
+        time.sleep(.01)
+        status = RS.SR.get_selection_status("r1")
+    assert status["state"] == "succeeded", status
+    tasks = json.loads((folder / "sourcing-approved.json").read_text())
+    assert [task["ozonId"] for task in tasks] == ["1", "2"]
 
 
 def test_hot_list_escapes_single_quotes_and_has_exit(monkeypatch):
