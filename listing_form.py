@@ -435,7 +435,13 @@ listing.onsubmit=async e=>{
   try{
     const r=await (await fetch('/edit',{method:'POST',body:fd})).json();
     if(!r.ok) throw Error(r.error || '保存失败，请重试');
-    dirty=false; location.href=intent==='approve'?'/product/'+pid+'?queued=1':'/review?pid='+pid+'&edited=1';
+    dirty=false;
+    if(intent==='approve'){
+      const next=document.querySelector('.queue .qitem.on + .qitem');
+      const url=new URL(next?.href || '/review', location.href);
+      url.searchParams.set('queued',pid);
+      location.href=url.href;
+    }else location.href='/review?pid='+pid+'&edited=1';
   }catch(e){listing.inert=false; note.className='form-error'; note.textContent=e.message;}
 };
 byId('retry-attrs').onclick=loadAttrs; priceNote(pricing); canEnqueue(); loadAttrs();

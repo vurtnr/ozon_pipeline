@@ -1032,7 +1032,7 @@ def review(pid: int | None, flash: str = "") -> bytes:
     return page("图审", "review", f'{flash}<div class="rl">{queue_html}{detail}</div>', script=LF.JS)
 
 
-def trace(pid: int, queued: bool = False) -> bytes | None:
+def trace(pid: int) -> bytes | None:
     with P.conn() as c:
         p = c.execute("SELECT * FROM products WHERE id=?", (pid,)).fetchone()
         if not p:
@@ -1058,8 +1058,6 @@ def trace(pid: int, queued: bool = False) -> bytes | None:
             publication['can_publish'] = False
             reopen = '<p class="warnbox">该商品缺少已审媒体版本，请退回重新图审。</p>' + reopen
     body = reopen + LV.render_saved(p, m, spec, definitions, images, publication)
-    if queued and p['state'] == 'approved' and spec.get('listing_edits'):
-        body = '<div class="okbox" role="status">资料已保存并加入本地上架队列，尚未发布。可在下方回看资料与状态。</div>' + body
     ev_html = ''.join(
         f'<div class="ev"><b>{ESC(LV.STATE_NAMES.get(e["from_state"], e["from_state"] or "开始"))} → '
         f'{ESC(LV.STATE_NAMES.get(e["to_state"], e["to_state"]))}</b>'
@@ -1455,13 +1453,18 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(products(qs.get('q', [''])[0], qs.get('state', [''])[0]))
         if u.path == "/review":
             pid = int(qs["pid"][0]) if "pid" in qs else None
-            if pid is not None:
+            queued = qs.get('queued', [''])[0]
+            from_queue = re.fullmatch(r'[0-9]+', queued)
+            if pid is not None and not from_queue:
                 with P.conn() as c:
                     row = c.execute("SELECT state FROM products WHERE id=?", (pid,)).fetchone()
                 if row and row['state'] != 'review_pending':
                     return self._redirect(f'/product/{pid}')
             flash = ('<div class="okbox">✅ 尺寸图已生成并入队列，'
                      '请重点核对数字与实物一致</div>' if qs.get("ok") else "")
+            if from_queue:
+                flash = (f'<div class="okbox" role="status">商品 #{queued} 已加入本地上架队列。'
+                         f' <a href="/product/{queued}">查看已入队商品</a></div>')
             if qs.get("edited"):
                 flash = '<div class="okbox" role="status">修改已保存，商品仍在待审队列。</div>'
             if qs.get("regen"):
@@ -1601,7 +1604,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(body or b"404", code=200 if body else 404)
         product_path = re.fullmatch(r'/product/(\d+)', u.path)
         if product_path:
-            body = trace(int(product_path[1]), queued=bool(qs.get('queued')))
+            body = trace(int(product_path[1]))
             return self._send(body or '商品不存在'.encode(), code=200 if body else 404)
         if u.path.startswith("/media/"):
             rel = Path(urllib.parse.unquote(u.path[len("/media/"):]))

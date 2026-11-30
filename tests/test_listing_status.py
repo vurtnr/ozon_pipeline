@@ -96,11 +96,11 @@ def test_queued_product_keeps_reachable_saved_record(env):
             response = client.getresponse()
             result = json.loads(response.read())
             assert response.status == 200 and result == {'ok': True}, result
-            client.request('GET', '/product/1?queued=1')
+            client.request('GET', '/review?queued=1')
             response = client.getresponse()
             html = response.read().decode()
             assert response.status == 200
-            assert 'href="/product/1"' in html, '入队后回到空图审页，没有已入队商品资料入口'
+            assert '待审队列为空' in html and 'href="/product/1"' in html
             client.request('GET', '/product/1')
             response = client.getresponse()
             detail = response.read().decode()

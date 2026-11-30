@@ -3,10 +3,11 @@ import io
 import json
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from http.server import ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
-from shutil import which
+from shutil import copytree, which
 
 import pytest
 
@@ -80,6 +81,16 @@ def test_rich_generation_edit_save_clear_and_queue(env, monkeypatch, capsys, att
         browser = api.chromium.launch(executable_path=chrome)
         try:
             page = browser.new_page(viewport={'width': 1440, 'height': 980})
+            if not attrs_unavailable:
+                with P.conn() as conn:
+                    # 从待审列表 #2、#1、#3 的中间开始图审。
+                    for sibling, updated in ((2, '2000-01-01'), (3, '2099-01-01')):
+                        assets = copytree(env.parent, env.parent.with_name(f'product-{sibling}'))
+                        rel = assets.relative_to(RS.ROOT)
+                        metrics = {'spec_path': str(rel / env.name), 'assets_dir': str(rel)}
+                        conn.execute('INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at) '
+                                     "VALUES(?,?,'review_pending',?,?,?)",
+                                     (f'商品 {sibling}', str(sibling), json.dumps(metrics), updated, updated))
             page.on('pageerror', lambda error: console_errors.append(str(error)))
             page.goto(f'http://127.0.0.1:{server.server_port}/review?pid=1')
             rich = page.locator('#rich-content')
@@ -158,14 +169,21 @@ def test_rich_generation_edit_save_clear_and_queue(env, monkeypatch, capsys, att
             attrs = json.loads(env.read_text())['listing_edits']['attributes']
             assert not any(a['id'] in (11254, 23171) for a in attrs)
             rich.fill(final); tags.fill('#для_дома')
-            for name, value in {'length': '20', 'width': '10', 'height': '5', 'weight_g': '300', 'price_cny': '50'}.items():
-                page.locator(f'[name={name}]').fill(value)
-            assert page.locator('#review-gallery').get_by_role('checkbox').count() == 0
-            page.locator('[name=checked_copy]').check()
-            with page.expect_navigation():
-                page.get_by_role('button', name='保存并加入上架队列').click()
+            def enqueue():
+                for name, value in {'length': '20', 'width': '10', 'height': '5', 'weight_g': '300', 'price_cny': '50'}.items():
+                    page.locator(f'[name={name}]').fill(value)
+                assert page.locator('#review-gallery').get_by_role('checkbox').count() == 0
+                page.locator('[name=checked_copy]').check()
+                with page.expect_navigation():
+                    page.get_by_role('button', name='保存并加入上架队列').click()
+            enqueue()
+            for next_pid in ('3', '2'):
+                pw.expect(page.locator('#listing-form [name=pid]')).to_have_value(next_pid)
+                enqueue()
             with P.conn() as conn:
-                assert conn.execute('SELECT state FROM products WHERE id=1').fetchone()[0] == 'approved'
+                assert conn.execute("SELECT COUNT(*) FROM products WHERE state='approved'").fetchone()[0] == 3
+            assert urlsplit(page.url).path == '/review'
+            pw.expect(page.get_by_text('待审队列为空。', exact=False)).to_be_visible()
             capsys.readouterr()
             LW.list_product(1, dry_run=True)
             item = json.loads(capsys.readouterr().out)
