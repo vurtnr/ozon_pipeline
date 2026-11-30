@@ -170,7 +170,10 @@ def render_products(rows, query='', state='', publishable=None):
         if primary:
             path = primary[0]
             src = f'/media/{quote(path.resolve().relative_to(LE.ROOT.resolve()).as_posix())}?v={path.stat().st_mtime_ns}'
-            cover = f'<img class="product-cover" src="{src}" width="48" height="64" loading="lazy" alt="商品 #{pid} 头图">'
+            cover = (f'<button type="button" class="cover-preview" aria-label="放大商品 #{pid} 头图" '
+                     '''onclick="openLightbox([this.querySelector('img').src])">'''
+                     f'<img class="product-cover" src="{src}" width="48" height="64" loading="lazy" '
+                     f'alt="商品 #{pid} 头图"></button>')
         items.append(f'''<tr data-product-id="{pid}" data-batch-id="{escape(str(record.get('batch_id') or ''), quote=True)}">
           <td>{cover}</td>
           <td class="product-info"><div class="batch-pick">{pick}<a href="/product/{pid}">{escape(title)}</a></div>
@@ -404,6 +407,7 @@ CATALOG_CSS = r"""
 .catalog #batch-count{font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--text);margin-left:auto}
 .catalog #batch-empty{margin:0 0 12px}
 .catalog th.product-cover-col{width:72px}
+.catalog .cover-preview{display:block;padding:0;border:0;border-radius:6px;background:transparent;cursor:zoom-in}
 .catalog .product-cover{display:block;object-fit:contain;border-radius:6px;background:var(--card2)}
 .catalog .batch-pick{display:flex;align-items:flex-start;gap:9px}
 .catalog .batch-pick input{margin-top:3px}
