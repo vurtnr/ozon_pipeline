@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 
 
 import pytest
+import legacy_history as history
 import listing_edit as LE
 import listing_worker as LW
 import offer_ledger as legacy_ledger
@@ -42,7 +43,7 @@ def test_offer_survives_catalog_rebuild(env, monkeypatch, tmp_path):
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000002'
 
 
-def test_older_ledger_snapshot_cannot_issue_again(env, tmp_path):
+def test_older_ledger_snapshot_cannot_issue_again(env, shared_offer_store, tmp_path):
     path = tmp_path / 'offers.sqlite3'
     snapshot = tmp_path / 'snapshot.sqlite3'
     legacy_ledger.activate(P.DB, '123', lambda _: {'result': {'items': [], 'total_items': 0}}, initialize=True)
@@ -50,16 +51,23 @@ def test_older_ledger_snapshot_cannot_issue_again(env, tmp_path):
         fresh.backup(old)
     assert LE.save(1, _edits(), **_approval(env)) is None
     # 升级前已预留的货号仍由原账本和独立保护记录核对。
-    old_offer = legacy_ledger.reserve(P.DB, '123', 1)
+    serial = history.RESERVED_SERIAL
+    offer = history.offer(serial)
+    history.allocation(P.DB, history.SHOP, 1, serial)
     with P.conn() as c:
         metrics = json.loads(c.execute('SELECT metrics_json FROM products WHERE id=1').fetchone()[0])
-        metrics['listing'] = {'offer_id': old_offer, 'offer_shop': '123'}
-        c.execute('UPDATE products SET metrics_json=? WHERE id=1', (json.dumps(metrics),))
-    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP1-000000000001'
+        metrics['listing'] = {'offer_id': offer, 'offer_shop': history.SHOP}
+        c.execute('UPDATE products SET offer_id=?,offer_shop=?,metrics_json=? WHERE id=1',
+                  (offer, history.SHOP, json.dumps(metrics)))
+    # 回退到预留前的旧快照：保护锚对不上，旧任务挂起而不是换号或接回共享端。
     with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
         old.backup(fresh)
     with pytest.raises(LW.ListingConflict):
         LW.prepare_offers([1])
+    assert LW.publication_status(1)['offer_id'] == offer
+    assert shared_offer_store.list_records('123') == []
+    with pytest.raises(legacy_ledger.LedgerUnavailable, match='停止发号'):
+        legacy_ledger.reserve(P.DB, '123', 1)
 
 
 def test_shop_change_cannot_publish_prepared_offer(env, monkeypatch):

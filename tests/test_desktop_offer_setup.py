@@ -10,6 +10,7 @@ from urllib.parse import urlencode, urlsplit
 
 import pytest
 
+import legacy_history as history
 import offer_ledger as legacy_ledger
 import review_server as review
 
@@ -132,19 +133,30 @@ def test_occupied_shared_prefix_keeps_settings_but_blocks_allocation(desktop, sh
     assert not (tmp_path / '.ozon-pipeline/offer-ledger.sqlite3').exists()
 
 
-def test_lost_ledger_is_not_recreated_by_saving_connections(desktop, tmp_path):
+def test_lost_ledger_only_blocks_legacy_tasks_and_is_never_recreated(desktop, shared_offer_store, tmp_path):
     post, _, lookups = desktop
     # 旧版首次连接会留下本地账本和商品库绑定。用旧版格式构造丢失场景供 LEGACY 验收。
     legacy_ledger.activate(review.P.DB, '123', lambda _: {'result': {'items': [], 'total_items': 0}},
                            initialize=None)
+    _approve_fixture()
+    history.allocation(review.P.DB, history.SHOP, 1, history.RESERVED_SERIAL)
+    history.bind(1, history.RESERVED_SERIAL)
     assert post(_SAVE, _SELLER)[1]['offer_ledger']['enabled'] is True
     ledger = tmp_path / '.ozon-pipeline/offer-ledger.sqlite3'
     ledger.rename(tmp_path / 'held.sqlite3')
     ledger.with_name('offer-ledger.sqlite3.guard').rename(tmp_path / 'held.sqlite3.guard')
-    status, result = post(_SAVE)
-    assert status == 200 and result['offer_ledger']['enabled'] is False
-    assert '恢复原账本' in result['offer_ledger']['error']
-    assert not ledger.exists()
+    assert post(_SAVE)[1]['offer_ledger']['enabled'] is True
+    prepare = '/api/listing-batches/prepare'
+    status, result = post(prepare, {'confirm': 'prepare', 'pid': 1}, action='publish')
+    assert status == 409 and '请发布方接续' in result['error']  # 未决旧商品不能被重新分新号
+    status, result = post('/api/products/1/publish',
+                          {'confirm': 'publish', 'offer_id': history.offer(history.RESERVED_SERIAL)},
+                          action='publish')
+    assert status == 409 and '账本缺失' in result['error']  # 依赖旧账本证据的入口被挡
+    _approve_fixture()
+    status, receipt = post(prepare, {'confirm': 'prepare', 'pid': 2}, action='publish')
+    assert status == 200 and receipt['items'] == [{'pid': 2, 'offer_id': 'OZP2-000000000001'}]
+    assert not ledger.exists() and not ledger.with_name('offer-ledger.sqlite3.guard').exists()
     assert lookups == ['ALL', 'ARCHIVED']
 
 

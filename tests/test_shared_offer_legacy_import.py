@@ -10,6 +10,7 @@ from threading import Thread
 
 import pytest
 
+import legacy_history as history
 import offer_ledger as old
 from pipeline import SCHEMA
 from shared_offer_store import OfferStore, OfferStoreError
@@ -107,9 +108,21 @@ def source(tmp_path, monkeypatch):
     return ledger, catalog
 
 
+def legacy_allocation(catalog, shop, pid, *, attempt=0, retired=None):
+    """LEGACY 停止旧流水发号后，按旧程序事务格式直接落历史分配（保护锚同步）。"""
+    with old._transaction(old.path()) as (db, _):
+        serial = db.execute('SELECT COALESCE(MAX(serial), 0) + 1 FROM allocations').fetchone()[0]
+        offer = history.offer(serial)
+        db.execute('INSERT INTO allocations (serial, offer_id, catalog_path, shop, pid, '
+                   'submit_attempt, submitted_at, retired_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+                   (serial, offer, str(Path(catalog).resolve()), shop, pid, attempt,
+                    history.SUBMITTED_AT if attempt else None, retired))
+    return offer
+
+
 def add_product(catalog, pid, *, owner=SHOP, listing=None, state='approved', formal=None,
-                metrics=None):
-    offer = old.reserve(catalog, owner, pid)
+                metrics=None, attempt=0, retired=None):
+    offer = legacy_allocation(catalog, owner, pid, attempt=attempt, retired=retired)
     record = {'offer_id': offer, 'offer_shop': owner, **(listing or {})}
     with closing(sqlite3.connect(catalog)) as db, db:
         db.execute('INSERT INTO products (id, query, state, metrics_json, offer_id, created_at, updated_at) '
@@ -131,14 +144,14 @@ def test_offline_cutover_only_transfers_matched_unsubmitted_reservations(source,
     assert add_product(catalog, 1) == FIRST
     add_product(catalog, 2, owner='456')
     old.retire(catalog, SHOP, 3, add_product(catalog, 3))
-    old.mark_submitting(catalog, SHOP, 4, add_product(catalog, 4), expected_attempt=0)
+    add_product(catalog, 4, attempt=1)
     add_product(catalog, 5, listing={'stage': 'uncertain'})
     add_product(catalog, 6, listing={'task_id': 9})
     add_product(catalog, 7, listing={'ever_submitted': True})
     add_product(catalog, 8, metrics={'ozon_product_id': 101})
     add_product(catalog, 9, formal='ozp-9')
     add_product(catalog, 10, listing={'offer_shop': '456'})
-    old.reserve(catalog, SHOP, 11)
+    legacy_allocation(catalog, SHOP, 11)
     add_product(catalog, 12, listing={'offer_id': 'OZP1-000000000011'})
     add_product(catalog, 13, state='listed')
     add_product(catalog, 14, metrics={'offer_history': [{'offer_id': 'OZP1-000000000014'}]})
@@ -204,7 +217,9 @@ def test_missing_or_stale_authority_never_exports(source, tmp_path, damage):
         Path(f'{catalog}.offer-ledger').unlink()
     elif damage == 'old_ledger':
         previous = ledger.read_bytes()
-        old.mark_submitting(catalog, SHOP, 1, FIRST, expected_attempt=0)
+        with old._transaction(ledger) as (db, _):
+            db.execute('UPDATE allocations SET submit_attempt=1, submitted_at=? WHERE serial=1',
+                       (history.SUBMITTED_AT,))
         ledger.write_bytes(previous)
     elif damage in ('moved_ledger', 'moved_catalog'):
         path = ledger if damage == 'moved_ledger' else catalog
