@@ -11,7 +11,6 @@ import io
 import json
 import math
 import sys
-import uuid
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -236,7 +235,7 @@ def save(pid: int, edits: dict, *, approve: bool = False,
     if err:
         return err
     with P.conn() as c:
-        row = c.execute("SELECT metrics_json, state, offer_id FROM products WHERE id=?",
+        row = c.execute("SELECT metrics_json, state FROM products WHERE id=?",
                         (pid,)).fetchone()
     if not row:
         return "产品不存在"
@@ -280,10 +279,6 @@ def save(pid: int, edits: dict, *, approve: bool = False,
             validate_dictionary_values(spec, definitions, attributes)
             validate_rich_media(edits, manifest_urls(pid, manifest))
             m["reviewed_listing"] = manifest
-            record = m.get('listing') or {}
-            if not (record.get('draft_id') or row['offer_id'] or record.get('offer_id')
-                    or P.legacy_offer_id(pid, row['state'], m)):
-                m['listing'] = {**record, 'draft_id': uuid.uuid4().hex}
         except ValueError as exc:
             return str(exc)
 

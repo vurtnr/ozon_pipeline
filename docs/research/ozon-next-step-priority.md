@@ -43,7 +43,7 @@
 - **Support:** direct evidence（页内明文）+ interpretation（总数由产物行数推证）；精确分布待 SQL。**Confidence:** high（scored=100 结构）/ medium（词级遗留精确计数）。
 
 **7. 下游三件套就绪度：listing_worker / review_server / image_worker 均与词级流程解耦**
-- **listing_worker.py：就绪。** 按 `--pid` 从 DB 取行，要求 state∈{approved, listed}（:104-106）+ metrics.spec_path + listing_edits（LE.get_edits）+ assets_dir slot 图；组 /v3/product/import payload → OSS 传图 → 轮询 → 落 ozon_product_id 并置 listed（:121-130）。offer_id=ozp-{pid} 幂等。无 query 级耦合。依赖 config 的 OSS 凭证与 ozon_client。
+- **listing_worker.py：就绪。** 按 `--pid` 从 DB 取行，依赖商品状态（:104-106）、metrics.spec_path、listing_edits（LE.get_edits）与 assets_dir slot 图；组 /v3/product/import payload → OSS 传图 → 轮询 → 落 ozon_product_id 并置 listed（:121-130）。无 query 级耦合。依赖 config 的 OSS 凭证与 ozon_client。
 - **review_server.py：就绪。** 审队列直接查 `state='review_pending'`（:569-571），三动作走 P.record_review→approve→approved / regenerate→imaging / kill→dead（pipeline.py:201-215）；编辑器 /api/price 实时调 pricing.calc（:752-768）。UI 中「趋势/单位经济」两行是「⚠ 未实现」占位（:615-617），「利润为正」tag 仅展示人工判断（:610-611 注释自认「闸未实现」）。无词级耦合。
 - **image_worker.py：就绪（按件）。** 消费 `--spec <spec.json> --image <1688图> --out-dir`，逐 slot 出图（$0.033/张），与 query 流程无关。
 - **真正的上游缺口（researcher inference）：** 品级链路缺「spec 生成 worker」。content_agent.py 是手工 CLI（--query/--title1688/--category-id，content_agent.py:15-18），品级候选的 cnTitlePath（中文）→ Ozon categoryId 映射未自动化，spec 也不消费 DB 状态——即 imaging/review/listing 随时可接，但 feeding 它们的 spec/资产产线对品级产品不存在。

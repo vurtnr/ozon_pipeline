@@ -67,7 +67,7 @@ Python 运行时：本机 3.13.9；代码使用 `str | None` 联合类型等语�
 | 选品 | `selection_input.py` (129)、`select_from_pool.py` (231)、`selection_policy.py` (84)、`ranking.py` (145)、`selection_runner.py` (251)、`selection_view.py` (348)、`run_view.py` (656) | 中文表单解析（含汇率获取 `EXCHANGE_RATE_URL` [selection_input.py:105](../../selection_input.py#L105)）→ Seerfar 热销池筛选 → 后台 run 编排（daemon 线程 [selection_runner.py:206](../../selection_runner.py#L206)）→ 中文只读结果页 |
 | 找货/选源 | `sourcing_agent.py` (472)、`source_research.py` (167)、`source_selection.py` (107)、`offer_detail.py` (252)、`seerfar_client.py` (175) | 1688 图搜（vendor skill 子进程 [sourcing_agent.py:31-32,57](../../sourcing_agent.py#L57)）、确定性选源、Seerfar API（积分台账+熔断+缓存 [seerfar_client.py:1-12](../../seerfar_client.py#L1-L12)） |
 | 内容/生图 | `content_agent.py` (494)、`image_worker.py` (382)、`imaging_queue.py` (317)、`text_overlay.py` (314)、`style_optimizer.py` (67) | qwen-plus 一次调用产 9-slot content spec（禁忌词机械闸 [content_agent.py:31-40](../../content_agent.py#L31-L40)）；packy gpt-image-2 edits 9 张套图（600s 超时+重试 1 次，docstring [image_worker.py:1-20](../../image_worker.py#L1-L20)）；队列把 sourced 品串行推进到 review_pending [imaging_queue.py:1-10](../../imaging_queue.py#L1-L10) |
-| 上架/定价 | `listing_worker.py` (541)、`listing_form.py` (428)、`listing_view.py` (490)、`listing_edit.py` (191)、`rich_content.py` (97)、`pricing.py` (114)、`sync_to_db.py` (282) | approved→listed：组 `/v3/product/import` payload、OSS 传图、货号查重、批量串行队列（docstring [listing_worker.py:1-17](../../listing_worker.py#L1-L17)；import 提交 [listing_worker.py:520](../../listing_worker.py#L520)；OSS [396-400](../../listing_worker.py#L396-L400)）；跨境定价三档佣金迭代 [pricing.py:1-25](../../pricing.py#L1-L25)；artifacts 幂等回填 DB [sync_to_db.py:1-13](../../sync_to_db.py#L1-L13) |
+| 上架/定价 | `listing_worker.py` (541)、`listing_form.py` (428)、`listing_view.py` (490)、`listing_edit.py` (191)、`rich_content.py` (97)、`pricing.py` (114)、`sync_to_db.py` (282) | approved→listed：组 `/v3/product/import` payload、OSS 传图、批量串行队列及原任务回执（[listing_worker.py](../../listing_worker.py)）；跨境定价三档佣金迭代 [pricing.py:1-25](../../pricing.py#L1-L25)；artifacts 幂等回填 DB [sync_to_db.py:1-13](../../sync_to_db.py#L1-L13) |
 | 数据资产 | `data/`（377MB） | `pipeline.db` + 2 份备份、`categories-leaf.json`（7363 末级类目，[ROADMAP.md](../../ROADMAP.md) V0 表）、`ozon-commission.json`/`ozon-logistics.json` 费率库、`attr-cache/` 类目属性缓存、`gen/<offer_id>/slot{1..9}.png` 生成图、`runs/<run_id>/` 选品 run 状态 |
 | 提示词资产 | `prompts/`（24 个 .txt） | slot1–9 模板、packy/qwen-v2 变体（ADR-0001/0002 记录决策） |
 | 测试 | `tests/`（41 文件，366 test） | 见 §8；无 CI 目录（`.github/` 不存在） |
@@ -96,8 +96,8 @@ Python 运行时：本机 3.13.9；代码使用 `str | None` 联合类型等语�
 ### 4.4 审图与上架（review_pending → approved → listed）
 
 - `/review` 工作台：8-slot 网格、决策 kv、打回/毙品三动作 + 死因弹层（[review_server.py:14-21](../../review_server.py#L14-L21)）；slot7 尺寸图/kit9 套装卡为**人工输入最高信任级**弹窗（[review_server.py:329-350](../../review_server.py#L329-L350)）；单 slot 重生直接 `subprocess` 调 `image_worker`（[review_server.py:618](../../review_server.py#L618)、[667](../../review_server.py#L667)）。
-- `POST /edit`（intent=approve 校验后进 approved，[review_server.py:1598](../../review_server.py#L1598)）；`/products` 批量选择 + 明确确认后串行上架（`listing_batches` 原子预留，[listing_worker.py:11-17](../../listing_worker.py#L11-L17) docstring）。
-- 发布链路：OSS 传图（[listing_worker.py:396-400](../../listing_worker.py#L396-L400)）→ `/v3/product/import`（[520](../../listing_worker.py#L520)）→ 轮询 task → 无 error 才落 `ozon_product_id`+`listed`；防重：offer_id=`ozp-{pid}`，货号已占用拒绝覆盖；**不设库存、导入成功≠在售**（[listing_worker.py:13-17](../../listing_worker.py#L13-L17)）。
+- `POST /edit`（intent=approve 校验后进 approved，[review_server.py:1598](../../review_server.py#L1598)）；`/products` 批量选择并明确确认后，原子认领本地商品，再串行上架。 [listing_worker.py](../../listing_worker.py)
+- 发布链路：OSS 传图 → `/v3/product/import` → 轮询任务 → 确认成功回执后记录 `ozon_product_id` 和 `listed`。**不写库存，是否在售要另行确认。** [listing_worker.py](../../listing_worker.py)
 
 ### 4.5 HTTP API 面（Tauri 前端可直接对照的契约）
 
@@ -238,7 +238,7 @@ POST：`/api/selection-runs[/retry|/approve]`、`/api/products/<id>/(source-sear
 2. **UI 语言纪律**：全部界面中文业务语言，不出现内部状态码/字段名/原始 JSON（[PRODUCT.md:33,51-54](../../PRODUCT.md#L51-L54)）；产品文案基调见 PRODUCT.md「Brand Commitments」。
 3. **付费/写操作必须显式确认**：生图、上架、Seerfar 付费查询、on_sale 声明，均不可默认自动执行（[PRODUCT.md:32](../../PRODUCT.md#L32)；Seerfar 熔断常量 [seerfar_client.py:35-39](../../seerfar_client.py#L35-L39) 必须保留）。
 4. **SQLite 单写者 + CAS 纪律**：任何并发改造不得绕开 `TRANSITIONS` 校验与 `UPDATE ... WHERE state=?` 模式（[pipeline.py:26-42](../../pipeline.py#L26-L42)、[imaging_queue.py:28-33](../../imaging_queue.py#L28-L33)）。
-5. **上架防重红线**：offer_id=`ozp-{pid}`、货号占用拒覆盖、提交结果未知先查原任务、导入成功≠在售、不写库存（[listing_worker.py:8-17](../../listing_worker.py#L8-L17)）。
+5. **上架防重红线**：本地认领防止重复提交。明确拒收后允许人工确认并用新货号提交。提交结果未知时保留原记录，有任务号时查原回执。导入成功后仍需核对实际在售状态，上架流程不写库存。 [README](../../README.md#L39-L43) · [listing_worker.py](../../listing_worker.py)
 6. **旧决策需重新拍板**：桌面场景“Python sidecar vs 原生 TS”应作为决策点呈给用户，附 §10.2/§10.3 对照；不要默认任一方。
 7. **`.codegraph/codegraph.db` 不可作为事实来源**（§2.2 陈旧且自洽性存疑）；`.ua` KG 可用于导航（与 HEAD 同代）。
 8. **测试即验收**：迁移对拍以 [tests/](../../tests) 366 用例 + ozon-robot 244 用例为基线；定价已有 ¥83.30 官方对拍锚点。

@@ -164,7 +164,7 @@ prompt_versions(id, slot, template_text, model, status,   -- draft|canary|active
 
 ### 2.5 幂等 / 并发 / lease
 
-- **幂等**：idempotency_key 唯一约束防重复入队；外部写沿用已验证的 `offer_id=ozp-{pid}`（listing_worker 重跑=更新同一商品）；sync_to_db 的"不回头、同货源原位更新"原则保持。
+- **幂等**：idempotency_key 唯一约束防重复入队；保留 sync_to_db 的「不回头、同货源原位更新」原则。Ozon 导入结果未知时保留原记录，按原任务回执核对。
 - **并发领取**：`BEGIN IMMEDIATE; UPDATE tasks SET state='running', lease_until=:now+ttl, locked_by=:w WHERE id=:id AND state IN ('pending','running') AND (lease_until IS NULL OR lease_until < :now)` —— 依赖 SQLite 写串行化保证领取原子性。
 - **lease**：worker 长任务每 30s 心跳续租；崩溃后 lease_until 过期即被其他 worker 回收。**SQLite WAL 事实（官方文档，本轮经检索服务取回原文）**："readers do not block writers and a writer does not block readers"，但 "since there is only one WAL file, there can only be one writer at a time"；且崩溃恢复、最后连接关闭等场景可能返回 SQLITE_BUSY——所以：写事务必须短、busy_timeout 必设、并发 worker 建议 2-4 个。
 - **超时**：每 kind 配 timeout；付费工具（生图/找货）timeout 后 task 标 failed 并把 tool_call 标 error，不重试付费调用超过 max_attempts=2。
@@ -192,7 +192,7 @@ permission_level 五级：`read`（Nexscope 词查/类目树）→ `paid-read`�
 ### 2.9 graceful shutdown / recovery
 
 - **shutdown**：SIGTERM → runner 停止领取新 task → 等待在跑 task 完成或 lease 到期 → APScheduler `shutdown(wait=True)` → 退出。在跑的付费调用不可中断（tool_call 落库为准）。
-- **recovery**：重启后先跑 lease 回收（所有 running 且 lease 过期 → pending）；幂等键 + offer_id 保证重跑无副作用重复。trend_check/sync_to_db 已验证重复运行安全，同一原则推广到全部 task。
+- **recovery**：重启后先回收已过期且可安全重跑的 lease（running → pending），例如 trend_check/sync_to_db。Ozon 提交结果未知时保留原记录，等待核对。
 
 ### 2.10 核心状态流
 
@@ -370,7 +370,7 @@ signal(节日:3/8 妇女节) -> 候选热词生成
 ## Sources
 
 **保留（一手/官方）**
-- 现状源码（本仓库直接读取）：pipeline.py（状态机/表结构）、sync_to_db.py（trend/econ 跳过明示）、keyword_library.py、trend_check.py（告警不改状态）、listing_worker.py（dry-run/offer_id 幂等）、image_worker.py（双闸/slots-report）；`agent_runner.py` 确认不存在（ENOENT）。
+- 现状源码（本仓库直接读取）：pipeline.py（状态机/表结构）、sync_to_db.py（trend/econ 跳过明示）、keyword_library.py、trend_check.py（告警不改状态）、listing_worker.py（dry-run/导入回执）、image_worker.py（双闸/slots-report）；`agent_runner.py` 确认不存在（ENOENT）。
 - PydanticAI 官方：Durable Execution overview（https://pydantic.dev/docs/ai/capabilities/durable_execution/overview/）；Deferred Tools（https://pydantic.dev/docs/ai/deferred-tools/）；Harness Permissions（https://pydantic.dev/docs/ai/harness/permissions/）；Request Input（https://pydantic.dev/docs/ai/capabilities/request-input/）。
 - LangGraph 官方：Checkpointers（https://docs.langchain.com/oss/python/langgraph/checkpointers）；Interrupts（https://docs.langchain.com/oss/python/langgraph/interrupts）；Use time-travel（https://docs.langchain.com/oss/python/langgraph/use-time-travel）。
 - APScheduler 官方：User guide（https://apscheduler.readthedocs.io/en/stable/userguide.html）；SQLAlchemyJobStore（https://apscheduler.readthedocs.io/en/stable/modules/jobstores/sqlalchemy.html）；CronTrigger（https://apscheduler.readthedocs.io/en/stable/modules/triggers/cron.html）。

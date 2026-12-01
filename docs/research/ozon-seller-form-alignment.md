@@ -12,7 +12,7 @@
 | 名称 | 否 | name | 只有卖家可见；**买家看到的名称由模板引擎自动生成**（类目+型号+属性拼接） |
 | 类目和类型 | * | description_category_id + type_id | spec `_meta.categoryId` 解析 |
 | 条形码 | 否 | barcode | FBP 工作模式及丢失赔偿必备 |
-| 货号 | * | offer_id | 建议 `{query}-{offer_id}` |
+| 货号 | * | offer_id | 卖家提交给 Ozon 的商品标识 |
 | 最高价格，¥ | * | price（CNY） | pricing.calc 输出的 price_cny |
 | 划线价，¥ | 否 | old_price（CNY） | pricing.calc 的 old_price_cny |
 | 包装长度/宽度/高度，**毫米** | * | dimension depth/width/height | **编辑器存 cm，import 需 ×10** |

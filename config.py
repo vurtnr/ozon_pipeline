@@ -12,10 +12,7 @@ def _load() -> None:
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
-            key = k.strip()
-            # 店铺凭据接收方由发行包或运维进程环境指定。
-            if key.upper() != 'OZON_SHARED_LEDGER_URL':
-                os.environ.setdefault(key, v.strip())
+            os.environ.setdefault(k.strip(), v.strip())
 _load()
 
 INTEGRATION_KEYS = (

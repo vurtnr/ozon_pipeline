@@ -159,7 +159,7 @@ SQLite
 | `trend_check.py` | 修一词一查、支持预上架候选 | 告警由人工处置的 V1 边界 |
 | `pricing.py` / 编辑器 | 生成可审计经济快照 | 确定性定价公式 |
 | `sync_to_db.py` | 新流程不再读取全局最新文件或跳过闸门 | 旧数据兼容与去重原则 |
-| `listing_worker.py` | 接收库存/on_sale 意图，补 moderation 与库存结果 | offer_id 幂等与 import 必填校验 |
+| `listing_worker.py` | 接收库存/on_sale 意图，补 moderation 与库存结果 | 导入必填校验与原任务回执核对 |
 | `pipeline.py` | Run 表迁移、必要的状态扩展、并发安全 | 已合法的商品状态约束 |
 
 ### 当前“自动开跑”事实需要单独定位

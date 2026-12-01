@@ -53,8 +53,6 @@ def _double(monkeypatch, calls, *, upload_error=(), pending=(), block_upload=Non
         return LE.manifest_urls(pid, metrics['reviewed_listing'])
 
     def seller(path, body):
-        if path == '/v3/product/list':
-            return {'result': {'items': []}}
         if path == '/v3/product/import':
             item = body['items'][0]
             pid = int(re.search(r'/ozon-listing/(\d+)/', item['primary_image']).group(1))
@@ -67,6 +65,7 @@ def _double(monkeypatch, calls, *, upload_error=(), pending=(), block_upload=Non
                                'statuses': {'moderate_status': 'approved'},
                                'visibility_details': {'has_price': True, 'has_stock': True},
                                'availabilities': [{'availability': 'AVAILABLE'}]}]}
+        assert path == '/v1/product/import/info'
         pid = body['task_id'] - 1000
         calls.append(('info', pid))
         if pid in pending:
@@ -97,7 +96,7 @@ def _done(bid):
 
 
 class _StubThread:
-    """start() 不执行 target：只落整批持久化预留，不产生后台线程。"""
+    """start() 不执行 target，只保存批次和队列状态。"""
 
     def __init__(self, *a, **k):
         pass
@@ -185,7 +184,7 @@ def test_conflicts_with_single_api_cli_and_second_batch(env, monkeypatch):
         with pytest.raises(LW.ListingConflict):
             LW.start_listing(1)
         with pytest.raises(LW.ListingConflict):
-            LW.start_listing(2)  # 排队中也被预留
+            LW.start_listing(2)  # 排队中也阻止重复提交
         with pytest.raises(LW.ListingConflict):
             LW.list_product(2)  # CLI 与 web 共用防重
         with pytest.raises(LW.ListingConflict):
@@ -214,7 +213,7 @@ def test_all_or_nothing_ineligible_or_missing(env, monkeypatch):
         LW.start_batch([1, 3])
     with pytest.raises(LookupError):
         LW.start_batch([1, 999])
-    assert LW.batch_status() == {'ok': True, 'batch': None}  # 整批拒绝，不留批次/预留
+    assert LW.batch_status() == {'ok': True, 'batch': None}
     assert LW.publication_status(1)['can_publish'] is True
     assert LW.publishable_ids(_rows()) == {1, 2}
     assert _metrics(1) == before
@@ -240,27 +239,20 @@ def test_continue_after_failure_and_uncertain(env, monkeypatch):
     assert _metrics(2)['listing']['stage'] == 'uncertain'
 
 
-def test_batch_oss_access_denied_preserves_diagnosis_and_offer(env, monkeypatch):
+def test_batch_oss_access_denied_preserves_diagnosis(env, monkeypatch):
     assert LE.save(1, _edits(), **_approval(env)) is None
-    read_ozon = LW.OC._post
-    def seller(path, body):
-        if path == '/v3/product/list':
-            return {'result': {'items': []}}
-        assert path != '/v3/product/import'
-        return read_ozon(path, body)
 
     request_id = '0123456789ABCDEF01234567'
     def deny(key, data, headers):
         raise LW.oss2.exceptions.AccessDenied(403, {'x-oss-request-id': request_id}, b'',
             {'Code': 'AccessDenied', 'Message': 'private upstream detail', 'EC': '0003-00000101'})
 
-    monkeypatch.setattr(LW.OC, '_post', seller)
     monkeypatch.setattr(LW.oss2, 'Bucket', lambda *args, **kwargs: SimpleNamespace(put_object=deny))
     failed = _done(LW.start_batch([1])['batch']['batch_id'])['items'][0]
     assert failed['stage'] == 'failed' and not failed['task_id'] and failed['can_publish']
     assert 'oss:PutObject' in failed['error'] and request_id in failed['error'], failed['error']
     assert '0003-00000101' in failed['error'] and 'private upstream detail' not in failed['error']
-    assert LW.prepare_offers([1])['items'][0]['offer_id'] == failed['offer_id']
+    assert failed['offer_id'] is None
 
 
 def test_history_frozen_after_product_retry(env, monkeypatch):
@@ -274,6 +266,7 @@ def test_history_frozen_after_product_retry(env, monkeypatch):
     assert LW.list_product(1) == {'product_id': 7000001}
     batch = LW.batch_status(bid)['batch']
     assert batch['items'][0]['stage'] == 'failed' and batch['items'][0]['error'] == failed['error']
+    assert batch['items'][0]['offer_id'] == failed['offer_id'] is None
     assert (batch['completed'], batch['failed'], batch['imported']) == (1, 1, 0)
     assert batch['items'][0]['can_publish'] is False  # 资格按当前商品状态，历史不变
     assert LW.batch_status()['batch']['batch_id'] == bid
@@ -326,11 +319,12 @@ def test_restart_midsubmit_stays_blocked(env, monkeypatch):
     calls = []
     _double(monkeypatch, calls)
     bid = _start_without_worker(monkeypatch, [1])['batch']['batch_id']
-    _set_listing(1, stage='submitted', task_id=1001)  # 已提交、结果未回
+    _set_listing(1, stage='submitted', task_id=1001, offer_id='a' * 32, offer_shop='123')
     _simulate_owner_exit(monkeypatch)
     batch = LW.batch_status(bid)['batch']
     assert batch['active'] is False and batch['completed'] == 1
     assert batch['items'][0]['stage'] == 'submitted' and batch['uncertain'] == 1
+    assert batch['items'][0]['offer_id'] == 'a' * 32
     assert batch['items'][0]['can_publish'] is False and batch['items'][0]['can_refresh'] is True
     assert _metrics(1)['listing']['stage'] == 'submitted'  # 原规则继续 blocking，不落 interrupted
     assert LW.publishable_ids(_rows()) == set()

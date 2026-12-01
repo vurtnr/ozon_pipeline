@@ -116,11 +116,10 @@ def test_desktop_setup_gates_selection_and_recognizes_legacy_1688(monkeypatch):
     assert RS.DESKTOP_CONNECTED.is_set()
 
 
-def test_desktop_seller_settings_persist_and_apply_to_new_requests(tmp_path, monkeypatch, shared_offer_store):
+def test_desktop_seller_settings_persist_and_apply_to_new_requests(tmp_path, monkeypatch):
     monkeypatch.setattr(RS, "DESKTOP", True)
     monkeypatch.setattr(RS.SETUP, "ROOT", tmp_path)
     monkeypatch.setattr(RS.P, "DB", tmp_path / "data/pipeline.db")
-    monkeypatch.setenv("OZON_OFFER_LEDGER", str(tmp_path / "unavailable-ledger.sqlite3"))
     monkeypatch.setattr(RS.OC, "CACHE", tmp_path / "attrs")
     monkeypatch.setattr(RS.AUTH1688, "legacy_ak_configured", lambda: False)
     for key in ("OZON_CLIENT_ID", "OZON_API_KEY"):

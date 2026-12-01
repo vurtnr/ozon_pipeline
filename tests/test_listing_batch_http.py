@@ -15,6 +15,7 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
     assert LE.save(1, _edits(), **_approval(env)) is None
     uploading, release = Event(), Event()
     calls = []
+    offer_id = None
 
     def upload(pid, metrics):
         calls.append(('upload', pid))
@@ -23,10 +24,10 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
         return LE.manifest_urls(pid, metrics['reviewed_listing'])
 
     def seller(path, body):
-        if path == '/v3/product/list':
-            return {'result': {'items': []}}
+        nonlocal offer_id
         calls.append((path, body))
         if path == '/v3/product/import':
+            offer_id = body['items'][0]['offer_id']
             return {'result': {'task_id': 123456}}
         if path == '/v3/product/info/list':
             return {'items': [{'id': 7654321, 'offer_id': offer_id,
@@ -61,12 +62,7 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
             for invalid in ('0', '-1', 'invalid'):
                 assert request('POST', '/api/listing-batches', [('confirm', 'publish'), ('pid', invalid)], 'publish')[0] == 400
             assert request('POST', '/api/listing-batches', [('confirm', 'publish')], 'publish')[0] == 400
-            prepare = [('confirm', 'prepare'), ('pid', '1')]
-            assert request('POST', '/api/listing-batches/prepare', prepare + [('pid', '999')], 'publish')[0] == 404
-            code, prepared = request('POST', '/api/listing-batches/prepare', prepare, 'publish')
-            assert code == 200 and prepared['items'] == [{'pid': 1, 'offer_id': 'OZP2-000000000001'}]
-            offer_id = prepared['items'][0]['offer_id']
-            fields.append(('offer_id', offer_id))
+            assert request('POST', '/api/listing-batches', fields + [('pid', '999')], 'publish')[0] == 404
             assert LW.publication_status(1)['can_publish'] and not calls
             code, started = request('POST', '/api/listing-batches', fields + [('pid', '1')], 'publish')
             assert code == 202 and uploading.wait(5)
@@ -75,6 +71,7 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
             code, current = request('GET', path)
             assert code == 200 and current['batch']['active']
             assert current['batch']['total'] == 1 and current['batch']['completed'] == 0
+            assert current['batch']['items'][0]['offer_id'] is None
             assert request('POST', '/api/listing-batches', fields, 'publish')[0] == 409
             assert calls == [('upload', 1)]
             release.set()

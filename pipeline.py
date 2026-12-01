@@ -120,20 +120,24 @@ def conn() -> sqlite3.Connection:
     return c
 
 def legacy_offer_id(pid: int, state: str, metrics: dict) -> str | None:
+    """还原未保存货号的历史导入记录，供原回执查询使用。"""
     record = metrics.get('listing') or {}
     if (metrics.get('ozon_product_id') or record.get('product_id') or record.get('task_id')
-            or record.get('offer_conflict') or record.get('ever_submitted')
+            or record.get('ever_submitted')
             or record.get('stage') in ('submitting', 'submitted', 'uncertain', 'imported')
             or state in ('listed', 'syncing', 'winning', 'videoing', 'video_pending', 'done')):
         return f'ozp-{pid}'
     return None
 
 
-def _migrate_offer_indexes(c):
-    # SQLite 不能删除列约束生成的自动索引。保留原表定义、行号及已用序列，仅移除旧的全局唯一约束。
+def _remove_offer_constraints(c):
+    """去掉旧版本的货号唯一约束，保留已导入商品及其货号。"""
     definition = c.execute("SELECT sql FROM sqlite_schema WHERE type='table' AND name='products'").fetchone()[0]
     revised, removed = re.subn(r'(\boffer_id\s+TEXT)\s+UNIQUE\b', r'\1', definition, flags=re.IGNORECASE)
     c.execute('DROP INDEX IF EXISTS products_offer_id')
+    c.execute('DROP INDEX IF EXISTS products_shop_offer_id')
+    c.execute('DROP TRIGGER IF EXISTS products_unknown_shop_insert')
+    c.execute('DROP TRIGGER IF EXISTS products_unknown_shop_update')
     if removed:
         schema_objects = c.execute("SELECT sql FROM sqlite_schema WHERE tbl_name='products' "
                                    "AND type IN ('index','trigger') AND sql IS NOT NULL").fetchall()
@@ -147,20 +151,13 @@ def _migrate_offer_indexes(c):
             c.execute("UPDATE sqlite_sequence SET seq=max(seq,?) WHERE name='products'", (sequence[0],))
         for obj in schema_objects:
             c.execute(obj['sql'])
-    c.execute('CREATE UNIQUE INDEX IF NOT EXISTS products_shop_offer_id ON products(offer_id,offer_shop)')
-    for event, exclude_self in (('INSERT', ''), ('UPDATE OF offer_id,offer_shop', ' AND id<>OLD.id')):
-        c.execute(f'''CREATE TRIGGER IF NOT EXISTS products_unknown_shop_{event.split()[0].lower()}
-            BEFORE {event} ON products WHEN NEW.offer_id IS NOT NULL AND EXISTS (
-                SELECT 1 FROM products WHERE offer_id=NEW.offer_id {exclude_self}
-                    AND (coalesce(offer_shop,'')='' OR coalesce(NEW.offer_shop,'')='')
-            ) BEGIN SELECT RAISE(ABORT, '旧货号的店铺未知，须先核对原店铺'); END''')
 
 
 def _migrate(c: sqlite3.Connection) -> None:
     """已有库的增量迁移（新库走 SCHEMA 全量）"""
     pcols = {r['name'] for r in c.execute('PRAGMA table_info(products)')}
     offer_version = c.execute('PRAGMA user_version').fetchone()[0]
-    if pcols and (not {'offer_id', 'offer_shop'} <= pcols or offer_version < 2) and not c.in_transaction:
+    if pcols and offer_version < 3 and not c.in_transaction:
         c.execute('BEGIN IMMEDIATE')
         pcols = {r['name'] for r in c.execute('PRAGMA table_info(products)')}
         offer_version = c.execute('PRAGMA user_version').fetchone()[0]
@@ -169,32 +166,9 @@ def _migrate(c: sqlite3.Connection) -> None:
         c.execute('ALTER TABLE products ADD COLUMN offer_id TEXT')
     if pcols and 'offer_shop' not in pcols:
         c.execute('ALTER TABLE products ADD COLUMN offer_shop TEXT')
-    if pcols and offer_version < 2:
-        _migrate_offer_indexes(c)
-    if pcols and offer_version == 0:
-        rows = c.execute('SELECT id,state,metrics_json,offer_id,offer_shop FROM products '
-                         'WHERE offer_id IS NOT NULL OR offer_shop IS NOT NULL OR ?', (legacy_offers,)).fetchall()
-        for row in rows:
-            try:
-                metrics = json.loads(row['metrics_json'] or '{}')
-            except (ValueError, TypeError):
-                continue
-            if not isinstance(metrics, dict) or not isinstance(metrics.get('listing') or {}, dict):
-                continue
-            record = metrics.get('listing') or {}
-            product_id = metrics.get('ozon_product_id')
-            if type(product_id) is int and product_id > 0:
-                if legacy_offers:
-                    offer = record.get('offer_id') or legacy_offer_id(row['id'], row['state'], metrics)
-                    c.execute('UPDATE products SET offer_id=?,offer_shop=? WHERE id=?',
-                              (offer, record.get('offer_shop'), row['id']))
-            elif row['offer_id'] or row['offer_shop']:
-                metrics['listing'] = {**record, 'offer_id': row['offer_id'] or record.get('offer_id'),
-                                      'offer_shop': row['offer_shop'] or record.get('offer_shop')}
-                c.execute('UPDATE products SET offer_id=NULL,offer_shop=NULL,metrics_json=? WHERE id=?',
-                          (json.dumps(metrics, ensure_ascii=False), row['id']))
-    if pcols and offer_version < 2:
-        c.execute('PRAGMA user_version = 2')
+    if pcols and offer_version < 3:
+        _remove_offer_constraints(c)
+        c.execute('PRAGMA user_version = 3')
     cols = {r["name"] for r in c.execute("PRAGMA table_info(reviews)")}
     if cols and "reason" not in cols:
         c.execute("ALTER TABLE reviews ADD COLUMN reason TEXT")

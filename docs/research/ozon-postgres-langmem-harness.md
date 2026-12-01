@@ -36,7 +36,7 @@
 - 九引擎 = Temporal / DBOS / Prefect / Restate / AWS Lambda / Absurd / **pgtask** / Azure Durable Task / Apache Airflow；"Durability is not storage"：一个 run 的崩溃续跑需要引擎，而保存/恢复/fork 用 StepPersistence 即可，无需引擎。
 - **Permissions 能力只覆盖两类工具**：官方原文 "File writes are the FileSystem tools write_file, edit_file, and create_directory … Commands are the tools whose metadata declares code_arg_language='shell'… **Every other tool runs in every mode.** Gate a tool of your own with `requires_approval=True`, a ToolGuardrail, or a ToolCallJudge."——即业务工具（listing-write/image-gen/paid-read）的权限分级仍需自建 policy gate，官方 Permissions 不直接替代本项目 permission_level 五级设计。
 - `requires_approval=True` → 参数校验后才递延（前次一手），审批结果在 durable workflow 内保存在消息历史 ToolReturnPart 元数据中。
-- pgtask：任务状态存 Postgres 表，step 级 checkpoint；**官方明示 at-least-once 语义**："A result is saved only after the call finishes. If the worker crashes after a tool has done something but before its result is saved, the tool runs again. Write tools … so that running them twice does no harm."——与本项目"外部写幂等（offer_id）+ 人工审批单步执行"的设计要求一致。
+- pgtask：任务状态存 Postgres 表，step 级 checkpoint；**官方明示 at-least-once 语义**：“A result is saved only after the call finishes. If the worker crashes after a tool has done something but before its result is saved, the tool runs again. Write tools … so that running them twice does no harm.” Ozon 导入需要人工确认，结果未知时须保留原记录供核对，不能由引擎自动重放。
 
 ### 2. PostgreSQL 队列/事件语义（官方原文，直接回答"能否替代独立 queue/event service"）
 

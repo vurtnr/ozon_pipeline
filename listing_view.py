@@ -51,8 +51,7 @@ def _imported_status(record):
     elif moderation == 'declined':
         label = '已导入 · 审核拒绝'
         codes = ', '.join(e['code'] for e in rb.get('errors') or [] if e.get('code'))
-        note = ('平台审核拒绝；保留原导入任务与货号绑定，不重新建卡。'
-                + (f'错误码：{codes}。' if codes else '') + '请在卖家后台核对拒因并修正。')
+        note = '请在卖家后台核对审核拒因并修正。' + (f'错误码：{codes}。' if codes else '')
     elif moderation == 'pending':
         label, note = '已导入 · 审核中', '平台审核中，尚未在售；可稍后读回最新结果。'
     else:
@@ -132,30 +131,6 @@ def status(product, metrics):
 
 
 def render_products(rows, query='', state='', publishable=None):
-    if state == 'shop':
-        return '''<main class="catalog" id="shop-records">
-          <header class="catalog-heading"><div><h1>同店上架记录</h1>
-            <p>核对本店在各台电脑的上架回执，或查看已导入的 Ozon 商品资料。未上传的草稿和图片保存在原电脑。</p></div>
-            <a href="/products">返回本机商品</a></header>
-          <div class="shop-records-toolbar"><p role="status" aria-live="polite">正在读取同店记录…</p>
-            <button type="button" class="btn btn-ghost" id="shop-reload">刷新列表</button></div>
-          <div class="product-table-wrap" hidden><table class="product-table shop-table" aria-label="同店上架记录">
-            <thead><tr><th scope="col">货号与草稿</th><th scope="col">上架进度</th>
-              <th scope="col">平台记录</th><th scope="col">任务核对</th></tr></thead><tbody></tbody>
-          </table></div>
-          <template><tr>
-            <td><strong data-field="offer_id"></strong><p class="dim">店铺 <span data-field="shop"></span></p>
-              <p class="dim">草稿编号 <span data-field="draft_id"></span></p></td>
-            <td><strong data-field="state"></strong><details><summary>记录详情</summary>
-              <p>提交编号 <span data-field="attempt_id"></span></p>
-              <p>回执详情 <span data-field="detail"></span></p></details></td>
-            <td>任务号 <span data-field="task_id"></span><p class="dim">商品 ID <span data-field="product_id"></span></p></td>
-            <td class="shop-action"><button type="button" class="btn btn-ghost" data-task-action="refresh">查询原任务</button>
-              <button type="button" class="btn btn-ghost" data-task-action="product" hidden>查看平台商品</button></td>
-          </tr></template>
-          <section class="readback" id="shop-platform-product" hidden tabindex="-1" aria-label="Ozon 商品资料">
-            <h2>Ozon 商品资料</h2><dl class="saved-values"></dl>
-          </section></main>'''
     query = query.strip()
     state = state if state in FILTERS else ''
     items = []
@@ -201,14 +176,13 @@ def render_products(rows, query='', state='', publishable=None):
         items.append(f'''<tr data-product-id="{pid}" data-batch-id="{escape(str(record.get('batch_id') or ''), quote=True)}">
           <td>{cover}</td>
           <td class="product-info"><div class="batch-pick">{pick}<a href="/product/{pid}">{escape(title)}</a></div>
-            <div class="dim">商品 #{pid} · 货号 <span class="product-offer">{escape(offer_id or '待分配')}</span></div>{why}</td>
+            <div class="dim">商品 #{pid}<span{'' if offer_id else ' hidden'}> · 货号 <span class="product-offer">{escape(offer_id or '')}</span></span></div>{why}</td>
           <td class="product-status"><strong>{escape(label)}</strong><p class="dim">{escape(note)}</p></td>
           <td><time>{escape(product['updated_at'] or '—')}</time></td></tr>''')
     options = ''.join(f'<option value="{key}"{" selected" if key == state else ""}>{label}</option>'
                       for key, label in FILTERS.items())
     return f'''<main class="catalog">
-      <header class="catalog-heading"><div><h1>商品与上架</h1><p>找回已保存的资料，查询本地队列与平台导入记录。</p></div>
-        <a href="/products?state=shop">同店上架记录</a></header>
+      <header><h1>商品与上架</h1><p>找回已保存的资料，查询本地队列与平台导入记录。</p></header>
       <p class="status-note">入队 ≠ 导入成功 ≠ 在售。浏览与刷新只读取本地记录；只有明确确认后才上传图片并提交 Ozon，不设置库存。</p>
       <form class="product-search" action="/products" method="get">
         <label>查找商品<input type="search" name="q" value="{escape(query, quote=True)}" placeholder="标题、商品编号、货号或 Ozon ID"></label>
@@ -223,17 +197,16 @@ def render_products(rows, query='', state='', publishable=None):
         <span id="batch-count" role="status" aria-live="polite">已选 0 件</span>
         <button type="button" class="btn" id="batch-review" disabled>批量上架</button>
       </section>
-      <p id="batch-empty" class="dim" hidden>当前筛选结果没有可批量上架的商品（需待上架且无待确认导入记录）。</p>
-      <section id="batch-confirm" class="batch-confirm" hidden aria-label="批量上架确认">
-        <h2>确认批量上架</h2>
-        <p id="batch-shop" hidden></p>
+      <p id="batch-empty" class="dim" hidden>当前筛选结果没有可批量上架的商品。</p>
+      <dialog id="batch-confirm" class="app-confirm batch-confirm" aria-labelledby="batch-confirm-title">
+        <h2 id="batch-confirm-title">确认批量上架</h2>
         <p class="status-note">将按清单顺序使用已保存的资料与图片提交到 Ozon。导入成功后仍需核对在售状态。失败或待确认的商品会跳过并继续下一件。</p>
         <ol id="batch-confirm-list" class="batch-confirm-list"></ol>
-        <label class="publish-consent" id="batch-consent-label" hidden><input type="checkbox" id="batch-consent">我已核对清单中的货号、店铺、商品资料与售价，确认上传图片并批量提交到 Ozon。</label>
-        <div class="publish-buttons"><button type="button" class="btn" id="batch-submit" disabled hidden>确认并开始上架</button>
-        <button type="button" class="btn btn-ghost" id="batch-cancel" disabled>取消</button></div>
+        <label class="publish-consent"><input type="checkbox" id="batch-consent">我已核对清单中的商品资料和售价，确认上传图片并提交到当前连接的 Ozon 店铺。</label>
+        <div class="publish-buttons"><button type="button" class="btn" id="batch-submit" disabled>确认并开始上架</button>
+        <button type="button" class="btn btn-ghost" id="batch-cancel">取消</button></div>
         <p id="batch-confirm-note" role="status" aria-live="polite"></p>
-      </section>
+      </dialog>
       <section id="batch-progress-panel" class="batch-panel" hidden aria-label="批量上架进度" tabindex="-1">
         <h2>批量上架进度</h2>
         <p id="batch-live" role="status" aria-live="polite" class="dim"></p>
@@ -258,12 +231,11 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     record = metrics.get('listing') or {}
     offer_id = publication.get('offer_id')
     offer_shop = publication.get('offer_shop')
-    shop_display = offer_shop or ('待核对' if offer_id else '待绑定')
     phases = {'batch_queued': '等待批量队列处理', 'validating': '核对上架资料', 'uploading': '上传图片', 'submitting': '提交导入请求',
               'submitted': '等待平台导入结果', 'imported': '平台返回导入成功',
               'failed': '发布失败', 'uncertain': '结果待核对'}
     fields = [
-        ('本地商品编号', f"#{product['id']}"), ('本店货号', offer_id or '待分配'), ('绑定店铺', shop_display),
+        ('本地商品编号', f"#{product['id']}"), ('本店货号', offer_id or '—'), ('记录店铺', offer_shop or '—'),
         ('本地流程状态', STATE_NAMES.get(product['state'], product['state'])),
         ('本店 Ozon 商品 ID', metrics.get('ozon_product_id') or '尚无成功回执'),
         ('来源参考商品 ID（非本店）', product['ozon_id'] or '—'),
@@ -273,11 +245,6 @@ def render_saved(product, metrics, spec, definitions, images, publication):
         ('导入任务号', record.get('task_id') or '尚无'),
         ('发布记录时间', record.get('updated_at') or '尚无'),
     ]
-    if record:
-        fields.extend([
-            ('发布记录货号', record.get('offer_id') or '未记录'),
-            ('发布记录店铺', record.get('offer_shop') or '待核对'),
-        ])
     if edits:
         dims, price = edits.get('dimensions_cm') or {}, edits.get('pricing') or {}
         fields.extend([
@@ -289,17 +256,14 @@ def render_saved(product, metrics, spec, definitions, images, publication):
         ])
     summary = ''.join(f'<div><dt>{escape(name)}</dt><dd>{escape(str(value if value is not None else "—"))}</dd></div>'
                       for name, value in fields)
-    retired = ''.join(
-        f'<li>货号 {escape(entry["offer_id"])} · 店铺 {escape(entry.get("offer_shop") or "待核对")} '
-        f'· 作废时间 <time>{escape(entry.get("retired_at") or "未记录")}</time></li>'
-        for entry in metrics.get('offer_history') or []
-    )
-    history = f'<details><summary>货号作废记录</summary><ul>{retired}</ul></details>' if retired else ''
-    prior_tasks = ''.join(f'<li>任务 {escape(str(entry.get("task_id") or "无任务号"))} · '
-                          f'{escape(entry.get("error") or phases.get(entry.get("stage"), "已结束"))}</li>'
-                          for entry in record.get('attempt_history') or [])
-    if prior_tasks:
-        history += f'<details><summary>历史导入尝试</summary><ul>{prior_tasks}</ul></details>'
+    prior_tasks = []
+    for entry in record.get('attempt_history') or []:
+        task = escape(str(entry.get('task_id') or '无任务号'))
+        old_offer = escape(str(entry.get('offer_id') or ''))
+        outcome = escape(entry.get('error') or phases.get(entry.get('stage'), '已结束'))
+        offer_text = f' · 货号 {old_offer}' if old_offer else ''
+        prior_tasks.append(f'<li>任务 {task}{offer_text} · {outcome}</li>')
+    history = f'<details><summary>历史导入尝试</summary><ul>{"".join(prior_tasks)}</ul></details>' if prior_tasks else ''
     by_id = {a['id']: a for a in definitions}
     attributes = []
     for attr in edits.get('attributes') or []:
@@ -320,46 +284,35 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     saved_notice = ('<p>以下为保存并入队的最终值，只读回看，不会重新生成或覆盖。</p>' if edits else
                     '<p class="status-note">未能读到人工保存资料。若曾保存，请核对本地资料文件；当前流程状态仍保留。</p>')
     edit_link = f'<a class="btn" href="/review?pid={product["id"]}">继续编辑待审资料</a>' if product['state'] == 'review_pending' else ''
-    eligible = publication['can_publish'] and bool(edits)
-    prepared = bool(offer_id and offer_shop and not publication.get('needs_offer'))
-    recovering = bool(publication.get('can_recover_claim') and edits)
-    prepare, publish = recovering or eligible and not prepared, eligible and prepared
+    publish = publication['can_publish'] and bool(edits)
     refresh = publication['can_refresh']
     active = publication['active']
     disabled = ' disabled' if active else ''
     price = (edits.get('pricing') or {}).get('price_cny', '—')
     if active:
         action_note = '正在执行。可关闭当前窗口，稍后回到商品记录查看。'
-    elif recovering:
-        action_note = '先核对本次提交权。若共享记录仍是原预留或原拒收，可重新确认提交。'
     elif refresh:
         action_note = ('按原任务与本店商品 ID 读回平台审核、资料与在售状态，不重新提交。'
                        if record.get('stage') == 'imported' else '按原导入任务查询平台回执。')
-    elif record.get('offer_conflict') and offer_id:
-        action_note = '当前货号已被占用。请保留原货号，由发布方核对同店记录和原商品归属。'
-    elif prepare:
-        action_note = ('先接回原货号并核对绑定店铺，再确认提交。' if offer_id
-                       else '先准备货号并核对绑定店铺，再确认提交。')
     elif publish:
-        action_note = '确认后将上传图片并提交到 Ozon。导入成功后仍需核对在售状态。'
+        action_note = ('平台已明确拒收原导入。重新确认后将生成新货号并提交到 Ozon。'
+                       if record.get('confirmed_rejection') else
+                       '确认后将上传图片并提交到 Ozon。导入成功后仍需核对在售状态。')
     elif bucket == 'processing':
-        action_note = '若提交中断且没有任务号，请先到卖家后台按本店货号核对。'
+        action_note = ('提交未取得任务号，请到卖家后台按本店货号核对。' if offer_id else
+                       '提交未取得任务号，请到卖家后台核对本次提交。')
     else:
         action_note = ''
     refresh_label = '读回审核与在售状态（不重新提交）' if record.get('stage') == 'imported' else '查询导入结果（不重新提交）'
-    retry_attempt = publication.get('retry_attempt_id')
-    retry_notice = (f'原提交 <code id="retry-attempt-id">{escape(retry_attempt)}</code> 已明确拒收，本次重新提交。'
-                    if retry_attempt else '')
     readback_section = _readback_section(record)
     query_note = (f'<p class="status-note" role="status">{escape(record["query_error"])}</p>'
                   if record.get('query_error') else '')
     actions = f'''<section id="listing-actions" class="listing-actions" data-pid="{product['id']}"
-      data-active="{int(active)}" data-offer-id="{escape(offer_id or '')}" data-task-id="{publication.get('task_id') or ''}">
+      data-active="{int(active)}" data-task-id="{escape(str(publication.get('task_id') or ''))}">
       <h2>提交 Ozon</h2>
-      <p>货号 <strong>{escape(offer_id or '待分配')}</strong> · 绑定店铺 <strong>{escape(shop_display)}</strong> · 售价 <strong>¥{escape(str(price))}</strong> · 图片 {len(images)} 张。</p>
-      <label class="publish-consent"{'' if publish else ' hidden'}><input id="publish-consent" type="checkbox" name="publish-consent">{retry_notice}我已核对货号、店铺、商品资料和售价，确认上传图片并提交到 Ozon。</label>
+      <p>商品 #{product['id']} · 售价 <strong>¥{escape(str(price))}</strong> · 图片 {len(images)} 张。</p>
+      <label class="publish-consent"{'' if publish else ' hidden'}><input id="publish-consent" type="checkbox">我已核对商品资料和售价，确认上传图片并提交到当前连接的 Ozon 店铺。</label>
       <div class="publish-buttons">
-        <button type="button" class="btn" id="prepare-listing"{'' if prepare else ' hidden'}{disabled}>{'核对提交权' if recovering else '准备上架'}</button>
         <button type="button" class="btn" id="publish-product" disabled{'' if publish else ' hidden'}>确认并提交 Ozon</button>
         <button type="button" class="btn btn-ghost" id="refresh-import"{'' if refresh else ' hidden'}{disabled}>{refresh_label}</button>
       </div>
@@ -382,9 +335,7 @@ JS = r"""
 (() => {
   const box=document.getElementById('listing-actions');
   if(!box) return;
-  const pid=box.dataset.pid, offerId=box.dataset.offerId;
-  const retryAttemptId=document.getElementById('retry-attempt-id')?.textContent || '';
-  const prepare=document.getElementById('prepare-listing'), publish=document.getElementById('publish-product');
+  const pid=box.dataset.pid, publish=document.getElementById('publish-product');
   const consent=document.getElementById('publish-consent'), refresh=document.getElementById('refresh-import');
   const note=document.getElementById('publication-note');
   let busy=box.dataset.active==='1';
@@ -392,9 +343,9 @@ JS = r"""
     submitted:'等待 Ozon 导入结果',uncertain:'导入结果待确认',imported:'已导入 Ozon，在售未核实',failed:'发布失败'};
   function lock(){
     busy=true;
-    for(const control of [prepare,publish,refresh,consent]) control.disabled=true;
+    for(const control of [publish,refresh,consent]) control.disabled=true;
   }
-  consent.onchange=()=>{publish.disabled=busy || !offerId || !consent.checked;};
+  consent.onchange=()=>{publish.disabled=busy || !consent.checked;};
   async function poll(){
     try{
       const response=await fetch('/api/products/'+pid+'/listing',{cache:'no-store'});
@@ -418,14 +369,15 @@ JS = r"""
         note.textContent=(data?.error || '请求结果未确认')+'。'+recheck;
         return;
       }
-      if(path==='publish' || path==='listing-refresh') await poll();
-      else location.reload();
+      await poll();
     }catch{note.textContent='请求结果未确认。'+recheck;}
   }
-  prepare.onclick=()=>act('listing-prepare',{confirm:'prepare'},'正在准备货号…');
-  publish.onclick=()=>{
-    if(offerId && consent.checked) act('publish', {confirm:'publish', offer_id:offerId, retry_attempt_id:retryAttemptId},
-      '已确认，正在启动发布…');
+  publish.onclick=async()=>{
+    if(busy || !consent.checked) return;
+    const title=document.querySelector('.product-record h1').textContent;
+    if(await ozonConfirm(`确认上架商品 #${pid} · ${title}\n将上传图片并提交到 Ozon。`)){
+      await act('publish',{confirm:'publish'},'已确认，正在启动发布…');
+    }
   };
   refresh.onclick=()=>act('listing-refresh',{task_id:box.dataset.taskId},'正在查询原导入任务…');
   if(busy){lock();poll();}
@@ -434,15 +386,6 @@ JS = r"""
 
 
 CATALOG_CSS = r"""
-.catalog-heading,.shop-records-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.catalog-heading>a,.shop-table summary{font-size:14px}
-.shop-records-toolbar{margin-top:24px}
-.shop-records-toolbar [role=status]{font-size:14px;color:var(--dim)}
-.shop-table details{margin-top:6px}.shop-table summary{cursor:pointer;color:var(--accent)}
-.shop-table .btn,.shop-records-toolbar .btn{min-height:36px;padding:6px 12px;font-size:13px}
-.catalog .shop-table th:first-child{width:32%}.catalog .shop-table th:last-child{width:18%}
-.shop-table [data-field]{font-variant-numeric:tabular-nums}
-@media(max-width:660px){.catalog .shop-table td.shop-action::before{content:none}}
 /* ---- 批量上架（列表页扩展，复用深色工作台变量） ---- */
 .catalog .batch-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px}
 .catalog .batch-bar .btn{min-height:36px;padding:6px 14px;font-size:13px}
@@ -459,7 +402,9 @@ CATALOG_CSS = r"""
 .catalog .batch-pick a{overflow-wrap:anywhere}
 .catalog .batch-why{color:var(--yellow);margin-top:3px}
 .catalog .product-table tr.batch-selected td{background:rgba(79,140,255,.09)}
-.catalog .batch-confirm,.catalog .batch-panel{margin:16px 0;padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.catalog .batch-confirm,.catalog .batch-panel{padding:16px 18px;background:var(--card);border:1px solid var(--border);border-radius:12px}
+.catalog .batch-confirm{width:min(560px,calc(100vw - 32px))}
+.catalog .batch-panel{margin:16px 0}
 .catalog .batch-confirm h2,.catalog .batch-panel h2{margin:0 0 10px;font-size:16px}
 .catalog .batch-confirm-list,.catalog .batch-results{margin:10px 0;max-height:240px;overflow:auto;font-size:13px;line-height:1.7}
 .catalog .batch-confirm-list{padding-left:22px}
@@ -493,126 +438,12 @@ CATALOG_CSS = r"""
 
 CATALOG_JS = r"""
 (() => {
-  const panel = document.getElementById('shop-records');
-  if (!panel) return;
-  const endpoint = '/api/shop-offer-records';
-  const status = panel.querySelector('[role=status]');
-  const reload = panel.querySelector('#shop-reload');
-  const tableWrap = panel.querySelector('.product-table-wrap');
-  const body = panel.querySelector('tbody');
-  const rowTemplate = panel.querySelector('template');
-  const productPanel = panel.querySelector('#shop-platform-product');
-  const states = {reserved:'已预留货号', submitting:'提交结果待核对', submitted:'已提交，等待回执',
-    uncertain:'结果待核对', imported:'已导入 Ozon', failed:'导入失败'};
-
-  function renderRow(record) {
-    const row = rowTemplate.content.firstElementChild.cloneNode(true);
-    for (const field of row.querySelectorAll('[data-field]')) {
-      const name = field.dataset.field;
-      let value = record[name];
-      if (name === 'state') value = Object.hasOwn(states, value) ? states[value] : '状态待核对';
-      if (name === 'detail' && value != null && typeof value !== 'string') value = JSON.stringify(value);
-      field.textContent = value ?? '—';
-    }
-    const action = row.querySelector('.shop-action');
-    if (record.task_id && record.draft_id) {
-      action.querySelector('[data-task-action="refresh"]').onclick = () => load(record);
-      const product = action.querySelector('[data-task-action="product"]');
-      product.hidden = record.state !== 'imported' || !record.product_id;
-      product.onclick = () => load(record, 'product');
-    } else {
-      action.textContent = record.state === 'reserved' ? '等待确认提交' : '待核对（无任务号）';
-    }
-    if (Number.isSafeInteger(record.local_pid) && record.local_pid > 0) {
-      const local = document.createElement('a');
-      local.href = '/product/' + record.local_pid;
-      local.textContent = '打开本机资料';
-      if (record.state === 'reserved') action.replaceChildren(local);
-      else action.append(' ', local);
-    }
-    return row;
-  }
-
-  function showProduct(product) {
-    const moderation = {approved:'已通过', declined:'拒绝', pending:'审核中'};
-    const sale = {selling:'在售', ready:'未在售', not_selling:'不在售'};
-    const fields = [['商品标题', product.name], ['本店货号', product.offer_id], ['本店商品 ID', product.product_id],
-      ['平台审核', moderation[product.moderation]], ['在售状态', sale[product.sale]],
-      ['平台价格', product.price && [product.price, product.currency_code].filter(Boolean).join(' ')],
-      ['归档', product.is_archived ? '已归档' : '未归档']];
-    const list = productPanel.querySelector('dl');
-    list.replaceChildren(...fields.map(([label, value]) => {
-      const row = document.createElement('div');
-      const name = document.createElement('dt'), data = document.createElement('dd');
-      name.textContent = label;
-      data.textContent = value || '—';
-      row.append(name, data);
-      return row;
-    }));
-    productPanel.hidden = false;
-    productPanel.focus();
-  }
-
-  async function load(record = null, action = 'refresh') {
-    if (reload.disabled) return;
-    const controls = panel.querySelectorAll('button');
-    for (const button of controls) button.disabled = true;
-    productPanel.hidden = true;
-    let querying = !!record;
-    try {
-      if (record) {
-        const readingProduct = action === 'product';
-        status.textContent = readingProduct ? '正在读取 Ozon 商品资料…' : '正在查询任务 ' + record.task_id + '…';
-        const fields = {draft_id:record.draft_id, task_id:record.task_id};
-        if (record.attempt_id) fields.attempt_id = record.attempt_id;
-        const reply = await fetch(endpoint + '/' + action, {method:'POST',
-          headers:{'X-Review-Action':'publish'}, body:new URLSearchParams(fields)});
-        const payload = await reply.json();
-        if (!reply.ok) {
-          status.textContent = payload.error || '查询未完成，请检查店铺连接后重试。';
-          return;
-        }
-        if (readingProduct) {
-          showProduct(payload.product);
-          status.textContent = '已读取货号 ' + record.offer_id + ' 的 Ozon 商品资料。';
-          return;
-        }
-        querying = false;
-      }
-      status.textContent = '正在读取同店记录…';
-      const result = await fetch(endpoint, {cache:'no-store'});
-      const data = await result.json();
-      if (!result.ok || !Array.isArray(data.records)) throw Error();
-      const rows = document.createDocumentFragment();
-      for (const item of data.records) rows.append(renderRow(item));
-      body.replaceChildren(rows);
-      tableWrap.hidden = !data.records.length;
-      const count = data.records.length ? '共 ' + data.records.length + ' 条上架记录' : '这家店铺暂无共享上架记录。';
-      status.textContent = record ? '已查询任务 ' + record.task_id + '。' + count : count;
-    } catch {
-      if (querying) {
-        status.textContent = action === 'product' ? '无法读取 Ozon 商品资料。请检查店铺连接后重试。'
-          : '未能查询任务 ' + record.task_id + '。请检查店铺连接后重试。';
-      } else {
-        tableWrap.hidden = true;
-        status.textContent = '无法读取同店记录。请检查店铺连接后刷新列表。';
-      }
-    } finally {
-      for (const button of controls) button.disabled = false;
-    }
-  }
-  reload.onclick = () => load();
-  load();
-})();
-
-(() => {
   const master=document.getElementById('batch-select-all');
   if(!master) return;
   const $=id=>document.getElementById(id);
   const invert=$('batch-invert'),clear=$('batch-clear'),count=$('batch-count'),review=$('batch-review'),emptyNote=$('batch-empty');
-  const confirmBox=$('batch-confirm'),confirmList=$('batch-confirm-list'),confirmShop=$('batch-shop'),
-        consent=$('batch-consent'),consentLabel=$('batch-consent-label'),submit=$('batch-submit'),
-        cancel=$('batch-cancel'),confirmNote=$('batch-confirm-note');
+  const confirmBox=$('batch-confirm'),confirmList=$('batch-confirm-list'),consent=$('batch-consent'),
+        submit=$('batch-submit'),cancel=$('batch-cancel'),confirmNote=$('batch-confirm-note');
   const panel=$('batch-progress-panel'),live=$('batch-live'),progress=$('batch-progress'),
         progressText=$('batch-progress-text'),counts=$('batch-counts'),current=$('batch-current'),
         reload=$('batch-reload'),results=$('batch-results');
@@ -641,8 +472,8 @@ CATALOG_JS = r"""
     count.textContent='已选 '+selected.length+' 件';
     emptyNote.hidden=elig.length>0;
   }
-  function closeConfirm(){confirmBox.hidden=true;snapshot=[];}
-  function selectionChanged(){refresh();if(!confirmBox.hidden)closeConfirm();}
+  function closeConfirm(){confirmBox.close();snapshot=[];}
+  function selectionChanged(){refresh();if(confirmBox.open)closeConfirm();}
 
   for(const b of boxes)b.addEventListener('change',()=>{
     if(busy){b.checked=selected.includes(b.value);return;}
@@ -662,46 +493,26 @@ CATALOG_JS = r"""
     selectionChanged();};
   clear.onclick=()=>{if(busy)return;selected=[];selectionChanged();};
 
-  review.onclick=async()=>{
+  review.onclick=()=>{
     if(busy||selected.length===0)return;
-    const requested=selected.slice();
-    busy=true;refresh();snapshot=[];
-    confirmList.textContent='';confirmShop.hidden=true;
-    consent.checked=false;consent.disabled=true;consentLabel.hidden=true;
-    submit.disabled=true;submit.hidden=true;confirmBox.hidden=false;
-    confirmNote.textContent='正在准备货号…';
-    const body=new URLSearchParams({confirm:'prepare'});
-    for(const pid of requested)body.append('pid',pid);
-    try{
-      const r=await fetch('/api/listing-batches/prepare',{method:'POST',headers:{'X-Review-Action':'publish'},body});
-      const data=await r.json();
-      if(!r.ok||!data.ok){
-        confirmNote.textContent=(data.error||'无法准备货号')+'。请核对后重新准备。';
-        return;
-      }
-      const items=data.items;
-      if(!data.shop||!Array.isArray(items)||items.length!==requested.length||
-          items.some((it,i)=>String(it.pid)!==requested[i]||!it.offer_id)) throw Error();
-      for(const {pid,offer_id,retry_attempt_id} of items){
-        const li=document.createElement('li');
-        li.textContent='商品 #'+pid+' · 货号 '+offer_id+' — '+titleOf(pid);
-        if(retry_attempt_id) li.textContent+=' · 原提交 '+retry_attempt_id+' 已明确拒收，本次重新提交';
-        confirmList.appendChild(li);
-        rowMap.get(String(pid)).querySelector('.product-offer').textContent=offer_id;
-      }
-      snapshot=items;
-      confirmShop.textContent='绑定店铺 '+data.shop;confirmShop.hidden=false;
-      consentLabel.hidden=false;consent.disabled=false;submit.hidden=false;
-      submit.textContent='确认并开始上架（'+snapshot.length+'）';
-      confirmNote.textContent='';
-    }catch{confirmNote.textContent='无法确认准备结果，请重新准备货号。';}
-    finally{
-      busy=false;refresh();
-      if(snapshot.length)consent.focus();else review.focus();
+    snapshot=selected.slice();
+    confirmList.textContent='';
+    for(const pid of snapshot){
+      const li=document.createElement('li');
+      li.textContent='商品 #'+pid+' · '+titleOf(pid);
+      confirmList.appendChild(li);
     }
+    consent.checked=false;consent.disabled=false;submit.disabled=true;
+    submit.textContent='确认并开始上架（'+snapshot.length+'）';
+    confirmNote.textContent='';
+    confirmBox.showModal();
+    consent.focus();
   };
   consent.onchange=()=>{submit.disabled=busy||!consent.checked||snapshot.length===0;};
   cancel.onclick=()=>{if(!busy){closeConfirm();review.focus();}};
+  confirmBox.addEventListener('cancel',event=>{
+    if(busy)event.preventDefault();else snapshot=[];
+  });
 
   function stageNote(stage){
     return {imported:'已有本店商品 ID；导入成功不等于在售。',failed:'发布失败，已保存的商品资料仍保留。',
@@ -724,6 +535,9 @@ CATALOG_JS = r"""
         if(strong)strong.textContent=STAGES[it.stage]||it.stage||strong.textContent;
         if(note)note.textContent=it.error||stageNote(it.stage);
       }
+      const offer=tr.querySelector('.product-offer');
+      offer.textContent=it.offer_id||'';
+      offer.parentElement.hidden=!it.offer_id;
       const info=tr.querySelector('.product-info');let why=info.querySelector('.batch-why');
       if(!can){if(!why){why=document.createElement('div');why.className='dim batch-why';info.appendChild(why);}why.textContent=reasonFor(it.stage);}
       else if(why)why.remove();
@@ -736,13 +550,13 @@ CATALOG_JS = r"""
       const li=document.createElement('li');
       const a=document.createElement('a');a.href='/product/'+it.pid;a.textContent='商品 #'+it.pid+' '+(it.title||'');li.appendChild(a);
       const stage=document.createElement('span');stage.className='br-stage';
-      stage.textContent=' · 货号 '+(it.offer_id||'未记录')+' — '+(STAGES[it.stage]||it.stage||'');li.appendChild(stage);
+      stage.textContent=(it.offer_id?' · 货号 '+it.offer_id:'')+' · '+(STAGES[it.stage]||it.stage||'');li.appendChild(stage);
       if(it.stage==='imported'&&it.product_id){const s=document.createElement('span');s.className='dim';s.textContent='（本店商品 ID '+it.product_id+'，在售未核实）';li.appendChild(s);}
       if(it.moderation){const m=document.createElement('span');m.className=it.moderation==='declined'?'br-err':'br-stage';m.textContent=' · 审核'+({approved:'已通过',declined:'拒绝',pending:'中',unknown:'未核实'}[it.moderation]||it.moderation)+(it.sale==='selling'?'·在售':it.sale==='ready'?'·未在售':it.sale==='not_selling'?'·不在售':'');li.appendChild(m);}
       if(it.stage==='failed'&&it.error){const s=document.createElement('span');s.className='br-err';s.textContent='：'+it.error;li.appendChild(s);}
       if(it.stage==='uncertain'){const s=document.createElement('span');s.className='br-warn';
-        s.textContent='：未取得成功回执'+(it.task_id?'（任务 '+it.task_id+'）':'')+'，请核对原任务，勿重复提交。';li.appendChild(s);
-        const rl=document.createElement('a');rl.href='/product/'+it.pid+'#listing-actions';rl.textContent='核对原任务';rl.className='br-link';li.appendChild(rl);}
+        s.textContent='：未取得成功回执'+(it.task_id?'（任务 '+it.task_id+'）':'')+'，请核对本机记录。';li.appendChild(s);
+        const rl=document.createElement('a');rl.href='/product/'+it.pid+'#listing-actions';rl.textContent=it.can_refresh?'查询原任务':'查看本机记录';rl.className='br-link';li.appendChild(rl);}
       if(it.stage==='interrupted'){const s=document.createElement('span');s.className='br-warn';s.textContent='：已中断，未获得最终结果，请核对后再决定是否重新上架。';li.appendChild(s);}
       results.appendChild(li);
     }
@@ -783,7 +597,7 @@ CATALOG_JS = r"""
   function matchesSubmission(batch){
     const items=batch.items||[];
     return batch.batch_id!==submittedAfter&&items.length===snapshot.length&&
-      items.every((it,i)=>it.pid===snapshot[i].pid&&it.offer_id===snapshot[i].offer_id);
+      items.every((it,i)=>String(it.pid)===snapshot[i]);
   }
   reload.onclick=async()=>{
     reload.disabled=true;
@@ -801,9 +615,10 @@ CATALOG_JS = r"""
     try{const r=await fetch('/api/listing-batches/latest',{cache:'no-store'});const d=await r.json();
       if(r.ok&&d.ok&&d.batch&&matchesSubmission(d.batch)){startBatch(d.batch,true);return;}
     }catch{}
-    confirmNote.textContent='提交结果未确认。请刷新页面或点击「重新读取进度」核对，不要连续提交。';
-    submit.disabled=true;consent.disabled=true;panel.hidden=false;reload.hidden=false;
-    live.textContent='提交结果未确认，请核对最新批量任务后再操作。';
+    confirmBox.close();
+    panel.hidden=false;reload.hidden=false;
+    live.textContent='提交结果未确认。请点击「重新读取进度」或刷新页面核对，勿重复提交。';
+    panel.focus();
   }
   submit.onclick=async()=>{
     if(busy||!consent.checked||snapshot.length===0)return;
@@ -811,11 +626,7 @@ CATALOG_JS = r"""
     submittedAfter=batchId;
     confirmNote.textContent='已确认，正在启动批量上架…';
     const body=new URLSearchParams({confirm:'publish'});
-    for(const {pid,offer_id,retry_attempt_id} of snapshot){
-      body.append('pid',pid);
-      body.append('offer_id',offer_id);
-      body.append('retry_attempt_id',retry_attempt_id || '');
-    }
+    for(const pid of snapshot)body.append('pid',pid);
     let data=null,lost=false;
     try{
       const r=await fetch('/api/listing-batches',{method:'POST',headers:{'X-Review-Action':'publish'},body});
@@ -823,8 +634,8 @@ CATALOG_JS = r"""
       if(!lost&&r.status>=500)lost=true;
       if(!lost&&data&&data.ok&&data.batch){startBatch(data.batch,true);return;}
       if(!lost&&data&&data.ok===false){
-        confirmNote.textContent=(data.error||'操作未成功')+'。请重新准备并核对货号。';
-        snapshot=[];busy=false;refresh();review.focus();return;}
+        confirmNote.textContent=(data.error||'操作未成功')+'。请核对后重新选择商品。';
+        snapshot=[];busy=false;refresh();cancel.focus();return;}
       lost=true;
     }catch{lost=true;}
     if(lost)await lostPost();

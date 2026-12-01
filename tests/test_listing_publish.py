@@ -1,6 +1,7 @@
 """网页显式发布：复用真实 worker，只拦截 OSS/Ozon；临时数据，不碰真实店铺。"""
 import http.client
 import json
+import re
 from http.server import ThreadingHTTPServer
 from threading import Event, Thread
 from urllib.parse import urlencode
@@ -18,6 +19,7 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
     assert LE.save(1, _edits(), **_approval(env)) is None
     uploading, release, imported = Event(), Event(), Event()
     calls, uploaded = [], []
+    offer_id = None
     def upload(pid, metrics):
         calls.append(('upload', pid))
         uploading.set()
@@ -25,12 +27,13 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
         uploaded.append(LE.manifest_urls(pid, metrics['reviewed_listing']))
         return uploaded[-1]
     def seller(path, body):
-        if path == '/v3/product/list':
-            return {'result': {'items': []}}
+        nonlocal offer_id
         calls.append((path, body))
         if path == '/v3/product/import':
             item = body['items'][0]
-            assert item['offer_id'] == offer_id and item['name'] == 'Новый титул'
+            offer_id = item['offer_id']
+            assert re.fullmatch(r'[0-9a-f]{32}', offer_id)
+            assert item['name'] == 'Новый титул'
             assert item['price'] == '83.31' and item['weight'] == 500
             assert item['primary_image'] == uploaded[0][0]
             assert item['images'] == uploaded[0][1:]
@@ -66,13 +69,7 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
             assert code == 403 and not calls
             code, _ = request('POST', '/api/products/1/publish', {}, 'publish')
             assert code == 400 and not calls
-            code, response = request('POST', '/api/products/1/listing-prepare', {'confirm': 'prepare'}, 'publish')
-            assert code == 200 and not calls
-            offer_id = json.loads(response)['items'][0]['offer_id']
-            assert offer_id == 'OZP2-000000000001'
-            fields = {'confirm': 'publish', 'offer_id': offer_id}
-            assert request('POST', '/api/products/1/publish', {**fields, 'offer_id': 'OZP2-000000000002'}, 'publish')[0] == 409
-            assert not calls
+            fields = {'confirm': 'publish'}
             code, response = request('POST', '/api/products/1/publish', fields, 'publish')
             assert code == 202, response.decode()
             assert uploading.wait(5)
@@ -81,6 +78,7 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
             code, response = request('GET', '/api/products/1/listing')
             status = json.loads(response)
             assert code == 200 and status['active'] and status['stage'] == 'uploading'
+            assert status['offer_id'] is None
             release.set()
             assert imported.wait(5)
             # HTTP 状态查询等到工作线程完成本地成功回执，不能按远端请求已到达就算通过。
@@ -91,6 +89,7 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
                 Event().wait(.02)
             assert code == 200 and status['stage'] == 'imported' and status['product_id'] == 7654321
             assert status['task_id'] == 123456 and not status['can_publish']
+            assert (status['offer_id'], status['offer_shop']) == (offer_id, '123')
             code, _ = request('POST', '/api/products/1/publish', fields, 'publish')
             assert code == 409
             assert sum(path == '/v3/product/import' for path, _ in calls) == 1
@@ -107,7 +106,7 @@ def test_uncertain_task_can_only_be_queried_not_resubmitted(env, monkeypatch, ma
     assert LE.save(1, _edits(), **_approval(env)) is None
     with P.conn() as conn:
         metrics = json.loads(conn.execute('SELECT metrics_json FROM products WHERE id=1').fetchone()[0])
-        metrics['listing'] = {'stage': 'uncertain', 'task_id': 123456}
+        metrics['listing'] = {'stage': 'uncertain', 'task_id': 123456, 'offer_id': 'ozp-1', 'offer_shop': '123'}
         conn.execute('UPDATE products SET metrics_json=? WHERE id=1', (json.dumps(metrics),))
     calls = []
     query_started, release = Event(), Event()
@@ -127,7 +126,7 @@ def test_uncertain_task_can_only_be_queried_not_resubmitted(env, monkeypatch, ma
         Thread(target=server.serve_forever, daemon=True).start()
         client = http.client.HTTPConnection('127.0.0.1', server.server_port, timeout=5)
         try:
-            client.request('POST', '/api/products/1/publish', body='confirm=publish&offer_id=ozp-1',
+            client.request('POST', '/api/products/1/publish', body='confirm=publish',
                            headers={'X-Review-Action': 'publish'})
             response = client.getresponse(); response.read()
             assert response.status == 409 and not calls

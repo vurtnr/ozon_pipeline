@@ -102,7 +102,7 @@
    - 无厨房秤缓存：新旧代码都要请求 → 都被 403 阻断；
    - 对 `LE.category_attributes` 抛旧式 `RuntimeError('HTTP403code7')` → 显示通用“未能读取类目属性，请重试”；抛 `OzonAPIError`（`listing_edit.py:71-86` 区分、`review_server.py:996-1015` 传递、`listing_form.py:295-338` 展示）→ 保留完整 403/7 受控诊断。断言全部通过。
    - 边界：这证明“错误显隐机制”，**不能证明上一次页面实际命中了哪个缓存**。
-5. **同一依赖源，一处 403 多处报障**：`listing_worker.py:493` 先查类目、`503` 货号防覆盖查询、`517` 才上传、`520` 才导入——全走同一个 Seller API 出口，403/7 会同时打断类目读取、发布前置检查、导入和回执查询，表现为“到处都是问题”。
+5. **同一依赖源，一处 403 多处报障**：类目读取、商品详情读取、导入和回执查询共用 Seller API 出口。403/7 可能同时影响多项操作，本次只读实测覆盖的是商品列表、类目和原导入回执。 [listing_worker.py](../../listing_worker.py) · [ozon_client.py](../../ozon_client.py)
 6. **其他服务不受 Ozon key 影响**：Seerfar 用 `SEERFAR_API_KEY`（`seerfar_client.py:24-28`）、1688 用 OAuth keyring + 百炼（`sourcing_agent.py:4-5,27`）、图片/文案用百炼与 Packy（`image_worker.py:30-32`、`content_agent.py:24`），`config.py:14-24` 各自独立。进度 UI、生图、找货的问题**不能归咎于 Ozon key**。
 7. **“旧版不显示错误 = 接口成功”不成立**：本地 11-19 有真实成功记录（#1/#3 `imported` 带 `task_id`/`ozon_product_id`），11-20 的既有记录显示旧、新 key 均发生 403/7（#12 失败无任务号，#14/#15 无 listing 任务）。缓存命中与错误被通用提示替代，能解释“没看到同样报错”的机制；**没有足够记录认定用户上一次页面实际走了哪一种路径**。
 

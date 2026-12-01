@@ -46,7 +46,7 @@
 | 审核台 | `python3 review_server.py [port]` | board/review/trace/API 路由、media 防目录穿越、死因枚举、上架编辑校验 | 间接调用 image_worker 生成 slot7；Ozon 属性 API | 图审：approve/regenerate/kill；slot7 人工尺寸；上架编辑 | `review_server.py:1-13`, `review_server.py:501-547`, `review_server.py:550-681`, `review_server.py:748-818`, `review_server.py:821-924` |
 | 上架编辑 | 审核台 `/edit`; `listing_edit.save()` | 标题/详情/尺寸/重量校验、spec 回写、DB 镜像、清 need_confirm | 无 | 人工编辑即确认 | `listing_edit.py:2-10`, `listing_edit.py:19-75`, `listing_edit.py:78-87` |
 | Ozon 属性 API | `ozon_client.get_attributes/get_attr_values` | 类目 ID 解析、属性缓存、错误包装 | 无 | 字典属性由编辑器人工选择 | `ozon_client.py:2-12`, `ozon_client.py:25-41`, `ozon_client.py:44-88` |
-| 上架 worker | `python3 listing_worker.py --pid N [--dry-run]` | approved/listed 状态校验、payload 组装、必填校验、OSS 上传、import 轮询、幂等 offer_id | 无 | 需人工编辑后才能上架；dry-run 可验 payload | `listing_worker.py:2-13`, `listing_worker.py:32-66`, `listing_worker.py:69-85`, `listing_worker.py:88-134` |
+| 上架 worker | `python3 listing_worker.py --pid N [--dry-run]` | 商品状态校验、payload 组装、必填校验、OSS 上传、import 轮询 | 无 | 需人工编辑后才能上架；dry-run 可验 payload | `listing_worker.py:2-13`, `listing_worker.py:32-66`, `listing_worker.py:69-85`, `listing_worker.py:88-134` |
 | artifacts 同步/恢复 | `python3 sync_to_db.py` | candidates/sourcing/spec/gen 幂等回填、去重、状态推进、不回头 | 无 | trend/econ 跳过写明事件 | `sync_to_db.py:2-10`, `sync_to_db.py:47-185` |
 | 测试 | `python3 -m pytest ...` | fixture 驱动，不消耗积分；覆盖闸门、定价、上架 payload、编辑器 | Mock 模型/外部调用 | 无 | `tests/test_identity_gate.py:1-120`, `tests/test_nexscope_flow.py:1-122`, `tests/test_pricing.py:1-97`, `tests/test_listing_worker.py:1-72`, `tests/test_listing_edit.py:1-88` |
 
@@ -171,7 +171,7 @@
 - DB 状态合法流转防手写错（`pipeline.py:25-44`, `pipeline.py:160-171`）。
 - `sync_to_db.py` 重复运行安全，去重、不复活 dead、同货源原位更新（`sync_to_db.py:87-155`）。
 - `image_worker` 支持局部 `--only` 重生，不覆盖整卡报告（`image_worker.py:192-339`）。
-- `listing_worker` 使用稳定 `offer_id=ozp-{pid}`，重跑更新同一商品（`listing_worker.py:2-13`, `listing_worker.py:32-66`）。
+- `listing_worker` 保留本地导入记录，结果未知时查询原任务回执。
 
 **缺口**：
 

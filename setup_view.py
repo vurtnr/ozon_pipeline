@@ -234,7 +234,7 @@ button:disabled { opacity: .55; cursor: default; }
           <div class="connections">
             <section class="connection" aria-labelledby="ozon-title" data-optional>
               <div><div class="section-title"><h3 id="ozon-title">Ozon 店铺 API</h3><span class="state" data-integration="ozon"></span></div>
-              <p>在 Ozon 卖家后台的 API 密钥设置中获取凭据。连接同一店铺的电脑由同一服务分配货号，准备上架时才占号。</p></div>
+              <p>在 Ozon 卖家后台的 API 密钥设置中获取凭据。</p></div>
               <div class="fields">
                 <label class="field">Client ID<input name="OZON_CLIENT_ID" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false"></label>
                 <label class="field">API Key<input type="password" name="OZON_API_KEY" maxlength="4096" autocomplete="off" spellcheck="false"></label>
@@ -379,28 +379,17 @@ button:disabled { opacity: .55; cursor: default; }
 
   function saved(data) {
     displayConfig(data);
-    const ledger = data.offer_ledger;
-    if (ledger && !ledger.enabled) {
-      announce(`配置已保存，同店共享发号尚未启用。${ledger.error}。核对后重新保存配置。`, true);
-      if (!editing) {
-        const back = document.getElementById("back");
-        back.textContent = "继续选品";
-        back.hidden = false;
-      }
-      return false;
-    }
     if (editing) {
-      announce(ledger ? "配置已保存，同店共享发号已启用。" : "配置已保存。");
+      announce("配置已保存。");
     } else {
       location.replace("/select");
     }
-    return true;
   }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
     save.disabled = true;
-    announce("正在保存配置并检查上架准备…");
+    announce("正在保存配置…");
     const updates = new URLSearchParams();
     for (const input of inputs) {
       if (!input.disabled && input.value.trim()) updates.set(input.name, input.value.trim());
@@ -427,8 +416,12 @@ button:disabled { opacity: .55; cursor: default; }
       if (data.auth.state === "pending") pollAuthorization(++authGeneration);
       if (!editing && data.ready) {
         announce("正在检查连接配置…");
-        try { if (saved(await request("enter"))) return; }
-        catch (error) { announce(error.message, true); }
+        try {
+          saved(await request("enter"));
+          return;
+        } catch (error) {
+          announce(error.message, true);
+        }
       } else {
         announce("");
       }

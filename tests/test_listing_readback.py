@@ -111,7 +111,7 @@ def test_imported_then_declined_keeps_binding_and_never_reimports(env, monkeypat
     assert any(e['code'] == 'DESCRIPTION_DECLINE' for e in rb['errors'])
     assert calls == ['/v1/product/import/info', '/v3/product/info/list']  # 绝不重提
     label, note = LV.status(row, m)[1:]
-    assert '审核拒绝' in label and '不重新建卡' in note
+    assert '审核拒绝' in label and 'DESCRIPTION_DECLINE' in note
 
 
 def test_approved_zero_stock_is_not_selling(env, monkeypatch):
@@ -269,12 +269,13 @@ def test_refresh_via_start_listing_never_reimports(env, monkeypatch):
     calls = []
     _mock(monkeypatch, _receipt(), [_details()], calls)
     for _ in range(2):
-        assert LW.start_listing(1, refresh=True)['ok'] is True
+        assert LW.start_listing(1, refresh=True, expected_task_id=TASK)['ok'] is True
         _wait_idle()
     assert '/v3/product/import' not in calls
     assert calls.count('/v1/product/import/info') == 2
     row, m = _record()
-    assert row['offer_id'] == OFFER and m['ozon_product_id'] == PID
+    assert (row['offer_id'], row['offer_shop']) == (OFFER, SHOP)
+    assert m['ozon_product_id'] == PID
     assert m['listing']['readback']['sale'] == 'selling'
 
 
@@ -327,5 +328,5 @@ def test_chinese_interface_distinguishes_moderation_and_sale(env, monkeypatch):
     spec = json.loads((LW.ROOT / m['spec_path']).read_text(encoding='utf-8'))
     page = LV.render_saved(row, m, spec, [], [], publication)
     assert '审核拒绝' in page and 'DESCRIPTION_DECLINE' in page
-    assert '平台审核与在售状态' in page and '不重新建卡' in page
+    assert '平台审核与在售状态' in page and '读回审核与在售状态' in page
     assert publication['can_refresh'] is True and publication['can_publish'] is False

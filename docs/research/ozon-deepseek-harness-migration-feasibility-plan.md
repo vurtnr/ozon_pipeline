@@ -179,7 +179,7 @@
 #### 浏览器主路径 [方案]
 
 1. 专用 Ozon profile 登录后确认店铺身份、经营模式和权限；每次写动作都比对目标店铺，切店或会话身份变化即停。
-2. 按稳定商家货号查现有商品/草稿。历史货号 `ozp-{pid}` 不变；已存在时只恢复对账，修改已有商品需要独立更新授权，不默认覆盖。[L21]
+2. 已有提交记录时先核对原回执或对应的后台商品。修改已有商品需要独立更新授权。[L21]
 3. 从当前后台读取类目/类型及必填属性要求；绑定正式字典选项，不能把旧编辑器 15 项白名单当成所有类目要求。类目映射不足、品牌/证书不明、必填事实缺失则隔离，不随便填“无品牌”避开验证。[L18][L20][B08][B14]
 4. 填真实标题/描述、货号、售价、税务字段、包装尺寸和重量；按页面实际单位做确定性换算。产品本体尺寸不能顶替包装尺寸；若买家标题由平台属性模板生成，发布后还需核对实际展示标题。[B08]
 5. 逐图上传已过闸的本地 9 图，确认主图顺序、传输完成与后台预览；不能只因点击 upload 成功就继续。浏览器本地上传路径可行时，去掉仅为旧 API 公网拉图需要的强制 OSS 依赖。[B01][B02][L21]
@@ -193,7 +193,7 @@
 
 `draft → submission_intent → submitted/unknown → created → moderation_pending → moderation_ok/rejected → price_stock_verified → on_sale` 是拟新增的业务观察序列，不冒充 Ozon 官方枚举。实际先后按店铺工作模式调整；平台状态原文另存，不能只保存模型归类。
 
-提交超时先查商品列表和草稿，分页/过滤/时效均需验证。**一次“未搜到”不证明提交没发生，货号唯一也不保证网页“新建”操作具备 API upsert 语义。**在足够的有界对账窗口内仍不能证实结果，保留 `submission_unknown` 并暂停该品；禁止立即新建重提。金额/库存写入同样先读回再决定是否重试。
+提交超时先按原提交记录查询后台商品和草稿，分页、过滤和时效均需验证。一次「未搜到」不足以确认提交结果。在有界对账窗口内仍无法证实结果时，保留 `submission_unknown` 并暂停该品。金额和库存写入同样先读回再决定是否重试。
 
 验证码/2FA/登录失效/权限不足影响整个账号会话，停止该账号新动作并通知；单商品数据缺失只隔离该商品。浏览器断线重连成功不代表业务提交成功，必须从最后证据点恢复。
 
@@ -326,7 +326,7 @@ OCR/视觉模型需要单独验证所选 provider 的图像输入能力；纯文
 
 1. 暂停旧任务与所有外部写动作，记录在途任务/提交结果，确认没有旧进程仍写库。
 2. 用 SQLite 在线备份能力或停写后的可靠备份复制**实际 `ozon-pipeline/data/pipeline.db`**及 Run/素材/快照；不能把根目录同名空文件当业务库。配置/凭证通过目标环境注入，不复制到报告或源码。[L22]
-3. 在副本执行版本化迁移：保持 product 主键、历史事件、资产哈希、商家货号；补竞品 ID 与本店 product ID 的显式映射。历史 `ozp-{pid}` 货号保留，防止换命名策略重复建卡。[L21]
+3. 在副本执行版本化迁移：保持 product 主键、历史事件、资产哈希和历史导入记录的商家货号；补竞品 ID 与本店 product ID 的显式映射。[L21]
 4. 校验业务行数/业务键映射、金额精度、外键与产物路径；历史相对路径只在统一根路径解析，禁止两个工程各有一份可写“真库”。
 5. 先以无外部写权限模式比对，再开授权小批次；关闭旧 review_server 的生产写入和旧 CLI 定时器；阶段代码替代完成后移除旧 API 图搜/发布入口和无效后端配置，不保留隐蔽兜底。
 6. 回滚：停 robot、先对账后台已提交商品，回退插件/配置/DB schema 兼容版本。**恢复备份不能撤销平台商品或扣费。**已写平台的业务键必须保留在对账日志中，避免回滚后再创建一次。
@@ -421,7 +421,7 @@ OCR/视觉模型需要单独验证所选 provider 的图像输入能力；纯文
 - **[L18]** [ozon_client.py](../../ozon_client.py)，`parse_category_ids/get_attributes/get_attr_values`，行 38 起；现有 API 类目二元组与属性字典查询，不证明后台 UI 已自动化。
 - **[L19]** [旧 V1 事实清单](v1-selection-to-listing-facts.md)，行 38–46 与本次源码存在时序差异，仅作变迁线索。
 - **[L20]** [listing_edit.py](../../listing_edit.py)，`save`，行 38–75；人工编辑语义、source=manual 和清 need_confirm。
-- **[L21]** [listing_worker.py](../../listing_worker.py)，行 32–66、88–151；API import、货号 `ozp-{pid}`、字段与单位校验、imported→listed 和库存提示；[现有纯函数测试](../../tests/test_listing_worker.py)，行 1–2 明确不调用 Ozon/OSS。
+- **[L21]** [listing_worker.py](../../listing_worker.py)：API 导入、字段与单位校验、imported→listed 和库存提示；[现有纯函数测试](../../tests/test_listing_worker.py)，行 1–2 明确不调用 Ozon/OSS。
 - **[L22]** [pipeline.py](../../pipeline.py)，行 23、26–99；实际 DB 路径、状态/表/事件与 ozon_id 注释。
 - **[L23]** [PRODUCT.md](../../PRODUCT.md)，行 27–36、49–54；人工兜底、类目语义与未完成真实 E2E 边界；[既有工作流规划](../ozon-user-driven-selection-workflow-plan.md)，行 38–75，含被后续决策取代的规则，不全视为当前实现。
 - **[L24]** [ROADMAP.md](../../ROADMAP.md)，行 4–6、34–57、66–83；库存同步/视频/多变体等的历史规划与边界，不是已完成功能清单。
@@ -443,7 +443,7 @@ OCR/视觉模型需要单独验证所选 provider 的图像输入能力；纯文
 - **[B10]** Ozon 官方图片规则：[历史路径](https://global-help.ozon.com/en/products/requirements/media/image-requirements)、[新增内容路径](https://global-help.ozon.com/en/products/upload/adding-content/image-requirements)。本次直接请求失败，参数按 B09 历史记录，P0 重核。
 - **[B11]** Ozon 官方 [商品状态](https://global-help.ozon.com/zh/products/upload/created-pdp/status)、[审核入口](https://docs.ozon.ru/global/en/products/upload/moderation/intro/)、[审核错误](https://global-help.ozon.com/en/products/moderation/errors)；本次不能据页面定位声称完整读取现行状态定义。
 - **[B12]** Ozon 官方 [创建商品卡](https://global-help.ozon.com/zh/products/upload/upload-types/creating-product-cards)、[上线步骤](https://global-help.ozon.com/en/launch/steps/step-3)：用于 P0 核对目标表单及销售流程。
-- **[B13]** Ozon 官方 [类目要求](https://docs.ozon.ru/global/en/products/requirements/product-info/category/)、[Seller App 商品管理](https://docs.ozon.ru/global/en/ozon-seller-app/product-management/)；货号实际查重仍须后台测试，不把文档唯一性承诺当作浏览器重复提交安全证明。
+- **[B13]** Ozon 官方 [类目要求](https://docs.ozon.ru/global/en/products/requirements/product-info/category/)、[Seller App 商品管理](https://docs.ozon.ru/global/en/ozon-seller-app/product-management/)；浏览器提交中断后的恢复行为仍须实测。
 - **[B14]** Ozon 官方 [品牌真品凭证](https://global-help.ozon.com/en/policies/product-rules-and-documents/documents/originality-confirmation/brand)：是否适用必须按商品/账号核实。
 - **[B15]** Ozon 官方 [上传及编辑限额](https://global-help.ozon.com/en/products/upload/upload-limit?region=CHN)：搜索获得官方页面定位；实际配额读取目标后台，不套用旧店铺数字。
 

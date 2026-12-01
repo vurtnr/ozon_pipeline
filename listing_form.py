@@ -34,11 +34,12 @@ def render(pid: int, metrics: dict, spec: dict, category: str,
     title = edits.get("ozon_title", spec.get("ozon_title") or metrics.get("ozon_title"))
     description = edits.get("description_ru", spec.get("description_ru") or metrics.get("description_ru"))
     attrs = esc(json.dumps(edits.get("attributes") or [], ensure_ascii=False))
+    recorded_offer = f' · 已记录货号 {esc(offer_id)}' if offer_id else ''
     return f'''<form id="listing-form" class="editbox" method="post" action="/edit"
       data-attrs="{attrs}" data-new="{int(not edits)}" data-pricing="{esc(json.dumps(price, ensure_ascii=False))}">
   <input type="hidden" name="pid" value="{pid}">
   <h2>上架参数</h2>
-  <p class="dim">系统填写：货号 {esc(offer_id or '待分配')} · 本店币种 CNY · 税率 0%</p>
+  <p class="dim">本店币种 CNY · 税率 0%{recorded_offer}</p>
   <div class="sec">
     <label>商品标题（俄语，必填）<input name="ozon_title" maxlength="200" required value="{esc(title)}"></label>
     <label><span id="description-label">商品简介（俄语）</span><textarea name="description_ru" lang="ru" rows="4">{esc(description)}</textarea></label>

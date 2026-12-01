@@ -26,7 +26,7 @@
 
 ## 3. listing 现状
 
-- `listing_worker.py`（:9-142）在 approved 后：读 spec + listing_edits（:93-99）→ `build_item` 组 /v3/product/import payload（:32-63：尺寸 cm→mm、缺品牌注入 126745801「Нет бренда」、currency_code=CNY、vat="0"、images 首图=主图、offer_id=`ozp-{pid}` 幂等）→ 本地 slot 图传阿里云 OSS（:66-81）→ `OC._post("/v3/product/import")` 真实 API 调用 → 轮询 `/v1/product/import/info` → 落 ozon_product_id + state=listed（:101-139）。**「上架」是真 API 调用，不是生成文件/人工**。
+- `listing_worker.py`（:9-142）在 approved 后：读 spec + listing_edits（:93-99）→ `build_item` 组 /v3/product/import payload（:32-63：尺寸 cm→mm、缺品牌注入 126745801「Нет бренда」、currency_code=CNY、vat="0"、images 首图=主图）→ 本地 slot 图传阿里云 OSS（:66-81）→ `OC._post("/v3/product/import")` 真实 API 调用 → 轮询 `/v1/product/import/info` → 落 ozon_product_id + state=listed（:101-139）。**「上架」是真 API 调用，不是生成文件/人工**。
 - Ozon 商家端 client 存在：`ozon_client.py`（:13-25 `_post`，HEADERS 含 Client-Id/Api-Key，API=https://api-seller.ozon.ru；:27-39 parse_category_ids；:41-71 get_attributes 磁盘缓存 data/attr-cache/；:74-88 get_attr_values 字典值）。凭证在 `.env`（config.py:16-17 `OZON_CLIENT_ID/OZON_API_KEY`，.env 不进 git）。
 - listing_edits 结构（listing_edit.py:26-46, 77-79；review_server.py:819-836）：`{ozon_title, description_ru, dimensions_cm{length,width,height}, weight_g, attributes[](标准类目属性 {id,complex_id,values}), pricing{price_cny,old_price_cny,...}}`，写回 spec JSON `listing_edits` 区块，保存即清 need_confirm（listing_edit.py:66-67）。
 - 编辑入口：审核台 `/edit` POST（review_server.py:819-836），编辑器渲染类目属性 `attributes`（review_server.py:246,310,779）。**「人工补自定义规格键值」目前没有现成字段**——listing_edits.attributes 是 Ozon 官方属性（dictionary_value_id 约束，docs/research/ozon-listing-api.md §2），自由键值需新增（缺口/新功能）。

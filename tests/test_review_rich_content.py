@@ -181,12 +181,13 @@ def test_rich_generation_edit_save_clear_and_queue(env, monkeypatch, capsys, att
                 pw.expect(page.locator('#listing-form [name=pid]')).to_have_value(next_pid)
                 enqueue()
             with P.conn() as conn:
-                assert conn.execute("SELECT COUNT(*) FROM products WHERE state='approved'").fetchone()[0] == 3
+                assert conn.execute("SELECT COUNT(*) FROM products WHERE state='approved' AND offer_id IS NULL").fetchone()[0] == 3
             assert urlsplit(page.url).path == '/review'
             pw.expect(page.get_by_text('待审队列为空。', exact=False)).to_be_visible()
             capsys.readouterr()
             LW.list_product(1, dry_run=True)
             item = json.loads(capsys.readouterr().out)
+            assert item['offer_id'] is None
             by_id = {a['id']: a['values'] for a in item['attributes']}
             assert by_id[11254] == [{'value': final}]
             assert by_id[4191] == [{'value': 'Ручная воздуходувка для клавиатуры.'}]

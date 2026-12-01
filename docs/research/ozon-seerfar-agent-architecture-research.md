@@ -113,7 +113,7 @@ WB 侧同构端点价格一致（各 10/15/3/1 档）[一手]。
               pricing.py (确定性定价 calc，佣金档迭代+物流档)
 内容/生图     content_agent.py (LLM 出 spec JSON，类目机械查表) → image_worker.py (qwen-image-3.0 8-slot)
 审核/上架     review_server.py (stdlib ThreadingHTTPServer：/board /review /product/<id>，POST /action)
-              listing_edit.py (人工编辑写回 spec listing_edits) → listing_worker.py (OSS+import, offer_id=ozp-{pid})
+              listing_edit.py (人工编辑写回 spec listing_edits) → listing_worker.py (OSS + Ozon 导入与回执)
 底层          pipeline.py (SQLite 状态机 + 6 表), ozon_client.py (类目属性 3 方法), category_tree.py (7,363 叶类目)
 ```
 - 状态机：`discovered → scored → sourced → checked → profitable → imaging → review_pending → approved → listed → syncing → winning → videoing → done`，任何态可 `dead`；`TRANSITIONS` 白名单强制 [一手：pipeline.py:14-44]。
