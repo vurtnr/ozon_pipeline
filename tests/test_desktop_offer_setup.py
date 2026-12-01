@@ -7,6 +7,7 @@ import json
 from http.server import ThreadingHTTPServer
 from threading import Event, Thread
 from urllib.parse import urlencode, urlsplit
+from uuid import uuid4
 
 import pytest
 
@@ -62,10 +63,12 @@ _SAVE = '/api/setup/connections/save'
 
 
 def _approve_fixture():
+    # 新版图审通过时即保存草稿标识。此处只验保存连接和发号入口。
     review.P.cmd_init()
     with review.P.conn() as db:
-        db.execute("INSERT INTO products(query,state,created_at,updated_at) VALUES('fixture','approved',?,?)",
-                   (review.P.now(), review.P.now()))
+        db.execute("INSERT INTO products(query,state,metrics_json,created_at,updated_at)"
+                   " VALUES('fixture','approved',?,?,?)",
+                   (json.dumps({'listing': {'draft_id': uuid4().hex}}), review.P.now(), review.P.now()))
 
 
 def test_saved_shop_can_prepare_its_first_offer(desktop, shared_offer_store):
