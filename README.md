@@ -50,6 +50,8 @@ python3 vendor/1688-product-find/cli.py get_ak >/dev/null 2>&1
 python3 shared_offer_gateway.py init --db /srv/ozon/shared-ledger.sqlite3 --guard /srv/ozon/guard.sqlite3
 ```
 
+同一份在线账本只运行一个 `serve` 进程。它负责协调同一上架任务的并发回执核对和重试认领。所有桌面客户端通过同一个 HTTPS 入口访问它。
+
 日常运行 `serve`，把已约定的店铺与前缀配置进去。服务只监听 `127.0.0.1`，对外由部署方另配一台经授权的 HTTPS 反向代理（例如 nginx 终结 TLS 后转发到本机端口）；上线地址、证书与访问控制由实际部署者决定。店铺凭据始终只发给 Ozon 官方接口和该受信入口。`--exclusive-prefix` 按 `CLIENT_ID=PREFIX` 提供已约定的店铺，每店一项、可重复指定：
 
 ```sh
