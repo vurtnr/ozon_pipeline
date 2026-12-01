@@ -15,6 +15,7 @@
     python3 pipeline.py kill <id> <reason>
 """
 import json
+import re
 import sqlite3
 import sys
 from datetime import datetime
@@ -59,7 +60,7 @@ CREATE TABLE IF NOT EXISTS products (
     metrics_json TEXT DEFAULT '{}',   -- 各阶段指标快照（选品分/趋势/利润）
     prompt_version TEXT,              -- 生图/文案所用 prompt 版本（eval 追溯）
     created_at TEXT NOT NULL,
-    offer_id TEXT UNIQUE,              -- 成功导入后的本店商家货号
+    offer_id TEXT,                     -- 成功导入后的本店商家货号
     offer_shop TEXT,                   -- 成功导入的 Ozon Client ID
     updated_at TEXT NOT NULL,
     UNIQUE(query, ozon_id)
@@ -128,20 +129,48 @@ def legacy_offer_id(pid: int, state: str, metrics: dict) -> str | None:
     return None
 
 
+def _migrate_offer_indexes(c):
+    # SQLite 不能删除列约束生成的自动索引。保留原表定义、行号及已用序列，仅移除旧的全局唯一约束。
+    definition = c.execute("SELECT sql FROM sqlite_schema WHERE type='table' AND name='products'").fetchone()[0]
+    revised, removed = re.subn(r'(\boffer_id\s+TEXT)\s+UNIQUE\b', r'\1', definition, flags=re.IGNORECASE)
+    c.execute('DROP INDEX IF EXISTS products_offer_id')
+    if removed:
+        schema_objects = c.execute("SELECT sql FROM sqlite_schema WHERE tbl_name='products' "
+                                   "AND type IN ('index','trigger') AND sql IS NOT NULL").fetchall()
+        columns = ', '.join('"' + row['name'].replace('"', '""') + '"' for row in c.execute('PRAGMA table_info(products)'))
+        sequence = c.execute("SELECT seq FROM sqlite_sequence WHERE name='products'").fetchone()
+        c.execute(revised.replace('CREATE TABLE products', 'CREATE TABLE products_shop_scoped', 1))
+        c.execute(f'INSERT INTO products_shop_scoped({columns}) SELECT {columns} FROM products')
+        c.execute('DROP TABLE products')
+        c.execute('ALTER TABLE products_shop_scoped RENAME TO products')
+        if sequence:
+            c.execute("UPDATE sqlite_sequence SET seq=max(seq,?) WHERE name='products'", (sequence[0],))
+        for obj in schema_objects:
+            c.execute(obj['sql'])
+    c.execute('CREATE UNIQUE INDEX IF NOT EXISTS products_shop_offer_id ON products(offer_id,offer_shop)')
+    for event, exclude_self in (('INSERT', ''), ('UPDATE OF offer_id,offer_shop', ' AND id<>OLD.id')):
+        c.execute(f'''CREATE TRIGGER IF NOT EXISTS products_unknown_shop_{event.split()[0].lower()}
+            BEFORE {event} ON products WHEN NEW.offer_id IS NOT NULL AND EXISTS (
+                SELECT 1 FROM products WHERE offer_id=NEW.offer_id {exclude_self}
+                    AND (coalesce(offer_shop,'')='' OR coalesce(NEW.offer_shop,'')='')
+            ) BEGIN SELECT RAISE(ABORT, '旧货号的店铺未知，须先核对原店铺'); END''')
+
+
 def _migrate(c: sqlite3.Connection) -> None:
     """已有库的增量迁移（新库走 SCHEMA 全量）"""
     pcols = {r['name'] for r in c.execute('PRAGMA table_info(products)')}
     offer_version = c.execute('PRAGMA user_version').fetchone()[0]
-    if pcols and (not {'offer_id', 'offer_shop'} <= pcols or offer_version == 0) and not c.in_transaction:
+    if pcols and (not {'offer_id', 'offer_shop'} <= pcols or offer_version < 2) and not c.in_transaction:
         c.execute('BEGIN IMMEDIATE')
         pcols = {r['name'] for r in c.execute('PRAGMA table_info(products)')}
         offer_version = c.execute('PRAGMA user_version').fetchone()[0]
     legacy_offers = 'offer_id' not in pcols
     if pcols and legacy_offers:
         c.execute('ALTER TABLE products ADD COLUMN offer_id TEXT')
-        c.execute('CREATE UNIQUE INDEX products_offer_id ON products(offer_id)')
     if pcols and 'offer_shop' not in pcols:
         c.execute('ALTER TABLE products ADD COLUMN offer_shop TEXT')
+    if pcols and offer_version < 2:
+        _migrate_offer_indexes(c)
     if pcols and offer_version == 0:
         rows = c.execute('SELECT id,state,metrics_json,offer_id,offer_shop FROM products '
                          'WHERE offer_id IS NOT NULL OR offer_shop IS NOT NULL OR ?', (legacy_offers,)).fetchall()
@@ -164,7 +193,8 @@ def _migrate(c: sqlite3.Connection) -> None:
                                       'offer_shop': row['offer_shop'] or record.get('offer_shop')}
                 c.execute('UPDATE products SET offer_id=NULL,offer_shop=NULL,metrics_json=? WHERE id=?',
                           (json.dumps(metrics, ensure_ascii=False), row['id']))
-        c.execute('PRAGMA user_version = 1')
+    if pcols and offer_version < 2:
+        c.execute('PRAGMA user_version = 2')
     cols = {r["name"] for r in c.execute("PRAGMA table_info(reviews)")}
     if cols and "reason" not in cols:
         c.execute("ALTER TABLE reviews ADD COLUMN reason TEXT")

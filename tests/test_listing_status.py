@@ -99,6 +99,35 @@ def test_upgrade_moves_unconfirmed_offer_to_publication_record(env):
         'OZP1-000000000001', '123', 4321, True)
 
 
+@pytest.mark.parametrize('inline_constraint', [True, False])
+def test_catalog_upgrade_keeps_shop_offer_uniqueness_and_existing_references(tmp_path, monkeypatch, inline_constraint):
+    monkeypatch.setattr(P, 'DB', tmp_path / 'upgrade.db')
+    with P.conn() as c:
+        schema = re.sub(r'offer_id TEXT(?: UNIQUE)?', 'offer_id TEXT' + (' UNIQUE' if inline_constraint else ''), P.SCHEMA)
+        c.executescript(schema)
+        if not inline_constraint:
+            c.execute('CREATE UNIQUE INDEX products_offer_id ON products(offer_id)')
+        c.execute('PRAGMA user_version=1')
+        c.execute("INSERT INTO products(id,query,offer_id,offer_shop,created_at,updated_at) "
+                  "VALUES(9,'first','same','123','created','updated'),(12,'unknown','old',NULL,'created','updated'),"
+                  "(20,'deleted',NULL,NULL,'created','updated')")
+        c.execute("INSERT INTO reviews(product_id,kind,asset_path,created_at) VALUES(9,'image','archived','created')")
+        c.execute('DELETE FROM products WHERE id=20')
+    P.cmd_init()
+    with P.conn() as c:
+        c.execute('PRAGMA foreign_keys=ON')
+        insert = ('INSERT INTO products(query,offer_id,offer_shop,created_at,updated_at) '
+                  "VALUES(?,?,?,'created','updated')")
+        assert c.execute(insert, ('second', 'same', '456')).lastrowid == 21
+        for offer, shop in [('same', '456'), ('same', ''), ('old', '456'), ('old', None)]:
+            with pytest.raises(sqlite3.IntegrityError):
+                c.execute(insert, ('conflict', offer, shop))
+        with pytest.raises(sqlite3.IntegrityError):
+            c.execute("UPDATE products SET offer_shop=NULL WHERE id=21")
+        assert c.execute('PRAGMA foreign_key_check').fetchall() == []
+        assert tuple(c.execute('SELECT product_id,asset_path FROM reviews').fetchone()) == (9, 'archived')
+
+
 def test_queued_product_keeps_reachable_saved_record(env):
     edits = _edits()
     form = {'pid': '1', 'intent': 'approve', 'ozon_title': 'Последняя версия',
