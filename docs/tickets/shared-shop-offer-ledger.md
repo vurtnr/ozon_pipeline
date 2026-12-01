@@ -2,9 +2,10 @@
 
 集成分支 `feat/shared-shop-offer-ledger`。以 `df7f12b81a` 的[业务规格和验收场景](../research/ozon-multi-device-offer-id-design.md)为准。本地工单在实现合并、验收通过后勾选关闭。所有工作树在本项目父目录下，命名为 `ozon-offer-<工单小写>`。
 
-- [ ] **STORE**（无依赖）以独立 SQLite 事务写端持久化店铺前缀、变体标识、货号、提交权、任务与回执。并发、重试和恢复不重复占号。
+- [x] **STORE**（`91b3648`）事务分配、提交权、任务回执和回滚保护已合并。13 项隔离测试通过。
 - [x] **AUTH**（`50a72c6`）验证店铺凭据、盘点新前缀。28 项隔离测试通过，覆盖跨店请求、密钥轮换、平台错误和归档分页。
 - [ ] **GATEWAY**（依赖 STORE、AUTH）接入已验证的店铺，提供共享记录、提交权和回执的 HTTP 接口、客户端和运维启动方式。
+- [ ] **TASKVIEW**（依赖 STORE、AUTH）提供桌面「同店上架记录」列表与查询原任务操作，防止误发布。读取本地服务端点 `GET /api/shop-offer-records`（`{records:[...]}`）；主动刷新 `POST /api/shop-offer-records/refresh`（表单 `draft_id`、`X-Review-Action: publish`）。DESKTOP 对接这两个端点。
 - [ ] **DESKTOP**（依赖 GATEWAY）接入桌面准备、单品/批量/CLI 发布、配置页和跨机任务清单。先持久化草稿标识再请求，接收不到回执时冻结重提。
 - [ ] **LEGACY**（依赖 DESKTOP）在有旧账本、缺失旧账本、历史导入或预留、同店重装时保留旧号。旧任务与新发号隔离。
 - [ ] **ACCEPT**（依赖 LEGACY）双客户端接回、密钥轮换和跨店隔离、离线、恢复与在途回执验收；更新发布方运行与切换说明。
