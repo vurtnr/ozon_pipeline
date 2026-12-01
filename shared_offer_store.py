@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from offer_ledger import _sync_directory
+from shared_offer_legacy_key import LEGACY_NAMESPACE, legacy_draft_id
 
 
 class OfferStoreError(ValueError):
@@ -159,6 +160,8 @@ class OfferStore:
     def reserve(self, shop, draft_id):
         _key(shop)
         _key(draft_id)
+        if draft_id.startswith(LEGACY_NAMESPACE):
+            raise OfferStoreError('旧预留只能由发布方核验导入')
         with self._transaction() as db:
             existing = db.execute('SELECT * FROM ledger.records WHERE draft_id = ?', (draft_id,)).fetchone()
             if existing:
@@ -174,6 +177,29 @@ class OfferStore:
             db.execute('INSERT INTO ledger.records (shop, draft_id, offer_id) VALUES (?, ?, ?)',
                        (shop, draft_id, offer_id))
             return self._get(db, shop, draft_id)
+
+    def import_legacy_reservations(self, shop, offers):
+        """运维导入已核验的原号。返回本次新增数，重放保留现有提交状态。"""
+        _key(shop)
+        with self._transaction() as db:
+            if not db.execute('SELECT 1 FROM ledger.shops WHERE shop = ?', (shop,)).fetchone():
+                raise OfferStoreError('店铺尚未登记共享前缀')
+            added = 0
+            for offer in offers:
+                try:
+                    draft = legacy_draft_id(shop, offer)
+                except ValueError as exc:
+                    raise OfferStoreError(str(exc)) from exc
+                existing = db.execute('SELECT shop, offer_id FROM ledger.records WHERE draft_id = ?',
+                                      (draft,)).fetchone()
+                if existing is not None:
+                    if tuple(existing) != (shop, offer):
+                        raise OfferStoreError('旧货号的共享草稿绑定冲突，已取消导入')
+                    continue
+                db.execute('INSERT INTO ledger.records (shop, draft_id, offer_id) VALUES (?, ?, ?)',
+                           (shop, draft, offer))
+                added += 1
+            return added
 
     @staticmethod
     def _get(db, shop, draft_id):

@@ -92,7 +92,29 @@ python3 shared_offer_gateway.py restore --db /srv/ozon/shared-ledger.sqlite3 \
 
 #### 旧单机账本与切换
 
-升级前的单机 `OZP1-` 账本停止为新草稿发号：所有新草稿先落本机草稿标识再向共享服务预留。已发布商品继续用原货号和本店商品 ID；旧号商品提交前的校验仍读取本地旧账本（默认 `~/.ozon-pipeline/offer-ledger.sqlite3`，保护锚在同路径加 `.guard`，可用 `OZON_OFFER_LEDGER` 指定已有账本，商品库旁的 `pipeline.db.offer-ledger` 记录绑定关系，备份和清理时保留这些文件）。旧账本中的历史任务不进入同店共享记录，按原账本与平台任务号单独核对。同一店铺的多台电脑必须都升级到共享发号版本，旧版本程序同时运行会绕开共享约束。多套商品库共用店铺时，应先隔离各自的 OSS Bucket。
+先在所有电脑上停止旧版程序和后台批量任务，确认每家店只有一份最新的旧权威账本。由掌管该账本的操作员在原机核对独立保留的最新 `.guard`、原商品库及其 `.offer-ledger` 绑定。保留原路径和原文件，另建交接目录。导出完成后旧写端永久退出，所有新草稿由共享服务发号。多套商品库共用店铺时，先隔离各自的 OSS Bucket。
+
+在旧权威机器运行以下命令，按实际路径填写 `--ledger` 与 `--catalog`。导出逐条核对店铺登记、原商品和预留号，只收录有效且确认提交次数为零的记录。商品已有正式货号、提交证据、占号冲突或结果待核对时跳过。命令只读打开两份原库，保护锚、绑定或路径不符时终止。每个已绑定商品库各运行一次，使用不同清单名。
+
+```sh
+mkdir -p "$HOME/offer-handoff"
+python3 shared_offer_legacy_import.py export --shop 123456 \
+  --ledger "$HOME/.ozon-pipeline/offer-ledger.sqlite3" \
+  --catalog /path/to/original/data/pipeline.db \
+  --manifest "$HOME/offer-handoff/reservations.json"
+```
+
+记录命令输出的核验数、导出数、跳过数和 SHA-256。清单只含格式、店铺和核验过的原货号。由有部署权限的发布方从可信旧机操作员线下接收清单，通过已确认的渠道取得其摘要和旧机停写确认。用户自行填写的清单或与之一起递交的未经确认的摘要不能作为核验证据。
+
+店铺先通过共享服务完成授权和前缀登记。在服务机的独立目录接收清单，使用服务部署时的账本及保护记录路径，传入原机操作员给出的完整摘要。服务机可以使用不同目录，无需取得旧库、旧路径或旧机的 Ozon 密钥。
+
+```sh
+python3 shared_offer_legacy_import.py import --shop 123456 \
+  --db /srv/ozon/shared-ledger.sqlite3 --guard /srv/ozon/guard.sqlite3 \
+  --manifest /srv/offer-handoff/reservations.json --sha256 "$SOURCE_SHA256"
+```
+
+记录服务机输出的源机导出数、新增数和已有数。整份清单在同一事务中导入，重跑只接回原绑定，已有提交状态和新前缀流水保持原值。客户端以共享记录接回已核验预留，导入入口只在服务机本地开放。缺少权威资料时，保留旧号并暂停该旧任务；已发布、在途和结果不明的旧任务按原店铺、原货号和原任务回执核对。
 
 图审中点击「保存并加入上架队列」后，当前商品进入本地上架队列，页面按左侧列表顺序打开下一件待审商品。审到列表末尾时从第一件剩余商品继续。全部审完后显示空队列。可点成功提示中的「查看已入队商品」回看刚保存的资料。
 
