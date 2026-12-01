@@ -324,7 +324,7 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     prepared = bool(offer_id and offer_shop and not publication.get('needs_offer'))
     recovering = bool(publication.get('can_recover_claim') and edits)
     prepare, publish = recovering or eligible and not prepared, eligible and prepared
-    refresh, reassign = publication['can_refresh'], publication.get('can_reassign')
+    refresh = publication['can_refresh']
     active = publication['active']
     disabled = ' disabled' if active else ''
     price = (edits.get('pricing') or {}).get('price_cny', '—')
@@ -335,8 +335,8 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     elif refresh:
         action_note = ('按原任务与本店商品 ID 读回平台审核、资料与在售状态，不重新提交。'
                        if record.get('stage') == 'imported' else '按原导入任务查询平台回执。')
-    elif reassign:
-        action_note = '当前货号已被占用。可确认作废并重新分配，旧号将保留在货号历史中。'
+    elif record.get('offer_conflict') and offer_id:
+        action_note = '当前货号已被占用。请保留原货号，由发布方核对同店记录和原商品归属。'
     elif prepare:
         action_note = ('先接回原货号并核对绑定店铺，再确认提交。' if offer_id
                        else '先准备货号并核对绑定店铺，再确认提交。')
@@ -362,7 +362,6 @@ def render_saved(product, metrics, spec, definitions, images, publication):
         <button type="button" class="btn" id="prepare-listing"{'' if prepare else ' hidden'}{disabled}>{'核对提交权' if recovering else '准备上架'}</button>
         <button type="button" class="btn" id="publish-product" disabled{'' if publish else ' hidden'}>确认并提交 Ozon</button>
         <button type="button" class="btn btn-ghost" id="refresh-import"{'' if refresh else ' hidden'}{disabled}>{refresh_label}</button>
-        <button type="button" class="btn btn-ghost" id="reassign-offer"{'' if reassign else ' hidden'}{disabled}>作废并重新分配</button>
       </div>
       <p id="publication-note" role="status" aria-live="polite">{escape(action_note)}</p>
       {query_note}
@@ -387,13 +386,13 @@ JS = r"""
   const retryAttemptId=document.getElementById('retry-attempt-id')?.textContent || '';
   const prepare=document.getElementById('prepare-listing'), publish=document.getElementById('publish-product');
   const consent=document.getElementById('publish-consent'), refresh=document.getElementById('refresh-import');
-  const reassign=document.getElementById('reassign-offer'), note=document.getElementById('publication-note');
+  const note=document.getElementById('publication-note');
   let busy=box.dataset.active==='1';
   const phases={batch_queued:'等待批量队列处理',validating:'核对已保存资料',uploading:'上传图片到 OSS',submitting:'提交 Ozon 导入请求',
     submitted:'等待 Ozon 导入结果',uncertain:'导入结果待确认',imported:'已导入 Ozon，在售未核实',failed:'发布失败'};
   function lock(){
     busy=true;
-    for(const control of [prepare,publish,refresh,reassign,consent]) control.disabled=true;
+    for(const control of [prepare,publish,refresh,consent]) control.disabled=true;
   }
   consent.onchange=()=>{publish.disabled=busy || !offerId || !consent.checked;};
   async function poll(){
@@ -429,11 +428,6 @@ JS = r"""
       '已确认，正在启动发布…');
   };
   refresh.onclick=()=>act('listing-refresh',{task_id:box.dataset.taskId},'正在查询原导入任务…');
-  reassign.onclick=async()=>{
-    if(!busy && await ozonConfirm('作废货号 '+offerId+' 并为本商品分配新号？')){
-      act('listing-reassign',{confirm:'reassign',offer_id:offerId},'正在作废并分配新货号…');
-    }
-  };
   if(busy){lock();poll();}
 })();
 """

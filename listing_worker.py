@@ -120,13 +120,6 @@ def _publication_row(c, pid: int):
     return row, json.loads(row['metrics_json'] or '{}')
 
 
-def _reassignable(state: str, metrics: dict, active: bool) -> bool:
-    record = metrics.get('listing') or {}
-    return (not record.get('draft_id') and not active and state == 'approved' and record.get('stage') == 'failed'
-            and bool(record.get('offer_conflict')) and not metrics.get('ozon_product_id')
-            and not any(record.get(key) for key in ('ever_submitted', 'task_id', 'product_id')))
-
-
 def _checked_offer(row, metrics: dict, shop: str, expected: str | None = None) -> str:
     offer, owner = offer_details(row, metrics)
     if not offer or owner != shop or expected is not None and offer != expected:
@@ -438,23 +431,13 @@ def shop_offer_product(draft_id: str, *, expected_task_id, expected_attempt_id=N
 
 
 def reassign_offer(pid: int, *, expected_offer: str | None = None) -> dict:
-    """明确确认作废一枚在上传前发现冲突、从未提交的货号。"""
-    with _FLIGHT_LOCK, P.conn() as c:
-        c.execute('BEGIN IMMEDIATE')
+    """保留原货号，避免旧商品库副本另起共享草稿。"""
+    with P.conn() as c:
         row, metrics = _publication_row(c, pid)
-        active = pid in _IN_FLIGHT or _batch_reserved(c, metrics.get('listing') or {})
-        if not _reassignable(row['state'], metrics, active):
-            raise ListingConflict('仅可更换已确认未提交且发生占用冲突的货号')
-        offer, _ = offer_details(row, metrics)
-        if expected_offer is not None and offer != expected_offer:
-            raise ListingConflict('货号已变化，请刷新记录后重新确认')
-        shop = _shop()
-        _checked_offer(row, metrics, shop, offer)
-        _ledger(OL.retire, shop, pid, offer)
-        metrics.setdefault('offer_history', []).append({'offer_id': offer, 'offer_shop': shop, 'retired_at': P.now()})
-        metrics.pop('listing', None)
-        _new_draft(c, row, metrics, shop, uuid.uuid4().hex)
-    return {'offer_id': prepare_offers([pid])['items'][0]['offer_id'], 'shop': shop}
+    offer, _ = offer_details(row, metrics)
+    if expected_offer is not None and offer != expected_offer:
+        raise ListingConflict('货号已变化，请刷新记录后重新核对')
+    raise ListingConflict('请保留原货号，由发布方核对同店上架记录和原商品归属')
 
 
 def _publish_flags(state: str, metrics: dict, active: bool) -> tuple[bool, bool]:
@@ -489,7 +472,7 @@ def publication_status(pid: int) -> dict:
             'can_recover_claim': bool(not active and _unconfirmed_claim(record)),
             'needs_offer': not offer or not record.get('draft_id') or bool(
                 record['draft_id'].startswith(LEGACY_NAMESPACE) and not record.get('origin_key')),
-            'can_reassign': _reassignable(row['state'], metrics, active)}
+            'can_reassign': False}
 
 
 def publishable_ids(rows) -> set[int]:
@@ -1353,7 +1336,7 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
         if existing:
             if not any(p.get('offer_id') == offer for p in existing):
                 raise ListingConflict('货号查询返回了不匹配的商品')
-            message = f"货号 {item['offer_id']} 已在店铺中存在；本入口不会覆盖旧商品，请先核对并使用未占用的货号。"
+            message = f"货号 {item['offer_id']} 已在店铺中存在。请保留原货号，由发布方核对同店记录和原商品归属。"
             phase = 'failed'
             _listing_record(pid, phase, offer_conflict=True, error=message)
             raise ListingConflict(message)

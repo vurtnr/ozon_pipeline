@@ -337,23 +337,24 @@ def test_pre_ledger_rejected_number_freezes_without_swap(env, shared_offer_store
     assert shared_offer_store.list_records(H.SHOP) == []
 
 
-def test_confirmed_occupation_allows_explicit_reassignment(env, shared_offer_store):
+@pytest.mark.parametrize('registered', [False, True])
+def test_legacy_occupation_keeps_the_original_number(env, shared_offer_store, registered):
+    _original_source()
     assert LE.save(1, _edits(), **_approval(env)) is None
     H.install(P.DB)
     H.allocation(P.DB, H.SHOP, 1, H.RESERVED_SERIAL)
     H.bind(1, H.RESERVED_SERIAL, stage='failed')
+    if registered:
+        shared_offer_store.import_legacy_reservations(H.SHOP, _verified_entries())
     with P.conn() as c:
         metrics = json.loads(c.execute('SELECT metrics_json FROM products WHERE id=1').fetchone()[0])
         metrics['listing']['offer_conflict'] = True
         c.execute('UPDATE products SET metrics_json=? WHERE id=1', (json.dumps(metrics),))
-    # 仅明确外部占用且用户确认换号时，才作废留痕并另配共享新号。
-    result = LW.reassign_offer(1, expected_offer=H.offer(H.RESERVED_SERIAL))
-    assert (result['offer_id'], result['shop']) == ('OZP2-000000000001', H.SHOP)
-    pid, attempt, retired = H.allocations()[H.RESERVED_SERIAL]
-    assert (pid, attempt) == (1, 0) and retired
-    history, = _record(1)['offer_history']
-    assert {key: history[key] for key in ('offer_id', 'offer_shop')} == {
-        'offer_id': H.offer(H.RESERVED_SERIAL), 'offer_shop': H.SHOP}
-    assert history['retired_at']
-    only, = shared_offer_store.list_records(H.SHOP)
-    assert only['offer_id'] == 'OZP2-000000000001'
+    old = H.offer(H.RESERVED_SERIAL)
+    with pytest.raises(LW.ListingConflict, match='保留原货号'):
+        LW.reassign_offer(1, expected_offer=old)
+    assert not LW.publication_status(1)['can_reassign']
+    assert LW.publication_status(1)['offer_id'] == old
+    assert H.allocations()[H.RESERVED_SERIAL] == (1, 0, None)
+    assert 'offer_history' not in _record(1)
+    assert [row['offer_id'] for row in shared_offer_store.list_records(H.SHOP)] == ([old] if registered else [])
