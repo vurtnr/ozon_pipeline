@@ -8,11 +8,12 @@ from urllib.parse import urlencode, urlsplit
 
 import pytest
 
+import offer_ledger as legacy_ledger
 import review_server as review
 
 
 @pytest.fixture
-def desktop(tmp_path, monkeypatch):
+def desktop(tmp_path, monkeypatch, shared_offer_store, offer_inventory):
     monkeypatch.setenv('HOME', str(tmp_path))
     monkeypatch.setenv('USERPROFILE', str(tmp_path))
     monkeypatch.delenv('OZON_OFFER_LEDGER', raising=False)
@@ -23,20 +24,12 @@ def desktop(tmp_path, monkeypatch):
     monkeypatch.setattr(review.SETUP, 'ROOT', tmp_path)
     monkeypatch.setattr(review.AUTH1688, 'legacy_ak_configured', lambda: False)
     monkeypatch.setattr(review.P, 'DB', tmp_path / 'data/pipeline.db')
-    inventory = {'ALL': [], 'ARCHIVED': []}
-    lookups = []
+    inventory, lookups = offer_inventory
 
     def upstream(request, timeout):
         path = urlsplit(request.full_url).path
-        if path.endswith('/chat/completions'):
-            return io.BytesIO(b'{"choices":[{"message":{"content":"OK"}}]}')
-        assert path == '/v3/product/list', '保存配置或准备货号时触发了意外外呼'
-        visibility = json.loads(request.data)['filter']['visibility']
-        lookups.append(visibility)
-        items = inventory[visibility]
-        if items is None:
-            raise OSError('synthetic network failure')
-        return io.BytesIO(json.dumps({'result': {'items': items, 'total_items': len(items)}}).encode())
+        assert path.endswith('/chat/completions'), f'桌面配置触发了意外外呼 {path}'
+        return io.BytesIO(b'{"choices":[{"message":{"content":"OK"}}]}')
 
     monkeypatch.setattr(review.OC.urllib.request, 'urlopen', upstream)
     with ThreadingHTTPServer(('127.0.0.1', 0), review.Handler) as server:
@@ -72,16 +65,21 @@ def _approve_fixture():
                    (review.P.now(), review.P.now()))
 
 
-def test_saved_shop_can_prepare_its_first_offer(desktop):
+def test_saved_shop_can_prepare_its_first_offer(desktop, shared_offer_store):
     post, _, lookups = desktop
-    assert post(_SAVE, _SELLER)[0] == 200
+    status, setup = post(_SAVE, _SELLER)
+    assert status == 200 and setup['offer_ledger']['enabled'] is True
+    assert shared_offer_store.shop_prefix('123') == 'OZP2-'
+    assert shared_offer_store.list_records('123') == []
     _approve_fixture()
     status, receipt = post('/api/listing-batches/prepare', {'confirm': 'prepare', 'pid': 1}, action='publish')
     assert status == 200, receipt['error'] if status != 200 else ''
-    assert receipt['items'] == [{'pid': 1, 'offer_id': 'OZP1-000000000001'}]
+    assert receipt['items'] == [{'pid': 1, 'offer_id': 'OZP2-000000000001'}]
     assert post(_SAVE)[1]['offer_ledger']['enabled'] is True
     assert lookups == ['ALL', 'ARCHIVED']
     assert post('/api/listing-batches/prepare', {'confirm': 'prepare', 'pid': 1}, action='publish') == (200, receipt)
+    only, = shared_offer_store.list_records('123')
+    assert (only['offer_id'], only['state']) == ('OZP2-000000000001', 'reserved')
 
 
 def test_another_local_catalog_continues_the_original_sequence(desktop, tmp_path, monkeypatch):
@@ -90,13 +88,18 @@ def test_another_local_catalog_continues_the_original_sequence(desktop, tmp_path
     _approve_fixture()
     prepare = '/api/listing-batches/prepare'
     payload = {'confirm': 'prepare', 'pid': 1}
-    assert post(prepare, payload, action='publish')[1]['items'][0]['offer_id'] == 'OZP1-000000000001'
+    assert post(prepare, payload, action='publish')[1]['items'][0]['offer_id'] == 'OZP2-000000000001'
 
-    monkeypatch.setattr(review.P, 'DB', tmp_path / 'data/another.db')
-    assert post(_SAVE)[1]['offer_ledger']['enabled'] is True
+    second = tmp_path / 'second-computer'
+    second.mkdir()
+    monkeypatch.setenv('HOME', str(second))
+    monkeypatch.setenv('USERPROFILE', str(second))
+    monkeypatch.setattr(review.SETUP, 'ROOT', second)
+    monkeypatch.setattr(review.P, 'DB', second / 'data/pipeline.db')
+    assert post(_SAVE, _SELLER)[1]['offer_ledger']['enabled'] is True
     _approve_fixture()
-    assert post(prepare, payload, action='publish')[1]['items'][0]['offer_id'] == 'OZP1-000000000002'
-    assert lookups == ['ALL', 'ARCHIVED'] * 2
+    assert post(prepare, payload, action='publish')[1]['items'][0]['offer_id'] == 'OZP2-000000000002'
+    assert lookups == ['ALL', 'ARCHIVED']
 
 
 def test_preconfigured_shop_is_enabled_when_entering_desktop(desktop):
@@ -113,18 +116,25 @@ def test_preconfigured_shop_is_enabled_when_entering_desktop(desktop):
 
 
 @pytest.mark.parametrize('visibility', ['ALL', 'ARCHIVED'])
-def test_shop_with_unrecognized_offers_keeps_settings_but_cannot_start_a_ledger(desktop, tmp_path, visibility):
+def test_occupied_shared_prefix_keeps_settings_but_blocks_allocation(desktop, shared_offer_store, tmp_path, visibility):
     post, inventory, _ = desktop
-    inventory[visibility] = [{'offer_id': 'OZP1-000000000017'}]
+    inventory[visibility] = [{'offer_id': 'OZP2-000000000017'}]
     status, result = post(_SAVE, _SELLER)
     assert status == 200 and result['integrations']['ozon'] is True
     assert result['offer_ledger']['enabled'] is False
-    assert '无法启用' in result['offer_ledger']['error']
+    assert '前缀' in result['offer_ledger']['error']
+    _approve_fixture()
+    status, _ = post('/api/listing-batches/prepare', {'confirm': 'prepare', 'pid': 1}, action='publish')
+    assert status == 409
+    assert shared_offer_store.list_records('123') == []
     assert not (tmp_path / '.ozon-pipeline/offer-ledger.sqlite3').exists()
 
 
 def test_lost_ledger_is_not_recreated_by_saving_connections(desktop, tmp_path):
     post, _, lookups = desktop
+    # 旧版首次连接会留下本地账本和商品库绑定。用旧版格式构造丢失场景供 LEGACY 验收。
+    legacy_ledger.activate(review.P.DB, '123', lambda _: {'result': {'items': [], 'total_items': 0}},
+                           initialize=None)
     assert post(_SAVE, _SELLER)[1]['offer_ledger']['enabled'] is True
     ledger = tmp_path / '.ozon-pipeline/offer-ledger.sqlite3'
     ledger.rename(tmp_path / 'held.sqlite3')
@@ -144,3 +154,23 @@ def test_failed_shop_lookup_can_retry_without_reentering_keys(desktop):
     assert result['offer_ledger']['enabled'] is False
     inventory['ARCHIVED'] = []
     assert post(_SAVE)[1]['offer_ledger']['enabled'] is True
+
+
+def test_unavailable_shared_store_blocks_new_offers_until_recovery(desktop, shared_offer_store, tmp_path):
+    post, _, _ = desktop
+    ledger = shared_offer_store.path
+    held = ledger.rename(tmp_path / 'shared-offline.sqlite3')
+    status, result = post(_SAVE, _SELLER)
+    assert status == 200 and result['integrations']['ozon'] is True
+    assert result['offer_ledger']['enabled'] is False
+    _approve_fixture()
+    prepare = '/api/listing-batches/prepare'
+    payload = {'confirm': 'prepare', 'pid': 1}
+    assert post(prepare, payload, action='publish')[0] == 409
+    assert not (tmp_path / '.ozon-pipeline/offer-ledger.sqlite3').exists()
+
+    held.rename(ledger)
+    assert post(_SAVE)[1]['offer_ledger']['enabled'] is True
+    assert shared_offer_store.list_records('123') == []
+    status, receipt = post(prepare, payload, action='publish')
+    assert status == 200 and receipt['items'] == [{'pid': 1, 'offer_id': 'OZP2-000000000001'}]

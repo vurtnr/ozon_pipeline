@@ -23,7 +23,7 @@ DEFS = [{"id": 85, "name": "品牌", "is_required": True, "dictionary_id": 5},
 
 
 @pytest.fixture
-def env(tmp_path, monkeypatch):
+def env(tmp_path, monkeypatch, shared_offer_store):
     """DB、spec、图片、类目定义均为夹具；dry-run 禁用外部写入。"""
     monkeypatch.setattr(P, "DB", tmp_path / "test.db")
     monkeypatch.setattr(LE, "ROOT", tmp_path)
@@ -55,10 +55,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv('OZON_CLIENT_ID', '123')
     monkeypatch.setenv('OZON_API_KEY', 'test-key')
     monkeypatch.setenv('OZON_OFFER_LEDGER', str(tmp_path / 'offers.sqlite3'))
-    with monkeypatch.context() as seller:
-        seller.setattr(LW.OC, '_post', lambda path, body: {
-            'result': {'items': [], 'last_id': '', 'total_items': 0}})
-        LW.activate_offer_ledger(initialize=True)
+    LW.activate_offer_ledger()
     with P.conn() as c:
         c.execute("INSERT INTO products(query,ozon_id,state,metrics_json,"
                   "created_at,updated_at) VALUES('q','1','review_pending',?,?,?)",

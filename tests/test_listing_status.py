@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 import pytest
 import listing_edit as LE
 import listing_worker as LW
+import offer_ledger as legacy_ledger
 import pipeline as P
 import review_server as RS
 from test_listing_edit import env, _edits, _approval
@@ -25,7 +26,7 @@ def test_offer_survives_catalog_rebuild(env, monkeypatch, tmp_path):
     monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     assert LE.save(1, _edits(), **_approval(env)) is None
     first = LW.prepare_offers([1])['items'][0]['offer_id']
-    assert first == 'OZP1-000000000001'
+    assert first == 'OZP2-000000000001'
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == first
     assert first in RS.products(first).decode()
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -38,15 +39,22 @@ def test_offer_survives_catalog_rebuild(env, monkeypatch, tmp_path):
     with P.conn() as c:
         c.execute("INSERT INTO products(query,state,created_at,updated_at) VALUES('new','approved',?,?)",
                   (P.now(), P.now()))
-    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP1-000000000002'
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000002'
 
 
 def test_older_ledger_snapshot_cannot_issue_again(env, tmp_path):
     path = tmp_path / 'offers.sqlite3'
     snapshot = tmp_path / 'snapshot.sqlite3'
+    legacy_ledger.activate(P.DB, '123', lambda _: {'result': {'items': [], 'total_items': 0}}, initialize=True)
     with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
         fresh.backup(old)
     assert LE.save(1, _edits(), **_approval(env)) is None
+    # 升级前已预留的货号仍由原账本和独立保护记录核对。
+    old_offer = legacy_ledger.reserve(P.DB, '123', 1)
+    with P.conn() as c:
+        metrics = json.loads(c.execute('SELECT metrics_json FROM products WHERE id=1').fetchone()[0])
+        metrics['listing'] = {'offer_id': old_offer, 'offer_shop': '123'}
+        c.execute('UPDATE products SET metrics_json=? WHERE id=1', (json.dumps(metrics),))
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP1-000000000001'
     with closing(sqlite3.connect(path)) as fresh, closing(sqlite3.connect(snapshot)) as old:
         old.backup(fresh)
@@ -58,6 +66,7 @@ def test_shop_change_cannot_publish_prepared_offer(env, monkeypatch):
     assert LE.save(1, _edits(), **_approval(env)) is None
     offer = LW.prepare_offers([1])['items'][0]['offer_id']
     monkeypatch.setenv('OZON_CLIENT_ID', '456')
+    monkeypatch.setenv('OZON_API_KEY', 'other-key')
     with pytest.raises(LW.ListingConflict, match='目标店铺'):
         LW.start_listing(1, expected_offer=offer)
     status = LW.publication_status(1)
@@ -163,15 +172,15 @@ def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
                 raise TimeoutError('private upstream detail')
             return {'result': {'task_id': 123456}}
         if path == '/v3/product/info/list':
-            return {'items': [{'id': 7654321, 'offer_id': 'OZP1-000000000001',
+            return {'items': [{'id': 7654321, 'offer_id': offer,
                                'statuses': {'moderate_status': 'approved'},
                                'visibility_details': {'has_price': True, 'has_stock': True},
                                'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info'
         with P.conn() as c:
             assert tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone()) == (None, None)
-        items = [] if outcome == 'timeout' else [{'offer_id': 'OZP1-000000000001', 'status': outcome, 'product_id': 7654321,
-                                                'errors': [{'code': 'attribute_invalid', 'message': 'private upstream detail'}] if outcome == 'failed' else []}]
+        items = [] if outcome == 'timeout' else [{'offer_id': offer, 'status': outcome, 'product_id': 7654321,
+            'errors': [{'code': 'attribute_invalid', 'message': 'private upstream detail'}] if outcome == 'failed' else []}]
         return {'result': {'items': items}}
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', api)
@@ -187,7 +196,7 @@ def test_worker_progress_survives_in_product_record(env, monkeypatch, outcome):
     assert stored == ((offer, '123') if outcome == 'imported' else (None, None))
     assert LW.publication_status(1)['offer_id'] == offer
     page = RS.trace(1).decode()
-    expected = {'imported': '已导入 · 审核通过', 'failed': '导入失败',
+    expected = {'imported': '已导入 · 审核通过', 'failed': '导入结果待确认',
                 'timeout': '导入结果待确认', 'upload_failure': '导入失败', 'lost_submission': '导入结果待确认'}
     assert expected[outcome] in page
     assert 'private upstream detail' not in page

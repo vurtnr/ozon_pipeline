@@ -334,12 +334,15 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     else:
         action_note = ''
     refresh_label = '读回审核与在售状态（不重新提交）' if record.get('stage') == 'imported' else '查询导入结果（不重新提交）'
+    retry_attempt = publication.get('retry_attempt_id')
+    retry_notice = (f'原提交 <code id="retry-attempt-id">{escape(retry_attempt)}</code> 已明确拒收，本次重新提交。'
+                    if retry_attempt else '')
     readback_section = _readback_section(record)
     actions = f'''<section id="listing-actions" class="listing-actions" data-pid="{product['id']}"
       data-active="{int(active)}" data-offer-id="{escape(offer_id or '')}">
       <h2>提交 Ozon</h2>
       <p>货号 <strong>{escape(offer_id or '待分配')}</strong> · 绑定店铺 <strong>{escape(shop_display)}</strong> · 售价 <strong>¥{escape(str(price))}</strong> · 图片 {len(images)} 张。</p>
-      <label class="publish-consent"{'' if publish else ' hidden'}><input id="publish-consent" type="checkbox" name="publish-consent">我已核对货号、店铺、商品资料和售价，确认上传图片并提交到 Ozon。</label>
+      <label class="publish-consent"{'' if publish else ' hidden'}><input id="publish-consent" type="checkbox" name="publish-consent">{retry_notice}我已核对货号、店铺、商品资料和售价，确认上传图片并提交到 Ozon。</label>
       <div class="publish-buttons">
         <button type="button" class="btn" id="prepare-listing"{'' if prepare else ' hidden'}{disabled}>准备上架</button>
         <button type="button" class="btn" id="publish-product" disabled{'' if publish else ' hidden'}>确认并提交 Ozon</button>
@@ -365,6 +368,7 @@ JS = r"""
   const box=document.getElementById('listing-actions');
   if(!box) return;
   const pid=box.dataset.pid, offerId=box.dataset.offerId;
+  const retryAttemptId=document.getElementById('retry-attempt-id')?.textContent || '';
   const prepare=document.getElementById('prepare-listing'), publish=document.getElementById('publish-product');
   const consent=document.getElementById('publish-consent'), refresh=document.getElementById('refresh-import');
   const reassign=document.getElementById('reassign-offer'), note=document.getElementById('publication-note');
@@ -405,7 +409,8 @@ JS = r"""
   }
   prepare.onclick=()=>act('listing-prepare',{confirm:'prepare'},'正在准备货号…');
   publish.onclick=()=>{
-    if(offerId && consent.checked) act('publish',{confirm:'publish',offer_id:offerId},'已确认，正在启动发布…');
+    if(offerId && consent.checked) act('publish', {confirm:'publish', offer_id:offerId, retry_attempt_id:retryAttemptId},
+      '已确认，正在启动发布…');
   };
   refresh.onclick=()=>act('listing-refresh',{},'正在查询原导入任务…');
   reassign.onclick=async()=>{
@@ -622,9 +627,10 @@ CATALOG_JS = r"""
       const items=data.items;
       if(!data.shop||!Array.isArray(items)||items.length!==requested.length||
           items.some((it,i)=>String(it.pid)!==requested[i]||!it.offer_id)) throw Error();
-      for(const {pid,offer_id} of items){
+      for(const {pid,offer_id,retry_attempt_id} of items){
         const li=document.createElement('li');
         li.textContent='商品 #'+pid+' · 货号 '+offer_id+' — '+titleOf(pid);
+        if(retry_attempt_id) li.textContent+=' · 原提交 '+retry_attempt_id+' 已明确拒收，本次重新提交';
         confirmList.appendChild(li);
         rowMap.get(String(pid)).querySelector('.product-offer').textContent=offer_id;
       }
@@ -750,7 +756,11 @@ CATALOG_JS = r"""
     submittedAfter=batchId;
     confirmNote.textContent='已确认，正在启动批量上架…';
     const body=new URLSearchParams({confirm:'publish'});
-    for(const {pid,offer_id} of snapshot){body.append('pid',pid);body.append('offer_id',offer_id);}
+    for(const {pid,offer_id,retry_attempt_id} of snapshot){
+      body.append('pid',pid);
+      body.append('offer_id',offer_id);
+      body.append('retry_attempt_id',retry_attempt_id || '');
+    }
     let data=null,lost=false;
     try{
       const r=await fetch('/api/listing-batches',{method:'POST',headers:{'X-Review-Action':'publish'},body});

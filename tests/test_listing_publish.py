@@ -30,19 +30,19 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
         calls.append((path, body))
         if path == '/v3/product/import':
             item = body['items'][0]
-            assert item['offer_id'] == 'OZP1-000000000001' and item['name'] == 'Новый титул'
+            assert item['offer_id'] == offer_id and item['name'] == 'Новый титул'
             assert item['price'] == '83.31' and item['weight'] == 500
             assert item['primary_image'] == uploaded[0][0]
             assert item['images'] == uploaded[0][1:]
             return {'result': {'task_id': 123456}}
         if path == '/v3/product/info/list':
-            return {'items': [{'id': 7654321, 'offer_id': 'OZP1-000000000001',
+            return {'items': [{'id': 7654321, 'offer_id': offer_id,
                                'statuses': {'moderate_status': 'approved'},
                                'visibility_details': {'has_price': True, 'has_stock': True},
                                'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info' and body == {'task_id': 123456}
         imported.set()
-        return {'result': {'items': [{'offer_id': 'OZP1-000000000001', 'status': 'imported', 'product_id': 7654321}]}}
+        return {'result': {'items': [{'offer_id': offer_id, 'status': 'imported', 'product_id': 7654321}]}}
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', seller)
     monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
@@ -69,9 +69,9 @@ def test_confirmed_publish_uploads_once_and_exposes_task_result(env, monkeypatch
             code, response = request('POST', '/api/products/1/listing-prepare', {'confirm': 'prepare'}, 'publish')
             assert code == 200 and not calls
             offer_id = json.loads(response)['items'][0]['offer_id']
-            assert offer_id == 'OZP1-000000000001'
+            assert offer_id == 'OZP2-000000000001'
             fields = {'confirm': 'publish', 'offer_id': offer_id}
-            assert request('POST', '/api/products/1/publish', {**fields, 'offer_id': 'OZP1-000000000002'}, 'publish')[0] == 409
+            assert request('POST', '/api/products/1/publish', {**fields, 'offer_id': 'OZP2-000000000002'}, 'publish')[0] == 409
             assert not calls
             code, response = request('POST', '/api/products/1/publish', fields, 'publish')
             assert code == 202, response.decode()

@@ -29,12 +29,12 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
         if path == '/v3/product/import':
             return {'result': {'task_id': 123456}}
         if path == '/v3/product/info/list':
-            return {'items': [{'id': 7654321, 'offer_id': 'OZP1-000000000001',
+            return {'items': [{'id': 7654321, 'offer_id': offer_id,
                                'statuses': {'moderate_status': 'approved'},
                                'visibility_details': {'has_price': True, 'has_stock': True},
                                'availabilities': [{'availability': 'AVAILABLE'}]}]}
         assert path == '/v1/product/import/info'
-        return {'result': {'items': [{'offer_id': 'OZP1-000000000001', 'status': 'imported', 'product_id': 7654321}]}}
+        return {'result': {'items': [{'offer_id': offer_id, 'status': 'imported', 'product_id': 7654321}]}}
 
     monkeypatch.setattr(LW, 'upload_images', upload)
     monkeypatch.setattr(LW.OC, '_post', seller)
@@ -64,8 +64,9 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
             prepare = [('confirm', 'prepare'), ('pid', '1')]
             assert request('POST', '/api/listing-batches/prepare', prepare + [('pid', '999')], 'publish')[0] == 404
             code, prepared = request('POST', '/api/listing-batches/prepare', prepare, 'publish')
-            assert code == 200 and prepared['items'] == [{'pid': 1, 'offer_id': 'OZP1-000000000001'}]
-            fields.append(('offer_id', prepared['items'][0]['offer_id']))
+            assert code == 200 and prepared['items'] == [{'pid': 1, 'offer_id': 'OZP2-000000000001'}]
+            offer_id = prepared['items'][0]['offer_id']
+            fields.append(('offer_id', offer_id))
             assert LW.publication_status(1)['can_publish'] and not calls
             code, started = request('POST', '/api/listing-batches', fields + [('pid', '1')], 'publish')
             assert code == 202 and uploading.wait(5)
@@ -87,7 +88,7 @@ def test_batch_http_guards_and_progress_do_not_duplicate_import(env, monkeypatch
             assert batch['completed'] == batch['imported'] == 1
             assert batch['failed'] == batch['uncertain'] == batch['interrupted'] == 0
             assert batch['items'][0]['product_id'] == 7654321
-            assert batch['items'][0]['offer_id'] == 'OZP1-000000000001'
+            assert batch['items'][0]['offer_id'] == offer_id
             assert sum(path == '/v3/product/import' for path, _ in calls) == 1
             assert request('GET', '/api/listing-batches/latest')[1]['batch']['batch_id'] == batch_id
             assert request('GET', '/api/listing-batches/' + 'f' * 32)[0] == 404

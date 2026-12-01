@@ -116,7 +116,7 @@ def test_desktop_setup_gates_selection_and_recognizes_legacy_1688(monkeypatch):
     assert RS.DESKTOP_CONNECTED.is_set()
 
 
-def test_desktop_seller_settings_persist_and_apply_to_new_requests(tmp_path, monkeypatch):
+def test_desktop_seller_settings_persist_and_apply_to_new_requests(tmp_path, monkeypatch, shared_offer_store):
     monkeypatch.setattr(RS, "DESKTOP", True)
     monkeypatch.setattr(RS.SETUP, "ROOT", tmp_path)
     monkeypatch.setattr(RS.P, "DB", tmp_path / "data/pipeline.db")

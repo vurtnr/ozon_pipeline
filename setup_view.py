@@ -234,7 +234,7 @@ button:disabled { opacity: .55; cursor: default; }
           <div class="connections">
             <section class="connection" aria-labelledby="ozon-title" data-optional>
               <div><div class="section-title"><h3 id="ozon-title">Ozon 店铺 API</h3><span class="state" data-integration="ozon"></span></div>
-              <p>保存后自动核对店铺并启用货号账本。在 Ozon 卖家后台的 API 密钥设置中获取凭据。</p></div>
+              <p>在 Ozon 卖家后台的 API 密钥设置中获取凭据。连接同一店铺的电脑由同一服务分配货号，准备上架时才占号。</p></div>
               <div class="fields">
                 <label class="field">Client ID<input name="OZON_CLIENT_ID" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false"></label>
                 <label class="field">API Key<input type="password" name="OZON_API_KEY" maxlength="4096" autocomplete="off" spellcheck="false"></label>
@@ -381,7 +381,7 @@ button:disabled { opacity: .55; cursor: default; }
     displayConfig(data);
     const ledger = data.offer_ledger;
     if (ledger && !ledger.enabled) {
-      announce(`配置已保存，货号账本尚未启用。${ledger.error}。核对后重新保存配置。`, true);
+      announce(`配置已保存，同店共享发号尚未启用。${ledger.error}。核对后重新保存配置。`, true);
       if (!editing) {
         const back = document.getElementById("back");
         back.textContent = "继续选品";
@@ -390,7 +390,7 @@ button:disabled { opacity: .55; cursor: default; }
       return false;
     }
     if (editing) {
-      announce(ledger ? "配置已保存，货号账本已启用。" : "配置已保存。");
+      announce(ledger ? "配置已保存，同店共享发号已启用。" : "配置已保存。");
     } else {
       location.replace("/select");
     }

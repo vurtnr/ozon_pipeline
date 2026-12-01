@@ -108,7 +108,7 @@ class _StubThread:
 
 def _start_without_worker(monkeypatch, pids):
     with monkeypatch.context() as m:
-        m.setattr(LW.threading, 'Thread', _StubThread)
+        m.setattr(LW, 'threading', SimpleNamespace(Thread=_StubThread))
         return LW.start_batch(pids)  # 返回后真实 Thread 已恢复
 
 
@@ -413,7 +413,7 @@ def test_thread_start_failure_releases_and_recovers(env, monkeypatch):
             raise RuntimeError('boom')
 
     with monkeypatch.context() as m:
-        m.setattr(LW.threading, 'Thread', BrokenThread)
+        m.setattr(LW, 'threading', SimpleNamespace(Thread=BrokenThread))
         with pytest.raises(RuntimeError, match='无法启动批量任务'):
             LW.start_batch([1, 2])
     assert LW._IN_FLIGHT == set() and LW._ACTIVE_BATCH is None

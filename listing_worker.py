@@ -8,9 +8,9 @@
 → 核对货号未占用 → 上传已审版本并匿名读回比对
 → import → 轮询 task → 收到有效成功回执才写入正式货号、本店商品 ID，并转为 listed。
 
-新货号由独立账本分配。网页确认与 CLI 共用防重：仅 approved 首次/明确失败后可提交；
-结果未知先查原任务，货号已存在则拒绝覆盖，已导入商品不在此入口再次更新。不设置库存，不把导入成功当在售。
-批量上架 start_batch：整批原子预留后按选择顺序串行复用同一发布链路；批次历史落 listing_batches（含 owner_pid），失败/待确认继续下一件，重启不自动续传。
+新草稿先在本机保存标识，再由店铺共享端预留货号。同一份草稿可在多台电脑取回原号。
+单品、批量和 CLI 在导入前认领提交权。收到明确拒收后，重试须确认原尝试的公开编号。
+已有任务可用原店铺凭据核对。批次依次处理商品，重启后保留已登记的任务和回执。
 """
 import argparse
 import hashlib
@@ -33,6 +33,7 @@ import pipeline as P
 import listing_edit as LE
 import ozon_client as OC
 import offer_ledger as OL
+from shared_offer_client import OfferClient, OfferGatewayError, public_attempt_id, receipt_detail
 from config import (OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET,
                     OSS_BUCKET, OSS_ENDPOINT)
 
@@ -68,15 +69,34 @@ def _ledger(action, *args, **kwargs):
         raise ListingConflict(str(exc)) from None
 
 
-def _list_products(body: dict) -> dict:
-    return OC._post('/v3/product/list', body)
+def _seller_result(path, body):
+    reply = OC._post(path, body)
+    result = reply.get('result') if isinstance(reply, dict) else None
+    if not isinstance(result, dict) or any(
+        obj.get('code', 0) != 0 or obj.get('error') or obj.get('errors') or obj.get('message')
+        or obj.get('success', True) is not True for obj in (reply, result)
+    ):
+        raise ValueError('Ozon 未返回有效的业务结果，请核对平台记录')
+    return result
+
+
+def _shared(action: str, *args, **kwargs):
+    settings = _settings()
+    try:
+        client = OfferClient(settings['OZON_CLIENT_ID'], settings['OZON_API_KEY'])
+        return getattr(client, action)(*args, **kwargs)
+    except OfferGatewayError:
+        raise ListingConflict('共享发号服务未确认本次操作，请核对店铺配置与同店上架记录') from None
+
+
+def _shop() -> str:
+    return _settings()['OZON_CLIENT_ID'].lstrip('0')
 
 
 @config.operation()
-def activate_offer_ledger(*, initialize: bool | None = False) -> None:
-    """为当前商品库和店铺核对前缀并启用发号。"""
-    shop = _settings()['OZON_CLIENT_ID']
-    _ledger(OL.activate, shop, _list_products, initialize=initialize)
+def activate_offer_ledger() -> None:
+    """首次登记前缀或接回已验证店铺。"""
+    _shared('activate')
 
 
 def _ordered_ids(pids) -> list[int]:
@@ -95,7 +115,7 @@ def _publication_row(c, pid: int):
 
 def _reassignable(state: str, metrics: dict, active: bool) -> bool:
     record = metrics.get('listing') or {}
-    return (not active and state == 'approved' and record.get('stage') == 'failed'
+    return (not record.get('draft_id') and not active and state == 'approved' and record.get('stage') == 'failed'
             and bool(record.get('offer_conflict')) and not metrics.get('ozon_product_id')
             and not any(record.get(key) for key in ('ever_submitted', 'task_id', 'product_id')))
 
@@ -104,49 +124,148 @@ def _checked_offer(row, metrics: dict, shop: str, expected: str | None = None) -
     offer, owner = offer_details(row, metrics)
     if not offer or owner != shop or expected is not None and offer != expected:
         raise ListingConflict('货号或目标店铺已变化，请重新准备并核对上架清单')
+    if (metrics.get('listing') or {}).get('draft_id'):
+        return offer
     attempt = _ledger(OL.verify, shop, row['id'], offer)
     if attempt != (metrics.get('listing') or {}).get('offer_attempt', 0):
         raise ListingConflict('账本的提交记录已更新，请恢复原发布记录并对账')
     return offer
 
 
-def _bind_offer(c, row, metrics: dict, shop: str, *, replace: bool = False) -> str:
-    pid = row['id']
-    old, owner = offer_details(row, metrics)
-    record = metrics.get('listing') or {}
-    legacy_declined = old and old.startswith('ozp-') and record.get('confirmed_rejection')
-    if old and not (replace or legacy_declined):
-        return _checked_offer(row, metrics, shop)
-    if old:
-        if owner and owner != shop:
-            raise ListingConflict('请切回原目标店铺，再处理该货号')
-        if not old.startswith('ozp-'):
-            _ledger(OL.retire, shop, pid, old)
-        history = metrics.setdefault('offer_history', [])
-        history.append({'offer_id': old, 'offer_shop': owner, 'task_id': record.get('task_id'),
-                        'retired_at': P.now()})
-        metrics.pop('listing', None)
-    offer = _ledger(OL.reserve, shop, pid)
-    metrics['listing'] = {**(metrics.get('listing') or {}), 'offer_id': offer, 'offer_shop': shop}
-    c.execute('UPDATE products SET offer_id=NULL,offer_shop=NULL,metrics_json=?,updated_at=? WHERE id=?',
-              (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
-    return offer
+def _new_draft(c, row, metrics, shop):
+    metrics['listing'] = {**(metrics.get('listing') or {}), 'draft_id': uuid.uuid4().hex, 'offer_shop': shop}
+    c.execute('UPDATE products SET metrics_json=?,updated_at=? WHERE id=?',
+              (json.dumps(metrics, ensure_ascii=False), P.now(), row['id']))
 
 
+def _preparable(c, pid):
+    row, metrics = _publication_row(c, pid)
+    active = pid in _IN_FLIGHT or _batch_reserved(c, metrics.get('listing') or {})
+    if not _publish_flags(row['state'], metrics, active)[0]:
+        raise ListingConflict('所选商品有发布记录待确认或当前不可上架')
+    return row, metrics
+
+
+@config.operation()
 def prepare_offers(pids: list[int]) -> dict:
     """确认前预留货号并记录目标店铺，不上传或提交。"""
     ordered = _ordered_ids(pids)
+    shop = _shop()
+    drafts = []
     with _FLIGHT_LOCK, P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
-        products = [_publication_row(c, pid) for pid in ordered]
-        for row, metrics in products:
-            active = row['id'] in _IN_FLIGHT or _batch_reserved(c, metrics.get('listing') or {})
-            if not _publish_flags(row['state'], metrics, active)[0]:
-                raise ListingConflict('所选商品有发布记录待确认或当前不可上架')
-        shop = _settings()['OZON_CLIENT_ID']
-        items = [{'pid': row['id'], 'offer_id': _bind_offer(c, row, metrics, shop)}
-                 for row, metrics in products]
+        for pid in ordered:
+            row, metrics = _preparable(c, pid)
+            offer, owner = offer_details(row, metrics)
+            if owner and owner != shop:
+                raise ListingConflict('请切回原目标店铺，再处理该货号')
+            if not offer and not (metrics.get('listing') or {}).get('draft_id'):
+                _new_draft(c, row, metrics, shop)
+            draft = (metrics.get('listing') or {}).get('draft_id')
+            if not draft:
+                _checked_offer(row, metrics, shop)  # 有旧号的商品保留原有账本校验。
+            drafts.append((pid, draft, offer))
+
+    # 到此所有新标识已提交；远端已分配、本地丢失响应时仍可取回同一号。
+    items = []
+    for pid, draft, offer in drafts:
+        retry_attempt = None
+        if draft:
+            remote = _shared('get' if offer else 'reserve', draft)
+            with _FLIGHT_LOCK, P.conn() as c:
+                c.execute('BEGIN IMMEDIATE')
+                row, metrics = _preparable(c, pid)
+                record = metrics['listing']
+                if (record.get('draft_id') != draft or record.get('offer_shop') != shop
+                        or record.get('offer_id') not in (None, remote['offer_id'])):
+                    raise ListingConflict('草稿绑定已变化，请重新准备')
+                retry = (record.get('confirmed_rejection') and record.get('task_id') == remote['task_id']
+                         and remote['state'] == 'failed')
+                if remote['state'] != 'reserved' and not retry:
+                    raise ListingConflict('此货号已有提交记录，请在同店上架记录查询原任务')
+                if retry:
+                    retry_attempt = remote['attempt_id']
+                offer = remote['offer_id']
+                record['offer_id'] = offer
+                c.execute('UPDATE products SET metrics_json=?,updated_at=? WHERE id=?',
+                          (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
+        item = {'pid': pid, 'offer_id': offer}
+        if retry_attempt:
+            item['retry_attempt_id'] = retry_attempt
+        items.append(item)
     return {'items': items, 'shop': shop}
+
+
+def _local_drafts(shop):
+    if not P.DB.is_file():
+        return {}
+    with P.conn() as c:
+        if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='products'").fetchone():
+            return {}
+        rows = c.execute("SELECT id, metrics_json FROM products WHERE CASE WHEN json_valid(metrics_json) "
+                         "THEN json_extract(metrics_json,'$.listing.offer_shop') END = ?", (shop,))
+        drafts = {}
+        for row in rows:
+            record = json.loads(row['metrics_json'])['listing']
+            if draft := record.get('draft_id'):
+                # 多份本地资料绑定同一草稿时，清单不能替用户选中其中一件。
+                drafts[draft] = None if draft in drafts else (row['id'], record)
+    return drafts
+
+
+def _pending_task(remote, record):
+    """共享端还没收到的本机 Ozon 任务号，只认本地曾获权的同一次提交。"""
+    secret = record.get('owned_attempt_id')
+    if (secret and remote['task_id'] is None and remote['state'] in ('submitting', 'uncertain')
+            and remote['shop'] == record.get('offer_shop') and remote['draft_id'] == record.get('draft_id')
+            and remote['offer_id'] == record.get('offer_id')
+            and public_attempt_id(secret) == remote['attempt_id']):
+        return record.get('task_id')
+
+
+def _report_pending_task(remote, record):
+    if task := _pending_task(remote, record):
+        _shared('record', remote['draft_id'], record['owned_attempt_id'], 'submitted', task_id=task)
+
+
+def _shop_record(remote, local):
+    result = {key: remote[key] for key in ('shop', 'draft_id', 'offer_id', 'state', 'attempt_id', 'task_id', 'product_id')}
+    result['detail'] = receipt_detail(remote.get('detail'))
+    result['local_pid'] = local[0] if local and local[1].get('offer_id') in (None, remote['offer_id']) else None
+    if local and not remote['task_id']:
+        result['task_id'] = _pending_task(remote, local[1])
+    return result
+
+
+@config.operation()
+def shop_offer_records() -> list[dict]:
+    records = _shared('list_records')
+    local = _local_drafts(_shop())
+    return [_shop_record(row, local.get(row['draft_id'])) for row in records]
+
+
+@config.operation()
+def refresh_shop_offer_record(draft_id: str) -> dict:
+    local = _local_drafts(_shop()).get(draft_id)
+    if local and local[1].get('owned_attempt_id') and local[1].get('task_id'):
+        _report_pending_task(_shared('get', draft_id), local[1])
+    remote = _shared('refresh', draft_id)
+    if not remote['task_id']:
+        raise ListingConflict('没有可核对的原导入任务号')
+    result = _shop_record(remote, local)
+    if result['local_pid'] is not None:
+        pid, previous = local
+        stage = remote['state']
+        if (previous.get('task_id') in (None, remote['task_id'])
+                and (previous.get('stage') not in ('failed', 'imported') or previous['stage'] == stage)):
+            rejected = stage == 'failed' and (remote.get('detail') or {}).get('confirmed_rejection') is True
+            with _FLIGHT_LOCK:
+                if pid not in _IN_FLIGHT:
+                    _listing_record(pid, stage, observed_listing=previous, offer_id=remote['offer_id'],
+                                    offer_shop=remote['shop'], task_id=remote['task_id'], product_id=remote['product_id'],
+                                    ever_submitted=True, confirmed_rejection=rejected,
+                                    retry_attempt_id=remote['attempt_id'] if rejected else None)
+    return result
 
 
 def reassign_offer(pid: int, *, expected_offer: str | None = None) -> dict:
@@ -160,9 +279,13 @@ def reassign_offer(pid: int, *, expected_offer: str | None = None) -> dict:
         offer, _ = offer_details(row, metrics)
         if expected_offer is not None and offer != expected_offer:
             raise ListingConflict('货号已变化，请刷新记录后重新确认')
-        shop = _settings()['OZON_CLIENT_ID']
-        offer = _bind_offer(c, row, metrics, shop, replace=True)
-    return {'offer_id': offer, 'shop': shop}
+        shop = _shop()
+        _checked_offer(row, metrics, shop, offer)
+        _ledger(OL.retire, shop, pid, offer)
+        metrics.setdefault('offer_history', []).append({'offer_id': offer, 'offer_shop': shop, 'retired_at': P.now()})
+        metrics.pop('listing', None)
+        _new_draft(c, row, metrics, shop)
+    return {'offer_id': prepare_offers([pid])['items'][0]['offer_id'], 'shop': shop}
 
 
 def _publish_flags(state: str, metrics: dict, active: bool) -> tuple[bool, bool]:
@@ -192,6 +315,7 @@ def publication_status(pid: int) -> dict:
             'active': active, 'task_id': record.get('task_id'), 'product_id': metrics.get('ozon_product_id'),
             'error': record.get('error'), 'can_publish': can_publish, 'can_refresh': can_refresh,
             'offer_id': offer, 'offer_shop': shop,
+            'retry_attempt_id': record.get('retry_attempt_id') if record.get('confirmed_rejection') else None,
             'needs_offer': not offer or bool(offer.startswith('ozp-') and record.get('confirmed_rejection')),
             'can_reassign': _reassignable(row['state'], metrics, active)}
 
@@ -208,7 +332,7 @@ def publishable_ids(rows) -> set[int]:
             if _publish_flags(r['state'], json.loads(r['metrics_json'] or '{}'), r['id'] in busy)[0]}
 
 
-def _claim(pid: int, refresh: bool = False, *, expected: str | None = None) -> None:
+def _claim(pid: int, refresh: bool = False, *, expected: str | None = None, retry_attempt=None) -> None:
     # ponytail: 每商品 SQLite CAS + 进程内执行集合；不自动接管重启中断的发布，避免重复导入。
     with _FLIGHT_LOCK, P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
@@ -220,14 +344,14 @@ def _claim(pid: int, refresh: bool = False, *, expected: str | None = None) -> N
             if not _publish_flags(row['state'], metrics, False)[1]:
                 raise ListingConflict('没有可查询的待确认导入任务')
             _, owner = offer_details(row, metrics)
-            if owner and owner != _settings()['OZON_CLIENT_ID']:
+            if owner and owner != _shop():
                 raise ListingConflict('请切回原任务绑定的 Ozon 店铺再查询')
         else:
             if not _publish_flags(row['state'], metrics, False)[0]:
                 raise ListingConflict('当前商品不能重复提交；已有任务请查询结果，已导入商品请在卖家后台处理')
-            shop = _settings()['OZON_CLIENT_ID']
+            shop = _shop()
             offer = _checked_offer(row, metrics, shop, expected)
-            metrics['listing'] = _attempt_record(record, offer, shop, 'validating')
+            metrics['listing'] = _attempt_record(record, offer, shop, 'validating', retry_attempt_id=retry_attempt)
             changed = c.execute("UPDATE products SET metrics_json=?,updated_at=? WHERE id=? AND state='approved' AND metrics_json IS ?",
                                 (json.dumps(metrics, ensure_ascii=False), P.now(), pid, row['metrics_json']))
             if not changed.rowcount:
@@ -236,9 +360,15 @@ def _claim(pid: int, refresh: bool = False, *, expected: str | None = None) -> N
         _IN_FLIGHT.add(pid)
 
 
-def _attempt_record(previous: dict, offer: str, shop: str, stage: str, **fields) -> dict:
+def _attempt_record(previous: dict, offer: str, shop: str, stage: str, *, retry_attempt_id, **fields) -> dict:
+    if previous.get('draft_id'):
+        required = previous.get('retry_attempt_id') if previous.get('confirmed_rejection') else None
+        if required != retry_attempt_id or previous.get('confirmed_rejection') and not required:
+            raise ListingConflict('原拒收尝试已变化，请重新核对并明确确认本次重试')
     return {'stage': stage, 'started_at': P.now(), 'updated_at': P.now(),
             'offer_id': offer, 'offer_shop': shop, **fields,
+            'retry_attempt_id': retry_attempt_id,
+            **{key: previous[key] for key in ('draft_id', 'task_id', 'owned_attempt_id') if key in previous},
             'offer_attempt': previous.get('offer_attempt', 0),
             'ever_submitted': bool(previous.get('ever_submitted') or previous.get('task_id')),
             'confirmed_rejection': bool(previous.get('confirmed_rejection'))}
@@ -250,12 +380,13 @@ def _release(pid: int) -> None:
 
 
 @config.operation()
-def start_listing(pid: int, *, refresh: bool = False, expected_offer: str | None = None) -> dict:
+def start_listing(pid: int, *, refresh: bool = False, expected_offer: str | None = None,
+                  expected_retry_attempt_id: str | None = None) -> dict:
     """显式操作后才启动；HTTP 与 CLI 共用发布防重检查。"""
     settings = _settings()
     if not refresh and expected_offer is None:
         expected_offer = prepare_offers([pid])['items'][0]['offer_id']
-    _claim(pid, refresh, expected=expected_offer)
+    _claim(pid, refresh, expected=expected_offer, retry_attempt=expected_retry_attempt_id)
 
     def run():
         config.pin_operation(settings)
@@ -364,16 +495,19 @@ def _batch_result(batch_id: str, pid: int) -> None:
 
 
 @config.operation()
-def start_batch(pids: list[int], *, expected_offers=None) -> dict:
-    """显式确认后批量上架：整批原子预留 → 按选择顺序串行复用单品发布链路；失败/待确认继续下一件，不自动重试。"""
+def start_batch(pids: list[int], *, expected_offers=None, expected_retry_attempt_ids=None) -> dict:
+    """核对整批确认清单，按顺序执行单品发布并保存各项结果。"""
     global _ACTIVE_BATCH
     ordered = _ordered_ids(pids)
     if expected_offers is None:
         expected_offers = [it['offer_id'] for it in prepare_offers(ordered)['items']]
     if len(expected_offers) != len(ordered) or not all(expected_offers):
         raise ListingConflict('请重新准备并核对批量上架清单')
+    retries = [None] * len(ordered) if expected_retry_attempt_ids is None else expected_retry_attempt_ids
+    if len(retries) != len(ordered):
+        raise ListingConflict('请重新核对整批原拒收尝试')
     settings = _settings()
-    shop = settings['OZON_CLIENT_ID']
+    shop = _shop()
     batch_id = uuid.uuid4().hex
     with _FLIGHT_LOCK:
         if _ACTIVE_BATCH is not None:
@@ -386,7 +520,7 @@ def start_batch(pids: list[int], *, expected_offers=None) -> dict:
                 if _batch_active(stale):
                     raise ListingConflict('已有批量上架任务正在执行，请等待完成')
                 _interrupt_batch(c, stale)
-            for pid, expected in zip(ordered, expected_offers):
+            for pid, expected, retry in zip(ordered, expected_offers, retries):
                 row, metrics = _publication_row(c, pid)
                 if pid in _IN_FLIGHT:
                     raise ListingConflict('此商品正在执行，请等待结果，勿重复提交')
@@ -394,7 +528,7 @@ def start_batch(pids: list[int], *, expected_offers=None) -> dict:
                     raise ListingConflict('当前商品不能重复提交；已有任务请查询结果，已导入商品请在卖家后台处理')
                 offer = _checked_offer(row, metrics, shop, expected)
                 metrics['listing'] = _attempt_record(metrics.get('listing') or {}, offer, shop,
-                                                     'batch_queued', batch_id=batch_id)
+                                                     'batch_queued', retry_attempt_id=retry, batch_id=batch_id)
                 changed = c.execute("UPDATE products SET metrics_json=?,updated_at=? WHERE id=?"
                                     " AND state='approved' AND metrics_json IS ?",
                                     (json.dumps(metrics, ensure_ascii=False), P.now(), pid, row['metrics_json']))
@@ -566,19 +700,26 @@ def upload_images(pid: int, metrics: dict) -> list[str]:
     return urls
 
 
-def _listing_record(pid: int, stage: str, *, expected_task=None, confirmed_shop=None, **fields) -> None:
+def _listing_record(pid: int, stage: str, *, expected_task=None, confirmed_shop=None, observed_listing=None, **fields) -> None:
     """独立发布程序与工作台共用持久化记录；不保存凭据或上游响应体。"""
     with P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
         row, metrics = _publication_row(c, pid)
         record = metrics.get('listing') or {}
+        if observed_listing is not None and (record != observed_listing or _batch_reserved(c, record)):
+            return
         if expected_task is not None and record.get('task_id') != expected_task:
             raise ListingConflict('原任务已变化，忽略过期平台回复')
+        if (expected_task is not None and record.get('draft_id') and record.get('stage') in ('imported', 'failed')
+                and stage != record['stage']):
+            raise ListingConflict('原任务已有确认结果，忽略过期平台回复')
         if confirmed_shop:
             offer, owner = offer_details(row, metrics)
             if owner and owner != confirmed_shop:
                 raise ListingConflict('原任务店铺已变化，忽略过期平台回复')
             fields.update(offer_id=offer, offer_shop=confirmed_shop)
+        if observed_listing is None and fields.get('confirmed_rejection') and record.get('owned_attempt_id'):
+            fields['retry_attempt_id'] = public_attempt_id(record['owned_attempt_id'])
         metrics['listing'] = {**record, **fields, 'stage': stage, 'updated_at': P.now()}
         if stage == 'imported':
             c.execute('UPDATE products SET offer_id=?,offer_shop=? WHERE id=?',
@@ -589,14 +730,22 @@ def _listing_record(pid: int, stage: str, *, expected_task=None, confirmed_shop=
                 c.execute("UPDATE products SET state='listed' WHERE id=? AND state='approved'", (pid,))
         c.execute('UPDATE products SET metrics_json=?,updated_at=? WHERE id=?',
                   (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
+    saved = metrics['listing']
+    if (observed_listing is None and saved.get('owned_attempt_id') and (stage in ('submitted', 'uncertain')
+            or stage == 'imported' and record.get('stage') != 'imported'
+            or stage == 'failed' and fields.get('confirmed_rejection'))):
+        # 先持久化 Ozon 证据，再报告共享端。回报失败时按原尝试补报，不重新导入。
+        _shared('record', saved['draft_id'], saved['owned_attempt_id'], stage,
+                task_id=saved.get('task_id'), product_id=saved.get('product_id'),
+                detail={'confirmed_rejection': True} if stage == 'failed' else None)
 
 
 @config.operation()
-def list_product(pid: int, dry_run: bool = False) -> dict:
+def list_product(pid: int, dry_run: bool = False, *, expected_retry_attempt_id=None) -> dict:
     if dry_run:
         return _publish(pid, dry_run=True)
     expected = prepare_offers([pid])['items'][0]['offer_id']
-    _claim(pid, expected=expected)
+    _claim(pid, expected=expected, retry_attempt=expected_retry_attempt_id)
     try:
         return _publish(pid)
     finally:
@@ -834,17 +983,27 @@ def _check_import(pid: int, *, wait: bool) -> dict:
     record = metrics.get('listing') or {}
     task_id = record['task_id']
     offer, owner = offer_details(row, metrics)
-    shop = _settings()['OZON_CLIENT_ID']
+    shop = _shop()
     if not offer or (owner and owner != shop):
         raise ListingConflict('请切回原任务绑定的 Ozon 店铺再查询')
+    if not wait and record.get('draft_id'):
+        remote = _shared('get', record['draft_id'])
+        if remote['offer_id'] != offer or (remote['task_id'] or _pending_task(remote, record)) != task_id:
+            raise ListingConflict('原任务绑定已变化，请在同店记录核对')
+        _report_pending_task(remote, record)
     known_product = metrics.get('ozon_product_id') or record.get('product_id')
     readback = record.get('stage') == 'imported' and bool(known_product)
     try:
         for _ in range(24 if wait else 1):
             if wait:
                 time.sleep(5)
-            info = OC._post('/v1/product/import/info', {'task_id': task_id})
-            items = info['result']['items']
+            result = _seller_result('/v1/product/import/info', {'task_id': task_id})
+            items = result.get('items')
+            returned_task = result.get('task_id', task_id)
+            if (type(returned_task) is not int or returned_task != task_id or not isinstance(items, list)
+                    or type(result.get('total', len(items))) is not int or result.get('total', len(items)) != len(items)
+                    or any(not isinstance(it, dict) or not isinstance(it.get('offer_id'), str) for it in items)):
+                raise ValueError('平台未返回完整的原任务回执')
             matches = [it for it in items if it.get('offer_id') == offer]
             if len(matches) > 1:
                 raise ValueError('原任务返回多个匹配货号，需人工核对')
@@ -863,24 +1022,27 @@ def _check_import(pid: int, *, wait: bool) -> dict:
                     return _readback_product(pid, known_product, offer, shop, task_id, metrics, receipt_errors)
                 return _readback_note(pid, task_id, shop, known_product,
                                       f'原任务回执状态为 {item.get("status") or "未知"}，与已导入记录不一致；保留原绑定，请到卖家后台核对。')
-            errors = [e for e in item.get('errors') or []
-                      if not isinstance(e, dict) or e.get('level') != 'warning']
+            receipt_errors = item.get('errors', [])
+            if not isinstance(receipt_errors, list):
+                raise ValueError('平台回执的错误明细格式不完整')
+            errors = [e for e in receipt_errors if not isinstance(e, dict) or e.get('level') != 'warning']
+            product_id = item.get('product_id')
+            if product_id is not None and (type(product_id) is not int or not 0 <= product_id < 2**63):
+                raise ValueError('平台回执中的商品 ID 无效')
             if item.get('status') == 'failed' or errors:
                 codes = [str(e.get('code', '')) for e in errors if isinstance(e, dict)]
                 codes = [code for code in codes if re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', code)]
-                message = ('Ozon 拒绝导入：类目与商品类型不匹配；请核对货号是否已被旧商品占用。'
-                           if 'description_category_has_no_description_type' in codes else
-                           'Ozon 已拒绝导入，请核对商品资料。')
+                rejected = item.get('status') == 'failed' and not known_product and not product_id
+                stage = 'failed' if rejected or not record.get('draft_id') else 'uncertain'
+                message = 'Ozon 已拒绝导入，请核对商品资料。' if rejected else 'Ozon 导入回执存在错误，请核对原任务。'
+                if 'description_category_has_no_description_type' in codes:
+                    message += '类目与商品类型不匹配；请核对货号是否已被旧商品占用。'
                 message += '错误码：' + ', '.join(codes) if codes else ''
-                product_id = item.get('product_id')
-                fields = {'product_id': product_id} if type(product_id) is int and product_id > 0 else {}
-                _listing_record(pid, 'failed', expected_task=task_id, confirmed_shop=shop,
-                                error=message, error_codes=codes,
-                                confirmed_rejection=item.get('status') == 'failed' and product_id in (None, 0),
-                                **fields)
+                fields = {'product_id': product_id} if product_id else {}
+                _listing_record(pid, stage, expected_task=task_id, confirmed_shop=shop,
+                                error=message, error_codes=codes, confirmed_rejection=rejected, **fields)
                 raise RuntimeError(message)
             if item.get('status') == 'imported':
-                product_id = item.get('product_id')
                 if type(product_id) is not int or product_id <= 0:
                     raise ValueError('导入成功回执缺少有效本店商品 ID')
                 _listing_record(pid, 'imported', expected_task=task_id, confirmed_shop=shop,
@@ -892,6 +1054,10 @@ def _check_import(pid: int, *, wait: bool) -> dict:
                 except Exception:
                     pass
                 return {'product_id': product_id}
+            if product_id and not known_product and record.get('draft_id'):
+                known_product = product_id
+                _listing_record(pid, 'uncertain', expected_task=task_id, confirmed_shop=shop,
+                                product_id=product_id, error='原任务已有商品 ID，等待最终导入结果。')
         if wait:
             raise TimeoutError('平台尚未返回最终结果；可查询原导入任务，不要重复提交')
         return {'pending': True, 'task_id': task_id}
@@ -903,7 +1069,7 @@ def _check_import(pid: int, *, wait: bool) -> dict:
                                   f'{type(exc).__name__}：查询原任务或平台资料失败，保留已导入绑定与上次读回结果。')
         with P.conn() as c:
             latest = c.execute('SELECT metrics_json FROM products WHERE id=?', (pid,)).fetchone()
-        if (json.loads(latest['metrics_json'] or '{}').get('listing') or {}).get('stage') != 'failed':
+        if (json.loads(latest['metrics_json'] or '{}').get('listing') or {}).get('stage') not in ('failed', 'uncertain', 'imported'):
             _listing_record(pid, 'uncertain', expected_task=task_id, error=f'{type(exc).__name__}：查询未取得最终结果，请查询原任务或在卖家后台核对。')
         raise
 
@@ -920,7 +1086,19 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             record = m.get('listing') or {}
             if not record.get('offer_id'):
                 raise ListingConflict('缺少本次确认的上架货号')
-            offer = _checked_offer(row, m, _settings()['OZON_CLIENT_ID'], record['offer_id'])
+            offer = _checked_offer(row, m, _shop(), record['offer_id'])
+            draft = record.get('draft_id')
+            retry_attempt = record.get('retry_attempt_id') if record.get('confirmed_rejection') else None
+            if draft:
+                remote = _shared('get', draft)
+                if remote['offer_id'] != offer:
+                    raise ListingConflict('共享草稿与本机货号不匹配，请核对原记录')
+                if not (remote['state'] == 'reserved' and retry_attempt is None or
+                        remote['state'] == 'failed' and retry_attempt == remote['attempt_id']):
+                    phase = 'failed'
+                    _listing_record(pid, 'uncertain', owned_attempt_id=None, task_id=remote['task_id'],
+                                    confirmed_rejection=False, ever_submitted=True, error='此货号已有其他提交，请查询原任务。')
+                    raise ListingConflict('此货号已有其他提交，请在同店上架记录核对')
         spec = json.loads((ROOT / m['spec_path']).read_text(encoding='utf-8'))
         edits = spec.get('listing_edits') or {}
         if not edits:
@@ -939,7 +1117,7 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             return {"dry_run": True}
 
         # 定向查货号不受可见性限制，也覆盖已归档商品。
-        results = _list_products({'filter': {'offer_id': [offer], 'visibility': 'ALL'}, 'limit': 1})['result']
+        results = _seller_result('/v3/product/list', {'filter': {'offer_id': [offer], 'visibility': 'ALL'}, 'limit': 1})
         existing = results['items']
         if not isinstance(existing, list) or (not existing and (results.get('total_items') or results.get('total'))):
             raise ListingConflict('无法核对货号占用情况')
@@ -957,20 +1135,31 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             raise ValueError('上传图序与已审媒体版本不匹配，请重新图审')
         if LE.review_manifest(m, spec, edits) != manifest:
             raise ValueError('上传期间图片发生变化，请重新图审')
-        attempt = _ledger(OL.mark_submitting, _settings()['OZON_CLIENT_ID'], pid, offer,
-                          expected_attempt=record.get('offer_attempt', 0))
+        if draft:
+            secret = uuid.uuid4().hex
+            phase = 'claiming'
+            _listing_record(pid, 'submitting', claim_attempt_id=secret, owned_attempt_id=None,
+                            task_id=None, product_id=None, confirmed_rejection=False)
+            claimed = _shared('claim', draft, secret, expected_failed_attempt_id=retry_attempt)
+            if not claimed['acquired'] or claimed['offer_id'] != offer:
+                raise ListingConflict('未取得本次提交权，请在同店上架记录核对原任务')
+            attempt_fields = {'owned_attempt_id': secret, 'claim_attempt_id': None}
+        else:
+            attempt_fields = {'offer_attempt': _ledger(OL.mark_submitting, _shop(), pid, offer,
+                                                       expected_attempt=record.get('offer_attempt', 0))}
         phase = 'submitting'
         card = {key: item[key] for key in ('description_category_id', 'type_id', 'images', 'primary_image')}
         _listing_record(pid, phase, ever_submitted=True, confirmed_rejection=False,
-                        offer_attempt=attempt, submitted_card=card)
-        r = OC._post('/v3/product/import', {'items': [item]})
-        task_id = r['result']['task_id']
+                        task_id=None, submitted_card=card, **attempt_fields)
+        task_id = _seller_result('/v3/product/import', {'items': [item]}).get('task_id')
+        if type(task_id) is not int or not 0 < task_id < 2**63:
+            raise ValueError('平台未返回有效的原导入任务号')
         phase = 'submitted'
         _listing_record(pid, phase, task_id=task_id)
         return _check_import(pid, wait=True)
     except Exception as exc:
         if not dry_run and phase not in ('failed', 'submitted'):
-            uncertain = phase in ('submitting', 'submitted')
+            uncertain = phase in ('claiming', 'submitting')
             message = ('发布中断，平台结果待核对；请勿直接重复提交。' if uncertain
                        else '发布未完成，尚未提交导入；请核对商品资料、图片和服务配置。')
             if phase == 'uploading' and isinstance(exc, oss2.exceptions.AccessDenied):
@@ -1005,19 +1194,19 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     modes = ap.add_mutually_exclusive_group(required=True)
     modes.add_argument('--pid', type=int)
-    modes.add_argument('--activate-offer-ledger', action='store_true', help='盘点并为当前商品库及店铺启用货号账本')
+    modes.add_argument('--activate-offer-ledger', action='store_true', help='登记或接回本店的共享发号记录')
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument('--initialize', action='store_true', help='只用于首次创建权威货号账本')
+    ap.add_argument('--retry-attempt', help='明确重试时提供同店记录中原拒收尝试的提交编号')
     args = ap.parse_args()
+    if args.retry_attempt and (args.dry_run or args.activate_offer_ledger):
+        ap.error('--retry-attempt 仅用于确认重试原商品')
     if args.activate_offer_ledger:
         if args.dry_run:
             ap.error('--dry-run 仅可用于 --pid')
         try:
-            activate_offer_ledger(initialize=args.initialize)
+            activate_offer_ledger()
         except (ListingConflict, OC.OzonAPIError) as exc:
             ap.exit(1, f'{exc}\n')
-        print(f'发号账本已为当前商品库和店铺启用：{OL.path()}')
+        print('已接入本店的共享发号服务')
     else:
-        if args.initialize:
-            ap.error('--initialize 仅可用于 --activate-offer-ledger')
-        list_product(args.pid, args.dry_run)
+        list_product(args.pid, args.dry_run, expected_retry_attempt_id=args.retry_attempt)

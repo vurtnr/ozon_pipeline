@@ -14,7 +14,7 @@ from test_listing_edit import env, _edits, _approval
 from test_listing_batch import _approved, _done
 
 
-def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
+def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch, shared_offer_store):
     assert LE.save(1, _edits(), **_approval(env)) is None
     _approved(env, 2)
     _approved(env, 3)
@@ -28,7 +28,7 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
             return {'result': {'task_id': 1000 + int(body['items'][0]['offer_id'].split('-')[1])}}
         if path == '/v3/product/info/list':
             pid = int(body['product_id'][0]) - 7000000
-            return {'items': [{'id': 7000000 + pid, 'offer_id': f'OZP1-{pid:012}',
+            return {'items': [{'id': 7000000 + pid, 'offer_id': f'OZP2-{pid:012}',
                                'statuses': {'moderate_status': 'approved'},
                                'visibility_details': {'has_price': True, 'has_stock': True},
                                'availabilities': [{'availability': 'AVAILABLE'}]}]}
@@ -36,7 +36,7 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
         pid = body['task_id'] - 1000
         errors = [{'code': 'description_category_has_no_description_type', 'level': 'error',
                    'message': 'private upstream detail'}] if pid == 2 else []
-        return {'result': {'items': [{'offer_id': f'OZP1-{pid:012}', 'status': 'imported',
+        return {'result': {'items': [{'offer_id': f'OZP2-{pid:012}', 'status': 'imported',
                                       'product_id': 7000000 + pid, 'errors': errors}]}}
 
     monkeypatch.setattr(LW.OC, '_post', seller)
@@ -45,10 +45,10 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
     monkeypatch.setattr(LW, 'time', SimpleNamespace(sleep=lambda _: None))
     monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
     batch = _done(LW.start_batch([1, 2, 3])['batch']['batch_id'])
-    assert (batch['completed'], batch['imported'], batch['failed']) == (3, 2, 1), \
+    assert (batch['completed'], batch['imported'], batch['uncertain'], batch['failed']) == (3, 2, 1, 0), \
         '带 error 的 imported 回执不能把缺失商品计为第 3 件成功'
     item = batch['items'][1]
-    assert item['stage'] == 'failed' and item['task_id'] == 1002
+    assert item['stage'] == 'uncertain' and item['task_id'] == 1002
     assert item['product_id'] is None and not item['can_publish']
     assert 'description_category_has_no_description_type' in item['error']
     assert 'private upstream detail' not in json.dumps(batch)
@@ -57,6 +57,8 @@ def test_batch_imported_with_error_is_not_a_third_success(env, monkeypatch):
     metrics = json.loads(row['metrics_json'])
     assert row['state'] == 'approved' and not metrics.get('ozon_product_id')
     assert metrics['listing']['product_id'] == 7000002  # 原回执 ID 留作排错，不冒充新商品成功证据。
+    shared = next(r for r in shared_offer_store.list_records('123') if r['offer_id'] == item['offer_id'])
+    assert (shared['state'], shared['task_id']) == ('uncertain', 1002)
     assert calls.count('/v3/product/import') == 3
 
 
@@ -69,7 +71,7 @@ def test_only_explicit_warnings_can_accompany_success(env, monkeypatch, level):
             return {'result': {'items': []}}
         if path == '/v3/product/import':
             return {'result': {'task_id': 123456}}
-        return {'result': {'items': [{'offer_id': 'OZP1-000000000001', 'status': 'imported', 'product_id': 7000001,
+        return {'result': {'items': [{'offer_id': 'OZP2-000000000001', 'status': 'imported', 'product_id': 7000001,
                                       'errors': [{'code': 'image_notice', 'level': level}]}]}}
 
     monkeypatch.setattr(LW.OC, '_post', seller)
@@ -82,17 +84,18 @@ def test_only_explicit_warnings_can_accompany_success(env, monkeypatch, level):
     else:
         with pytest.raises(RuntimeError):
             LW.list_product(1)
-        assert LW.publication_status(1)['stage'] == 'failed'
+        status = LW.publication_status(1)
+        assert status['stage'] == 'uncertain' and status['can_refresh'] and not status['can_publish']
 
 
-def test_existing_offer_is_blocked_before_upload_or_update(env, monkeypatch):
+def test_existing_offer_is_blocked_before_upload_or_update(env, monkeypatch, shared_offer_store):
     assert LE.save(1, _edits(), **_approval(env)) is None
     calls = []
 
     def seller(path, body):
         calls.append((path, body))
         if path == '/v3/product/list':
-            return {'result': {'items': [{'offer_id': 'OZP1-000000000001', 'product_id': 1234567, 'archived': True}]}}
+            return {'result': {'items': [{'offer_id': 'OZP2-000000000001', 'product_id': 1234567, 'archived': True}]}}
         pytest.fail('发现已有货号后不能创建或更新商品')
 
     monkeypatch.setattr(LW.OC, '_post', seller)
@@ -104,10 +107,12 @@ def test_existing_offer_is_blocked_before_upload_or_update(env, monkeypatch):
     status = LW.publication_status(1)
     assert status['stage'] == 'failed' and not status['can_publish']
     assert status['product_id'] is None
-    assert calls == [('/v3/product/list', {'filter': {'offer_id': ['OZP1-000000000001'], 'visibility': 'ALL'}, 'limit': 1})]
-    assert status['can_reassign']
-    assert LW.reassign_offer(1)['offer_id'] == 'OZP1-000000000002'
-    assert LW.publication_status(1)['offer_id'] == 'OZP1-000000000002'
+    assert calls == [('/v3/product/list', {'filter': {'offer_id': ['OZP2-000000000001'], 'visibility': 'ALL'}, 'limit': 1})]
+    assert not status['can_reassign']
+    with pytest.raises(LW.ListingConflict):
+        LW.reassign_offer(1)
+    assert LW.publication_status(1)['offer_id'] == 'OZP2-000000000001'
+    assert [r['offer_id'] for r in shared_offer_store.list_records('123')] == ['OZP2-000000000001']
     assert len(calls) == 1
 
 
@@ -134,9 +139,15 @@ def test_confirmed_rejection_can_retry_the_same_offer(env, monkeypatch):
         LW.list_product(1)
     with P.conn() as c:
         assert tuple(c.execute('SELECT offer_id,offer_shop FROM products WHERE id=1').fetchone()) == (None, None)
-    assert LW.publication_status(1)['offer_id'] == submissions[0]
-    assert LW.list_product(1) == {'product_id': 7000001}
-    assert submissions == ['OZP1-000000000001'] * 2
+    status = LW.publication_status(1)
+    assert status['offer_id'] == submissions[0]
+    retry_attempt_id = status['retry_attempt_id']
+    assert retry_attempt_id
+    with pytest.raises(LW.ListingConflict):
+        LW.list_product(1)
+    assert submissions == ['OZP2-000000000001']
+    assert LW.list_product(1, expected_retry_attempt_id=retry_attempt_id) == {'product_id': 7000001}
+    assert submissions == ['OZP2-000000000001'] * 2
 
 
 @pytest.mark.parametrize('status,body,diagnosis', [
