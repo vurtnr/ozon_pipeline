@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""ACCEPT 验收：合成店铺、临时目录与真实回环 HTTP 的双客户端正常用户路径。
+
+只补现有端到端测试未覆盖的场景：跨机同一草稿的发布、不重提与刷新收敛及密钥轮换接回；
+托管写端停机时草稿保留、不另起流水、恢复后在途任务不重发；旧账本缺失后的停发、
+验证恢复、旧快照拒绝与新前缀重开。全程合成数据，不触发真实运营调用。
+"""
+import json
+import sqlite3
+import subprocess
+import sys
+import threading
+from functools import partial
+from pathlib import Path
+from types import SimpleNamespace
+from uuid import uuid4
+
+import pytest
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+import listing_edit as LE
+import listing_worker as LW
+import pipeline as P
+import shared_offer_auth as auth
+from shared_offer_client import OfferClient, OfferGatewayError
+from shared_offer_gateway import create_server
+from shared_offer_store import OfferStore
+from test_listing_edit import DEFS, _edits, _approval
+
+SHOP = '123'
+PREFIX = 'OZP2-'
+
+
+@pytest.fixture
+def synthetic_shop(monkeypatch):
+    """合成 Ozon：凭据、普通/归档盘点、导入受理与任务回执，全部可随测试演化。"""
+    keys = {SHOP: {'mac-key', 'win-key'}}
+    inventory = {'ALL': [{'offer_id': 'OZP1-000000000001', 'product_id': 111},
+                         {'offer_id': 'MANUAL-88', 'product_id': 112}],
+                 'ARCHIVED': [{'offer_id': 'OZP1-000000000002', 'product_id': 113, 'archived': True}]}
+    scans, imports, receipts, products = [], [], {}, {}
+    tasks = iter(range(101, 1000))
+
+    def product_page(shop_id, api_key, visibility, cursor, limit, scanned=0):
+        if api_key not in keys.get(shop_id, ()):
+            raise auth.OfferAuthError('店铺凭据无效')
+        if limit > 1:
+            scans.append(visibility)
+        items = inventory[visibility]
+        start = int(cursor or 0)
+        end = start + limit
+        return items[start:end], len(items), str(end) if end < len(items) else ''
+
+    monkeypatch.setattr(auth, '_product_page', product_page)
+
+    def import_info(client_id, api_key, task_id):
+        if api_key not in keys.get(client_id.lstrip('0'), ()):
+            raise auth.OfferAuthError('店铺凭据无效')
+        return receipts[task_id]
+
+    monkeypatch.setattr(auth, 'import_info', import_info)
+
+    def seller(path, body):
+        if path == '/v3/product/list':
+            wanted = set(body['filter']['offer_id'])
+            found = [item for item in inventory['ALL'] + inventory['ARCHIVED'] if item['offer_id'] in wanted]
+            return {'result': {'items': found[:body['limit']]}}
+        if path == '/v3/product/import':
+            task = next(tasks)
+            offer = body['items'][0]['offer_id']
+            imports.append(offer)
+            receipts[task] = {'items': [{'offer_id': offer, 'status': 'pending'}], 'total': 1, 'task_id': task}
+            return {'result': {'task_id': task}}
+        if path == '/v1/product/import/info':
+            return {'result': dict(receipts[body['task_id']], task_id=body['task_id'])}
+        if path == '/v3/product/info/list':
+            wanted = {int(value) for value in body['product_id']}
+            return {'result': {'items': [{'id': pid, 'offer_id': offer} for pid, offer in products.items()
+                                         if pid in wanted]}}
+        if path == '/v1/description-category/attribute/values/search' and body['attribute_id'] == 85:
+            return {'result': [{'id': 10, 'value': 'Бренд'}]}
+        if path == '/v1/description-category/attribute/values' and body['attribute_id'] == 85:
+            return {'result': [{'id': 10, 'value': 'Бренд'}], 'has_next': False}
+        pytest.fail(f'意外的 Seller API 请求 {path}')
+
+    def finish(task, product_id):
+        item = receipts[task]['items'][0]
+        item['status'] = 'imported'
+        item['product_id'] = product_id
+        products[product_id] = item['offer_id']
+
+    return SimpleNamespace(keys=keys, inventory=inventory, scans=scans, imports=imports,
+                           receipts=receipts, finish=finish, seller=seller)
+
+
+@pytest.fixture
+def shop(synthetic_shop, tmp_path, monkeypatch):
+    """真实回环网关 + 走桌面入口的双客户端，每台机器一个独立本地商品库。"""
+    monkeypatch.setattr(LW.OC, '_post', synthetic_shop.seller)
+    monkeypatch.setattr(LE.OC, 'get_attributes', lambda desc, typ: DEFS)
+    monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
+    monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *args, **kwargs: True)
+    monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
+    monkeypatch.setattr(LW.time, 'sleep', lambda seconds: None)
+    monkeypatch.setattr(LE, 'ROOT', tmp_path)
+    monkeypatch.setattr(LW, 'ROOT', tmp_path)
+    monkeypatch.setenv('OZON_OFFER_LEDGER', str(tmp_path / 'legacy-offers.sqlite3'))
+
+    assets = tmp_path / 'data/gen/demo'
+    assets.mkdir(parents=True)
+    Image.new('RGB', (8, 6), 'white').save(assets / 'slot1.png')
+    spec = assets / 'spec.json'
+    spec.write_text(json.dumps({
+        'slots': [], '_meta': {'query': 'q', 'categoryId': '100_200_300'},
+        'ozon_title': 'Generated title', 'description_ru': 'Generated text', 'need_confirm': True,
+    }, ensure_ascii=False), encoding='utf-8')
+
+    store = OfferStore(tmp_path / 'shared.sqlite3')
+    store.initialize()
+    service = {}
+
+    def start():
+        server = create_server(('127.0.0.1', 0), store, {SHOP: PREFIX})
+        thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
+        thread.start()
+        service.update(server=server, thread=thread)
+        url = f'http://127.0.0.1:{server.server_port}'
+        monkeypatch.setenv('OZON_SHARED_LEDGER_URL', url)
+        monkeypatch.setattr(LW, 'OfferClient', partial(OfferClient, base_url=url))
+        return url
+
+    def stop():
+        if service:
+            service['server'].shutdown()
+            service['thread'].join()
+            service.clear()
+
+    start()
+
+    def machine(db, key, *, count=0):
+        """切换到一台机器（独立商品库与凭据）；count>0 时新建商品库并插入待审商品。"""
+        monkeypatch.setattr(P, 'DB', tmp_path / db)
+        monkeypatch.setenv('OZON_CLIENT_ID', SHOP)
+        monkeypatch.setenv('OZON_API_KEY', key)
+        if count:
+            P.cmd_init()
+            with P.conn() as c:
+                for pid in range(1, count + 1):
+                    c.execute("INSERT INTO products(query,ozon_id,state,metrics_json,created_at,updated_at) "
+                              "VALUES('q',?,'review_pending',?,?,?)",
+                              (f'ozon-{pid}',
+                               json.dumps({'spec_path': 'data/gen/demo/spec.json', 'need_confirm': True,
+                                           'assets_dir': 'data/gen/demo', 'ozon_title': 'Old title'}),
+                               P.now(), P.now()))
+        LW.activate_offer_ledger()
+        return tmp_path / db
+    yield SimpleNamespace(**vars(synthetic_shop), store=store, start=start, stop=stop,
+                          machine=machine, spec=spec)
+    stop()
+
+
+def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path):
+    shop.machine('mac.db', 'mac-key', count=1)
+    assert LE.save(1, _edits()) is None
+    assert LE.save(1, _edits(), **_approval(shop.spec)) is None
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000001'
+    draft = LW.shop_offer_records()[0]['draft_id']
+
+    # 另一台电脑带回同一份本地商品库：同一草稿、同一本地 pid，取回原号。
+    with sqlite3.connect(tmp_path / 'mac.db') as source, sqlite3.connect(tmp_path / 'windows.db') as dest:
+        source.backup(dest)
+    shop.machine('windows.db', 'win-key')
+    assert [(r['offer_id'], r['local_pid'], r['state']) for r in LW.shop_offer_records()] == \
+           [('OZP2-000000000001', 1, 'reserved')]
+
+    # 原机器确认提交：取得提交权并向 Ozon 导入，回执仍在排队（在途待核对）。
+    shop.machine('mac.db', 'mac-key')
+    with pytest.raises(TimeoutError):
+        LW.list_product(1)
+    status = LW.publication_status(1)
+    assert (status['stage'], status['task_id'], status['can_publish'], status['can_refresh']) == \
+           ('uncertain', 101, False, True)
+    assert shop.imports == ['OZP2-000000000001']
+    assert shop.store.get(SHOP, draft)['state'] == 'uncertain'
+
+    # 接手电脑不能重提：CLI 入口在准备阶段即被拒绝。
+    shop.machine('windows.db', 'win-key')
+    with pytest.raises(LW.ListingConflict, match='已有提交记录'):
+        LW.list_product(1)
+    # 桌面确认入口同样拿不到提交权：本地冻结为待核对，且没有第二次导入。
+    LW.start_listing(1, expected_offer='OZP2-000000000001')
+    worker = next(t for t in threading.enumerate() if t.name == 'listing-1')
+    worker.join(timeout=10)
+    assert not worker.is_alive()
+    assert shop.imports == ['OZP2-000000000001']
+    blocked = LW.publication_status(1)
+    assert blocked['stage'] == 'uncertain' and blocked['can_publish'] is False
+
+    # 换电脑查询原任务：平台已导入，共享记录与本机状态一并收敛。
+    shop.finish(101, 88)
+    converged = LW.refresh_shop_offer_record(draft)
+    assert (converged['state'], converged['task_id'], converged['product_id']) == ('imported', 101, 88)
+    assert LW.publication_status(1)['product_id'] == 88
+
+    # 原机器按原任务核对，同样收敛，不产生第二次导入。
+    shop.machine('mac.db', 'mac-key')
+    LW.start_listing(1, refresh=True)
+    worker = next(t for t in threading.enumerate() if t.name == 'listing-1')
+    worker.join(timeout=10)
+    assert not worker.is_alive()
+    assert LW.publication_status(1)['product_id'] == 88
+    assert shop.imports == ['OZP2-000000000001']
+    assert shop.store.get(SHOP, draft)['product_id'] == 88
+
+    # 店铺轮换密钥：旧凭据立即失效，保存新凭据后找回原绑定。
+    shop.keys[SHOP] = {'win-key-2'}
+    with pytest.raises(LW.ListingConflict):
+        LW.shop_offer_records()
+    shop.machine('windows.db', 'win-key-2')
+    recovered = LW.shop_offer_records()
+    assert (recovered[0]['offer_id'], recovered[0]['state'], recovered[0]['product_id']) == \
+           ('OZP2-000000000001', 'imported', 88)
+
+    # 前缀只在首次登记时盘点一次，归档商品一并核对。
+    assert shop.scans == ['ALL', 'ARCHIVED']
+
+
+def test_gateway_outage_keeps_drafts_and_in_flight_submission(shop, tmp_path):
+    shop.machine('mac.db', 'mac-key', count=2)
+    for pid in (1, 2):
+        assert LE.save(pid, _edits()) is None
+        assert LE.save(pid, _edits(), **_approval(shop.spec)) is None
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000001'
+    with pytest.raises(TimeoutError):
+        LW.list_product(1)
+    task = LW.publication_status(1)['task_id']
+
+    shop.stop()  # 托管写端停机
+
+    with pytest.raises(LW.ListingConflict):
+        LW.prepare_offers([2])  # 断线草稿保留在本地，不分配货号
+    with P.conn() as c:
+        metrics = json.loads(c.execute('SELECT metrics_json FROM products WHERE id=2').fetchone()[0])
+    assert metrics['listing']['draft_id'] and not metrics['listing'].get('offer_id')
+    assert not (tmp_path / 'legacy-offers.sqlite3').exists()  # 不回退单机流水
+    with pytest.raises(LW.ListingConflict):
+        LW.list_product(1)  # 在途商品不能借停机重提
+
+    shop.start()  # 写端恢复：草稿取回原任务，新草稿拿到下一号
+    assert LW.prepare_offers([2])['items'][0]['offer_id'] == 'OZP2-000000000002'
+    in_flight = next(r for r in LW.shop_offer_records() if r['task_id'] == task)
+    assert in_flight['state'] == 'uncertain' and in_flight['local_pid'] == 1
+    shop.finish(task, 221)
+    assert LW.refresh_shop_offer_record(in_flight['draft_id'])['state'] == 'imported'
+    assert shop.imports == ['OZP2-000000000001']
+
+
+def cli(*args):
+    return subprocess.run([sys.executable, '-m', 'shared_offer_gateway', *args],
+                          capture_output=True, text=True, timeout=15)
+
+
+def test_lost_ledger_serves_only_after_verified_restore_then_new_prefix(synthetic_shop, tmp_path):
+    ledger, guard = tmp_path / 'live.sqlite', tmp_path / 'independent' / 'guard.sqlite'
+    older, latest = tmp_path / 'older.sqlite', tmp_path / 'latest.sqlite'
+    assert cli('init', '--db', str(ledger), '--guard', str(guard)).returncode == 0
+
+    store = OfferStore(ledger, guard)
+    store.activate(SHOP, PREFIX)
+    store.reserve(SHOP, 'draft-in-flight')
+    store.reserve(SHOP, 'draft-imported')
+    secret = uuid4().hex
+    store.claim(SHOP, 'draft-in-flight', secret)
+    store.record(SHOP, 'draft-in-flight', secret, 'submitted', task_id=17)
+    owner = uuid4().hex
+    store.claim(SHOP, 'draft-imported', owner)
+    store.record(SHOP, 'draft-imported', owner, 'submitted', task_id=18)
+    imported = store.record(SHOP, 'draft-imported', owner, 'imported', task_id=18, product_id=221)
+    synthetic_shop.inventory['ALL'].append({'offer_id': imported['offer_id'], 'product_id': 221})
+    assert cli('backup', '--db', str(ledger), '--guard', str(guard), '--snapshot', str(older)).returncode == 0
+    store.reserve(SHOP, 'draft-latest')  # 更新的提交让旧快照落后于保护记录
+    assert cli('backup', '--db', str(ledger), '--guard', str(guard), '--snapshot', str(latest)).returncode == 0
+
+    ledger.unlink()  # 旧账本缺失：正常启动失败，旧快照被拒且不留半状态
+    assert cli('serve', '--db', str(ledger), '--guard', str(guard), '--port', '0').returncode != 0
+    assert cli('restore', '--db', str(ledger), '--guard', str(guard), '--snapshot', str(older)).returncode != 0
+    assert not ledger.exists()
+    assert cli('restore', '--db', str(ledger), '--guard', str(guard), '--snapshot', str(latest)).returncode == 0
+    assert store.get(SHOP, 'draft-in-flight')['task_id'] == 17  # 在途任务与已导入记录完整回来
+    assert len(store.list_records(SHOP)) == 3
+    with subprocess.Popen([sys.executable, '-m', 'shared_offer_gateway', 'serve', '--db', str(ledger),
+                           '--guard', str(guard), '--port', '0', '--exclusive-prefix', f'{SHOP}={PREFIX}'],
+                          stdout=subprocess.PIPE, text=True) as process:
+        assert process.stdout.readline().strip().startswith('http://127.0.0.1:')
+        process.terminate()
+        process.wait(timeout=15)
+
+    # 全损（账本、保护记录与备份一起丢失）：原前缀已被平台占用，换新前缀重开。
+    for path in (ledger, guard, older, latest):
+        path.unlink()
+    assert cli('init', '--db', str(ledger), '--guard', str(guard)).returncode == 0
+    fresh = OfferStore(ledger, guard)
+
+    with create_server(('127.0.0.1', 0), fresh, {SHOP: PREFIX}) as server:
+        thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
+        thread.start()
+        try:
+            client = OfferClient(SHOP, 'mac-key', base_url=f'http://127.0.0.1:{server.server_port}')
+            with pytest.raises(OfferGatewayError, match='前缀'):
+                client.activate()
+        finally:
+            server.shutdown()
+            thread.join()
+    with create_server(('127.0.0.1', 0), fresh, {SHOP: 'OZP3-'}) as server:
+        thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
+        thread.start()
+        try:
+            client = OfferClient(SHOP, 'mac-key', base_url=f'http://127.0.0.1:{server.server_port}')
+            assert client.activate() == {'shop': SHOP, 'prefix': 'OZP3-'}
+            assert client.reserve('fresh-draft')['offer_id'] == 'OZP3-000000000001'
+            assert [row['draft_id'] for row in client.list_records()] == ['fresh-draft']
+        finally:
+            server.shutdown()
+            thread.join()
