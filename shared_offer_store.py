@@ -52,6 +52,8 @@ def _sidecars(path):
 
 def _record_dict(row):
     record = dict(row)
+    if record.get('origin_key') is None:
+        record.pop('origin_key', None)
     if record['detail'] is not None:
         record['detail'] = json.loads(record['detail'])
     return record
@@ -104,7 +106,7 @@ class OfferStore:
                 db.execute('''CREATE TABLE ledger.records (
                     shop TEXT NOT NULL REFERENCES shops(shop), draft_id TEXT PRIMARY KEY NOT NULL,
                     offer_id TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'reserved', attempt_id TEXT,
-                    task_id INTEGER, product_id INTEGER, detail TEXT, UNIQUE(shop, offer_id)
+                    task_id INTEGER, product_id INTEGER, detail TEXT, origin_key TEXT, UNIQUE(shop, offer_id)
                 )''')
                 db.execute('''CREATE TABLE ledger.rejections (
                     draft_id TEXT REFERENCES records(draft_id), attempt_id TEXT NOT NULL,
@@ -184,20 +186,29 @@ class OfferStore:
         with self._transaction() as db:
             if not db.execute('SELECT 1 FROM ledger.shops WHERE shop = ?', (shop,)).fetchone():
                 raise OfferStoreError('店铺尚未登记共享前缀')
+            if 'origin_key' not in {row['name'] for row in db.execute('PRAGMA ledger.table_info(records)')}:
+                db.execute('ALTER TABLE ledger.records ADD COLUMN origin_key TEXT')
             added = 0
-            for offer in offers:
+            for entry in offers:
+                if (not isinstance(entry, dict) or set(entry) != {'offer_id', 'origin_key'}
+                        or not isinstance(entry['origin_key'], str) or not re.fullmatch(r'[0-9a-f]{64}', entry['origin_key'])):
+                    raise OfferStoreError('旧货号清单缺少经核验的原商品身份')
+                offer, origin = entry['offer_id'], entry['origin_key']
                 try:
                     draft = legacy_draft_id(shop, offer)
                 except ValueError as exc:
                     raise OfferStoreError(str(exc)) from exc
-                existing = db.execute('SELECT shop, offer_id FROM ledger.records WHERE draft_id = ?',
-                                      (draft,)).fetchone()
+                existing = db.execute('SELECT shop, offer_id, origin_key, state, attempt_id FROM ledger.records '
+                                      'WHERE draft_id = ?', (draft,)).fetchone()
                 if existing is not None:
-                    if tuple(existing) != (shop, offer):
-                        raise OfferStoreError('旧货号的共享草稿绑定冲突，已取消导入')
+                    if (existing['shop'] != shop or existing['offer_id'] != offer
+                            or existing['origin_key'] not in (None, origin)):
+                        raise OfferStoreError('旧货号的原商品身份冲突，已取消导入')
+                    if existing['origin_key'] is None and existing['state'] == 'reserved' and existing['attempt_id'] is None:
+                        db.execute('UPDATE ledger.records SET origin_key = ? WHERE draft_id = ?', (origin, draft))
                     continue
-                db.execute('INSERT INTO ledger.records (shop, draft_id, offer_id) VALUES (?, ?, ?)',
-                           (shop, draft, offer))
+                db.execute('INSERT INTO ledger.records (shop, draft_id, offer_id, origin_key) VALUES (?, ?, ?, ?)',
+                           (shop, draft, offer, origin))
                 added += 1
             return added
 
@@ -209,21 +220,31 @@ class OfferStore:
             raise OfferStoreError('本店无此发号记录')
         return _record_dict(row)
 
-    def get(self, shop, draft_id):
+    @staticmethod
+    def _check_origin(row, origin_key):
+        if row['draft_id'].startswith(LEGACY_NAMESPACE) and (not origin_key or row.get('origin_key') != origin_key):
+            raise OfferStoreError('旧货号归属尚未核实，请发布方核对原商品和交接清单')
+
+    def get(self, shop, draft_id, *, origin_key=None):
         with self._transaction() as db:
-            return self._get(db, shop, draft_id)
+            row = self._get(db, shop, draft_id)
+            if origin_key is not None:
+                self._check_origin(row, origin_key)
+            return row
 
     def list_records(self, shop):
         with self._transaction() as db:
             return [_record_dict(row) for row in db.execute(
                 'SELECT * FROM ledger.records WHERE shop = ? ORDER BY offer_id', (_key(shop),))]
 
-    def claim(self, shop, draft_id, attempt_id, expected_failed_attempt_id=None, *, expected_failed_record=None):
+    def claim(self, shop, draft_id, attempt_id, expected_failed_attempt_id=None, *,
+              expected_failed_record=None, origin_key=None):
         _key(attempt_id)
         if expected_failed_attempt_id is not None:
             _key(expected_failed_attempt_id)
         with self._transaction() as db:
             row = self._get(db, shop, draft_id)
+            self._check_origin(row, origin_key)
             if expected_failed_record is not None and row != expected_failed_record:
                 return {**row, 'acquired': False}
             if row['state'] == 'failed' and expected_failed_attempt_id == row['attempt_id']:
@@ -261,10 +282,14 @@ class OfferStore:
                 raise OfferStoreError('回执与原提交任务号不匹配')
             if row['product_id'] is not None and product_id not in (None, row['product_id']):
                 raise OfferStoreError('回执与原商品 ID 不匹配')
+            old_detail = row['detail'] if isinstance(row['detail'], dict) else {}
+            if isinstance(detail, dict) and detail.get('receipt_conflict') and (
+                    row['state'] != 'failed' or old_detail.get('platform_verified') is not True):
+                return row
             if state == 'failed' and (row['product_id'] is not None or product_id is not None or
                                       not isinstance(detail, dict) or detail.get('confirmed_rejection') is not True):
                 raise OfferStoreError('只有明确拒收且未创建商品才可记录为失败')
-            if state == 'failed' and (row['detail'] or {}).get('receipt_conflict') is True:
+            if state == 'failed' and old_detail.get('receipt_conflict') is True:
                 return row
             if state in ('failed', 'imported') and row['task_id'] is None:
                 raise OfferStoreError('请先登记原提交返回的任务号，再核对导入回执')
@@ -273,7 +298,7 @@ class OfferStore:
             ).fetchone():
                 raise OfferStoreError('任务号属于其他提交尝试')
             verified = isinstance(detail, dict) and detail.get('platform_verified') is True
-            verified_now = verified and not (row['detail'] or {}).get('platform_verified')
+            verified_now = verified and not old_detail.get('platform_verified')
             conflicting_failure = row['state'] == 'failed' and (
                 state == 'uncertain' and (product_id is not None or verified and detail.get('receipt_conflict'))
                 or state == 'imported' and verified)

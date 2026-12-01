@@ -14,7 +14,8 @@ from shared_offer_store import OfferStore, OfferStoreError
 _REQUIRED = {'activate': set(), 'list_records': set(), 'reserve': {'draft_id'}, 'get': {'draft_id'},
              'refresh': {'draft_id'},
              'claim': {'draft_id', 'attempt_id'}, 'record': {'draft_id', 'attempt_id', 'state'}}
-_OPTIONAL = {'claim': {'expected_failed_attempt_id'}, 'record': {'task_id', 'product_id', 'detail'},
+_OPTIONAL = {'claim': {'expected_failed_attempt_id', 'origin_key'}, 'get': {'origin_key'},
+             'record': {'task_id', 'product_id', 'detail'},
              'refresh': {'expected_task_id', 'expected_attempt_id'}}
 
 
@@ -28,6 +29,7 @@ def _unverified_terminal(row):
 
 
 def _public_record(row):
+    row = {key: value for key, value in row.items() if key != 'origin_key'}
     if _unverified_terminal(row):
         row = {**row, 'state': 'uncertain', 'detail': None}
     # 旧网关曾公开原标识。旧记录只能通过服务端核实，读接口也只返回摘要。
@@ -87,7 +89,8 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
             return {'state': 'failed', 'detail': {'confirmed_rejection': True, 'platform_verified': True}}
         return None
 
-    def reconcile(shop, api_key, draft_id, expected_task_id=None, expected_attempt_id=None, *, retry=None):
+    def reconcile(shop, api_key, draft_id, expected_task_id=None, expected_attempt_id=None, *, retry=None,
+                  origin_key=None):
         def checked(row):
             if (expected_task_id is not None and expected_task_id != row['task_id'] or
                     expected_attempt_id is not None and expected_attempt_id != _public_record(row)['attempt_id']):
@@ -98,7 +101,7 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
             raise ValueError
         key = (shop, draft_id)
         with receipt_lock:
-            row = store.get(shop, draft_id)
+            row = store.get(shop, draft_id, origin_key=origin_key)
             task = row['task_id']
             if retry is None:
                 checked(row)
@@ -110,19 +113,19 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
             pending_receipts[key] = pending_receipts.get(key, 0) + 1
         try:
             update = receipt_update(row, auth.import_info(shop, api_key, task))
-            if update is None and row['state'] == 'failed' and _verified(row):
+            if update is None:
                 update = {'state': 'uncertain', 'detail': {'platform_verified': True, 'receipt_conflict': True}}
-            if update:
-                try:
-                    store.record(shop, draft_id, row['attempt_id'], task_id=task, **update)
-                except OfferStoreError:
-                    if store.get(shop, draft_id) == row:
-                        raise
+            try:
+                store.record(shop, draft_id, row['attempt_id'], task_id=task, **update)
+            except OfferStoreError:
+                if store.get(shop, draft_id) == row:
+                    raise
             if retry is not None:
                 # 已开始核对原任务的请求先落证据，发放新提交权时再以原记录做条件更新。
                 with receipt_lock:
-                    if update and update['state'] == 'failed' and pending_receipts[key] == 1:
-                        return store.claim(shop, draft_id, retry, row['attempt_id'], expected_failed_record=row)
+                    if update['state'] == 'failed' and pending_receipts[key] == 1:
+                        return store.claim(shop, draft_id, retry, row['attempt_id'],
+                                           expected_failed_record=row, origin_key=origin_key)
                     return {**store.get(shop, draft_id), 'acquired': False}
             return checked(store.get(shop, draft_id))
         finally:
@@ -170,16 +173,15 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
                     fields['attempt_id'] = public_attempt_id(secret)
                 if action == 'claim' and fields.get('expected_failed_attempt_id') is not None:
                     result = reconcile(shop, api_key, fields['draft_id'],
-                                       expected_attempt_id=fields['expected_failed_attempt_id'], retry=fields['attempt_id'])
-                    self.reply(200, _public_record(result))
-                    return
-                if action == 'record':
-                    if fields['state'] not in ('submitted', 'uncertain'):
-                        raise OfferStoreError('终态须通过查询原平台任务核实')
-                    fields.pop('detail', None)
-                if action == 'refresh':
+                                       expected_attempt_id=fields['expected_failed_attempt_id'], retry=fields['attempt_id'],
+                                       origin_key=fields.get('origin_key'))
+                elif action == 'refresh':
                     result = reconcile(shop, api_key, **fields)
                 elif action != 'activate':
+                    if action == 'record':
+                        if fields['state'] not in ('submitted', 'uncertain'):
+                            raise OfferStoreError('终态须通过查询原平台任务核实')
+                        fields.pop('detail', None)
                     result = getattr(store, action)(shop, **fields)
             except auth.OfferAuthError as error:
                 self.reply(403, {'error': str(error)})

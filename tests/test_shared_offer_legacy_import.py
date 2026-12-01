@@ -7,6 +7,7 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 from threading import Thread
+from uuid import uuid4
 
 import pytest
 
@@ -19,6 +20,7 @@ from shared_offer_store import OfferStore, OfferStoreError
 SHOP = '123'
 FIRST = 'OZP1-000000000001'
 SECOND = 'OZP1-000000000002'
+ENTRIES = [{'offer_id': FIRST, 'origin_key': 'a' * 64}, {'offer_id': SECOND, 'origin_key': 'b' * 64}]
 
 
 def test_atomic_import_requires_activation_and_never_reopens_a_claim(tmp_path):
@@ -29,23 +31,23 @@ def test_atomic_import_requires_activation_and_never_reopens_a_claim(tmp_path):
     draft = legacy_draft_id(SHOP, FIRST)
     assert draft == 'legacy:123:OZP1-000000000001'
     with pytest.raises(OfferStoreError):
-        store.import_legacy_reservations(SHOP, [FIRST])
+        store.import_legacy_reservations(SHOP, ENTRIES[:1])
     store.activate(SHOP, 'OZP2-')
     with pytest.raises(OfferStoreError):
         store.reserve(SHOP, draft)
     with pytest.raises(OfferStoreError):
-        store.import_legacy_reservations(SHOP, [FIRST, 'OZP1-00000000000９'])
+        store.import_legacy_reservations(SHOP, [ENTRIES[0], {**ENTRIES[1], 'offer_id': 'OZP1-00000000000９'}])
     assert store.list_records(SHOP) == []
-    assert store.import_legacy_reservations(SHOP, [FIRST, FIRST, SECOND]) == 2
+    assert store.import_legacy_reservations(SHOP, [ENTRIES[0], *ENTRIES]) == 2
     assert store.get(SHOP, draft)['offer_id'] == FIRST
     with pytest.raises(OfferStoreError):
         store.reserve(SHOP, draft)
-    assert store.claim(SHOP, draft, 'original')['acquired']
-    assert store.import_legacy_reservations(SHOP, [FIRST]) == 0
-    assert not store.claim(SHOP, draft, 'replay')['acquired']
+    assert store.claim(SHOP, draft, 'original', origin_key=ENTRIES[0]['origin_key'])['acquired']
+    assert store.import_legacy_reservations(SHOP, ENTRIES[:1]) == 0
+    assert not store.claim(SHOP, draft, 'replay', origin_key=ENTRIES[0]['origin_key'])['acquired']
     assert store.reserve(SHOP, 'new')['offer_id'] == 'OZP2-000000000001'
     store.activate('456', 'OZP2-')
-    assert store.import_legacy_reservations('456', [FIRST]) == 1
+    assert store.import_legacy_reservations('456', ENTRIES[:1]) == 1
     with pytest.raises(OfferStoreError):
         store.get('456', draft)
 
@@ -60,7 +62,7 @@ def test_pre_cutover_draft_collision_rolls_back_the_entire_manifest(tmp_path):
     with closing(sqlite3.connect(store.path)) as db, db:
         db.execute('UPDATE records SET draft_id=? WHERE draft_id=?', (draft, wrong['draft_id']))
     with pytest.raises(OfferStoreError):
-        store.import_legacy_reservations(SHOP, [FIRST, SECOND])
+        store.import_legacy_reservations(SHOP, ENTRIES)
     assert [row['offer_id'] for row in store.list_records(SHOP)] == [wrong['offer_id']]
 
 
@@ -84,8 +86,12 @@ def test_public_gateway_can_only_retrieve_an_operator_imported_number(tmp_path):
                              {'Content-Type': 'application/json', 'Client-Id': SHOP, 'Api-Key': 'synthetic'})
                 assert conn.getresponse().status == 404
             assert client.list_records() == []
-            store.import_legacy_reservations(SHOP, [FIRST])
+            store.import_legacy_reservations(SHOP, ENTRIES[:1])
             assert client.get(draft)['offer_id'] == FIRST
+            assert 'origin_key' not in client.get(draft)
+            with pytest.raises(OfferGatewayError):
+                client.claim(draft, uuid4().hex, origin_key=ENTRIES[1]['origin_key'])
+            assert client.claim(draft, uuid4().hex, origin_key=ENTRIES[0]['origin_key'])['acquired']
             with pytest.raises(OfferGatewayError):
                 client.reserve(draft)
         finally:
@@ -125,9 +131,12 @@ def add_product(catalog, pid, *, owner=SHOP, listing=None, state='approved', for
     offer = legacy_allocation(catalog, owner, pid, attempt=attempt, retired=retired)
     record = {'offer_id': offer, 'offer_shop': owner, **(listing or {})}
     with closing(sqlite3.connect(catalog)) as db, db:
-        db.execute('INSERT INTO products (id, query, state, metrics_json, offer_id, created_at, updated_at) '
-                   "VALUES (?, 'synthetic', ?, ?, ?, '2026', '2026')",
-                   (pid, state, json.dumps({'listing': record, **(metrics or {})}), formal))
+        db.execute('INSERT INTO products (id, query, ozon_id, state, metrics_json, offer_id, created_at, updated_at) '
+                   "VALUES (?, 'synthetic', ?, ?, ?, ?, '2026', '2026')",
+                   (pid, f'competitor-{pid}', state, json.dumps({
+                       'listing': record, 'assets_dir': f'data/gen/source/six-{pid}',
+                       'sourcing': {'offer_id': 'source', 'url': 'https://detail.1688.com/offer/1.html',
+                                    'sku_id': str(pid), 'choice_token': uuid4().hex}, **(metrics or {})}), formal))
     return offer
 
 
@@ -178,7 +187,8 @@ def test_offline_cutover_only_transfers_matched_unsubmitted_reservations(source,
     digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
     assert digest in capsys.readouterr().out
     payload = json.loads(manifest.read_bytes())
-    assert payload['offers'] == [FIRST, 'OZP1-000000000017']
+    assert [entry['offer_id'] for entry in payload['offers']] == [FIRST, 'OZP1-000000000017']
+    assert len({entry['origin_key'] for entry in payload['offers']}) == 2
     assert set(payload) == {'format', 'shop', 'offers'}
 
     store = OfferStore(tmp_path / 'service' / 'shared.sqlite3')
@@ -193,11 +203,46 @@ def test_offline_cutover_only_transfers_matched_unsubmitted_reservations(source,
     assert '新增 2' in capsys.readouterr().out
     main(args)
     assert '新增 0' in capsys.readouterr().out
-    assert [row['offer_id'] for row in store.list_records(SHOP)] == payload['offers']
+    assert [(row['offer_id'], row['origin_key']) for row in store.list_records(SHOP)] == [
+        (entry['offer_id'], entry['origin_key']) for entry in payload['offers']]
     transfer.write_bytes(transfer.read_bytes().replace(b'000000000017', b'000000000019'))
     with pytest.raises(SystemExit):
         main(args)
     assert len(store.list_records(SHOP)) == 2
+
+
+@pytest.mark.parametrize('attempt', [None, 'unverified-past-attempt'])
+def test_unattested_old_reservation_is_frozen_until_verified_import(source, tmp_path, attempt):
+    from shared_offer_legacy_import import main
+    from shared_offer_legacy_key import legacy_draft_id
+
+    _, catalog = source
+    assert add_product(catalog, 1) == FIRST
+    store = OfferStore(tmp_path / 'shared.sqlite3')
+    store.initialize()
+    store.activate(SHOP, 'OZP2-')
+    draft = legacy_draft_id(SHOP, FIRST)
+    with closing(sqlite3.connect(store.path)) as db, db:
+        db.execute('ALTER TABLE records DROP COLUMN origin_key')
+        db.execute('INSERT INTO records (shop,draft_id,offer_id,state,attempt_id) VALUES (?,?,?,?,?)',
+                   (SHOP, draft, FIRST, 'uncertain' if attempt else 'reserved', attempt))
+    with pytest.raises(OfferStoreError, match='归属'):
+        store.claim(SHOP, draft, 'old-client')
+    manifest = tmp_path / 'proof.json'
+    main(export_args(source, manifest))
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    main(['import', '--shop', SHOP, '--db', str(store.path), '--guard', str(store.guard_path),
+          '--manifest', str(manifest), '--sha256', digest])
+    [entry] = json.loads(manifest.read_bytes())['offers']
+    if attempt:
+        assert store.get(SHOP, draft)['attempt_id'] == attempt
+        assert 'origin_key' not in store.get(SHOP, draft)
+        with pytest.raises(OfferStoreError, match='归属'):
+            store.claim(SHOP, draft, 'verified', origin_key=entry['origin_key'])
+    else:
+        with pytest.raises(OfferStoreError, match='身份冲突'):
+            store.import_legacy_reservations(SHOP, [{**entry, 'origin_key': 'c' * 64}])
+        assert store.claim(SHOP, draft, 'verified', origin_key=entry['origin_key'])['acquired']
 
 
 @pytest.mark.parametrize('damage', ['guard', 'binding', 'missing_binding', 'old_ledger', 'moved_catalog',

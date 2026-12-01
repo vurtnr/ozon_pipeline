@@ -211,8 +211,10 @@ def test_explicit_rejection_without_product_allows_one_confirmed_retry(submitted
     assert reader.get('blue')['task_id'] is None
 
 
-@pytest.mark.parametrize(('status', 'expected'), [('imported', 'imported'), ('pending', 'uncertain')])
-def test_in_flight_original_evidence_blocks_retry(submitted, seller_receipts, status, expected):
+@pytest.mark.parametrize(('status', 'product', 'expected'), [
+    ('imported', 88, 'imported'), ('pending', 88, 'uncertain'), ('pending', None, 'uncertain'),
+])
+def test_in_flight_original_evidence_blocks_retry(submitted, seller_receipts, status, product, expected):
     owner, reader, secret, offer = submitted
     _, replies = seller_receipts
 
@@ -221,12 +223,15 @@ def test_in_flight_original_evidence_blocks_retry(submitted, seller_receipts, st
         failed = owner.refresh('blue')
         assert failed['state'] == 'failed'
         assert not reader.claim('blue', uuid4().hex, expected_failed_attempt_id=failed['attempt_id'])['acquired']
-        return {'result': {'items': [{'offer_id': offer, 'status': status, 'product_id': 88}]}}
+        return {'result': {'items': [{'offer_id': offer, 'status': status, 'product_id': product}]}}
 
     replies.append((200, finish_old_task_after_failure))
     result = reader.refresh('blue', expected_task_id=17, expected_attempt_id=public_attempt_id(secret))
-    assert (result['state'], result['task_id'], result['product_id']) == (expected, 17, 88)
+    assert (result['state'], result['task_id'], result['product_id']) == (expected, 17, product)
     assert not owner.claim('blue', uuid4().hex, expected_failed_attempt_id=result['attempt_id'])['acquired']
+    if product is None:
+        replies.append((200, {'result': {'items': [{'offer_id': offer, 'status': 'failed'}]}}))
+        assert reader.refresh('blue')['state'] == 'uncertain'
 
 
 def test_retry_rechecks_the_original_failed_task_for_success(submitted, seller_receipts):

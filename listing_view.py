@@ -330,15 +330,16 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     price = (edits.get('pricing') or {}).get('price_cny', '—')
     if active:
         action_note = '正在执行。可关闭当前窗口，稍后回到商品记录查看。'
+    elif recovering:
+        action_note = '先核对本次提交权。若共享记录仍是原预留或原拒收，可重新确认提交。'
     elif refresh:
         action_note = ('按原任务与本店商品 ID 读回平台审核、资料与在售状态，不重新提交。'
                        if record.get('stage') == 'imported' else '按原导入任务查询平台回执。')
     elif reassign:
         action_note = '当前货号已被占用。可确认作废并重新分配，旧号将保留在货号历史中。'
-    elif recovering:
-        action_note = '请先核对共享提交权。若货号仍仅预留，可重新确认提交。'
     elif prepare:
-        action_note = '先准备货号并核对绑定店铺，再确认提交。'
+        action_note = ('先接回原货号并核对绑定店铺，再确认提交。' if offer_id
+                       else '先准备货号并核对绑定店铺，再确认提交。')
     elif publish:
         action_note = '确认后将上传图片并提交到 Ozon。导入成功后仍需核对在售状态。'
     elif bucket == 'processing':
@@ -527,6 +528,13 @@ CATALOG_JS = r"""
       product.onclick = () => load(record, 'product');
     } else {
       action.textContent = record.state === 'reserved' ? '等待确认提交' : '待核对（无任务号）';
+    }
+    if (Number.isSafeInteger(record.local_pid) && record.local_pid > 0) {
+      const local = document.createElement('a');
+      local.href = '/product/' + record.local_pid;
+      local.textContent = '打开本机资料';
+      if (record.state === 'reserved') action.replaceChildren(local);
+      else action.append(' ', local);
     }
     return row;
   }

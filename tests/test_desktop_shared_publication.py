@@ -18,8 +18,9 @@ def catalog(path, monkeypatch):
     monkeypatch.setattr(P, 'DB', path)
     P.cmd_init()
     with P.conn() as db:
-        db.execute("INSERT INTO products(query,ozon_id,state,created_at,updated_at) "
-                   "VALUES ('测试','source-1','approved',?,?)", (P.now(), P.now()))
+        db.execute("INSERT INTO products(query,ozon_id,state,created_at,updated_at,metrics_json) "
+                   "VALUES ('测试','source-1','approved',?,?,json_object('listing',json_object('draft_id',?)))",
+                   (P.now(), P.now(), uuid4().hex))
 
 
 def test_lost_reservation_response_reuses_original_draft(shared_offer_store, tmp_path, monkeypatch):

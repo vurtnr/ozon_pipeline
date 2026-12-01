@@ -34,7 +34,7 @@ import listing_edit as LE
 import ozon_client as OC
 import offer_ledger as OL
 from shared_offer_client import OfferClient, OfferGatewayError, OfferTaskChanged, public_attempt_id, receipt_detail
-from shared_offer_legacy_key import legacy_draft_id
+from shared_offer_legacy_key import LEGACY_NAMESPACE, legacy_draft_id, original_product_key
 from config import (OSS_ACCESS_KEY_ID, OSS_ACCESS_KEY_SECRET,
                     OSS_BUCKET, OSS_ENDPOINT)
 
@@ -139,10 +139,26 @@ def _checked_offer(row, metrics: dict, shop: str, expected: str | None = None) -
     return offer
 
 
-def _new_draft(c, row, metrics, shop):
+def _local_draft_id(row, metrics):
+    draft = (metrics.get('listing') or {}).get('draft_id')
+    if draft:
+        return draft
+    if row['state'] == 'approved' and not offer_details(row, metrics)[0]:
+        if origin := original_product_key(row, metrics, namespace='ozon-upgrade-draft-v1'):
+            return f'upgrade:{origin}'
+    return None
+
+
+def _require_draft_id(row, metrics):
+    draft = _local_draft_id(row, metrics)
+    if not draft:
+        raise ListingConflict('旧草稿缺少可核验的原身份，请在权威副本核对资料并联系发布方接续')
+    return draft
+
+
+def _new_draft(c, row, metrics, shop, draft):
     record = metrics['listing'] = metrics.get('listing') or {}
-    if not record.get('draft_id'):
-        record['draft_id'] = uuid.uuid4().hex
+    record['draft_id'] = draft
     record['offer_shop'] = shop
     c.execute('UPDATE products SET offer_id=NULL,offer_shop=NULL,metrics_json=?,updated_at=? WHERE id=?',
               (json.dumps(metrics, ensure_ascii=False), P.now(), row['id']))
@@ -165,17 +181,11 @@ def _preparable(c, pid):
     return row, metrics
 
 
-def _legacy_binding(shop: str, offer: str):
-    """查询部署方是否已导入该旧预留的共享绑定；无法确认时按未导入处理。"""
-    try:
-        draft = legacy_draft_id(shop, offer)
-    except ValueError:
-        return None
-    settings = _settings()
-    try:
-        return OfferClient(settings['OZON_CLIENT_ID'], settings['OZON_API_KEY']).get(draft)
-    except OfferGatewayError:
-        return None
+def _legacy_origin(row, metrics):
+    origin = original_product_key(row, metrics)
+    if not origin:
+        raise ListingConflict('保留原预留货号，请发布方接续并在权威副本核对原商品')
+    return {'origin_key': origin}
 
 
 @config.operation()
@@ -195,29 +205,39 @@ def prepare_offers(pids: list[int]) -> dict:
             if offer and not record.get('draft_id') and record.get('confirmed_rejection'):
                 raise ListingConflict('旧货号已有明确拒收回执，保留原号与回执，请人工核对后再处理')
             if not offer and (not record.get('draft_id') or not owner):
-                _new_draft(c, row, metrics, shop)
+                _new_draft(c, row, metrics, shop, _require_draft_id(row, metrics))
                 record = metrics['listing']
-            drafts.append((pid, record.get('draft_id'), offer, record.get('claim_attempt_id')))
+            draft = record.get('draft_id')
+            proof = {}
+            if offer and (not draft or draft.startswith(LEGACY_NAMESPACE)):
+                try:
+                    original = legacy_draft_id(shop, offer)
+                except ValueError:
+                    raise ListingConflict('保留原预留货号，请发布方接续') from None
+                if draft and draft != original:
+                    raise ListingConflict('旧货号的共享绑定与原货号不匹配')
+                draft, proof = original, _legacy_origin(row, metrics)
+            drafts.append((pid, draft, offer, record.get('claim_attempt_id'), proof))
 
     # 新标识已持久化；共享端响应一律在本地写事务之外取得，绑定前再入事务核对。
     items = []
-    for pid, draft, offer, claim_attempt in drafts:
-        remote = None
+    for pid, draft, offer, claim_attempt, proof in drafts:
         retry_attempt = None
-        if offer and not draft:
-            remote = _legacy_binding(shop, offer)
-            if remote is None or remote['offer_id'] != offer:
-                raise ListingConflict('保留原预留货号，请发布方接续')
-            draft = legacy_draft_id(shop, offer)
         if draft:
-            if remote is None:
-                remote = _shared('get' if offer else 'reserve', draft)
+            try:
+                remote = _shared('get' if offer else 'reserve', draft, **proof)
+            except ListingConflict:
+                if proof:
+                    raise ListingConflict('保留原预留货号，请发布方接续并核验原商品归属') from None
+                raise
             with _FLIGHT_LOCK, P.conn() as c:
                 c.execute('BEGIN IMMEDIATE')
                 row, metrics = _preparable(c, pid)
                 record = metrics['listing'] = metrics.get('listing') or {}
+                if proof and (remote['offer_id'] != offer or proof != _legacy_origin(row, metrics)):
+                    raise ListingConflict('旧货号或原商品已变化，请重新准备并核对上架清单')
                 if offer and not record.get('draft_id'):
-                    # 写事务内重新核对原店与原号，才绑定旧预留的共享草稿。
+                    # 写事务内重新核对原店、原号和原商品，才绑定共享草稿。
                     current, owner = offer_details(row, metrics)
                     if current != offer or owner != shop:
                         raise ListingConflict('旧货号或目标店铺已变化，请重新准备并核对上架清单')
@@ -247,6 +267,8 @@ def prepare_offers(pids: list[int]) -> dict:
                     retry_attempt = remote['attempt_id']
                 offer = remote['offer_id']
                 record['offer_id'] = offer
+                if proof:
+                    record['origin_key'] = proof['origin_key']
                 c.execute('UPDATE products SET metrics_json=?,updated_at=? WHERE id=?',
                           (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
         item = {'pid': pid, 'offer_id': offer}
@@ -262,12 +284,20 @@ def _local_drafts(shop):
     with P.conn() as c:
         if not c.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='products'").fetchone():
             return {}
-        rows = c.execute("SELECT id, metrics_json FROM products WHERE CASE WHEN json_valid(metrics_json) "
-                         "THEN json_extract(metrics_json,'$.listing.offer_shop') END = ?", (shop,))
+        rows = c.execute("SELECT * FROM products WHERE CASE WHEN json_valid(metrics_json) THEN "
+                         "state='approved' OR json_type(metrics_json,'$.listing.draft_id')='text' END")
         drafts = {}
         for row in rows:
-            record = json.loads(row['metrics_json'])['listing']
-            if draft := record.get('draft_id'):
+            metrics = json.loads(row['metrics_json'])
+            if not isinstance(metrics, dict):
+                continue
+            record = metrics.get('listing') or {}
+            if not isinstance(record, dict) or offer_details(row, metrics)[1] not in (None, '', shop):
+                continue
+            if draft := _local_draft_id(row, metrics):
+                if draft.startswith(LEGACY_NAMESPACE) and (not record.get('origin_key')
+                        or record['origin_key'] != original_product_key(row, metrics)):
+                    continue
                 # 多份本地资料绑定同一草稿时，清单不能替用户选中其中一件。
                 drafts[draft] = None if draft in drafts else (row['id'], record)
     return drafts
@@ -341,6 +371,7 @@ def _sync_shared_receipt(pid, previous, remote, *, allow_batch=False):
         fields.update(attempt_history=_attempt_history(previous), owned_attempt_id=None, claim_attempt_id=None,
                       submitted_card=None, error_codes=None, readback=None, readback_error=None)
     _listing_record(pid, stage, observed_listing=previous, allow_batch=allow_batch,
+                    expected_draft=remote['draft_id'], draft_id=remote['draft_id'],
                     offer_id=remote['offer_id'], offer_shop=remote['shop'], **fields)
 
 
@@ -422,7 +453,7 @@ def reassign_offer(pid: int, *, expected_offer: str | None = None) -> dict:
         _ledger(OL.retire, shop, pid, offer)
         metrics.setdefault('offer_history', []).append({'offer_id': offer, 'offer_shop': shop, 'retired_at': P.now()})
         metrics.pop('listing', None)
-        _new_draft(c, row, metrics, shop)
+        _new_draft(c, row, metrics, shop, uuid.uuid4().hex)
     return {'offer_id': prepare_offers([pid])['items'][0]['offer_id'], 'shop': shop}
 
 
@@ -456,7 +487,8 @@ def publication_status(pid: int) -> dict:
             'offer_id': offer, 'offer_shop': shop,
             'retry_attempt_id': record.get('retry_attempt_id') if record.get('confirmed_rejection') else None,
             'can_recover_claim': bool(not active and _unconfirmed_claim(record)),
-            'needs_offer': not offer or bool(offer.startswith('ozp-') and record.get('confirmed_rejection')),
+            'needs_offer': not offer or not record.get('draft_id') or bool(
+                record['draft_id'].startswith(LEGACY_NAMESPACE) and not record.get('origin_key')),
             'can_reassign': _reassignable(row['state'], metrics, active)}
 
 
@@ -511,7 +543,7 @@ def _attempt_record(previous: dict, offer: str, shop: str, stage: str, *, retry_
     return {'stage': stage, 'started_at': P.now(), 'updated_at': P.now(),
             'offer_id': offer, 'offer_shop': shop, **fields,
             'retry_attempt_id': retry_attempt_id,
-            **{key: previous[key] for key in ('draft_id', 'task_id', 'attempt_id', 'owned_attempt_id',
+            **{key: previous[key] for key in ('draft_id', 'origin_key', 'task_id', 'attempt_id', 'owned_attempt_id',
                                               'attempt_history', 'submitted_card', 'error_codes', 'error') if key in previous},
             'offer_attempt': previous.get('offer_attempt', 0),
             'ever_submitted': bool(previous.get('ever_submitted') or previous.get('task_id')),
@@ -858,7 +890,7 @@ def upload_images(pid: int, metrics: dict) -> list[str]:
 
 
 def _listing_record(pid: int, stage: str, *, expected_task=None, confirmed_shop=None, observed_listing=None,
-                    allow_batch=False, verify_rejection=False, **fields) -> None:
+                    expected_draft=None, allow_batch=False, verify_rejection=False, **fields) -> None:
     """独立发布程序与工作台共用持久化记录；不保存凭据或上游响应体。"""
     with P.conn() as c:
         c.execute('BEGIN IMMEDIATE')
@@ -866,6 +898,11 @@ def _listing_record(pid: int, stage: str, *, expected_task=None, confirmed_shop=
         record = metrics.get('listing') or {}
         if observed_listing is not None and (record != observed_listing or not allow_batch and _batch_reserved(c, record)):
             return
+        if expected_draft is not None and _local_draft_id(row, metrics) != expected_draft:
+            raise ListingTaskChanged('本机原草稿已变化，请重新加载记录后核对')
+        if expected_draft and expected_draft.startswith(LEGACY_NAMESPACE) and (
+                not record.get('origin_key') or record['origin_key'] != original_product_key(row, metrics)):
+            raise ListingTaskChanged('旧货号的原商品已变化，请重新核验归属')
         if expected_task is not None and record.get('task_id') != expected_task:
             raise ListingConflict('原任务已变化，忽略过期平台回复')
         if (expected_task is not None and record.get('draft_id') and record.get('stage') in ('imported', 'failed')
@@ -1159,7 +1196,8 @@ def _check_import(pid: int, *, wait: bool, expected_task_id=None) -> dict:
     if not offer or (owner and owner != shop):
         raise ListingConflict('请切回原任务绑定的 Ozon 店铺再查询')
     if not wait and record.get('draft_id'):
-        remote = _shared('get', record['draft_id'])
+        proof = _legacy_origin(row, metrics) if record['draft_id'].startswith(LEGACY_NAMESPACE) else {}
+        remote = _shared('get', record['draft_id'], **proof)
         if (remote['offer_id'] != offer or (remote['task_id'] or _pending_task(remote, record)) != task_id
                 or _local_attempt(record) and remote['attempt_id'] != _local_attempt(record)):
             raise ListingTaskChanged('原任务已变化，请重新加载同店上架记录后核对')
@@ -1275,7 +1313,8 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             if not draft:
                 raise ListingConflict('旧货号未接回共享发号服务，请重新准备上架后再提交')
             retry_attempt = record.get('retry_attempt_id') if record.get('confirmed_rejection') else None
-            remote = _shared('get', draft)
+            proof = _legacy_origin(row, m) if draft.startswith(LEGACY_NAMESPACE) else {}
+            remote = _shared('get', draft, **proof)
             if remote['offer_id'] != offer:
                 raise ListingConflict('共享草稿与本机货号不匹配，请核对原记录')
             if not (remote['state'] == 'reserved' and retry_attempt is None or
@@ -1328,7 +1367,7 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
         secret = uuid.uuid4().hex
         phase = 'claiming'
         _listing_record(pid, 'submitting', claim_attempt_id=secret)
-        claimed = _shared('claim', draft, secret, expected_failed_attempt_id=retry_attempt)
+        claimed = _shared('claim', draft, secret, expected_failed_attempt_id=retry_attempt, **proof)
         if not claimed['acquired'] or claimed['offer_id'] != offer:
             raise ListingConflict('未取得本次提交权，请在同店上架记录核对原任务')
         attempt_fields = {'owned_attempt_id': secret, 'claim_attempt_id': None, 'attempt_id': public_attempt_id(secret)}
@@ -1375,6 +1414,8 @@ def reopen_review(pid: int) -> None:
         active = pid in _IN_FLIGHT or _batch_reserved(c, record)
         if not _publish_flags(row['state'], metrics, active)[0]:
             raise ListingConflict('仅可退回未导入且当前未在发布的商品')
+        if not record.get('draft_id') and not offer_details(row, metrics)[0]:
+            metrics['listing'] = {**record, 'draft_id': _require_draft_id(row, metrics)}
         metrics.pop('reviewed_listing', None)
         c.execute("UPDATE products SET state='review_pending',metrics_json=?,updated_at=? WHERE id=?",
                   (json.dumps(metrics, ensure_ascii=False), P.now(), pid))
@@ -1400,4 +1441,7 @@ if __name__ == "__main__":
             ap.exit(1, f'{exc}\n')
         print('已接入本店的共享发号服务')
     else:
+        if not args.dry_run and P.DB.is_file():
+            with P.conn() as catalog:
+                P._migrate(catalog)
         list_product(args.pid, args.dry_run, expected_retry_attempt_id=args.retry_attempt)

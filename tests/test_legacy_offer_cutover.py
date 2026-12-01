@@ -3,13 +3,21 @@
 新号一律走共享端；旧号只保留，绝不作废或换号。旧预留经发布方核验导入共享绑定后
 以原号走共享认领提交；未导入则保留原号等发布方接续。同一预留跨机只导入一次。
 """
+
+import hashlib
+import http.client
 import json
 import shutil
 import sqlite3
-from threading import Event
+from contextlib import closing
+from http.server import ThreadingHTTPServer
+from threading import Event, Thread
+from urllib.parse import urlencode
+from uuid import uuid4
 
 import pytest
-from shared_offer_legacy_key import legacy_draft_id
+from shared_offer_legacy_import import main as legacy_import
+from shared_offer_legacy_key import legacy_draft_id, original_product_key
 from shared_offer_store import OfferStoreError
 
 import legacy_history as H
@@ -17,13 +25,15 @@ import listing_edit as LE
 import listing_worker as LW
 import offer_ledger as legacy_ledger
 import pipeline as P
+import review_server as RS
 from test_listing_edit import env, _edits, _approval
 
 
 def _approved():
     with P.conn() as c:
-        c.execute("INSERT INTO products(query,state,created_at,updated_at) VALUES('新增','approved',?,?)",
-                  (P.now(), P.now()))
+        c.execute("INSERT INTO products(query,state,created_at,updated_at,metrics_json) "
+                  "VALUES('新增','approved',?,?,json_object('listing',json_object('draft_id',?)))",
+                  (P.now(), P.now(), uuid4().hex))
 
 
 def _publish_mocks(monkeypatch, imports):
@@ -59,6 +69,19 @@ def _record(pid):
     with P.conn() as c:
         row = c.execute('SELECT metrics_json FROM products WHERE id=?', (pid,)).fetchone()
     return json.loads(row[0] or '{}')
+
+
+def _original_source():
+    with P.conn() as c:
+        c.execute("UPDATE products SET metrics_json=json_set(metrics_json,'$.sourcing',json(?)) WHERE id=1", (
+            json.dumps({'offer_id': 'source', 'sku_id': 'blue', 'choice_token': uuid4().hex,
+                        'url': 'https://detail.1688.com/offer/1.html'}),))
+
+
+def _verified_entries():
+    with P.conn() as c:
+        row = c.execute('SELECT * FROM products WHERE id=1').fetchone()
+    return [{'offer_id': H.offer(H.RESERVED_SERIAL), 'origin_key': original_product_key(row, json.loads(row['metrics_json']))}]
 
 
 def test_formal_history_keeps_original_number_and_blocks_republication(env, shared_offer_store, monkeypatch):
@@ -105,18 +128,66 @@ def test_unimported_reservation_keeps_original_number_and_waits_for_publisher(en
 
 
 def test_imported_reservation_continues_original_number_exactly_once(env, shared_offer_store, tmp_path, monkeypatch):
+    _original_source()
     assert LE.save(1, _edits(), **_approval(env)) is None
-    H.install(P.DB)
+    ledger = H.install(P.DB)
+    legacy_ledger.activate(P.DB, H.SHOP, lambda _: {'result': {'items': [], 'total': 0}}, initialize=None)
     H.allocation(P.DB, H.SHOP, 1, H.RESERVED_SERIAL)
     H.bind(1, H.RESERVED_SERIAL)
     original = P.DB
+    with P.conn() as c:
+        c.execute('UPDATE products SET offer_id=NULL,offer_shop=NULL WHERE id=1')
+    manifest = tmp_path / 'handoff' / 'reservations.json'
+    manifest.parent.mkdir()
+    legacy_import(['export', '--shop', H.SHOP, '--ledger', str(ledger), '--catalog', str(original),
+                   '--manifest', str(manifest)])
+    digest = hashlib.sha256(manifest.read_bytes()).hexdigest()
+    arguments = ['import', '--shop', H.SHOP, '--db', str(shared_offer_store.path), '--guard', str(shared_offer_store.guard_path),
+                 '--manifest', str(manifest), '--sha256', digest]
+    legacy_import(arguments)
+    legacy_import(arguments)
     copied = tmp_path / 'copied.db'
     with sqlite3.connect(original) as source, sqlite3.connect(copied) as dest:
         source.backup(dest)
-    assert shared_offer_store.import_legacy_reservations(H.SHOP, [H.offer(H.RESERVED_SERIAL)]) == 1
-    assert shared_offer_store.import_legacy_reservations(H.SHOP, [H.offer(H.RESERVED_SERIAL)]) == 0  # 幂等重导
-    # 接回后仍以原 OZP1 号提交：旧账本不被作废，本地只绑定共享草稿。
-    assert LW.prepare_offers([1])['items'] == [{'pid': 1, 'offer_id': H.offer(H.RESERVED_SERIAL)}]
+    # 另一套独立旧账本记录了同店同号，原选源与 SKU 已不同。
+    impostor = tmp_path / 'unrelated.db'
+    with sqlite3.connect(original) as source, sqlite3.connect(impostor) as dest:
+        source.backup(dest)
+        dest.execute("UPDATE products SET metrics_json=json_remove(metrics_json,'$.listing') WHERE id=1")
+    with monkeypatch.context() as other:
+        other.setattr(P, 'DB', impostor)
+        other.setenv('OZON_OFFER_LEDGER', str(tmp_path / 'unrelated-ledger.sqlite3'))
+        H.install(impostor)
+        H.allocation(impostor, H.SHOP, 1, H.RESERVED_SERIAL)
+        H.bind(1, H.RESERVED_SERIAL)
+        _original_source()
+        with P.conn() as c:
+            c.execute("UPDATE products SET metrics_json=json_set(metrics_json,'$.sourcing.sku_id','red') WHERE id=1")
+        with pytest.raises(LW.ListingConflict, match='核验原商品归属'):
+            LW.prepare_offers([1])
+        assert LW.publication_status(1)['offer_id'] == H.offer(H.RESERVED_SERIAL)
+        assert 'draft_id' not in _record(1)['listing']
+
+    # 单品页明确先准备，回环 HTTP 接回原货号后才出现提交入口。
+    with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
+        thread = Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
+        thread.start()
+        try:
+            with closing(http.client.HTTPConnection(*server.server_address, timeout=5)) as client:
+                client.request('GET', '/product/1')
+                page = client.getresponse().read().decode()
+                assert 'id="prepare-listing">准备上架' in page and 'id="publish-product" disabled hidden' in page
+                client.request('POST', '/api/products/1/listing-prepare', urlencode({'confirm': 'prepare'}),
+                               {'X-Review-Action': 'publish', 'Content-Type': 'application/x-www-form-urlencoded'})
+                response = client.getresponse()
+                assert response.status == 200
+                assert json.load(response)['items'] == [{'pid': 1, 'offer_id': H.offer(H.RESERVED_SERIAL)}]
+                client.request('GET', '/product/1')
+                page = client.getresponse().read().decode()
+                assert 'id="prepare-listing" hidden' in page and 'id="publish-product" disabled>' in page
+        finally:
+            server.shutdown()
+            thread.join()
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == H.offer(H.RESERVED_SERIAL)
     assert _record(1)['listing']['draft_id'] == legacy_draft_id(H.SHOP, H.offer(H.RESERVED_SERIAL))
     assert H.allocations()[H.RESERVED_SERIAL] == (1, 0, None)
@@ -167,12 +238,13 @@ def test_uncertain_history_is_suspended_and_rejected_number_freezes(env, shared_
 
 
 def test_missing_ledger_blocks_only_ledger_verified_paths(env, shared_offer_store, tmp_path):
+    _original_source()
     assert LE.save(1, _edits(), **_approval(env)) is None
     ledger = H.install(P.DB)
     H.allocation(P.DB, H.SHOP, 1, H.RESERVED_SERIAL)
     H.bind(1, H.RESERVED_SERIAL)
     _approved()
-    shared_offer_store.import_legacy_reservations(H.SHOP, [H.offer(H.RESERVED_SERIAL)])
+    shared_offer_store.import_legacy_reservations(H.SHOP, _verified_entries())
     ledger.rename(tmp_path / 'held.sqlite3')
     ledger.with_name(ledger.name + '.guard').rename(tmp_path / 'held.sqlite3.guard')
     # 缺旧账本只挡依赖账本证据的旧入口；共享接回不需要本地账本。
@@ -185,6 +257,7 @@ def test_missing_ledger_blocks_only_ledger_verified_paths(env, shared_offer_stor
 
 
 def test_copied_ledger_cannot_issue_or_unlock_legacy(env, shared_offer_store, tmp_path, monkeypatch):
+    _original_source()
     assert LE.save(1, _edits(), **_approval(env)) is None
     ledger = H.install(P.DB)
     H.allocation(P.DB, H.SHOP, 1, H.RESERVED_SERIAL)
@@ -204,18 +277,19 @@ def test_copied_ledger_cannot_issue_or_unlock_legacy(env, shared_offer_store, tm
         shared_offer_store.reserve(H.SHOP, legacy_draft_id(H.SHOP, H.offer(H.RESERVED_SERIAL)))
     _approved()
     assert LW.prepare_offers([2])['items'][0]['offer_id'] == 'OZP2-000000000001'
-    shared_offer_store.import_legacy_reservations(H.SHOP, [H.offer(H.RESERVED_SERIAL)])
+    shared_offer_store.import_legacy_reservations(H.SHOP, _verified_entries())
     monkeypatch.setattr(P, 'DB', tmp_path / P.DB.name)
     monkeypatch.setenv('OZON_OFFER_LEDGER', str(ledger))
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == H.offer(H.RESERVED_SERIAL)
 
 
 def test_cross_shop_cannot_claim_legacy_number(env, shared_offer_store, monkeypatch):
+    _original_source()
     assert LE.save(1, _edits(), **_approval(env)) is None
     H.install(P.DB)
     H.allocation(P.DB, H.SHOP, 1, H.RESERVED_SERIAL)
     H.bind(1, H.RESERVED_SERIAL)
-    shared_offer_store.import_legacy_reservations(H.SHOP, [H.offer(H.RESERVED_SERIAL)])
+    shared_offer_store.import_legacy_reservations(H.SHOP, _verified_entries())
     monkeypatch.setenv('OZON_CLIENT_ID', '456')
     monkeypatch.setenv('OZON_API_KEY', 'other-key')
     with pytest.raises(LW.ListingConflict, match='切回原目标店铺'):

@@ -86,8 +86,8 @@ class OfferClient:
     def reserve(self, draft_id):
         return self._request('reserve', draft_id=draft_id)
 
-    def get(self, draft_id):
-        return self._request('get', draft_id=draft_id)
+    def get(self, draft_id, *, origin_key=None):
+        return self._request('get', draft_id=draft_id, **({'origin_key': origin_key} if origin_key else {}))
 
     def list_records(self):
         return self._request('list_records')
@@ -96,11 +96,12 @@ class OfferClient:
         return self._request('refresh', draft_id=draft_id, expected_task_id=expected_task_id,
                              expected_attempt_id=expected_attempt_id)
 
-    def claim(self, draft_id, attempt_id, expected_failed_attempt_id=None):
+    def claim(self, draft_id, attempt_id, expected_failed_attempt_id=None, *, origin_key=None):
         if isinstance(expected_failed_attempt_id, str) and not expected_failed_attempt_id.startswith('sha256:'):
             expected_failed_attempt_id = public_attempt_id(expected_failed_attempt_id)
         result = self._request('claim', draft_id=draft_id, attempt_id=attempt_id,
-                               expected_failed_attempt_id=expected_failed_attempt_id)
+                               expected_failed_attempt_id=expected_failed_attempt_id,
+                               **({'origin_key': origin_key} if origin_key else {}))
         if type(result.get('acquired')) is not bool or (result['acquired'] and
                 (result.get('attempt_id') != public_attempt_id(attempt_id) or result.get('state') != 'submitting')):
             raise OfferGatewayError('共享发号服务未确认本次提交权')

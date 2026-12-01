@@ -168,14 +168,30 @@ def shop(synthetic_shop, tmp_path, monkeypatch):
     stop()
 
 
-def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path, monkeypatch):
+@pytest.mark.parametrize('pre_upgrade', [False, True])
+def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path, monkeypatch, pre_upgrade):
     shop.machine('mac.db', 'mac-key', count=1)
+    if pre_upgrade:
+        with P.conn() as c:
+            source = {'offer_id': 'listed-source', 'url': 'https://detail.1688.com/offer/listed-source.html',
+                      'sku_id': 'blue', 'choice_token': uuid4().hex}
+            c.execute("UPDATE products SET metrics_json=json_set(metrics_json,'$.sourcing',json(?)) WHERE id=1",
+                      (json.dumps(source),))
     assert LE.save(1, _edits()) is None
     assert LE.save(1, _edits(), **_approval(shop.spec)) is None
+    if pre_upgrade:
+        with P.conn() as c:
+            c.execute("UPDATE products SET metrics_json=json_remove(metrics_json,'$.listing') WHERE id=1")
 
     # 在任一电脑占号之前交接同一份已图审的商品库和素材。
     with sqlite3.connect(tmp_path / 'mac.db') as source, sqlite3.connect(tmp_path / 'windows.db') as dest:
         source.backup(dest)
+    with sqlite3.connect(tmp_path / 'mac.db') as source, sqlite3.connect(tmp_path / 'takeover.db') as dest:
+        source.backup(dest)
+    if pre_upgrade:
+        with sqlite3.connect(tmp_path / 'windows.db') as dest:
+            dest.execute("UPDATE products SET updated_at='different',"
+                         "metrics_json=json_set(metrics_json,'$.ozon_title','edited title','$.description_ru','edited text')")
 
     def prepare(machine):
         db, key = machine
@@ -190,9 +206,19 @@ def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path, m
         offers = list(machines.map(prepare, [('mac.db', 'mac-key'), ('windows.db', 'win-key')]))
     assert offers == ['OZP2-000000000001'] * 2
     draft = LW.shop_offer_records()[0]['draft_id']
+    shop.machine('takeover.db', 'win-key')
+    [ready] = LW.shop_offer_records()
+    assert (ready['draft_id'], ready['local_pid']) == (draft, 1)
+    assert LW.prepare_offers([1])['items'][0]['offer_id'] == offers[0]
     shop.machine('windows.db', 'win-key')
     assert [(r['offer_id'], r['local_pid'], r['state']) for r in LW.shop_offer_records()] == \
            [('OZP2-000000000001', 1, 'reserved')]
+    if pre_upgrade:
+        with sqlite3.connect(tmp_path / 'takeover.db') as unrelated:
+            unrelated.execute("UPDATE products SET metrics_json=json_set(json_remove(metrics_json,'$.listing'),"
+                              "'$.sourcing.sku_id','red') WHERE id=1")
+        shop.machine('takeover.db', 'win-key')
+        assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000002'
 
     # 原机器确认提交：取得提交权并向 Ozon 导入，回执仍在排队（在途待核对）。
     shop.machine('mac.db', 'mac-key')
@@ -244,7 +270,7 @@ def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path, m
 
     # 空库新机通过桌面接口读回已核实的本店平台商品。
     empty = shop.machine('blank.db', 'win-key-2')
-    record, = LW.shop_offer_records()
+    record = next(item for item in LW.shop_offer_records() if item['draft_id'] == draft)
     assert record['local_pid'] is None
     monkeypatch.setattr(RS, 'DESKTOP', True)
     with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
@@ -267,6 +293,39 @@ def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path, m
 
     # 前缀只在首次登记时盘点一次，归档商品一并核对。
     assert shop.scans == ['ALL', 'ARCHIVED']
+
+
+def test_pre_upgrade_draft_without_origin_stops_for_authoritative_handoff(shop):
+    shop.machine('legacy.db', 'mac-key', count=1)
+    assert LE.save(1, _edits(), **_approval(shop.spec)) is None
+    with P.conn() as c:
+        c.execute("UPDATE products SET metrics_json=json_remove(metrics_json,'$.listing') WHERE id=1")
+    with pytest.raises(LW.ListingConflict, match='权威副本'):
+        LW.prepare_offers([1])
+    assert LW.shop_offer_records() == []
+
+
+def test_one_catalog_records_the_same_offer_from_two_shops(shop, monkeypatch):
+    shop.machine('catalog.db', 'mac-key', count=2)
+    for pid in (1, 2):
+        assert LE.save(pid, _edits(), **_approval(shop.spec)) is None
+
+    def seller(path, body):
+        reply = shop.seller(path, body)
+        if path == '/v3/product/import':
+            task = reply['result']['task_id']
+            shop.finish(task, task + 700)
+        return reply
+
+    monkeypatch.setattr(LW.OC, '_post', seller)
+    assert LW.list_product(1) == {'product_id': 801}
+    shop.keys['456'] = {'second-shop-key'}
+    shop.store.activate('456', PREFIX)
+    monkeypatch.setenv('OZON_CLIENT_ID', '456')
+    monkeypatch.setenv('OZON_API_KEY', 'second-shop-key')
+    assert LW.list_product(2) == {'product_id': 802}
+    assert [LW.publication_status(pid)['offer_shop'] for pid in (1, 2)] == [SHOP, '456']
+    assert shop.imports == ['OZP2-000000000001'] * 2
 
 
 def test_gateway_outage_keeps_drafts_and_in_flight_submission(shop, tmp_path):

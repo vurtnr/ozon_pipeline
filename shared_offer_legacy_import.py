@@ -8,11 +8,11 @@ from contextlib import closing
 from pathlib import Path
 
 import offer_ledger as old
-from shared_offer_legacy_key import legacy_draft_id
+from shared_offer_legacy_key import legacy_draft_id, original_product_key
 from shared_offer_store import OfferStore
 
 
-_FORMAT = 'ozon-legacy-reservations-v1'
+_FORMAT = 'ozon-legacy-reservations-v2'
 
 
 def _offline_db(path):
@@ -31,7 +31,7 @@ def _shop(value):
 
 
 def _catalog_offers(db, shop, candidates):
-    matched = set()
+    matched = {}
     blocked = set()
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     excluded_pids = set()
@@ -42,7 +42,7 @@ def _catalog_offers(db, shop, candidates):
         excluded_pids.update(r[0] for r in db.execute("""SELECT DISTINCT product_id FROM events
             WHERE from_state IN ('listed','syncing','winning','videoing','video_pending','done')
                OR to_state IN ('listed','syncing','winning','videoing','video_pending','done')"""))
-    rows = db.execute('SELECT id, state, metrics_json, offer_id, offer_shop FROM products')
+    rows = db.execute('SELECT * FROM products')
     for row in rows:
         metrics = json.loads(row['metrics_json'])
         record = metrics.get('listing', {})
@@ -69,8 +69,8 @@ def _catalog_offers(db, shop, candidates):
                 or any(record.get(k, False) is not False for k in ('ever_submitted', 'offer_conflict',
                                                                   'confirmed_rejection'))):
             blocked.add(offer)
-        else:
-            matched.add(offer)
+        elif origin := original_product_key(row, metrics):
+            matched[offer] = origin
 
     if 'listing_batches' in tables:
         by_pid = {candidates[offer]: offer for offer in matched}
@@ -85,7 +85,7 @@ def _catalog_offers(db, shop, candidates):
                 if (result.get('stage') not in ('interrupted', 'failed')
                         or result.get('task_id') is not None or result.get('product_id') is not None):
                     blocked.add(offer)
-    return sorted(matched - blocked)
+    return [{'offer_id': offer, 'origin_key': matched[offer]} for offer in sorted(matched.keys() - blocked)]
 
 
 def _export(args, shop):
@@ -132,7 +132,7 @@ def _import(args, shop):
         raise ValueError('交接清单的格式或目标店铺不匹配')
     offers = manifest['offers']
     added = OfferStore(args.db, args.guard).import_legacy_reservations(shop, offers)
-    print(f'店铺 {shop} 源机核验导出 {len(offers)}，新增 {added}，已有 {len(offers) - added}。')
+    print(f'店铺 {shop} 源机核验导出 {len(offers)}，新增 {added}，已有 {len(offers) - added}（含补入原商品身份）。')
 
 
 def main(argv=None):

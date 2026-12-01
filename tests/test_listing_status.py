@@ -38,8 +38,9 @@ def test_offer_survives_catalog_rebuild(env, monkeypatch, tmp_path):
     P.cmd_init()
     LW.activate_offer_ledger()
     with P.conn() as c:
-        c.execute("INSERT INTO products(query,state,created_at,updated_at) VALUES('new','approved',?,?)",
-                  (P.now(), P.now()))
+        c.execute("INSERT INTO products(query,state,created_at,updated_at,metrics_json) VALUES('new','review_pending',?,?,?)",
+                  (P.now(), P.now(), json.dumps({'spec_path': 'data/gen/demo/spec.json', 'assets_dir': 'data/gen/demo'})))
+    assert LE.save(1, _edits(), **_approval(env)) is None
     assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000002'
 
 
