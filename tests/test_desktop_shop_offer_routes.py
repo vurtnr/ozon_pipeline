@@ -17,6 +17,9 @@ RECORDS = '/api/shop-offer-records'
 REFRESH = RECORDS + '/refresh'
 FORM = {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-Review-Action': 'publish'}
 DRAFT = '草稿&one'
+ORIGINAL_TASK = 2**53 + 42
+ATTEMPT = 'sha256:' + 'a' * 64
+TASK_FORM = urlencode({'draft_id': DRAFT, 'task_id': ORIGINAL_TASK, 'attempt_id': ATTEMPT})
 
 
 @pytest.fixture
@@ -24,7 +27,8 @@ def desktop(monkeypatch):
     monkeypatch.setattr(review, 'DESKTOP', True)
     monkeypatch.setenv('OZON_CLIENT_ID', '123')
     monkeypatch.setenv('OZON_API_KEY', 'synthetic-seller-key')
-    listing = Mock(return_value=[{'shop': '123', 'draft_id': DRAFT, 'state': 'submitted', 'task_id': 42}])
+    listing = Mock(return_value=[{'shop': '123', 'draft_id': DRAFT, 'state': 'submitted',
+                                 'task_id': ORIGINAL_TASK, 'attempt_id': ATTEMPT, 'product_id': None}])
     refresh = Mock(return_value={'upstream': 'synthetic-private-response'})
     monkeypatch.setattr(review.LW, 'shop_offer_records', listing)
     monkeypatch.setattr(review.LW, 'refresh_shop_offer_record', refresh)
@@ -46,19 +50,22 @@ def desktop(monkeypatch):
             thread.join()
 
 
-def test_taskview_lists_then_queries_only_the_original_draft(desktop):
+def test_taskview_lists_then_queries_only_the_original_task(desktop):
     request, server, listing, refresh = desktop
-    assert request('GET', RECORDS) == (200, {'records': listing.return_value})
+    assert request('GET', RECORDS) == (200, {'records': [{**listing.return_value[0], 'task_id': str(ORIGINAL_TASK)}]})
     origin = f'http://127.0.0.1:{server.server_port}'
-    assert request('POST', REFRESH, urlencode({'draft_id': DRAFT}), {**FORM, 'Origin': origin}) == (200, {'ok': True})
+    assert request('POST', REFRESH, TASK_FORM, {**FORM, 'Origin': origin}) == (200, {'ok': True})
     listing.assert_called_once_with()
-    refresh.assert_called_once_with(DRAFT)
+    refresh.assert_called_once_with(DRAFT, expected_task_id=ORIGINAL_TASK, expected_attempt_id=ATTEMPT)
+    refresh.side_effect = review.LW.ListingTaskChanged('原任务已变化，请重新加载列表后核对')
+    assert request('POST', REFRESH, TASK_FORM, FORM) == (
+        409, {'ok': False, 'error': '原任务已变化，请重新加载列表后核对'})
 
 
 @pytest.mark.parametrize(('method', 'path'), [('GET', RECORDS), ('POST', REFRESH)])
 def test_routes_require_trusted_desktop_and_current_shop(desktop, monkeypatch, method, path):
     request, server, listing, refresh = desktop
-    body = 'draft_id=one' if method == 'POST' else None
+    body = TASK_FORM if method == 'POST' else None
     host = f'127.0.0.1:{server.server_port}'
     for invalid in ({'Host': 'other.invalid'}, {'Origin': 'null'}, {'Origin': 'http://localhost:1'},
                     {'Host': host, 'host': 'other.invalid'}, {'Origin': 'http://' + host, 'origin': 'null'},
@@ -86,7 +93,8 @@ def test_refresh_accepts_only_one_form_draft_and_the_taskview_action(desktop):
         assert request('POST', REFRESH, 'draft_id=one', headers)[0] == 403
     for body in ('', 'draft_id', 'draft_id=', 'draft_id=+one', 'draft_id=one&draft_id=two',
                  'draft_id=one&attempt_id=other', 'task_id=42', 'draft_id=one%00two',
-                 'draft_id=%XX', 'draft_id=%ff', 'draft_id=' + 'x' * 16384):
+                 'draft_id=%XX', 'draft_id=%ff', 'draft_id=' + 'x' * 16384, 'draft_id=one',
+                 TASK_FORM + '&task_id=17', 'draft_id=one&task_id=0', 'draft_id=one&task_id=9223372036854775808'):
         assert request('POST', REFRESH, body, FORM)[0] == 400
     for invalid in ({'Content-Type': 'text/plain'}, {'Transfer-Encoding': 'chunked'},
                     {'Content-Length': '12', 'content-length': '12'}):
@@ -99,7 +107,7 @@ def test_refresh_accepts_only_one_form_draft_and_the_taskview_action(desktop):
 def test_shop_failures_do_not_disclose_upstream_responses(desktop, exception, code):
     request, _, listing, refresh = desktop
     listing.side_effect = refresh.side_effect = exception('synthetic-private-response')
-    for result, payload in (request('GET', RECORDS), request('POST', REFRESH, 'draft_id=one', FORM)):
+    for result, payload in (request('GET', RECORDS), request('POST', REFRESH, TASK_FORM, FORM)):
         assert result == code
         assert payload['ok'] is False and payload['error']
         assert 'synthetic-private-response' not in json.dumps(payload)

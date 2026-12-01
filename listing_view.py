@@ -135,7 +135,7 @@ def render_products(rows, query='', state='', publishable=None):
     if state == 'shop':
         return '''<main class="catalog" id="shop-records">
           <header class="catalog-heading"><div><h1>同店上架记录</h1>
-            <p>查看本店在各台电脑上预留的货号和导入回执。商品资料和图片请在保存草稿的电脑上查看。</p></div>
+            <p>核对本店在各台电脑的上架回执，或查看已导入的 Ozon 商品资料。未上传的草稿和图片保存在原电脑。</p></div>
             <a href="/products">返回本机商品</a></header>
           <div class="shop-records-toolbar"><p role="status" aria-live="polite">正在读取同店记录…</p>
             <button type="button" class="btn btn-ghost" id="shop-reload">刷新列表</button></div>
@@ -150,8 +150,12 @@ def render_products(rows, query='', state='', publishable=None):
               <p>提交编号 <span data-field="attempt_id"></span></p>
               <p>回执详情 <span data-field="detail"></span></p></details></td>
             <td>任务号 <span data-field="task_id"></span><p class="dim">商品 ID <span data-field="product_id"></span></p></td>
-            <td class="shop-action"><button type="button" class="btn btn-ghost">查询原任务</button></td>
-          </tr></template></main>'''
+            <td class="shop-action"><button type="button" class="btn btn-ghost" data-task-action="refresh">查询原任务</button>
+              <button type="button" class="btn btn-ghost" data-task-action="product" hidden>查看平台商品</button></td>
+          </tr></template>
+          <section class="readback" id="shop-platform-product" hidden tabindex="-1" aria-label="Ozon 商品资料">
+            <h2>Ozon 商品资料</h2><dl class="saved-values"></dl>
+          </section></main>'''
     query = query.strip()
     state = state if state in FILTERS else ''
     items = []
@@ -291,6 +295,11 @@ def render_saved(product, metrics, spec, definitions, images, publication):
         for entry in metrics.get('offer_history') or []
     )
     history = f'<details><summary>货号作废记录</summary><ul>{retired}</ul></details>' if retired else ''
+    prior_tasks = ''.join(f'<li>任务 {escape(str(entry.get("task_id") or "无任务号"))} · '
+                          f'{escape(entry.get("error") or phases.get(entry.get("stage"), "已结束"))}</li>'
+                          for entry in record.get('attempt_history') or [])
+    if prior_tasks:
+        history += f'<details><summary>历史导入尝试</summary><ul>{prior_tasks}</ul></details>'
     by_id = {a['id']: a for a in definitions}
     attributes = []
     for attr in edits.get('attributes') or []:
@@ -313,7 +322,8 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     edit_link = f'<a class="btn" href="/review?pid={product["id"]}">继续编辑待审资料</a>' if product['state'] == 'review_pending' else ''
     eligible = publication['can_publish'] and bool(edits)
     prepared = bool(offer_id and offer_shop and not publication.get('needs_offer'))
-    prepare, publish = eligible and not prepared, eligible and prepared
+    recovering = bool(publication.get('can_recover_claim') and edits)
+    prepare, publish = recovering or eligible and not prepared, eligible and prepared
     refresh, reassign = publication['can_refresh'], publication.get('can_reassign')
     active = publication['active']
     disabled = ' disabled' if active else ''
@@ -325,6 +335,8 @@ def render_saved(product, metrics, spec, definitions, images, publication):
                        if record.get('stage') == 'imported' else '按原导入任务查询平台回执。')
     elif reassign:
         action_note = '当前货号已被占用。可确认作废并重新分配，旧号将保留在货号历史中。'
+    elif recovering:
+        action_note = '请先核对共享提交权。若货号仍仅预留，可重新确认提交。'
     elif prepare:
         action_note = '先准备货号并核对绑定店铺，再确认提交。'
     elif publish:
@@ -338,18 +350,21 @@ def render_saved(product, metrics, spec, definitions, images, publication):
     retry_notice = (f'原提交 <code id="retry-attempt-id">{escape(retry_attempt)}</code> 已明确拒收，本次重新提交。'
                     if retry_attempt else '')
     readback_section = _readback_section(record)
+    query_note = (f'<p class="status-note" role="status">{escape(record["query_error"])}</p>'
+                  if record.get('query_error') else '')
     actions = f'''<section id="listing-actions" class="listing-actions" data-pid="{product['id']}"
-      data-active="{int(active)}" data-offer-id="{escape(offer_id or '')}">
+      data-active="{int(active)}" data-offer-id="{escape(offer_id or '')}" data-task-id="{publication.get('task_id') or ''}">
       <h2>提交 Ozon</h2>
       <p>货号 <strong>{escape(offer_id or '待分配')}</strong> · 绑定店铺 <strong>{escape(shop_display)}</strong> · 售价 <strong>¥{escape(str(price))}</strong> · 图片 {len(images)} 张。</p>
       <label class="publish-consent"{'' if publish else ' hidden'}><input id="publish-consent" type="checkbox" name="publish-consent">{retry_notice}我已核对货号、店铺、商品资料和售价，确认上传图片并提交到 Ozon。</label>
       <div class="publish-buttons">
-        <button type="button" class="btn" id="prepare-listing"{'' if prepare else ' hidden'}{disabled}>准备上架</button>
+        <button type="button" class="btn" id="prepare-listing"{'' if prepare else ' hidden'}{disabled}>{'核对提交权' if recovering else '准备上架'}</button>
         <button type="button" class="btn" id="publish-product" disabled{'' if publish else ' hidden'}>确认并提交 Ozon</button>
         <button type="button" class="btn btn-ghost" id="refresh-import"{'' if refresh else ' hidden'}{disabled}>{refresh_label}</button>
         <button type="button" class="btn btn-ghost" id="reassign-offer"{'' if reassign else ' hidden'}{disabled}>作废并重新分配</button>
       </div>
       <p id="publication-note" role="status" aria-live="polite">{escape(action_note)}</p>
+      {query_note}
     </section>'''
     return f'''<main class="catalog product-record">
       <nav aria-label="商品记录导航"><a href="/products">全部商品与上架记录</a> · <a href="/products?state=approved">待上架队列</a> · <a href="/product/{product['id']}">刷新本条记录</a></nav>
@@ -412,7 +427,7 @@ JS = r"""
     if(offerId && consent.checked) act('publish', {confirm:'publish', offer_id:offerId, retry_attempt_id:retryAttemptId},
       '已确认，正在启动发布…');
   };
-  refresh.onclick=()=>act('listing-refresh',{},'正在查询原导入任务…');
+  refresh.onclick=()=>act('listing-refresh',{task_id:box.dataset.taskId},'正在查询原导入任务…');
   reassign.onclick=async()=>{
     if(!busy && await ozonConfirm('作废货号 '+offerId+' 并为本商品分配新号？')){
       act('listing-reassign',{confirm:'reassign',offer_id:offerId},'正在作废并分配新货号…');
@@ -491,7 +506,8 @@ CATALOG_JS = r"""
   const tableWrap = panel.querySelector('.product-table-wrap');
   const body = panel.querySelector('tbody');
   const rowTemplate = panel.querySelector('template');
-  const states = {reserved:'已预留货号', submitting:'正在提交', submitted:'已提交，等待回执',
+  const productPanel = panel.querySelector('#shop-platform-product');
+  const states = {reserved:'已预留货号', submitting:'提交结果待核对', submitted:'已提交，等待回执',
     uncertain:'结果待核对', imported:'已导入 Ozon', failed:'导入失败'};
 
   function renderRow(record) {
@@ -505,24 +521,60 @@ CATALOG_JS = r"""
     }
     const action = row.querySelector('.shop-action');
     if (record.task_id && record.draft_id) {
-      action.querySelector('button').onclick = () => load(record);
+      action.querySelector('[data-task-action="refresh"]').onclick = () => load(record);
+      const product = action.querySelector('[data-task-action="product"]');
+      product.hidden = record.state !== 'imported' || !record.product_id;
+      product.onclick = () => load(record, 'product');
     } else {
-      action.textContent = record.task_id ? '待核对（无草稿编号）' : '待核对（无任务号）';
+      action.textContent = record.state === 'reserved' ? '等待确认提交' : '待核对（无任务号）';
     }
     return row;
   }
 
-  async function load(record = null) {
+  function showProduct(product) {
+    const moderation = {approved:'已通过', declined:'拒绝', pending:'审核中'};
+    const sale = {selling:'在售', ready:'未在售', not_selling:'不在售'};
+    const fields = [['商品标题', product.name], ['本店货号', product.offer_id], ['本店商品 ID', product.product_id],
+      ['平台审核', moderation[product.moderation]], ['在售状态', sale[product.sale]],
+      ['平台价格', product.price && [product.price, product.currency_code].filter(Boolean).join(' ')],
+      ['归档', product.is_archived ? '已归档' : '未归档']];
+    const list = productPanel.querySelector('dl');
+    list.replaceChildren(...fields.map(([label, value]) => {
+      const row = document.createElement('div');
+      const name = document.createElement('dt'), data = document.createElement('dd');
+      name.textContent = label;
+      data.textContent = value || '—';
+      row.append(name, data);
+      return row;
+    }));
+    productPanel.hidden = false;
+    productPanel.focus();
+  }
+
+  async function load(record = null, action = 'refresh') {
     if (reload.disabled) return;
     const controls = panel.querySelectorAll('button');
     for (const button of controls) button.disabled = true;
+    productPanel.hidden = true;
     let querying = !!record;
     try {
       if (record) {
-        status.textContent = '正在查询任务 ' + record.task_id + '…';
-        const refresh = await fetch(endpoint + '/refresh', {method:'POST',
-          headers:{'X-Review-Action':'publish'}, body:new URLSearchParams({draft_id:record.draft_id})});
-        if (!refresh.ok) throw Error();
+        const readingProduct = action === 'product';
+        status.textContent = readingProduct ? '正在读取 Ozon 商品资料…' : '正在查询任务 ' + record.task_id + '…';
+        const fields = {draft_id:record.draft_id, task_id:record.task_id};
+        if (record.attempt_id) fields.attempt_id = record.attempt_id;
+        const reply = await fetch(endpoint + '/' + action, {method:'POST',
+          headers:{'X-Review-Action':'publish'}, body:new URLSearchParams(fields)});
+        const payload = await reply.json();
+        if (!reply.ok) {
+          status.textContent = payload.error || '查询未完成，请检查店铺连接后重试。';
+          return;
+        }
+        if (readingProduct) {
+          showProduct(payload.product);
+          status.textContent = '已读取货号 ' + record.offer_id + ' 的 Ozon 商品资料。';
+          return;
+        }
         querying = false;
       }
       status.textContent = '正在读取同店记录…';
@@ -537,7 +589,8 @@ CATALOG_JS = r"""
       status.textContent = record ? '已查询任务 ' + record.task_id + '。' + count : count;
     } catch {
       if (querying) {
-        status.textContent = '未能查询任务 ' + record.task_id + '。请检查店铺连接后重试。';
+        status.textContent = action === 'product' ? '无法读取 Ozon 商品资料。请检查店铺连接后重试。'
+          : '未能查询任务 ' + record.task_id + '。请检查店铺连接后重试。';
       } else {
         tableWrap.hidden = true;
         status.textContent = '无法读取同店记录。请检查店铺连接后刷新列表。';

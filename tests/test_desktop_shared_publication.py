@@ -104,12 +104,14 @@ def test_winner_keeps_original_task_if_gateway_misses_report(env, shared_offer_s
     assert not P.DB.exists() and len(imports) == 1
 
 
-@pytest.mark.parametrize('lost_response', [False, True])
-def test_missing_grant_never_imports_or_reports_for_the_winner(env, shared_offer_store, monkeypatch, lost_response):
+@pytest.mark.parametrize('grant', ['other_owner', 'lost_reply', 'never_received'])
+def test_reconfirm_only_if_shared_claim_never_arrived(env, shared_offer_store, monkeypatch, grant):
     assert LE.save(1, _edits(), **_approval(env)) is None
     claim = OfferClient.claim
     def competing_claim(client, draft, secret, **kwargs):
-        if lost_response:
+        if grant == 'never_received':
+            raise OfferGatewayError('模拟请求尚未到达共享端')
+        if grant == 'lost_reply':
             assert claim(client, draft, secret)['acquired']
             raise OfferGatewayError('模拟认领响应丢失')
         other = LW.OfferClient('123', 'test-key')
@@ -126,29 +128,53 @@ def test_missing_grant_never_imports_or_reports_for_the_winner(env, shared_offer
     with pytest.raises(LW.ListingConflict):
         LW.list_product(1)
     winner, = shared_offer_store.list_records('123')
-    assert (winner['state'], winner['task_id']) == ('submitting', None)
     assert not LW.publication_status(1)['can_publish']
-    with pytest.raises(LW.ListingConflict):
-        LW.list_product(1)
+    if grant == 'never_received':
+        assert (winner['state'], winner['task_id']) == ('reserved', None)
+        assert LW.publication_status(1)['can_recover_claim']
+        assert LW.prepare_offers([1])['items'][0]['offer_id'] == winner['offer_id']
+        assert LW.publication_status(1)['can_publish']
+        assert shared_offer_store.get('123', winner['draft_id'])['state'] == 'reserved'
+    else:
+        assert (winner['state'], winner['task_id']) == ('submitting', None)
+        with pytest.raises(LW.ListingConflict):
+            LW.prepare_offers([1])
+        assert not LW.publication_status(1)['can_publish']
 
 
 def test_prior_product_evidence_prevents_rejection_retry(env, shared_offer_store, monkeypatch):
     assert LE.save(1, _edits(), **_approval(env)) is None
-    receipts = iter([{'status': 'pending', 'product_id': 805}, {'status': 'failed', 'product_id': 0}])
+    receipt = {'status': 'pending', 'product_id': 805}
     def seller(path, body):
         if path == '/v3/product/list':
             return {'result': {'items': []}}
         if path == '/v3/product/import':
             return {'result': {'task_id': 471}}
         assert path == '/v1/product/import/info'
-        return {'result': {'items': [{'offer_id': 'OZP2-000000000001', **next(receipts)}]}}
+        return {'result': {'items': [{'offer_id': 'OZP2-000000000001', **receipt}]}}
     monkeypatch.setattr(LW.OC, '_post', seller)
     monkeypatch.setattr(LW.OC, 'active_listing_category', lambda cid: {'categoryId': cid})
     monkeypatch.setattr(LW.OC, 'dictionary_contains', lambda *a, **k: True)
     monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
     monkeypatch.setattr(LW.time, 'sleep', lambda _: None)
-    with pytest.raises((LW.ListingConflict, RuntimeError)):
-        LW.list_product(1)
-    row, = shared_offer_store.list_records('123')
-    assert (row['task_id'], row['product_id'], row['state']) == (471, 805, 'uncertain')
+    record = OfferClient.record
+
+    def miss_product(client, *args, **fields):
+        if fields.get('product_id'):
+            raise OfferGatewayError('模拟商品证据补报断网')
+        return record(client, *args, **fields)
+
+    with monkeypatch.context() as loss:
+        loss.setattr(OfferClient, 'record', miss_product)
+        with pytest.raises(LW.ListingConflict):
+            LW.list_product(1)
+    row, = LW.shop_offer_records()
+    assert (row['task_id'], row['product_id']) == (471, None)
+    monkeypatch.setattr(auth, 'import_info', lambda shop, key, task: seller('/v1/product/import/info', {'task_id': task})['result'])
+    receipt = {'status': 'pending'}
+    after = LW.refresh_shop_offer_record(row['draft_id'], expected_task_id=471)
+    assert (after['state'], after['product_id']) == ('uncertain', 805)
+    receipt = {'status': 'failed', 'product_id': 0}
+    after = LW.refresh_shop_offer_record(row['draft_id'], expected_task_id=471)
+    assert (after['state'], after['product_id']) == ('uncertain', 805)
     assert not LW.publication_status(1)['can_publish']

@@ -205,6 +205,7 @@ def test_conflicts_with_single_api_cli_and_second_batch(env, monkeypatch):
 
 def test_all_or_nothing_ineligible_or_missing(env, monkeypatch):
     assert LE.save(1, _edits(), **_approval(env)) is None
+    before = _metrics(1)
     _approved(env, 2)
     _approved(env, 3)
     _set_listing(3, stage='uncertain', task_id=999)
@@ -216,7 +217,7 @@ def test_all_or_nothing_ineligible_or_missing(env, monkeypatch):
     assert LW.batch_status() == {'ok': True, 'batch': None}  # 整批拒绝，不留批次/预留
     assert LW.publication_status(1)['can_publish'] is True
     assert LW.publishable_ids(_rows()) == {1, 2}
-    assert 'listing' not in _metrics(1)
+    assert _metrics(1) == before
 
 
 def test_continue_after_failure_and_uncertain(env, monkeypatch):

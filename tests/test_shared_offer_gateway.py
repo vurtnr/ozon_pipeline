@@ -15,7 +15,7 @@ from uuid import uuid4
 import pytest
 
 from shared_offer_auth import OfferAuthError
-from shared_offer_client import OfferClient, OfferGatewayError, public_attempt_id
+from shared_offer_client import OfferClient, OfferGatewayError, OfferTaskChanged, public_attempt_id
 from shared_offer_gateway import create_server
 from shared_offer_store import OfferStore
 
@@ -175,6 +175,24 @@ def test_product_evidence_survives_conflicting_late_receipts(submitted, seller_r
     assert reader.refresh('blue')['state'] == 'imported'
 
 
+def test_submission_owner_cannot_assert_platform_terminal_state(gateway):
+    url, _ = gateway
+    owner = OfferClient('11', 'old-key', base_url=url)
+    owner.reserve('blue')
+    secret = uuid4().hex
+    assert owner.claim('blue', secret)['acquired']
+    with pytest.raises(OfferGatewayError):
+        owner.record('blue', secret, 'failed', detail={'confirmed_rejection': True})
+    assert owner.get('blue')['state'] == 'submitting'
+    owner.record('blue', secret, 'submitted', task_id=17)
+    for state, product_id in [('failed', None), ('imported', 88)]:
+        with pytest.raises(OfferGatewayError):
+            owner.record('blue', secret, state, task_id=17, product_id=product_id,
+                         detail={'confirmed_rejection': True})
+    assert owner.get('blue')['state'] == 'submitted'
+    assert not owner.claim('blue', uuid4().hex, expected_failed_attempt_id=public_attempt_id(secret))['acquired']
+
+
 def test_explicit_rejection_without_product_allows_one_confirmed_retry(submitted, seller_receipts):
     owner, reader, secret, offer = submitted
     _, replies = seller_receipts
@@ -194,19 +212,24 @@ def test_explicit_rejection_without_product_allows_one_confirmed_retry(submitted
 
 def test_late_original_task_cannot_overwrite_a_new_attempt(submitted, seller_receipts):
     owner, reader, secret, offer = submitted
-    _, replies = seller_receipts
+    calls, replies = seller_receipts
 
     def finish_old_task_then_retry():
-        owner.record('blue', secret, 'failed', task_id=17, detail={'confirmed_rejection': True})
+        replies.append((200, {'result': {'items': [{'offer_id': offer, 'status': 'failed'}]}}))
+        assert owner.refresh('blue')['state'] == 'failed'
         retry = uuid4().hex
         assert reader.claim('blue', retry, expected_failed_attempt_id=reader.get('blue')['attempt_id'])['acquired']
         reader.record('blue', retry, 'submitted', task_id=18)
         return {'result': {'items': [{'offer_id': offer, 'status': 'imported', 'product_id': 88}]}}
 
     replies.append((200, finish_old_task_then_retry))
-    current = reader.refresh('blue')
-    assert current == owner.get('blue')
+    with pytest.raises(OfferTaskChanged, match='重新加载'):
+        reader.refresh('blue', expected_task_id=17, expected_attempt_id=public_attempt_id(secret))
+    current = owner.get('blue')
     assert (current['state'], current['task_id'], current['product_id']) == ('submitted', 18, None)
+    with pytest.raises(OfferTaskChanged):
+        reader.refresh('blue', expected_task_id=17)
+    assert [call[-1] for call in calls] == [{'task_id': 17}, {'task_id': 17}]
 
 
 @pytest.mark.parametrize('status', [200, 307, 500])
@@ -241,12 +264,12 @@ def test_legacy_public_identifier_only_allows_platform_reconciliation(ledger, ga
     assert client.claim('old', uuid4().hex, expected_failed_attempt_id=failed['attempt_id'])['acquired']
 
 
-def test_only_matching_shop_attempt_and_task_can_record_sanitized_receipts(gateway):
+def test_only_matching_shop_attempt_and_task_can_record_sanitized_receipts(gateway, seller_receipts):
     url, _ = gateway
     first = OfferClient('11', 'old-key', base_url=url)
     second = OfferClient('11', 'rotated-key', base_url=url)
     other = OfferClient('22', 'other-key', base_url=url)
-    first.reserve('blue')
+    offer = first.reserve('blue')['offer_id']
     with ThreadPoolExecutor(2) as workers:
         clients = (first, second)
         attempts = [uuid4().hex, uuid4().hex]
@@ -276,17 +299,21 @@ def test_only_matching_shop_attempt_and_task_can_record_sanitized_receipts(gatew
     with pytest.raises(OfferGatewayError):
         second.record('blue', owner, 'imported', task_id=18, product_id=55)
     status, receipt = post(url, 'record', {
-        'draft_id': 'blue', 'attempt_id': owner, 'state': 'failed', 'task_id': 17,
+        'draft_id': 'blue', 'attempt_id': owner, 'state': 'submitted', 'task_id': 17,
         'detail': {'confirmed_rejection': True, 'Api-Key': 'old-key', 'result': {'items': ['private']}},
     }, '11', 'rotated-key')
     assert status == 200
     assert receipt['attempt_id'] == public
+    assert receipt['detail'] is None
+    _, replies = seller_receipts
+    replies.append((200, {'result': {'items': [{'offer_id': offer, 'status': 'failed'}]}}))
+    receipt = second.refresh('blue')
     assert second.get('blue')['detail'] == receipt['detail'] == {'confirmed_rejection': True}
     retry = uuid4().hex
     assert not first.claim('blue', retry)['acquired']
     assert second.claim('blue', retry, expected_failed_attempt_id=public)['acquired']
     with pytest.raises(OfferGatewayError):
-        first.record('blue', owner, 'failed', task_id=17, detail={'confirmed_rejection': True})
+        first.record('blue', owner, 'submitted', task_id=17)
     second.record('blue', retry, 'uncertain', detail={'raw_response': 'private'})
     assert first.get('blue')['detail'] is None
     assert not first.claim('blue', uuid4().hex)['acquired']

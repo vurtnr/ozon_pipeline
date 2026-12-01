@@ -1389,7 +1389,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._connections_response({"message": "无法访问本地配置，请检查应用数据目录权限"}, 500)
         return self._connections_response({"message": "配置操作不存在"}, 404)
 
-    def _shop_offer_records(self, *, refresh=False):
+    def _shop_offer_records(self, *, action=None):
         def reject(message, code):
             return self._connections_response({'ok': False, 'error': message}, code)
 
@@ -1401,7 +1401,7 @@ class Handler(BaseHTTPRequestHandler):
             return reject('请从本机桌面工作台查看同店记录', 403)
         if '?' in self.path:
             return reject('同店记录接口不接受查询参数', 400)
-        if refresh:
+        if action:
             if self.headers.get_all('X-Review-Action') != ['publish']:
                 return reject('请从同店记录中查询原任务', 403)
             try:
@@ -1418,20 +1418,34 @@ class Handler(BaseHTTPRequestHandler):
                 if len(body) != size or re.search(rb'%(?![0-9a-fA-F]{2})', body):
                     raise ValueError
                 fields = urllib.parse.parse_qsl(body.decode(), keep_blank_values=True, strict_parsing=True,
-                                                errors='strict', max_num_fields=1)
-                (name, draft_id), = fields
-                if name != 'draft_id' or not draft_id or draft_id != draft_id.strip() or not draft_id.isprintable():
+                                                errors='strict', max_num_fields=3)
+                form = dict(fields)
+                draft_id, task_id = form.get('draft_id', ''), form.get('task_id', '')
+                attempt_id = form.get('attempt_id')
+                if (len(form) != len(fields) or form.keys() - {'draft_id', 'task_id', 'attempt_id'}
+                        or not draft_id or draft_id != draft_id.strip() or not draft_id.isprintable()
+                        or not re.fullmatch(r'[1-9][0-9]{0,18}', task_id) or int(task_id) >= 2**63
+                        or attempt_id is not None and not re.fullmatch(r'sha256:[a-f0-9]{64}', attempt_id)):
                     raise ValueError
             except ValueError:
-                return reject('请提供一个有效的草稿编号', 400)
+                return reject('请从刷新后的列表选择有效的草稿和原任务', 400)
         try:
             if not SETUP.integration_status()['ozon']:
                 return reject('请先配置 Ozon 店铺连接', 409)
-            if refresh:
-                LW.refresh_shop_offer_record(draft_id)
-                result = {'ok': True}
+            if action:
+                expected = {'expected_task_id': int(task_id), 'expected_attempt_id': attempt_id}
+                if action == 'refresh':
+                    LW.refresh_shop_offer_record(draft_id, **expected)
+                    result = {'ok': True}
+                else:
+                    result = {'ok': True, 'product': LW.shop_offer_product(draft_id, **expected)}
             else:
-                result = {'records': LW.shop_offer_records()}
+                records = LW.shop_offer_records()
+                result = {'records': [{**row, 'task_id': str(row['task_id']) if row['task_id'] else None,
+                                       'product_id': str(row['product_id']) if row.get('product_id') else None}
+                                      for row in records]}
+        except LW.ListingTaskChanged as exc:
+            return reject(str(exc), 409)
         except LW.ListingConflict:
             return reject('无法核对同店记录，请检查当前店铺和原任务', 409)
         except OfferGatewayError:
@@ -1689,6 +1703,12 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError
         except (ValueError, OverflowError):
             return respond({'ok': False, 'error': '请选择有效的商品'}, 400)
+        task_id = None
+        if action == 'refresh':
+            tasks = form.get('task_id', [])
+            if len(tasks) != 1 or not re.fullmatch(r'[1-9][0-9]{0,18}', tasks[0]) or int(tasks[0]) >= 2**63:
+                return respond({'ok': False, 'error': '请刷新商品记录后查询原任务'}, 400)
+            task_id = int(tasks[0])
         if action != 'refresh' and form.get('confirm') != [action]:
             message = {'prepare': '请从工作台准备货号', 'publish': '请先确认上传图片并提交到 Ozon',
                        'reassign': '请先确认作废货号并重新分配'}[action]
@@ -1712,7 +1732,7 @@ class Handler(BaseHTTPRequestHandler):
             elif action == 'reassign':
                 result = {'ok': True, **LW.reassign_offer(pids[0], expected_offer=offers[0])}
             elif action == 'refresh':
-                result = LW.start_listing(pids[0], refresh=True)
+                result = LW.start_listing(pids[0], refresh=True, expected_task_id=task_id)
             elif batch:
                 result = LW.start_batch(pids, expected_offers=offers, **retry_args)
             else:
@@ -1916,8 +1936,9 @@ class Handler(BaseHTTPRequestHandler):
         return self._connections_response({'ok': True, 'pids': pids})
 
     def do_POST(self):
-        if self.path.partition('?')[0] == SHOP_RECORDS_PATH + '/refresh':
-            return self._shop_offer_records(refresh=True)
+        path = self.path.partition('?')[0]
+        if path in (SHOP_RECORDS_PATH + '/refresh', SHOP_RECORDS_PATH + '/product'):
+            return self._shop_offer_records(action=path.rsplit('/', 1)[1])
         if self.path == "/api/open-product-link":
             return self._open_product_link()
         if DESKTOP and self.path.startswith(CONNECTIONS_PATH + "/"):

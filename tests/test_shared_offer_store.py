@@ -142,13 +142,15 @@ def test_retry_requires_confirmed_rejection_and_fresh_attempt_bound_to_that_reje
         store.record('a', 'blue', 'first', 'submitted', task_id=21)
     with pytest.raises(OfferStoreError):
         store.record('a', 'blue', 'retry', 'submitted', task_id=21)
-    # 同步明确拒收时可能没有任务号，仍然保留首次尝试的历史。
-    store.record('a', 'blue', 'retry', 'failed', detail=rejected)
+    with pytest.raises(OfferStoreError):
+        store.record('a', 'blue', 'retry', 'failed', detail=rejected)
+    store.record('a', 'blue', 'retry', 'submitted', task_id=22)
+    store.record('a', 'blue', 'retry', 'failed', task_id=22, detail=rejected)
     assert not store.claim('a', 'blue', 'first', expected_failed_attempt_id='retry')['acquired']
     assert store.claim('a', 'blue', 'third', expected_failed_attempt_id='retry')['acquired']
-    store.record('a', 'blue', 'third', 'uncertain', product_id=77, detail={'errors': ['serious']})
+    store.record('a', 'blue', 'third', 'uncertain', task_id=23, product_id=77, detail={'errors': ['serious']})
     with pytest.raises(OfferStoreError):
-        store.record('a', 'blue', 'third', 'failed', detail=rejected)
+        store.record('a', 'blue', 'third', 'failed', task_id=23, detail=rejected)
     assert not store.claim('a', 'blue', 'fourth', expected_failed_attempt_id='third')['acquired']
 
 

@@ -5,15 +5,21 @@
 托管写端停机时草稿保留、不另起流水、恢复后在途任务不重发；旧账本缺失后的停发、
 验证恢复、旧快照拒绝与新前缀重开。全程合成数据，不触发真实运营调用。
 """
+import http.client
 import json
+import os
 import sqlite3
 import subprocess
 import sys
 import threading
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from functools import partial
+from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import SimpleNamespace
 from uuid import uuid4
+from urllib.parse import urlencode
 
 import pytest
 from PIL import Image
@@ -22,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import listing_edit as LE
 import listing_worker as LW
 import pipeline as P
+import review_server as RS
 import shared_offer_auth as auth
 from shared_offer_client import OfferClient, OfferGatewayError
 from shared_offer_gateway import create_server
@@ -76,8 +83,8 @@ def synthetic_shop(monkeypatch):
             return {'result': dict(receipts[body['task_id']], task_id=body['task_id'])}
         if path == '/v3/product/info/list':
             wanted = {int(value) for value in body['product_id']}
-            return {'result': {'items': [{'id': pid, 'offer_id': offer} for pid, offer in products.items()
-                                         if pid in wanted]}}
+            return {'items': [{'id': pid, 'offer_id': offer, 'name': '合成 Ozon 商品', 'price': '100',
+                               'currency_code': 'CNY'} for pid, offer in products.items() if pid in wanted]}
         if path == '/v1/description-category/attribute/values/search' and body['attribute_id'] == 85:
             return {'result': [{'id': 10, 'value': 'Бренд'}]}
         if path == '/v1/description-category/attribute/values' and body['attribute_id'] == 85:
@@ -104,6 +111,7 @@ def shop(synthetic_shop, tmp_path, monkeypatch):
     monkeypatch.setattr(LW, 'upload_images', lambda pid, m: LE.manifest_urls(pid, m['reviewed_listing']))
     monkeypatch.setattr(LW.time, 'sleep', lambda seconds: None)
     monkeypatch.setattr(LE, 'ROOT', tmp_path)
+    monkeypatch.setattr(RS, 'ROOT', tmp_path)
     monkeypatch.setattr(LW, 'ROOT', tmp_path)
     monkeypatch.setenv('OZON_OFFER_LEDGER', str(tmp_path / 'legacy-offers.sqlite3'))
 
@@ -160,16 +168,28 @@ def shop(synthetic_shop, tmp_path, monkeypatch):
     stop()
 
 
-def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path):
+def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path, monkeypatch):
     shop.machine('mac.db', 'mac-key', count=1)
     assert LE.save(1, _edits()) is None
     assert LE.save(1, _edits(), **_approval(shop.spec)) is None
-    assert LW.prepare_offers([1])['items'][0]['offer_id'] == 'OZP2-000000000001'
-    draft = LW.shop_offer_records()[0]['draft_id']
 
-    # 另一台电脑带回同一份本地商品库：同一草稿、同一本地 pid，取回原号。
+    # 在任一电脑占号之前交接同一份已图审的商品库和素材。
     with sqlite3.connect(tmp_path / 'mac.db') as source, sqlite3.connect(tmp_path / 'windows.db') as dest:
         source.backup(dest)
+
+    def prepare(machine):
+        db, key = machine
+        script = ('import json, sys; from pathlib import Path; import pipeline as P, listing_worker as LW; '
+                  'P.DB = Path(sys.argv[1]); print(json.dumps(LW.prepare_offers([1])))')
+        result = subprocess.run([sys.executable, '-c', script, str(tmp_path / db)], capture_output=True,
+                                env={**os.environ, 'OZON_RUNTIME_ROOT': str(tmp_path), 'OZON_CLIENT_ID': SHOP,
+                                     'OZON_API_KEY': key}, check=True, timeout=15)
+        return json.loads(result.stdout)['items'][0]['offer_id']
+
+    with ThreadPoolExecutor(2) as machines:
+        offers = list(machines.map(prepare, [('mac.db', 'mac-key'), ('windows.db', 'win-key')]))
+    assert offers == ['OZP2-000000000001'] * 2
+    draft = LW.shop_offer_records()[0]['draft_id']
     shop.machine('windows.db', 'win-key')
     assert [(r['offer_id'], r['local_pid'], r['state']) for r in LW.shop_offer_records()] == \
            [('OZP2-000000000001', 1, 'reserved')]
@@ -222,6 +242,29 @@ def test_cross_machine_same_draft_publishes_once_and_converges(shop, tmp_path):
     assert (recovered[0]['offer_id'], recovered[0]['state'], recovered[0]['product_id']) == \
            ('OZP2-000000000001', 'imported', 88)
 
+    # 空库新机通过桌面接口读回已核实的本店平台商品。
+    empty = shop.machine('blank.db', 'win-key-2')
+    record, = LW.shop_offer_records()
+    assert record['local_pid'] is None
+    monkeypatch.setattr(RS, 'DESKTOP', True)
+    with ThreadingHTTPServer(('127.0.0.1', 0), RS.Handler) as server:
+        thread = threading.Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
+        thread.start()
+        try:
+            with closing(http.client.HTTPConnection(*server.server_address, timeout=3)) as client:
+                client.request('POST', '/api/shop-offer-records/product',
+                               urlencode({key: record[key] for key in ('draft_id', 'task_id', 'attempt_id')}),
+                               {'X-Review-Action': 'publish', 'Content-Type': 'application/x-www-form-urlencoded'})
+                response = client.getresponse()
+                payload = json.load(response)
+                assert response.status == 200
+                assert (payload['product']['product_id'], payload['product']['name'], payload['product']['offer_id']) == (
+                    '88', '合成 Ozon 商品', record['offer_id'])
+        finally:
+            server.shutdown()
+            thread.join()
+    assert not empty.exists()
+
     # 前缀只在首次登记时盘点一次，归档商品一并核对。
     assert shop.scans == ['ALL', 'ARCHIVED']
 
@@ -237,6 +280,13 @@ def test_gateway_outage_keeps_drafts_and_in_flight_submission(shop, tmp_path):
     task = LW.publication_status(1)['task_id']
 
     shop.stop()  # 托管写端停机
+    LW.start_listing(1, refresh=True, expected_task_id=task)
+    for thread in threading.enumerate():
+        if thread.name == 'listing-1':
+            thread.join(timeout=10)
+    assert '共享发号服务未确认' in LW.publication_status(1)['error']
+    assert '共享发号服务未确认' in RS.trace(1).decode()
+    assert LW.publication_status(1)['stage'] == 'uncertain'
 
     with pytest.raises(LW.ListingConflict):
         LW.prepare_offers([2])  # 断线草稿保留在本地，不分配货号
@@ -254,6 +304,42 @@ def test_gateway_outage_keeps_drafts_and_in_flight_submission(shop, tmp_path):
     shop.finish(task, 221)
     assert LW.refresh_shop_offer_record(in_flight['draft_id'])['state'] == 'imported'
     assert shop.imports == ['OZP2-000000000001']
+
+
+def test_colleague_retry_syncs_new_receipt_and_keeps_original_history(shop, tmp_path, monkeypatch):
+    db = shop.machine('mac.db', 'mac-key', count=1)
+    assert LE.save(1, _edits(), **_approval(shop.spec)) is None
+
+    def seller(path, body):
+        result = shop.seller(path, body)
+        if path == '/v3/product/import':
+            task = result['result']['task_id']
+            if task == 101:
+                shop.receipts[task]['items'][0]['status'] = 'failed'
+            else:
+                shop.finish(task, 88)
+        return result
+
+    monkeypatch.setattr(LW.OC, '_post', seller)
+    with pytest.raises(RuntimeError, match='Ozon 已拒绝导入'):
+        LW.list_product(1)
+    old, = LW.shop_offer_records()
+    assert old['state'] == 'failed' and old['task_id'] == 101
+    with sqlite3.connect(db) as source, sqlite3.connect(tmp_path / 'windows.db') as dest:
+        source.backup(dest)
+    assert LW.list_product(1, expected_retry_attempt_id=old['attempt_id']) == {'product_id': 88}
+
+    shop.machine('windows.db', 'win-key')
+    with pytest.raises(LW.ListingTaskChanged, match='重新加载'):
+        LW.refresh_shop_offer_record(old['draft_id'], expected_task_id=101, expected_attempt_id=old['attempt_id'])
+    assert LW.publication_status(1)['task_id'] == 101
+    current, = LW.shop_offer_records()
+    LW.refresh_shop_offer_record(current['draft_id'], expected_task_id=102, expected_attempt_id=current['attempt_id'])
+    status = LW.publication_status(1)
+    assert (status['stage'], status['task_id'], status['product_id'], status['can_publish']) == ('imported', 102, 88, False)
+    detail = RS.trace(1).decode()
+    assert '历史导入尝试' in detail and '任务 101' in detail
+    assert shop.imports == [old['offer_id']] * 2
 
 
 def cli(*args):

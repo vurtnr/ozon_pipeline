@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from uuid import UUID
 
 import shared_offer_auth as auth
-from shared_offer_client import public_attempt_id, receipt_detail
+from shared_offer_client import OfferTaskChanged, public_attempt_id, receipt_detail
 from shared_offer_store import OfferStore, OfferStoreError
 
 
@@ -14,10 +14,22 @@ from shared_offer_store import OfferStore, OfferStoreError
 _REQUIRED = {'activate': set(), 'list_records': set(), 'reserve': {'draft_id'}, 'get': {'draft_id'},
              'refresh': {'draft_id'},
              'claim': {'draft_id', 'attempt_id'}, 'record': {'draft_id', 'attempt_id', 'state'}}
-_OPTIONAL = {'claim': {'expected_failed_attempt_id'}, 'record': {'task_id', 'product_id', 'detail'}}
+_OPTIONAL = {'claim': {'expected_failed_attempt_id'}, 'record': {'task_id', 'product_id', 'detail'},
+             'refresh': {'expected_task_id', 'expected_attempt_id'}}
+
+
+def _verified(row):
+    detail = row.get('detail')
+    return isinstance(detail, dict) and detail.get('platform_verified') is True
+
+
+def _unverified_terminal(row):
+    return row.get('state') in ('failed', 'imported') and not _verified(row)
 
 
 def _public_record(row):
+    if _unverified_terminal(row):
+        row = {**row, 'state': 'uncertain', 'detail': None}
     # 旧网关曾公开原标识。旧记录只能通过服务端核实，读接口也只返回摘要。
     if row.get('detail') is not None:
         row = {**row, 'detail': receipt_detail(row['detail'])}
@@ -59,24 +71,32 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
             return None
         item = matches[0]
         product = item.get('product_id')
+        errors = item.get('errors', [])
         known_product = row['product_id']
         if type(product) is int and 0 < product < 2**63 and known_product in (None, product):
-            errors = item.get('errors', [])
             if (item.get('status') == 'imported' and isinstance(errors, list) and
                     all(isinstance(e, dict) and e.get('level') == 'warning' for e in errors)):
-                return {'state': 'imported', 'product_id': product}
+                return {'state': 'imported', 'product_id': product, 'detail': {'platform_verified': True}}
             if known_product is None:
                 # 原任务已出现商品 ID，即使稍后返回无商品的失败，也不能据此重发。
-                return {'state': row['state'], 'product_id': product}
-        if (item.get('status') == 'failed' and known_product is None and
+                return {'state': 'uncertain', 'product_id': product}
+        if (item.get('status') == 'failed' and known_product is None and isinstance(errors, list) and
                 (product is None or type(product) is int and product == 0)):
-            return {'state': 'failed', 'detail': {'confirmed_rejection': True}}
+            return {'state': 'failed', 'detail': {'confirmed_rejection': True, 'platform_verified': True}}
         return None
 
-    def refresh(shop, api_key, draft_id):
-        row = store.get(shop, draft_id)
+    def refresh(shop, api_key, draft_id, expected_task_id=None, expected_attempt_id=None):
+        def checked(row):
+            if (expected_task_id is not None and expected_task_id != row['task_id'] or
+                    expected_attempt_id is not None and expected_attempt_id != _public_record(row)['attempt_id']):
+                raise OfferTaskChanged('原任务已变化，请重新加载记录后核对')
+            return row
+
+        if expected_task_id is not None and (type(expected_task_id) is not int or expected_task_id <= 0):
+            raise ValueError
+        row = checked(store.get(shop, draft_id))
         task = row['task_id']
-        if task is None or row['state'] not in ('submitted', 'uncertain'):
+        if task is None or row['state'] not in ('submitted', 'uncertain') and not _unverified_terminal(row):
             return row
         result = auth.import_info(shop, api_key, task)
         update = receipt_update(row, result)
@@ -88,8 +108,8 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
                 latest = store.get(shop, draft_id)
                 if latest == row:
                     raise
-                return latest
-        return store.get(shop, draft_id)
+                return checked(latest)
+        return checked(store.get(shop, draft_id))
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -130,16 +150,22 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
                     fields['attempt_id'] = public_attempt_id(secret)
                 if action == 'claim' and fields.get('expected_failed_attempt_id') is not None:
                     previous = store.get(shop, fields['draft_id'])
+                    if previous['state'] == 'failed' and not _verified(previous):
+                        raise OfferStoreError('原拒收尚未经平台核实，请先查询原任务')
                     if _public_record(previous)['attempt_id'] == fields['expected_failed_attempt_id']:
                         fields['expected_failed_attempt_id'] = previous['attempt_id']
                 if action == 'record':
-                    fields['detail'] = receipt_detail(fields.get('detail'))
+                    if fields['state'] not in ('submitted', 'uncertain'):
+                        raise OfferStoreError('终态须通过查询原平台任务核实')
+                    fields.pop('detail', None)
                 if action == 'refresh':
-                    result = refresh(shop, api_key, fields['draft_id'])
+                    result = refresh(shop, api_key, **fields)
                 elif action != 'activate':
                     result = getattr(store, action)(shop, **fields)
             except auth.OfferAuthError as error:
                 self.reply(403, {'error': str(error)})
+            except OfferTaskChanged as error:
+                self.reply(409, {'error': str(error), 'code': 'task_changed'})
             except OfferStoreError as error:
                 self.reply(409, {'error': str(error)})
             except (ValueError, RecursionError):

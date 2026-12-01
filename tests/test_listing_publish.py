@@ -132,7 +132,11 @@ def test_uncertain_task_can_only_be_queried_not_resubmitted(env, monkeypatch, ma
             response = client.getresponse(); response.read()
             assert response.status == 409 and not calls
             assert LW.publication_status(1)['can_refresh']
-            client.request('POST', '/api/products/1/listing-refresh', body='',
+            client.request('POST', '/api/products/1/listing-refresh', body='task_id=123455',
+                           headers={'X-Review-Action': 'publish'})
+            response = client.getresponse(); response.read()
+            assert response.status == 409 and not calls
+            client.request('POST', '/api/products/1/listing-refresh', body='task_id=123456',
                            headers={'X-Review-Action': 'publish'})
             response = client.getresponse(); response.read()
             assert response.status == 202 and query_started.wait(5)

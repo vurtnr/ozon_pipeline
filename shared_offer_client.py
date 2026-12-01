@@ -12,6 +12,10 @@ class OfferGatewayError(RuntimeError):
     """共享发号请求未取得有效结果。"""
 
 
+class OfferTaskChanged(OfferGatewayError):
+    """查询期间共享记录切换了提交尝试。"""
+
+
 def public_attempt_id(secret: str) -> str:
     """由本机持久化的提交随机数计算同店可见的尝试标识。"""
     return 'sha256:' + hashlib.sha256(secret.encode('utf-8')).hexdigest()
@@ -61,6 +65,8 @@ class OfferClient:
                     if response.status != 200:
                         if response.status in (400, 403, 409):
                             error = json.loads(response.read(4096))
+                            if response.status == 409 and isinstance(error, dict) and error.get('code') == 'task_changed':
+                                raise OfferTaskChanged('原任务已变化，请重新加载记录后核对')
                             if isinstance(error, dict) and isinstance(error.get('error'), str):
                                 raise OfferGatewayError(error['error'])
                         raise OfferGatewayError(f'共享发号服务请求失败（HTTP {response.status}）')
@@ -86,8 +92,9 @@ class OfferClient:
     def list_records(self):
         return self._request('list_records')
 
-    def refresh(self, draft_id):
-        return self._request('refresh', draft_id=draft_id)
+    def refresh(self, draft_id, *, expected_task_id=None, expected_attempt_id=None):
+        return self._request('refresh', draft_id=draft_id, expected_task_id=expected_task_id,
+                             expected_attempt_id=expected_attempt_id)
 
     def claim(self, draft_id, attempt_id, expected_failed_attempt_id=None):
         if isinstance(expected_failed_attempt_id, str) and not expected_failed_attempt_id.startswith('sha256:'):

@@ -35,6 +35,23 @@ def shared_offer_store(tmp_path, monkeypatch, offer_inventory):
         return items[start:end], len(items), str(end) if end < len(items) else ''
 
     monkeypatch.setattr(auth, '_product_page', product_page)
+    # 独立的网关核验读取同一份合成平台回执，避免触发真实 Seller API。
+    receipts = {}
+    seller_result = LW._seller_result
+
+    def observed_result(path, body):
+        result = seller_result(path, body)
+        if path == '/v1/product/import/info':
+            receipts[body['task_id']] = result
+        return result
+
+    def import_info(shop, api_key, task):
+        if task not in receipts:
+            raise auth.OfferAuthError('合成平台尚无该任务回执')
+        return receipts[task]
+
+    monkeypatch.setattr(LW, '_seller_result', observed_result)
+    monkeypatch.setattr(auth, 'import_info', import_info)
     store = OfferStore(tmp_path / 'shared.sqlite3')
     store.initialize()
     with create_server(('127.0.0.1', 0), store, {'123': 'OZP2-', '456': 'OZP2-'}) as server:
