@@ -218,12 +218,14 @@ class OfferStore:
             return [_record_dict(row) for row in db.execute(
                 'SELECT * FROM ledger.records WHERE shop = ? ORDER BY offer_id', (_key(shop),))]
 
-    def claim(self, shop, draft_id, attempt_id, expected_failed_attempt_id=None):
+    def claim(self, shop, draft_id, attempt_id, expected_failed_attempt_id=None, *, expected_failed_record=None):
         _key(attempt_id)
         if expected_failed_attempt_id is not None:
             _key(expected_failed_attempt_id)
         with self._transaction() as db:
             row = self._get(db, shop, draft_id)
+            if expected_failed_record is not None and row != expected_failed_record:
+                return {**row, 'acquired': False}
             if row['state'] == 'failed' and expected_failed_attempt_id == row['attempt_id']:
                 used = db.execute('SELECT 1 FROM ledger.rejections WHERE draft_id = ? AND attempt_id = ?',
                                   (draft_id, attempt_id)).fetchone()
@@ -262,24 +264,25 @@ class OfferStore:
             if state == 'failed' and (row['product_id'] is not None or product_id is not None or
                                       not isinstance(detail, dict) or detail.get('confirmed_rejection') is not True):
                 raise OfferStoreError('只有明确拒收且未创建商品才可记录为失败')
+            if state == 'failed' and (row['detail'] or {}).get('receipt_conflict') is True:
+                return row
             if state in ('failed', 'imported') and row['task_id'] is None:
                 raise OfferStoreError('请先登记原提交返回的任务号，再核对导入回执')
             if task_id is not None and row['task_id'] is None and db.execute(
                 'SELECT 1 FROM ledger.rejections WHERE draft_id = ? AND task_id = ?', (draft_id, task_id)
             ).fetchone():
                 raise OfferStoreError('任务号属于其他提交尝试')
-            # 同一任务的迟到商品证据会使原拒收不再足以授权重试。
-            conflicting_product = (row['state'] == 'failed' and row['task_id'] is not None
-                                   and product_id is not None and state == 'uncertain')
-            def attested(value):
-                return isinstance(value, dict) and value.get('platform_verified') is True
-            verified_now = attested(detail) and not attested(row['detail'])
+            verified = isinstance(detail, dict) and detail.get('platform_verified') is True
+            verified_now = verified and not (row['detail'] or {}).get('platform_verified')
+            conflicting_failure = row['state'] == 'failed' and (
+                state == 'uncertain' and (product_id is not None or verified and detail.get('receipt_conflict'))
+                or state == 'imported' and verified)
             updated = {**row, 'state': state, 'task_id': task_id,
                        'product_id': product_id if product_id is not None else row['product_id'],
-                       'detail': None if conflicting_product else detail if detail is not None else row['detail']}
+                       'detail': detail if detail is not None or conflicting_failure else row['detail']}
             if updated == row:
                 return row
-            if row['state'] in ('imported', 'failed') and not (conflicting_product or verified_now):
+            if row['state'] in ('imported', 'failed') and not (conflicting_failure or verified_now):
                 raise OfferStoreError('已有确认结果，无法覆盖')
             try:
                 evidence = json.dumps(updated['detail'], ensure_ascii=False, allow_nan=False)
