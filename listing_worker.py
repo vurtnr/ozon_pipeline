@@ -150,7 +150,9 @@ def _new_draft(c, row, metrics, shop):
 
 def _unconfirmed_claim(record):
     return (record.get('stage') in ('submitting', 'uncertain') and record.get('claim_attempt_id')
-            and not any(record.get(key) for key in ('owned_attempt_id', 'ever_submitted', 'task_id', 'product_id')))
+            and not record.get('product_id') and
+            (record.get('confirmed_rejection') and record.get('task_id') and record.get('retry_attempt_id')
+             or not any(record.get(key) for key in ('owned_attempt_id', 'ever_submitted', 'task_id'))))
 
 
 def _preparable(c, pid):
@@ -223,9 +225,17 @@ def prepare_offers(pids: list[int]) -> dict:
                 if _unconfirmed_claim(record):
                     if record['claim_attempt_id'] != claim_attempt:
                         raise ListingTaskChanged('原提交记录已变化，请重新加载记录后核对')
-                    if remote['state'] != 'reserved':
+                    recheck_rejection = bool(record.get('confirmed_rejection') and record.get('task_id'))
+                    original = (remote['state'] == 'failed' and not remote['product_id']
+                                and remote['task_id'] == record.get('task_id')
+                                and remote['attempt_id'] == record.get('retry_attempt_id')
+                                and (remote.get('detail') or {}).get('confirmed_rejection') is True)
+                    if not (original if recheck_rejection else remote['state'] == 'reserved'):
                         raise ListingConflict('共享端已有提交权记录，请在同店上架记录核对')
-                    record.update(stage='interrupted', claim_attempt_id=None, error=None)
+                    record.update(stage='failed' if recheck_rejection else 'interrupted',
+                                  claim_attempt_id=None, query_error=None)
+                    if not recheck_rejection:
+                        record['error'] = None
                 if (record.get('draft_id') != draft or record.get('offer_shop') != shop
                         or record.get('offer_id') not in (None, remote['offer_id'])):
                     raise ListingConflict('草稿绑定已变化，请重新准备')
@@ -292,9 +302,10 @@ def _report_pending_task(remote, record):
 
 
 def _attempt_history(record):
-    keys = ('stage', 'task_id', 'product_id', 'confirmed_rejection', 'error', 'error_codes', 'submitted_card')
+    keys = ('task_id', 'product_id', 'confirmed_rejection', 'error', 'error_codes', 'submitted_card')
+    stage = 'failed' if record.get('confirmed_rejection') else record.get('stage')
     return [*(record.get('attempt_history') or []),
-            {'attempt_id': _local_attempt(record), **{key: record[key] for key in keys if key in record}}]
+            {'attempt_id': _local_attempt(record), 'stage': stage, **{key: record[key] for key in keys if key in record}}]
 
 
 def _sync_shared_receipt(pid, previous, remote, *, allow_batch=False):
@@ -324,6 +335,8 @@ def _sync_shared_receipt(pid, previous, remote, *, allow_batch=False):
     fields = {'attempt_id': attempt, 'task_id': task, 'product_id': product, 'ever_submitted': True,
               'confirmed_rejection': rejected, 'retry_attempt_id': attempt if rejected else None,
               'query_error': None, 'error': error}
+    if rejected and previous.get('claim_attempt_id'):
+        fields['claim_attempt_id'] = None
     if successor:
         fields.update(attempt_history=_attempt_history(previous), owned_attempt_id=None, claim_attempt_id=None,
                       submitted_card=None, error_codes=None, readback=None, readback_error=None)
@@ -878,7 +891,8 @@ def _listing_record(pid: int, stage: str, *, expected_task=None, confirmed_shop=
     saved = metrics['listing']
     if observed_listing is not None or not saved.get('draft_id'):
         return
-    if saved.get('owned_attempt_id') and not verify_rejection and stage in ('submitted', 'uncertain'):
+    if (saved.get('owned_attempt_id') and not saved.get('claim_attempt_id') and not verify_rejection
+            and stage in ('submitted', 'uncertain')):
         _shared('record', saved['draft_id'], saved['owned_attempt_id'], stage,
                 task_id=saved.get('task_id'), product_id=saved.get('product_id'))
     elif stage == 'imported' and record.get('stage') != 'imported' or verify_rejection:
@@ -1313,17 +1327,17 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
             raise ValueError('上传期间图片发生变化，请重新图审')
         secret = uuid.uuid4().hex
         phase = 'claiming'
-        history = _attempt_history({**record, 'stage': 'failed'}) if record.get('task_id') else record.get('attempt_history')
-        _listing_record(pid, 'submitting', claim_attempt_id=secret, owned_attempt_id=None, attempt_id=None,
-                        task_id=None, product_id=None, confirmed_rejection=False, attempt_history=history)
+        _listing_record(pid, 'submitting', claim_attempt_id=secret)
         claimed = _shared('claim', draft, secret, expected_failed_attempt_id=retry_attempt)
         if not claimed['acquired'] or claimed['offer_id'] != offer:
             raise ListingConflict('未取得本次提交权，请在同店上架记录核对原任务')
         attempt_fields = {'owned_attempt_id': secret, 'claim_attempt_id': None, 'attempt_id': public_attempt_id(secret)}
         phase = 'submitting'
         card = {key: item[key] for key in ('description_category_id', 'type_id', 'images', 'primary_image')}
-        _listing_record(pid, phase, ever_submitted=True, confirmed_rejection=False,
-                        task_id=None, submitted_card=card, **attempt_fields)
+        history = _attempt_history(record) if record.get('task_id') else record.get('attempt_history')
+        _listing_record(pid, phase, ever_submitted=True, confirmed_rejection=False, retry_attempt_id=None,
+                        task_id=None, product_id=None, submitted_card=card, attempt_history=history,
+                        error=None, error_codes=None, query_error=None, **attempt_fields)
         task_id = _seller_result('/v3/product/import', {'items': [item]}).get('task_id')
         if type(task_id) is not int or not 0 < task_id < 2**63:
             raise ValueError('平台未返回有效的原导入任务号')
@@ -1344,7 +1358,11 @@ def _publish(pid: int, dry_run: bool = False) -> dict:
                     message += f'，RequestId {exc.request_id}'
             elif isinstance(exc, (OC.OzonAPIError, ValueError)):
                 message = f'{exc}；{message}'
-            _listing_record(pid, 'uncertain' if uncertain else 'failed', error=f'{type(exc).__name__}：{message}')
+            message = f'{type(exc).__name__}：{message}'
+            if phase == 'claiming' and record.get('confirmed_rejection'):
+                _listing_record(pid, 'uncertain', query_error=message)
+            else:
+                _listing_record(pid, 'uncertain' if uncertain else 'failed', error=message)
         raise
 
 

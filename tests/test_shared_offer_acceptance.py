@@ -342,6 +342,50 @@ def test_colleague_retry_syncs_new_receipt_and_keeps_original_history(shop, tmp_
     assert shop.imports == [old['offer_id']] * 2
 
 
+@pytest.mark.parametrize('reaches_gateway', [False, True])
+def test_interrupted_retry_keeps_original_rejection(shop, monkeypatch, reaches_gateway):
+    shop.machine('mac.db', 'mac-key', count=1)
+    assert LE.save(1, _edits(), **_approval(shop.spec)) is None
+
+    def seller(path, body):
+        reply = shop.seller(path, body)
+        if path == '/v3/product/import':
+            task = reply['result']['task_id']
+            shop.receipts[task]['items'][0]['status'] = 'failed'
+        return reply
+
+    monkeypatch.setattr(LW.OC, '_post', seller)
+    with pytest.raises(RuntimeError, match='Ozon 已拒绝导入'):
+        LW.list_product(1)
+    original, = LW.shop_offer_records()
+    original_error = LW.publication_status(1)['error']
+    original_claim = OfferClient.claim
+
+    def lose_retry(self, draft_id, attempt_id, expected_failed_attempt_id=None):
+        if reaches_gateway:
+            assert original_claim(self, draft_id, attempt_id, expected_failed_attempt_id)['acquired']
+        raise OfferGatewayError('合成的响应丢失')
+
+    with monkeypatch.context() as lost:
+        lost.setattr(OfferClient, 'claim', lose_retry)
+        with pytest.raises(LW.ListingConflict):
+            LW.list_product(1, expected_retry_attempt_id=original['attempt_id'])
+    status = LW.publication_status(1)
+    assert (status['stage'], status['task_id'], status['can_publish']) == ('uncertain', 101, False)
+    assert shop.imports == [original['offer_id']]
+    if reaches_gateway:
+        with pytest.raises(LW.ListingConflict, match='已有提交权记录'):
+            LW.prepare_offers([1])
+        assert LW.publication_status(1)['task_id'] == 101
+    else:
+        prepared, = LW.prepare_offers([1])['items']
+        assert prepared == {'pid': 1, 'offer_id': original['offer_id'], 'retry_attempt_id': original['attempt_id']}
+        restored = LW.publication_status(1)
+        assert (restored['stage'], restored['task_id'], restored['error'], restored['can_publish']) == (
+            'failed', 101, original_error, True)
+    assert shop.imports == [original['offer_id']]
+
+
 def cli(*args):
     return subprocess.run([sys.executable, '-m', 'shared_offer_gateway', *args],
                           capture_output=True, text=True, timeout=15)
