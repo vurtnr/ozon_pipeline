@@ -33,7 +33,9 @@ def test_empty_catalog_opens_shared_records_without_publishing(tmp_path, monkeyp
             return route.fulfill(json={'records': records})
         if calls[-1] == ('POST', '/api/shop-offer-records/refresh'):
             assert route.request.headers['x-review-action'] == 'publish'
-            assert parse_qs(route.request.post_data) == {'draft_id': ['draft&one']}
+            assert parse_qs(route.request.post_data) == {
+                'draft_id': ['draft&one'], 'task_id': ['7123'], 'attempt_id': ['attempt-1'],
+            }
             records[0].update(state='imported', product_id=8904)
             return route.fulfill(json={'ok': True})
         route.fulfill(status=405, json={'error': '未授权的操作'})
