@@ -109,6 +109,9 @@ fn start_backend(app: AppHandle, state: State<'_, BackendState>) -> Result<Strin
         .map_err(|error| format!("无法创建后端日志：{error}"))?;
     let log_error = log.try_clone().map_err(|error| error.to_string())?;
     let port = local_port()?;
+    if let Some(url) = option_env!("OZON_SHARED_LEDGER_URL") {
+        command.env("OZON_SHARED_LEDGER_URL", url);
+    }
     command
         .arg(port.to_string())
         .env("OZON_RUNTIME_ROOT", &runtime_dir)
