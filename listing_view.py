@@ -132,6 +132,26 @@ def status(product, metrics):
 
 
 def render_products(rows, query='', state='', publishable=None):
+    if state == 'shop':
+        return '''<main class="catalog" id="shop-records">
+          <header class="catalog-heading"><div><h1>同店上架记录</h1>
+            <p>查看本店在各台电脑上预留的货号和导入回执。商品资料和图片请在保存草稿的电脑上查看。</p></div>
+            <a href="/products">返回本机商品</a></header>
+          <div class="shop-records-toolbar"><p role="status" aria-live="polite">正在读取同店记录…</p>
+            <button type="button" class="btn btn-ghost" id="shop-reload">刷新列表</button></div>
+          <div class="product-table-wrap" hidden><table class="product-table shop-table" aria-label="同店上架记录">
+            <thead><tr><th scope="col">货号与草稿</th><th scope="col">上架进度</th>
+              <th scope="col">平台记录</th><th scope="col">任务核对</th></tr></thead><tbody></tbody>
+          </table></div>
+          <template><tr>
+            <td><strong data-field="offer_id"></strong><p class="dim">店铺 <span data-field="shop"></span></p>
+              <p class="dim">草稿编号 <span data-field="draft_id"></span></p></td>
+            <td><strong data-field="state"></strong><details><summary>记录详情</summary>
+              <p>提交编号 <span data-field="attempt_id"></span></p>
+              <p>回执详情 <span data-field="detail"></span></p></details></td>
+            <td>任务号 <span data-field="task_id"></span><p class="dim">商品 ID <span data-field="product_id"></span></p></td>
+            <td class="shop-action"><button type="button" class="btn btn-ghost">查询原任务</button></td>
+          </tr></template></main>'''
     query = query.strip()
     state = state if state in FILTERS else ''
     items = []
@@ -183,7 +203,8 @@ def render_products(rows, query='', state='', publishable=None):
     options = ''.join(f'<option value="{key}"{" selected" if key == state else ""}>{label}</option>'
                       for key, label in FILTERS.items())
     return f'''<main class="catalog">
-      <header><h1>商品与上架</h1><p>找回已保存的资料，查询本地队列与平台导入记录。</p></header>
+      <header class="catalog-heading"><div><h1>商品与上架</h1><p>找回已保存的资料，查询本地队列与平台导入记录。</p></div>
+        <a href="/products?state=shop">同店上架记录</a></header>
       <p class="status-note">入队 ≠ 导入成功 ≠ 在售。浏览与刷新只读取本地记录；只有明确确认后才上传图片并提交 Ozon，不设置库存。</p>
       <form class="product-search" action="/products" method="get">
         <label>查找商品<input type="search" name="q" value="{escape(query, quote=True)}" placeholder="标题、商品编号、货号或 Ozon ID"></label>
@@ -398,6 +419,15 @@ JS = r"""
 
 
 CATALOG_CSS = r"""
+.catalog-heading,.shop-records-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.catalog-heading>a,.shop-table summary{font-size:14px}
+.shop-records-toolbar{margin-top:24px}
+.shop-records-toolbar [role=status]{font-size:14px;color:var(--dim)}
+.shop-table details{margin-top:6px}.shop-table summary{cursor:pointer;color:var(--accent)}
+.shop-table .btn,.shop-records-toolbar .btn{min-height:36px;padding:6px 12px;font-size:13px}
+.catalog .shop-table th:first-child{width:32%}.catalog .shop-table th:last-child{width:18%}
+.shop-table [data-field]{font-variant-numeric:tabular-nums}
+@media(max-width:660px){.catalog .shop-table td.shop-action::before{content:none}}
 /* ---- 批量上架（列表页扩展，复用深色工作台变量） ---- */
 .catalog .batch-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:12px}
 .catalog .batch-bar .btn{min-height:36px;padding:6px 14px;font-size:13px}
@@ -447,6 +477,74 @@ CATALOG_CSS = r"""
 
 
 CATALOG_JS = r"""
+(() => {
+  const panel = document.getElementById('shop-records');
+  if (!panel) return;
+  const endpoint = '/api/shop-offer-records';
+  const status = panel.querySelector('[role=status]');
+  const reload = panel.querySelector('#shop-reload');
+  const tableWrap = panel.querySelector('.product-table-wrap');
+  const body = panel.querySelector('tbody');
+  const rowTemplate = panel.querySelector('template');
+  const states = {reserved:'已预留货号', submitting:'正在提交', submitted:'已提交，等待回执',
+    uncertain:'结果待核对', imported:'已导入 Ozon', failed:'导入失败'};
+
+  function renderRow(record) {
+    const row = rowTemplate.content.firstElementChild.cloneNode(true);
+    for (const field of row.querySelectorAll('[data-field]')) {
+      const name = field.dataset.field;
+      let value = record[name];
+      if (name === 'state') value = Object.hasOwn(states, value) ? states[value] : '状态待核对';
+      if (name === 'detail' && value != null && typeof value !== 'string') value = JSON.stringify(value);
+      field.textContent = value ?? '—';
+    }
+    const action = row.querySelector('.shop-action');
+    if (record.task_id && record.draft_id) {
+      action.querySelector('button').onclick = () => load(record);
+    } else {
+      action.textContent = record.task_id ? '待核对（无草稿编号）' : '待核对（无任务号）';
+    }
+    return row;
+  }
+
+  async function load(record = null) {
+    if (reload.disabled) return;
+    const controls = panel.querySelectorAll('button');
+    for (const button of controls) button.disabled = true;
+    let querying = !!record;
+    try {
+      if (record) {
+        status.textContent = '正在查询任务 ' + record.task_id + '…';
+        const refresh = await fetch(endpoint + '/refresh', {method:'POST',
+          headers:{'X-Review-Action':'publish'}, body:new URLSearchParams({draft_id:record.draft_id})});
+        if (!refresh.ok) throw Error();
+        querying = false;
+      }
+      status.textContent = '正在读取同店记录…';
+      const result = await fetch(endpoint, {cache:'no-store'});
+      const data = await result.json();
+      if (!result.ok || !Array.isArray(data.records)) throw Error();
+      const rows = document.createDocumentFragment();
+      for (const item of data.records) rows.append(renderRow(item));
+      body.replaceChildren(rows);
+      tableWrap.hidden = !data.records.length;
+      const count = data.records.length ? '共 ' + data.records.length + ' 条上架记录' : '这家店铺暂无共享上架记录。';
+      status.textContent = record ? '已查询任务 ' + record.task_id + '。' + count : count;
+    } catch {
+      if (querying) {
+        status.textContent = '未能查询任务 ' + record.task_id + '。请检查店铺连接后重试。';
+      } else {
+        tableWrap.hidden = true;
+        status.textContent = '无法读取同店记录。请检查店铺连接后刷新列表。';
+      }
+    } finally {
+      for (const button of controls) button.disabled = false;
+    }
+  }
+  reload.onclick = () => load();
+  load();
+})();
+
 (() => {
   const master=document.getElementById('batch-select-all');
   if(!master) return;
