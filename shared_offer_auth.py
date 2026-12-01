@@ -16,28 +16,39 @@ def _shop(client_id: str, api_key: str) -> str:
     return shop
 
 
-def _product_page(shop: str, api_key: str, visibility: str, cursor: str,
-                  limit: int, scanned: int = 0) -> tuple[list, int, str]:
-    body = {"filter": {"visibility": visibility}, "last_id": cursor, "limit": limit}
+def _seller_result(shop, api_key, path, body, operation):
     headers = {"Client-Id": shop, "Api-Key": api_key, "Content-Type": "application/json"}
     # 直连固定 TLS 主机。HTTPSConnection 不会跟随重定向，也不会从环境加载代理或凭据。
     try:
         with closing(http.client.HTTPSConnection("api-seller.ozon.ru", timeout=30)) as conn:
             conn.debuglevel = 0
-            conn.request("POST", "/v3/product/list", json.dumps(body).encode(), headers)
+            conn.request("POST", path, json.dumps(body).encode(), headers)
             with conn.getresponse() as response:
                 if response.status != 200:
-                    raise OfferAuthError(f"Ozon 商品列表请求失败（HTTP {response.status}）")
+                    raise OfferAuthError(f"Ozon {operation}请求失败（HTTP {response.status}）")
                 payload = json.load(response)
     except (OSError, http.client.HTTPException, ValueError, RecursionError):
         payload = None
     result = payload.get("result") if isinstance(payload, dict) else None
     if not isinstance(result, dict):
-        raise OfferAuthError("无法读取有效的 Ozon 商品列表响应")
+        raise OfferAuthError(f"无法读取有效的 Ozon {operation}响应")
     for envelope in (payload, result):
         if (envelope.get("code", 0) != 0 or envelope.get("error") or envelope.get("errors")
                 or envelope.get("success", True) is not True or envelope.get("message")):
-            raise OfferAuthError("Ozon 商品列表返回业务错误")
+            raise OfferAuthError(f"Ozon {operation}返回业务错误")
+    return result
+
+
+def import_info(client_id, api_key, task_id):
+    """使用本次请求的店铺凭据查询已登记的原任务。"""
+    return _seller_result(_shop(client_id, api_key), api_key, '/v1/product/import/info',
+                          {'task_id': task_id}, '导入任务')
+
+
+def _product_page(shop: str, api_key: str, visibility: str, cursor: str,
+                  limit: int, scanned: int = 0) -> tuple[list, int, str]:
+    body = {"filter": {"visibility": visibility}, "last_id": cursor, "limit": limit}
+    result = _seller_result(shop, api_key, '/v3/product/list', body, '商品列表')
     items = result.get("items")
     total = result.get("total_items", result.get("total"))
     legacy_total = result.get("total", total)

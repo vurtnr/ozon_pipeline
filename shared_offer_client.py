@@ -1,4 +1,5 @@
 """受信发行配置或运维环境指定的同店共享发号服务。"""
+import hashlib
 import http.client
 import ipaddress
 import json
@@ -9,6 +10,11 @@ from urllib.parse import urlsplit
 
 class OfferGatewayError(RuntimeError):
     """共享发号请求未取得有效结果。"""
+
+
+def public_attempt_id(secret: str) -> str:
+    """由本机持久化的提交随机数计算同店可见的尝试标识。"""
+    return 'sha256:' + hashlib.sha256(secret.encode('utf-8')).hexdigest()
 
 
 def receipt_detail(detail):
@@ -80,18 +86,26 @@ class OfferClient:
     def list_records(self):
         return self._request('list_records')
 
+    def refresh(self, draft_id):
+        return self._request('refresh', draft_id=draft_id)
+
     def claim(self, draft_id, attempt_id, expected_failed_attempt_id=None):
+        if isinstance(expected_failed_attempt_id, str) and not expected_failed_attempt_id.startswith('sha256:'):
+            expected_failed_attempt_id = public_attempt_id(expected_failed_attempt_id)
         result = self._request('claim', draft_id=draft_id, attempt_id=attempt_id,
                                expected_failed_attempt_id=expected_failed_attempt_id)
         if type(result.get('acquired')) is not bool or (result['acquired'] and
-                (result.get('attempt_id') != attempt_id or result.get('state') != 'submitting')):
+                (result.get('attempt_id') != public_attempt_id(attempt_id) or result.get('state') != 'submitting')):
             raise OfferGatewayError('共享发号服务未确认本次提交权')
+        if result['acquired']:
+            result['attempt_id'] = attempt_id
         return result
 
     def record(self, draft_id, attempt_id, state, task_id=None, product_id=None, detail=None):
         result = self._request('record', draft_id=draft_id, attempt_id=attempt_id, state=state,
                                task_id=task_id, product_id=product_id, detail=receipt_detail(detail))
-        if (result.get('attempt_id') != attempt_id or result.get('state') != state
+        if (result.get('attempt_id') != public_attempt_id(attempt_id) or result.get('state') != state
                 or result.get('task_id') != task_id or (product_id is not None and result.get('product_id') != product_id)):
             raise OfferGatewayError('共享发号服务未确认原提交尝试或回执')
+        result['attempt_id'] = attempt_id
         return result

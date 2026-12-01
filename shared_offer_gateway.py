@@ -3,16 +3,28 @@ import argparse
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from uuid import UUID
 
 import shared_offer_auth as auth
-from shared_offer_client import receipt_detail
+from shared_offer_client import public_attempt_id, receipt_detail
 from shared_offer_store import OfferStore, OfferStoreError
 
 
 # 路由只接收业务字段。店铺身份一律来自每次请求的 Ozon 鉴权结果。
 _REQUIRED = {'activate': set(), 'list_records': set(), 'reserve': {'draft_id'}, 'get': {'draft_id'},
+             'refresh': {'draft_id'},
              'claim': {'draft_id', 'attempt_id'}, 'record': {'draft_id', 'attempt_id', 'state'}}
 _OPTIONAL = {'claim': {'expected_failed_attempt_id'}, 'record': {'task_id', 'product_id', 'detail'}}
+
+
+def _public_record(row):
+    # 旧网关曾公开原标识。旧记录只能通过服务端核实，读接口也只返回摘要。
+    if row.get('detail') is not None:
+        row = {**row, 'detail': receipt_detail(row['detail'])}
+    attempt = row.get('attempt_id')
+    if attempt and not attempt.startswith('sha256:'):
+        return {**row, 'attempt_id': public_attempt_id(attempt)}
+    return row
 
 
 def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authenticate, verify_prefix=auth.verify_prefix):
@@ -32,6 +44,52 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
                 store.activate(shop, prefix)
                 registered = prefix
         return {'shop': shop, 'prefix': registered}
+
+    def receipt_update(row, result):
+        items = result.get('items')
+        if not isinstance(items, list):
+            return None
+        total = result.get('total', len(items))
+        task = result.get('task_id', row['task_id'])
+        if (type(task) is not int or task != row['task_id'] or type(total) is not int or total != len(items)
+                or any(not isinstance(i, dict) or not isinstance(i.get('offer_id'), str) for i in items)):
+            return None
+        matches = [i for i in items if i['offer_id'] == row['offer_id']]
+        if len(matches) != 1:
+            return None
+        item = matches[0]
+        product = item.get('product_id')
+        known_product = row['product_id']
+        if type(product) is int and 0 < product < 2**63 and known_product in (None, product):
+            errors = item.get('errors', [])
+            if (item.get('status') == 'imported' and isinstance(errors, list) and
+                    all(isinstance(e, dict) and e.get('level') == 'warning' for e in errors)):
+                return {'state': 'imported', 'product_id': product}
+            if known_product is None:
+                # 原任务已出现商品 ID，即使稍后返回无商品的失败，也不能据此重发。
+                return {'state': row['state'], 'product_id': product}
+        if (item.get('status') == 'failed' and known_product is None and
+                (product is None or type(product) is int and product == 0)):
+            return {'state': 'failed', 'detail': {'confirmed_rejection': True}}
+        return None
+
+    def refresh(shop, api_key, draft_id):
+        row = store.get(shop, draft_id)
+        task = row['task_id']
+        if task is None or row['state'] not in ('submitted', 'uncertain'):
+            return row
+        result = auth.import_info(shop, api_key, task)
+        update = receipt_update(row, result)
+        if update:
+            try:
+                return store.record(shop, draft_id, row['attempt_id'], task_id=task, **update)
+            except OfferStoreError:
+                # 查询平台期间可能已收到终态，甚至已开始新的、明确确认的尝试。
+                latest = store.get(shop, draft_id)
+                if latest == row:
+                    raise
+                return latest
+        return store.get(shop, draft_id)
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
@@ -65,9 +123,20 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
                 shop = authenticate(client_id, api_key)
                 if action in ('activate', 'reserve'):
                     result = activate(shop, client_id, api_key)
+                if action in ('claim', 'record'):
+                    secret = fields['attempt_id']
+                    if not isinstance(secret, str) or UUID(secret).version != 4:
+                        raise ValueError
+                    fields['attempt_id'] = public_attempt_id(secret)
+                if action == 'claim' and fields.get('expected_failed_attempt_id') is not None:
+                    previous = store.get(shop, fields['draft_id'])
+                    if _public_record(previous)['attempt_id'] == fields['expected_failed_attempt_id']:
+                        fields['expected_failed_attempt_id'] = previous['attempt_id']
                 if action == 'record':
                     fields['detail'] = receipt_detail(fields.get('detail'))
-                if action != 'activate':
+                if action == 'refresh':
+                    result = refresh(shop, api_key, fields['draft_id'])
+                elif action != 'activate':
                     result = getattr(store, action)(shop, **fields)
             except auth.OfferAuthError as error:
                 self.reply(403, {'error': str(error)})
@@ -76,7 +145,8 @@ def create_server(address, store, exclusive_prefixes, *, authenticate=auth.authe
             except (ValueError, RecursionError):
                 self.reply(400, {'error': '无效的共享发号请求字段'})
             else:
-                self.reply(200, result)
+                self.reply(200, [_public_record(row) for row in result] if action == 'list_records'
+                           else _public_record(result))
 
     return ThreadingHTTPServer(address, Handler)
 
