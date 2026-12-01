@@ -1,4 +1,6 @@
 """桌面保存连接后的真实回环接口，外部服务只接收合成请求。"""
+from pathlib import Path
+from shutil import which
 import http.client
 import io
 import json
@@ -8,6 +10,7 @@ from urllib.parse import urlencode, urlsplit
 
 import pytest
 
+import legacy_history as history
 import offer_ledger as legacy_ledger
 import review_server as review
 
@@ -130,19 +133,30 @@ def test_occupied_shared_prefix_keeps_settings_but_blocks_allocation(desktop, sh
     assert not (tmp_path / '.ozon-pipeline/offer-ledger.sqlite3').exists()
 
 
-def test_lost_ledger_is_not_recreated_by_saving_connections(desktop, tmp_path):
+def test_lost_ledger_only_blocks_legacy_tasks_and_is_never_recreated(desktop, shared_offer_store, tmp_path):
     post, _, lookups = desktop
     # 旧版首次连接会留下本地账本和商品库绑定。用旧版格式构造丢失场景供 LEGACY 验收。
     legacy_ledger.activate(review.P.DB, '123', lambda _: {'result': {'items': [], 'total_items': 0}},
                            initialize=None)
+    _approve_fixture()
+    history.allocation(review.P.DB, history.SHOP, 1, history.RESERVED_SERIAL)
+    history.bind(1, history.RESERVED_SERIAL)
     assert post(_SAVE, _SELLER)[1]['offer_ledger']['enabled'] is True
     ledger = tmp_path / '.ozon-pipeline/offer-ledger.sqlite3'
     ledger.rename(tmp_path / 'held.sqlite3')
     ledger.with_name('offer-ledger.sqlite3.guard').rename(tmp_path / 'held.sqlite3.guard')
-    status, result = post(_SAVE)
-    assert status == 200 and result['offer_ledger']['enabled'] is False
-    assert '恢复原账本' in result['offer_ledger']['error']
-    assert not ledger.exists()
+    assert post(_SAVE)[1]['offer_ledger']['enabled'] is True
+    prepare = '/api/listing-batches/prepare'
+    status, result = post(prepare, {'confirm': 'prepare', 'pid': 1}, action='publish')
+    assert status == 409 and '请发布方接续' in result['error']  # 未决旧商品不能被重新分新号
+    status, result = post('/api/products/1/publish',
+                          {'confirm': 'publish', 'offer_id': history.offer(history.RESERVED_SERIAL)},
+                          action='publish')
+    assert status == 409 and '账本缺失' in result['error']  # 依赖旧账本证据的入口被挡
+    _approve_fixture()
+    status, receipt = post(prepare, {'confirm': 'prepare', 'pid': 2}, action='publish')
+    assert status == 200 and receipt['items'] == [{'pid': 2, 'offer_id': 'OZP2-000000000001'}]
+    assert not ledger.exists() and not ledger.with_name('offer-ledger.sqlite3.guard').exists()
     assert lookups == ['ALL', 'ARCHIVED']
 
 
@@ -174,3 +188,45 @@ def test_unavailable_shared_store_blocks_new_offers_until_recovery(desktop, shar
     assert shared_offer_store.list_records('123') == []
     status, receipt = post(prepare, payload, action='publish')
     assert status == 200 and receipt['items'] == [{'pid': 1, 'offer_id': 'OZP2-000000000001'}]
+
+
+@pytest.fixture
+def setup_page(tmp_path, monkeypatch):
+    """桌面模式公开 /setup 页面：真实回环服务加合成临时环境，不外呼。"""
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setenv('USERPROFILE', str(tmp_path))
+    for key in review.SETUP.config.INTEGRATION_KEYS:
+        monkeypatch.setenv(key, '')
+    monkeypatch.setattr(review, 'DESKTOP', True)
+    monkeypatch.setattr(review, 'DESKTOP_CONNECTED', Event())
+    monkeypatch.setattr(review.SETUP, 'ROOT', tmp_path)
+    monkeypatch.setattr(review.AUTH1688, 'legacy_ak_configured', lambda: False)
+    with ThreadingHTTPServer(('127.0.0.1', 0), review.Handler) as server:
+        worker = Thread(target=server.serve_forever, kwargs={'poll_interval': 0.01})
+        worker.start()
+        try:
+            yield f'http://127.0.0.1:{server.server_port}'
+        finally:
+            server.shutdown()
+            worker.join()
+
+
+def test_setup_page_shows_labeled_password_fields_for_both_integrations(setup_page):
+    """取代旧 desktop/index.html 断言：配置页由 review_server 的 /setup 提供。"""
+    pw = pytest.importorskip('playwright.sync_api')
+    with pw.sync_playwright() as driver:
+        chrome = next((str(path) for path in (driver.chromium.executable_path, which('chromium'),
+                       which('google-chrome'), '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+                       if path and Path(path).is_file()), None)
+        if not chrome:
+            pytest.skip('本机未安装 Chromium')
+        with driver.chromium.launch(executable_path=chrome) as browser:
+            page = browser.new_page()
+            page.set_default_timeout(5000)
+            page.goto(setup_page + '/setup')
+            for name, label in (('BAILIAN_API_KEY', '百炼 API Key'), ('SEERFAR_API_KEY', 'Seerfar API Key')):
+                field = page.get_by_label(label, exact=True)
+                pw.expect(field).to_be_visible()
+                assert field.get_attribute('type') == 'password'
+                assert field.get_attribute('name') == name
+            assert page.locator('input[type=file]').count() == 0

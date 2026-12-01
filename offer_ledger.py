@@ -309,15 +309,8 @@ def _authorized(catalog: Path, shop: str, pid: int) -> Iterator[tuple[sqlite3.Co
 
 
 def reserve(catalog: Path, shop: str, pid: int) -> str:
-    """为已授权商品永久占用下一流水。"""
-    with _authorized(catalog, shop, pid) as (db, key, high_water):
-        serial = high_water + 1
-        if serial > _MAX_SERIAL:
-            raise LedgerUnavailable("OZP1- 货号已全部分配，已停止发号")
-        offer_id = f"{_PREFIX}{serial:012d}"
-        db.execute("INSERT INTO allocations (serial, offer_id, catalog_path, shop, pid) VALUES (?, ?, ?, ?, ?)",
-                   (serial, offer_id, key, shop, pid))
-    return offer_id
+    """旧流水已停止发号；新货号由同店共享发号服务分配。"""
+    raise LedgerUnavailable("旧货号账本已停止发号，新货号由同店共享发号服务分配")
 
 
 def _owned(db: sqlite3.Connection, key: str, shop: str, pid: int, offer_id: str) -> tuple[int, str | None, int]:
@@ -341,20 +334,6 @@ def verify(catalog: Path, shop: str, pid: int, offer_id: str) -> int:
         return attempt
 
 
-def mark_submitting(catalog: Path, shop: str, pid: int, offer_id: str, *, expected_attempt: int) -> int:
-    """按预期序号记录本次提交并返回新的提交序号。"""
-    if type(expected_attempt) is not int or expected_attempt < 0:
-        raise LedgerUnavailable("货号提交序号无效")
-    with _authorized(catalog, shop, pid) as (db, key, _):
-        serial, retired_at, attempt = _owned(db, key, shop, pid, offer_id)
-        if retired_at is not None:
-            raise LedgerUnavailable("该货号已作废")
-        if attempt != expected_attempt:
-            raise LedgerUnavailable("该货号的提交记录已变更，请先对账")
-        next_attempt = attempt + 1
-        db.execute("UPDATE allocations SET submit_attempt = ?, submitted_at = CURRENT_TIMESTAMP WHERE serial = ?",
-                   (next_attempt, serial))
-    return next_attempt
 
 
 def retire(catalog: Path, shop: str, pid: int, offer_id: str) -> None:
