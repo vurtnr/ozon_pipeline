@@ -43,7 +43,8 @@ def test_default_selection_page_has_simple_chinese_form(monkeypatch):
     assert 'name="price_min_cny" value="25"' in html
     assert 'name="price_max_cny" value="400"' in html
     assert 'name="weight_max_g" value="500"' in html
-    assert 'name="candidate_count" value="20"' in html
+    assert ('name="candidate_count" value="20" type="number" '
+            'min="1" max="100" step="1"') in html
     assert "榜单条数" in html
     assert 'name="gross_margin_min"' in html
     assert 'name="return_rate_max"' in html
@@ -299,7 +300,9 @@ def test_candidates_route_returns_hot_list(monkeypatch):
     ]
 
 
-def test_desktop_selection_pages_without_hidden_filters_and_keeps_revenue_order(tmp_path, monkeypatch):
+@pytest.mark.parametrize("candidate_count", [3, 100])
+def test_desktop_selection_pages_without_hidden_filters_and_keeps_revenue_order(
+        tmp_path, monkeypatch, candidate_count):
     connected = Event()
     connected.set()
     monkeypatch.setattr(RS, "DESKTOP", True)
@@ -323,7 +326,8 @@ def test_desktop_selection_pages_without_hidden_filters_and_keeps_revenue_order(
         1: [record(11, 4000), record(12, 3000, price=5000), first, first],
         2: [record(22, 1500, sales=2), record(23, 1000, sales=50, salesRate=50, reviewRating=5,
                     categoryInfo={"cnTitlePath": "家居 > 电池收纳盒"}),
-            record(24, 500, sales=80, salesRate=80, reviewRating=5)],
+            record(24, 500, sales=80, salesRate=80, reviewRating=5),
+            *(record(sku, 500 - sku) for sku in range(25, 122))],
     }
     requests = []
 
@@ -332,10 +336,10 @@ def test_desktop_selection_pages_without_hidden_filters_and_keeps_revenue_order(
         return {"total": 180, "records": pages[body["page"]["pageNumber"]]}
 
     monkeypatch.setattr(RS.SR.SF, "product_report", report)
-    body = b"candidate_count=3&listing_months=0&seller_type=any&fulfillment="
+    body = f"candidate_count={candidate_count}&listing_months=0&seller_type=any&fulfillment=".encode()
     handler, sent = _handler("POST", "/api/selection-runs", body)
     handler.do_POST()
-    assert sent["code"] == 200
+    assert sent["code"] == 200, json.loads(sent["data"])
     run_id = json.loads(sent["data"])["run_id"]
     deadline = time.monotonic() + 3
     while True:
@@ -351,7 +355,9 @@ def test_desktop_selection_pages_without_hidden_filters_and_keeps_revenue_order(
     handler.do_GET()
     assert sent["code"] == 200
     candidates = json.loads(sent["data"])["candidates"]
-    assert [candidate["ozonId"] for candidate in candidates] == ["21", "22", "23"]
+    assert [candidate["ozonId"] for candidate in candidates] == [
+        str(sku) for sku in range(21, 21 + candidate_count)
+    ]
     assert candidates[0]["categoryPath"] == "服装 > 配件"
     assert candidates[2]["score_total"] > candidates[0]["score_total"]
     assert [body["page"]["pageNumber"] for body in requests] == [1, 2]

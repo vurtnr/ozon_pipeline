@@ -6,6 +6,8 @@
 import html
 import json
 
+from selection_input import MAX_CANDIDATE_COUNT
+
 ESC = html.escape
 SELECTION_IMAGE_HOSTS = frozenset({"ir.ozone.ru", "ir-20.ozone.ru"})
 
@@ -315,7 +317,7 @@ HOT_SCRIPT = """<script>
 
 
 def render() -> str:
-    return STYLE + """
+    return STYLE + f"""
 <section class="selection-shell">
 <div class="selection-intro"><h1>Ozon 选品助手</h1>
 <p>确认条件后生成热销榜单，由你挑选商品，系统自动匹配货源；生图由你在结果页选源后批量启动。</p></div>
@@ -327,8 +329,8 @@ def render() -> str:
 <div class="selection-field"><label for="weight-max">重量上限（克）</label>
 <input id="weight-max" name="weight_max_g" value="500" type="number" min="1" step="1" required></div>
 <div class="selection-field"><label for="candidate-count">榜单条数</label>
-<input id="candidate-count" name="candidate_count" value="20" type="number" min="1" max="50" step="1" required>
-<span class="selection-hint">热销榜单返回的商品数，人工挑选后进入找货</span></div>
+<input id="candidate-count" name="candidate_count" value="20" type="number" min="1" max="{MAX_CANDIDATE_COUNT}" step="1" required>
+<span class="selection-hint">热销榜单最多返回 {MAX_CANDIDATE_COUNT} 条，人工挑选后进入找货</span></div>
 <div class="selection-field"><label for="gross-margin-min">毛利率下限（%）</label>
 <input id="gross-margin-min" name="gross_margin_min" type="number" min="0" max="100" step="0.1" placeholder="留空不限">
 <span class="selection-hint">平台估算毛利率，仅作竞品参考</span></div>

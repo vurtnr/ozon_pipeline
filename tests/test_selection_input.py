@@ -96,6 +96,17 @@ def test_selection_filters_have_recommended_defaults():
     assert criteria["sales_growth_max"] is None
 
 
+@pytest.mark.parametrize("value", [1, 100])
+def test_candidate_count_accepts_bounds(value):
+    assert SI.parse_selection_form(_form(candidate_count=str(value)))["candidate_count"] == value
+
+
+@pytest.mark.parametrize("value", ["0", "101", "100.5"])
+def test_candidate_count_rejects_invalid_values(value):
+    with pytest.raises(SI.InputError, match="榜单条数需为 1–100 的整数"):
+        SI.parse_selection_form(_form(candidate_count=value))
+
+
 def test_sales_growth_range_is_optional_and_ordered():
     criteria = SI.parse_selection_form(_form(sales_growth_min="-10", sales_growth_max="80.5"))
     assert criteria["sales_growth_min"] == -10.0

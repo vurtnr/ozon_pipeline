@@ -21,6 +21,7 @@ DEFAULTS = {"price_min_cny": 25.0, "price_max_cny": 400.0,
             "weight_max_g": 500.0, "candidate_count": 20,
             "listing_months": 3, "seller_type": "cross_border",
             "fulfillment": "RFBS"}
+MAX_CANDIDATE_COUNT = 100
 LISTING_MONTHS = {"0": None, "1": 1, "3": 3, "6": 6, "12": 12, "24": 24}
 SELLER_TYPES = {"any": None, "local": 0, "cross_border": 1}
 FULFILLMENTS = {"": None, "FBO": "FBO", "FBS": "FBS", "RFBS": "RFBS",
@@ -90,12 +91,13 @@ def parse_selection_form(form: dict) -> dict:
         raise InputError("售价下限不能高于上限")
     weight = _decimal(form, "weight_max_g", "请输入有效的重量上限")
     raw_count = form.get("candidate_count") or DEFAULTS["candidate_count"]
+    count_error = f"榜单条数需为 1–{MAX_CANDIDATE_COUNT} 的整数"
     try:
         count = int(str(raw_count))
     except ValueError as exc:
-        raise InputError("榜单条数需为 1–50 的整数") from exc
-    if str(raw_count) != str(count) or not 1 <= count <= 50:
-        raise InputError("榜单条数需为 1–50 的整数")
+        raise InputError(count_error) from exc
+    if str(raw_count) != str(count) or not 1 <= count <= MAX_CANDIDATE_COUNT:
+        raise InputError(count_error)
     listing_months = _choice(form, "listing_months", str(DEFAULTS["listing_months"]),
                              LISTING_MONTHS, "上架时间范围无效")
     seller_type = _choice(form, "seller_type", DEFAULTS["seller_type"],
